@@ -25,8 +25,7 @@
     const prev = SCREENS[scr];
     if (prev) SCREENS[scr] = (r) => { const out = prev(r); return isV1() && typeof out === "string" && out ? withFaq(k, out) : out; };
   }
-  const prevPb = SCREENS.playbook;
-  SCREENS.playbook = (r) => { const out = prevPb(r); return isV1() && r.sub !== "rules" ? withFaq("playbook", out) : out; };
+  // The playbook keeps its own ending (the rules every launch follows); no questions section there.
 
   /* The Overview leads with its status, the way Monitoring does: one sentence, the next two weeks as bars
      (how much reaches people each day, against the daily limit), and the one thing to do. */

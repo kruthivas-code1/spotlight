@@ -101,3 +101,29 @@
   .ap-tiles span:nth-child(-n + 2) { border-top: 0; }
   .ap-tiles span:nth-child(2n) { border-left: 1px solid var(--border-subtle); }
 }
+
+/* ── The playbook (grid and list): layout polish only, same structure ── */
+/* The page's cards: white, a hairline, 16 corners, no shadow */
+.pb-how { box-shadow: none; }
+.pb-how-s li { background: var(--surface-fill-subtle); }
+.pb-prio { background: var(--surface-raised); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px 20px; }
+.pb-prio .grow b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.pb-prio .grow .faint, .pb-prio .grow > span { font-size: 13px; line-height: 18px; }
+/* Grid: Emergent's project cards: the picture in a soft frame, the name and two quiet lines under it */
+.pbg-card { border-radius: 16px; background: var(--surface-raised); border: 1px solid var(--border-subtle); transition: background-color 150ms ease, border-color 150ms ease; }
+.pbg-card:hover { background: var(--surface-hover); border-color: var(--border-subtle); }
+.pbg-card.on { border-color: var(--content-primary); }
+.pbg-pv { border-radius: 12px; background: var(--surface-fill-subtle); }
+.pbg-b { gap: 4px; padding: 12px 8px 8px; }
+.pbg-t b { font-size: 14px; line-height: 16px; font-weight: 600; }
+.pbg-add { border-radius: 16px; }
+/* Section titles in both views: one size, the count beside the name, the note under it */
+.pbg-h .pbg-tl b { font-size: 16px; line-height: 20px; font-weight: 600; }
+.pbg-h .faint { font-size: 13px; line-height: 18px; }
+/* List: the header shares the rows' exact columns and edges, so every value sits under its heading */
+.pb3-head { padding: 12px 12px 8px; margin: 0 16px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-tertiary); border-bottom: 1px solid var(--border-subtle); }
+.pbl .pbg-h { padding: 16px 20px 4px; }
+.pb3-row { min-height: 52px; }
+.pb3-row:hover { background: var(--surface-hover); }
+.pb3-row.on { background: var(--surface-fill-strong); }
+.pb3-c { font-size: 13px; line-height: 18px; color: var(--content-secondary); }
