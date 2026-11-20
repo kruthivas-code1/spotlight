@@ -1,0 +1,103 @@
+/* ── Emergent's visual language (see v1zzz-lang.js) ──
+   Loaded last, so every page follows the same card, header, row and number rules, whichever file drew it. */
+
+/* Page header: a title, one quiet line, one action */
+.vh h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; }
+.vh .vh-meta, .vh p { font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
+
+/* Cards: white, a hairline, 16 corners, no shadow */
+.card, .nl-card, .tv-card { background: var(--surface-raised); border: 1px solid var(--border-subtle); border-radius: 16px; box-shadow: none; }
+
+/* Card headers: the same everywhere */
+.ch, .tv-ch, .spb-lh, .ap-th, .n3s-h { padding: 16px 20px; min-height: 0; gap: 12px; }
+.ch { border-bottom: 1px solid var(--border-subtle); margin-bottom: 4px; }
+.ch h2, .tv-ch .grow > b, .spb-lh b, .ap-th b, .n3s-h .grow > b { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--content-primary); }
+.tv-ch .grow > span, .spb-lh .grow > span, .ap-th .grow > span { font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
+
+/* Rows: a name, one quiet line, the state and action on the right; hover is a tint */
+.hs-row, .mi-row, .tv-r, .spb-row, .ap-pr, .ap-rr { transition: background-color 150ms ease; }
+.hs-row:hover, .mi-row:hover, a.ap-rr:hover { background: var(--surface-hover); }
+.mi-row { padding: 12px 20px; border-top: 1px solid var(--border-subtle); }
+.mi-row:first-of-type { border-top: 0; }
+
+/* Numbers: one strip of cells, label above value */
+.ap-tiles, .ap-stats3 { gap: 0; border: 1px solid var(--border-subtle); border-radius: 16px; overflow: hidden; background: var(--surface-raised); }
+.ap-tiles span, .ap-stats3 span { border-radius: 0; box-shadow: none; background: transparent; border-left: 1px solid var(--border-subtle); flex-direction: column-reverse; justify-content: flex-end; padding: 16px 20px; }
+.ap-tiles span:first-child, .ap-stats3 span:first-child { border-left: 0; }
+.ap-tiles i { order: -1; }
+.ap-tiles b, .ap-stats3 b { font-size: 24px; line-height: 32px; }
+.ap-stats3 { margin: 16px 24px 4px; }
+.mb-stats { border-radius: 16px; }
+
+/* Teams on a launch: Emergent's "Sources" list, the name and value on one line, a thin bar under */
+.tm { display: flex; flex-direction: column; gap: 12px; padding: 12px 20px 16px; }
+.tm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: "name late count act" "bar bar bar bar"; align-items: center; column-gap: 12px; row-gap: 8px; padding: 0; font-size: 14px; line-height: 16px; }
+.tm-row > .grow { grid-area: name; font-weight: 500; color: var(--content-primary); }
+.tm-row > .late-ink { grid-area: late; font-size: 12px; line-height: 16px; }
+.tm-row > .tnum.faint { grid-area: count; font-size: 13px; line-height: 18px; }
+.tm-row > .bar { grid-area: bar; width: auto; height: 4px; }
+.tm-row > .btn, .tm-row > .tm-nudge { grid-area: act; }
+
+/* A section title outside its card, and the questions at the foot of a page */
+.lg-sec { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; }
+.lg-h { margin: 0; font-size: 16px; line-height: 20px; font-weight: 600; color: var(--content-primary); }
+.lg-faq { border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--surface-raised); overflow: hidden; }
+.lg-faq details { border-top: 1px solid var(--border-subtle); }
+.lg-faq details:first-child { border-top: 0; }
+.lg-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; list-style: none; cursor: pointer; font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-primary); }
+.lg-faq summary::-webkit-details-marker { display: none; }
+.lg-faq summary:hover { background: var(--surface-hover); }
+.lg-faq summary svg { flex: none; color: var(--content-tertiary); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.lg-faq details[open] summary svg { transform: rotate(180deg); }
+.lg-faq p { margin: 0; padding: 0 20px 16px; font-size: 14px; line-height: 24px; color: var(--content-secondary); max-width: 680px; }
+
+/* The status banner: Monitoring's, for launches */
+.lg-status { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; padding: 16px 20px; border-radius: 16px; background: var(--surface-raised); border: 1.5px solid var(--border-default); }
+.lg-status.good { border-color: color-mix(in srgb, var(--positive) 55%, transparent); }
+.lg-status.warn { border-color: color-mix(in srgb, var(--caution) 60%, transparent); }
+.lg-status.bad { border-color: color-mix(in srgb, var(--negative) 55%, transparent); }
+.lg-st-h { display: flex; align-items: center; gap: 8px; }
+.lg-st-h b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.lg-st-n { margin-left: auto; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.lg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--positive); flex: none; }
+.lg-status.warn .lg-dot { background: var(--caution); }
+.lg-status.bad .lg-dot { background: var(--negative); }
+.lg-bars { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.lg-bar { height: 24px; border-radius: 4px; background: var(--surface-fill-strong); position: relative; }
+.lg-bar.ok { background: var(--positive); }
+.lg-bar.busy { background: color-mix(in srgb, var(--positive) 45%, var(--surface-fill-strong)); box-shadow: inset 0 -8px 0 var(--caution); }
+.lg-bar.over { background: var(--negative); }
+.lg-bar.launch::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--content-primary); }
+.lg-st-ax { display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.lg-st-f { display: flex; align-items: center; gap: 16px; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--border-subtle); }
+.lg-st-f p { flex: 1; margin: 0; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+
+/* Settings: a left list of groups beside one column */
+.lg-set { display: grid; grid-template-columns: 220px minmax(0, 720px); gap: 32px; align-items: start; margin-top: 8px; }
+.lg-snav { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 2px; }
+.lg-sg { padding: 16px 12px 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-tertiary); }
+.lg-sg:first-child { padding-top: 0; }
+.lg-si { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 12px; border-radius: 10px; font-size: 14px; line-height: 16px; color: var(--content-secondary); text-decoration: none; }
+.lg-si svg { color: var(--content-tertiary); }
+.lg-si:hover { background: var(--surface-hover); color: var(--content-primary); }
+.lg-si.on { background: var(--surface-fill-strong); color: var(--content-primary); font-weight: 500; }
+.lg-si.on svg { color: var(--content-primary); }
+.lg-setc { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.lg-setc .lg-sec { margin-top: 16px; }
+.lg-hide { display: none; }
+
+@media (max-width: 900px) {
+  .lg-set { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .lg-snav { position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; margin: 0 -16px; padding: 0 16px; }
+  .lg-sg { display: none; }
+  .lg-si { flex: none; }
+}
+@media (max-width: 767px) {
+  .lg-status { padding: 16px; }
+  .lg-st-n { display: none; }
+  .lg-st-f { flex-direction: column; align-items: stretch; }
+  .lg-bars { gap: 2px; }
+  .ap-tiles span, .ap-stats3 span { border-left: 0; border-top: 1px solid var(--border-subtle); }
+  .ap-tiles span:nth-child(-n + 2) { border-top: 0; }
+  .ap-tiles span:nth-child(2n) { border-left: 1px solid var(--border-subtle); }
+}

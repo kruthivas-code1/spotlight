@@ -58,7 +58,7 @@
   applyBrand();
 
   /* ── What the sheet holds ── */
-  const PAGES = [["#/launches", "Overview", "The calendar and every launch", "list"], ["#/mine", "My items", "Your team's items across launches", "check"], ["#/budget", "Message budget", "What one user gets a day", "inbox"], ["#/playbook", "The playbook", "The rules every plan is made from", "grid"], ["#/how", "How it works", "Spotlight on one page", "help"], ["#/new", "New launch", "Start a launch", "plus"]];
+  const PAGES = [["#/launches", "Overview", "The calendar and every launch", "list"], ["#/mine", "My items", "Your team's items across launches", "check"], ["#/budget", "Message budget", "What one user gets a day", "inbox"], ["#/playbook", "The playbook", "The rules every plan is made from", "grid"], ["#/results", "Results", "How each launch did", "chart"], ["#/how", "How it works", "Spotlight on one page", "help"], ["#/settings/profile", "Settings", "Profile, people, connections", "gear"], ["#/new", "New launch", "Start a launch", "plus"]];
   const FLOWS = [
     { id: "f-onb", name: "Onboarding", sub: "A new team's first visit", steps: [["onboarding", "Welcome", () => onb(0)], ["onb-team", "About you", () => onb(1)], ["onb-how", "How it works", () => onb(2)], ["onb-start", "Start", () => onb(3)]] },
     { id: "f-new", name: "New launch", sub: "From a name to a plan", steps: [["new-what", "What", () => newAt({ step: 0 })], ["new-when", "When · no day", () => newAt({ step: 1, picked: false, nodate: false, picks: null })], ["new-when-day", "When · day picked", () => newAt({ step: 1, picked: true, nodate: false, picks: null })], ["new-plan", "Plan", () => newAt({ step: 2, picked: true, picks: null })], ["new-content", "Content", () => newAt({ step: 3, picked: true })]] },
@@ -102,19 +102,31 @@
   const changed = () => SETTINGS.filter((x) => x.get() !== x.def && !(x.id === "visit")).length;
 
   const tile = (on, ic, name, val, act, data = "") => `<button class="ctl-tile ${on ? "on" : ""}" data-act="${act}" ${data}><span class="ctl-ic">${icon(ic, 15)}</span><span><b>${name}</b><span>${val}</span></span></button>`;
+  /* Control panel, as Emergent's: quick tiles, rows that open their setting, the brand, Go to, and below them
+     the settings that matter on the page you're on. */
+  const HERE = { launches: ["data", "view", "team"], mine: ["team", "view"], budget: ["data", "view"], playbook: ["pblook", "view"], new: ["n3fit", "n3bar", "nlflow"], launch: ["tllook", "linear", "moe", "view"], results: ["moe", "data"], settings: ["view", "slack", "auth"], how: ["data"] };
+  const PLACE = { launches: "Overview", mine: "My items", budget: "Message budget", playbook: "The playbook", new: "New launch", launch: "This launch", results: "Results", settings: "Settings", how: "How it works" };
+  const row = (x) => { const v = (x.opts.find(([k]) => k === x.get()) || [, ""])[1]; return `<button class="ctl-prow" data-act="ctlTab" data-t="app" data-sel="${x.id}"><span class="grow"><b>${x.name}</b><span>${esc(v)}</span></span>${icon("chevR", 14)}</button>`; };
   function panel() {
     const dark = themeNow() === "dark";
     const r = parseRoute();
+    const view = sById.view, vv = (view.opts.find(([k]) => k === view.get()) || [, ""])[1];
+    const here = (HERE[r.name] || HERE.launches).map((id) => sById[id]).filter(Boolean);
     return `<div class="ctl-grid">
       <div class="ctl-mod">
-        ${tile(dark, dark ? "moon" : "sun", "Dark mode", dark ? "On" : "Off", "ctlSet", `data-s="theme" data-v="${dark ? "light" : "dark"}"`)}
-        ${tile(!EMPTY, "grid", "Data", EMPTY ? "Empty · a new team" : "Sample · nine launches", "ctlSet", `data-s="data" data-v="${EMPTY ? "sample" : "empty"}"`)}
-        ${tile(S.conn.linear !== "real", "check", "Linear", { real: "Real connector", sample: "Sample issues", off: "Not connected" }[S.conn.linear], "ctlTab", `data-t="app" data-sel="linear"`)}
+        <div class="ctl-tiles">
+          ${tile(dark, dark ? "moon" : "sun", "Dark mode", dark ? "On" : "Off", "ctlSet", `data-s="theme" data-v="${dark ? "light" : "dark"}"`)}
+          ${tile(view.get() !== "admin", "user", "View", vv, "ctlTab", `data-t="app" data-sel="view"`)}
+          ${tile(!EMPTY, "grid", "Data", EMPTY ? "Empty" : "Sample", "ctlSet", `data-s="data" data-v="${EMPTY ? "sample" : "empty"}"`)}
+        </div>
+        ${["auth", "net", "linear"].map((id) => row(sById[id])).join("")}
         <div class="ctl-brand"><b>Brand <span>${BRANDS.find(([k]) => k === brandNow())[1]}</span></b><div>${BRANDS.map(([k, n, c]) => `<button class="ctl-sw ${brandNow() === k ? "on" : ""}" data-act="ctlSet" data-s="brand" data-v="${k}" aria-pressed="${brandNow() === k}"><span class="ctl-sw-pg"><i></i><i></i><em style="background:${c}"></em></span>${n}</button>`).join("")}</div></div>
-        <div class="ctl-flows"><b>Flows</b>${FLOWS.map((f) => `<button class="ctl-chip" data-act="ctlRun" data-id="${f.steps[0][0]}">${esc(f.name)}</button>`).join("")}</div>
       </div>
       <div class="ctl-mod"><div class="ctl-mh"><b>Go to</b><button class="ctl-link" data-act="ctlTab" data-t="goto">Every launch</button></div>
-        ${PAGES.map(([h, t, sub, ic]) => { const here = location.hash === h || (h === "#/launches" && r.name === "launches"); return `<button class="ctl-row ${here ? "here" : ""}" data-act="ctlGo" data-h="${h}"><span class="ctl-ic">${icon(ic, 14)}</span><span class="grow"><b>${t}</b><span>${here ? "You are here" : sub}</span></span></button>`; }).join("")}
+        ${PAGES.slice(0, 7).map(([h, t, sub, ic]) => { const on = location.hash === h || (h === "#/launches" && r.name === "launches") || (h.startsWith("#/settings") && r.name === "settings"); return `<button class="ctl-row ${on ? "here" : ""}" data-act="ctlGo" data-h="${h}"><span class="ctl-ic">${icon(ic, 14)}</span><span class="grow"><b>${t}</b><span>${on ? "You are here" : sub}</span></span>${icon("chevR", 14)}</button>`; }).join("")}
+      </div>
+      <div class="ctl-mod ctl-here"><div class="ctl-mh"><b>${PLACE[r.name] || "Overview"}</b><button class="ctl-link" data-act="ctlTab" data-t="app">Every setting</button></div>
+        <div class="ctl-hrows">${here.map(row).join("")}<button class="ctl-prow" data-act="ctlTab" data-t="flows"><span class="grow"><b>Flows</b><span>${FLOWS.length} flows, every screen in order</span></span>${icon("chevR", 14)}</button></div>
       </div>
     </div>`;
   }
@@ -130,6 +142,7 @@
       <div class="ctl-flowlist">${fs.map((f) => `<div class="ctl-mod ctl-flow"><div class="ctl-mh"><span class="ctl-n">${f.n}</span><b>${esc(f.name)}</b><span class="ctl-faint">${esc(f.sub)}</span></div>
         <div class="ctl-steps">${f.steps.map(([id, label], i) => `<button class="ctl-step" data-act="ctlRun" data-id="${id}" title="?state=${id}"><span class="ctl-sn">${i + 1}</span>${esc(label)}</button>`).join("")}</div></div>`).join("") || `<p class="ctl-faint ctl-pad">Nothing matches.</p>`}</div>`;
   }
+  const OPEN = { team: "#/mine", view: "#/playbook", evrole: "#/launches", data: "#/launches", n3bar: "#/new", nlflow: "#/new", "what-layout": "#/new", n3fit: "#/new", pblook: "#/playbook", tllook: "#/l/sma/plan", linear: "#/l/sma/plan", moe: "#/l/connectors/results", slack: "#/settings/slack", auth: "#/launches" };
   function appTab() {
     const sel = SETTINGS[S.ctl.sel] || SETTINGS[0];
     let lastG = "";
@@ -139,7 +152,7 @@
       <div class="ctl-detail"><div class="ctl-mh"><h3>${sel.name}</h3>${cur !== sel.def && sel.id !== "visit" ? `<button class="ctl-link" data-act="ctlSet" data-s="${sel.id}" data-v="${esc(sel.def)}">Reset</button>` : ""}</div>
         <p>${sel.desc}</p><p class="ctl-faint">${sel.where}</p>
         <div class="ctl-opts ${sel.opts.length > 4 ? "wrap" : ""}" role="radiogroup" aria-label="${sel.name}">${sel.opts.map(([k, label], i) => `<button class="ctl-opt ${i === hi ? "hi" : ""}" role="radio" aria-checked="${k === cur}" data-act="ctlSet" data-s="${sel.id}" data-v="${esc(k)}">${esc(label)}${k === cur ? `<i class="ctl-in"></i>` : ""}</button>`).join("")}</div>
-        <p class="ctl-faint ctl-link-note">Link: ?state=${sel.id}-${esc(cur)}</p>
+        <div class="ctl-dfoot">${OPEN[sel.id] ? `<button class="ctl-btn" data-act="ctlGo" data-h="${OPEN[sel.id]}">Open where it shows ${icon("arrowR", 14)}</button>` : ""}<span class="ctl-faint">Link: ?state=${sel.id}-${esc(cur)}</span></div>
       </div></div>`;
   }
   function browseTab() {

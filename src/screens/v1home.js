@@ -171,7 +171,7 @@
     return `<div class="page v1p">
       ${V1.head({
         title: "Overview",
-        meta: V1.none() ? `${fmtLong(TODAY)} · No launches yet` : `${fmtLong(TODAY)}${V1.reportLine && !(V1.isMember && V1.isMember()) ? ` · ${V1.reportLine()}` : ""}`,
+        meta: V1.none() ? `${fmtLong(TODAY)} · No launches yet` : `${fmtLong(TODAY)} · Every launch, its day and what needs you`, // the status banner says how things stand; the weekly report is in ⋯
         action: `<a class="btn primary" href="#/new">${icon("plus", 16)}<span class="lbl">New launch</span></a>`,
         menu: V1.menu("home", [{ label: "Search  /", act: "v1CmdOpen" }, { label: "Weekly report", act: "modal", data: { modal: "report" } }, { label: "Message budget", href: "#/budget" }, { label: "My items", href: "#/mine" }, { sep: true }, { label: "Linear team map", act: "v1LinMapOpen" }]),
       })}
