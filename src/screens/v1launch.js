@@ -1,7 +1,7 @@
 /* V1 launch page. One frame (name, health, facts, Share update, ⋯) and three tabs:
    Overview (what to do, facts, teams, updates) · Plan (every touchpoint from teaser to after launch; click one to write and approve it) · Content (write once, see where it's used). */
 (() => {
-  const TABS_V1 = [["overview", "Overview"], ["plan", "Plan"], ["content", "Content"], ["preview", "Preview"]];
+  const TABS_V1 = [["overview", "Overview"], ["plan", "Plan"], ["content", "Content"], ["preview", "Preview"], ["results", "Results"]];
   S.note ||= { text: "", to: "All teams" };
   HOOKS.kitList = (l, r) => kitFor(l);
 
@@ -16,7 +16,7 @@
     const h = V1.health(l), d = launchDate(l), kit = kitFor(l);
     const when = l.rollout ? `Rolling out, at ${l.rollout}` : d ? `${fmtDay(d)}${l.time && V1.clock ? `, ${V1.clock(l.time)} ${l.tz || "IST"}` : ""} · ${inDays(d)}` : "No date yet";
     const ok = kit.filter((k) => k.status === "approved").length;
-    const body = raw === "preview" ? previewAll(l, r) : tab === "plan" ? plan(l, sub) : tab === "content" ? V1.contentEditor(l) : overview(l);
+    const body = raw === "results" && V1.resultsTab ? V1.resultsTab(l) : raw === "preview" ? previewAll(l, r) : tab === "plan" ? plan(l, sub) : tab === "content" ? V1.contentEditor(l) : overview(l);
     return `<div class="page v1p">
       ${V1.head({
         icon: l.icon, title: l.name, status: V1.healthSt(h),
@@ -132,7 +132,7 @@
     if (V1.isMember && V1.isMember()) decide.length = 0; // the day and the level are the owner's decisions
     return `${decide.length ? `<section class="card dc-card">${decide.join("")}</section>` : ""}
       <section class="card">
-        <div class="ch"><h2>${plural(kit.length, "touchpoint")}</h2><div class="row" style="gap:6px"><span class="faint tnum" style="margin-right:6px">${ok} approved</span><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button></div></div>
+        <div class="ch"><h2>${plural(kit.length, "touchpoint")}</h2><div class="row" style="gap:6px">${V1.syncChip ? V1.syncChip() : ""}<span class="faint tnum" style="margin-right:6px">${ok} approved</span><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button></div></div>
         ${V1.linLine ? V1.linLine(l) : ""}
         ${V1.tlNew && V1.tlNew() ? planTl(l, kit, sub, brief, pvId) : `${V1.planStrip(l, kit)}
         <div class="pk4s">${groups || `<p class="empty">No touchpoints yet. Add some to start the plan.</p>`}</div>`}

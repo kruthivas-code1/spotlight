@@ -35,5 +35,5 @@
   const prevBudget = SCREENS.budget;
   SCREENS.budget = (route) => (isV1() && !V1.seesBudget() ? (setTimeout(() => go("#/launches"), 0), "") : prevBudget(route));
   const prevNew = SCREENS.new;
-  SCREENS.new = (route) => (isV1() && !V1.canPlan() ? (setTimeout(() => go("#/launches"), 0), "") : prevNew(route));
+  SCREENS.new = (route) => (isV1() && !V1.canPlan() ? (V1.noPermission ? V1.noPermission("New launch") : (setTimeout(() => go("#/launches"), 0), "")) : prevNew(route));
 })();

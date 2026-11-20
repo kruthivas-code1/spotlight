@@ -275,7 +275,7 @@ function render() {
   const focusSel = ae && ae.dataset && ae.dataset.in ? `[data-in="${ae.dataset.in}"]${["k", "key", "f", "i"].filter((a) => ae.dataset[a]).map((a) => `[data-${a}="${ae.dataset[a]}"]`).join("")}` : null;
   const caret = focusSel && "selectionStart" in ae ? [ae.selectionStart, ae.selectionEnd] : null;
   root.querySelectorAll("[data-scroll]").forEach((el) => (keep[el.dataset.scroll] = [el.scrollTop, el.scrollLeft]));
-  const fn = SCREENS[r.name] || SCREENS.launches;
+  const fn = SCREENS[r.name] || (isV1() && SCREENS.notfound) || SCREENS.launches;
   let body;
   RENDERING = true;
   try { body = fn(r); } catch (e) { console.error(e); body = `<div class="page"><p class="late-ink">Couldn't draw this page: ${esc(e.message)}</p></div>`; }

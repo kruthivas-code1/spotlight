@@ -70,6 +70,7 @@
           ${mi("#/launches", "Overview", at("launches"), icon("list", 16), attention, "warn")}
           ${mi("#/mine", "My items", at("mine"), icon("check", 16), mine, "bad")}
           ${mi("#/budget", "Message budget", at("budget"), icon("inbox", 16))}
+          ${mi("#/results", "Results", at("results"), icon("chart", 16))}
           ${mi("#/playbook", "The playbook", at("playbook"), icon("grid", 16))}
           ${mi("#/how", "How it works", at("how"), icon("help", 16))}
           <span class="sb-rsep" aria-hidden="true"></span>
@@ -86,8 +87,10 @@
           ${link("#/launches", "Overview", at("launches"), icon("list", 16), count(attention, "warn"))}
           ${link("#/mine", "My items", at("mine"), icon("check", 16), count(mine, "bad"))}
           ${link("#/budget", "Message budget", at("budget"), icon("inbox", 16))}
+          ${link("#/results", "Results", at("results"), icon("chart", 16))}
           ${link("#/playbook", "The playbook", at("playbook"), icon("grid", 16))}
           ${link("#/how", "How it works", at("how"), icon("help", 16))}
+          ${link("#/settings/profile", "Settings", at("settings"), icon("gear", 16))}
         </nav>
       </div>
       <div class="sb-scroll" data-scroll="sb">
@@ -95,7 +98,7 @@
         ${launchesOpen ? body : ""}
       </div>
       <div class="sb-foot sb-fix-b">
-        ${S.me && S.me.name.trim() ? `<div class="sb-me"><span class="sb-av" aria-hidden="true">${esc(S.me.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase())}</span><b class="ellipsis">${esc(S.me.name.trim())}</b>${V1.DOES ? `<span class="faint ellipsis">${esc((V1.DOES.find(([v]) => v === S.me.does) || [, ""])[1])}</span>` : ""}</div>` : ""}<label class="sb-team"><span>Your team</span><span class="sb-team-v"><select data-in="v1Team" aria-label="Your team">${V1.ROLES.map((x) => `<option ${x === S.role ? "selected" : ""} value="${esc(x)}">${x === "All teams" ? "Everyone" : esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span></label>
+        ${V1.acctMenu ? V1.acctMenu() : ""}
         ${V1.syncLine ? V1.syncLine() : ""}
         <div class="sb-sw">${themeSwitch()}${verSwitch()}</div>
       </div>
