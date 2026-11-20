@@ -1,0 +1,14 @@
+import { createRequire } from "node:module";
+const require = createRequire("/Users/kruthivas/Emergent-Dc/package.json");
+const { chromium } = require("playwright");
+const [file, out, w = "1512", scheme = "light"] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" }); let errs = 0;
+const p = await b.newPage({ viewport: { width: +w, height: w === "390" ? 844 : 900 }, colorScheme: scheme }); p.on("pageerror", (e) => { errs++; console.log("ERR", e.message); });
+await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.waitForTimeout(500);
+await p.fill('[data-in="v1ReqName"]', "Team workspaces for every plan, with roles");
+const m = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const e = r(".n3-emo"), f = r(".n3-namef");
+  return { icon: [e.width, e.height, Math.round(e.top)], field: [Math.round(f.width), f.height, Math.round(f.top)], gap: Math.round(f.left - e.right) }; });
+console.log(w, scheme, JSON.stringify(m));
+await (await p.$(".nl-name")).screenshot({ path: `${out}/name-${w}-${scheme}.png` });
+await p.click(".n3-emo"); await p.waitForTimeout(200); await p.screenshot({ path: `${out}/name-pick-${w}-${scheme}.png` }); console.log("title vs h2:", await p.evaluate(() => [getComputedStyle(document.querySelector(".n3-lab")).fontSize, getComputedStyle(document.querySelector(".n3-qh h2")).fontSize, getComputedStyle(document.querySelector(".n3-lab")).fontWeight, getComputedStyle(document.querySelector(".n3-qh h2")).fontWeight].join(" ")), "| picker inside card:", await p.evaluate(() => { const a = document.querySelector(".emp").getBoundingClientRect(), c = document.querySelector(".nl-name").getBoundingClientRect(); return a.left >= c.left && a.right <= c.right; })); console.log("picker opens:", !!(await p.$(".rq-emo .emo-pick, .rq-emo [role=listbox], .rq-emo .ep")) || await p.evaluate(() => document.querySelector(".n3-emo").getAttribute("aria-expanded")));
+console.log(errs ? `${errs} errors` : "no errors"); await b.close();

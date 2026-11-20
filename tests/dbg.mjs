@@ -1,0 +1,10 @@
+import { createRequire } from "node:module";
+const require = createRequire("/Users/kruthivas/Emergent-Dc/package.json");
+const { chromium } = require("playwright");
+const [file] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" });
+const p = await (await b.newContext({ viewport: { width: 1512, height: 900 } })).newPage();
+await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.evaluate(()=>{localStorage.setItem("spotlight:onboarded","true");localStorage.setItem("spotlight:n3Fit",'"fit"');}); await p.reload(); await p.waitForTimeout(300);
+await p.evaluate(() => { Object.assign(S.req, { name: "X", f: 2, picked: true, date: "2026-11-25", manual: true, level: "feature" }); render(); }); await p.waitForTimeout(200);
+console.log(await p.evaluate(() => { const n = document.querySelector(".n3s"); let e = n, out = []; while (e && e !== document.body) { const s = getComputedStyle(e); out.push(`${e.className.toString().slice(0,40)} | disp ${s.display} flex ${s.flex} h ${Math.round(e.getBoundingClientRect().height)}`); e = e.parentElement; } return out.join("\n"); }));
+await b.close();

@@ -1,0 +1,14 @@
+import { createRequire } from "node:module";
+const require = createRequire("/Users/kruthivas/Emergent-Dc/package.json");
+const { chromium } = require("playwright");
+const [file] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" });
+const p = await (await b.newContext({ viewport: { width: 1440, height: 800 } })).newPage();
+await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.evaluate(()=>{localStorage.setItem("spotlight:onboarded","true");localStorage.setItem("spotlight:n3Fit",'"fit"');}); await p.reload(); await p.waitForTimeout(300);
+await p.evaluate(() => { Object.assign(S.req, { name: "X", f: 3, f3max: 3, picked: true, date: "2026-11-25", manual: true, level: "feature" }); render(); }); await p.waitForTimeout(500);
+const probe = () => p.evaluate(() => { const nm = document.querySelector(".n3-main"), r = nm.getBoundingClientRect(); return [...nm.children].map((e) => `${e.className.toString().slice(0,30)} top ${Math.round(e.getBoundingClientRect().top - r.top)} h ${Math.round(e.getBoundingClientRect().height)}`).join(" | ") + ` || main h ${Math.round(r.height)} sh ${nm.scrollHeight} pad ${getComputedStyle(nm).padding} | pv minh ${getComputedStyle(document.querySelector(".n3-pv")).minHeight}`; });
+console.log(await probe());
+await p.evaluate(() => { S.req.pvTab = "words"; render(); }); await p.waitForTimeout(300);
+await p.fill('.n3-pvw [data-k="line"]', "Work"); await p.waitForTimeout(200);
+console.log(await p.evaluate(() => { const m = document.querySelector(".main"); const mb = m.getBoundingClientRect().bottom; const bad = [...m.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().bottom > mb + 1).map((e) => e.tagName + "." + e.className.toString().slice(0, 30) + ":" + Math.round(e.getBoundingClientRect().bottom)).slice(0, 8).join(", "); return bad + ` || main sh ${m.scrollHeight} ch ${m.clientHeight} st ${m.scrollTop} | kids: ` + [...m.children].map((e) => e.className.toString().slice(0,40) + ":" + Math.round(e.getBoundingClientRect().height) + "/" + getComputedStyle(e).overflow).join(", "); }));
+await b.close();

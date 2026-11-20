@@ -1,0 +1,15 @@
+import { createRequire } from "node:module";
+const require = createRequire("/Users/kruthivas/Emergent-Dc/package.json");
+const { chromium } = require("playwright");
+const [file, out] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" }); let errs = 0;
+const p = await b.newPage({ viewport: { width: 1512, height: 900 } }); p.on("pageerror", (e) => { errs++; console.log("ERR", e.message); });
+await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.waitForTimeout(500);
+await p.click('[data-act="n3Aud"][data-v="1/4"]'); await p.click('[data-act="n3Pick"][data-f="plans"][data-v="pro"]'); await p.click('[data-act="n3Pick"][data-f="plans"][data-v="teams"]'); await p.click('[data-act="n3Pick"][data-f="plat"][data-v="web"]');
+await p.click('[data-act="n3Pick"][data-f="regions"][data-v="US"]'); await p.click('[data-act="n3Pick"][data-f="regions"][data-v="EU"]'); await p.waitForTimeout(200);
+console.log("regions:", await p.evaluate(() => S.req.t.regions.join(",")));
+await p.click('[data-act="n3Reg"]'); await p.waitForTimeout(100); console.log("everywhere:", await p.evaluate(() => S.req.t.regions.join(",")));
+await p.click('[data-act="n3Pick"][data-f="regions"][data-v="India"]'); await p.waitForTimeout(100); console.log("then India:", await p.evaluate(() => S.req.t.regions.join(",")));
+await p.evaluate(() => document.querySelector(".n3-who").scrollIntoView({ block: "start" })); await p.waitForTimeout(150);
+await p.screenshot({ path: `${out}/who2.png` });
+console.log(errs ? `${errs} errors` : "no errors"); await b.close();

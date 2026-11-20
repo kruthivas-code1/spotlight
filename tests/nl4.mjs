@@ -1,0 +1,17 @@
+import { createRequire } from "node:module";
+const require = createRequire("/Users/kruthivas/Emergent-Dc/package.json");
+const { chromium } = require("playwright");
+const [file, out] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" });
+const p = await b.newPage({ viewport: { width: 1512, height: 900 } });
+await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.waitForTimeout(500);
+await p.fill('[data-in="v1ReqName"]', "Team workspaces");
+await p.evaluate(() => { Object.assign(S.req, { step: 2, picked: true }); render(); }); await p.waitForTimeout(500);
+await p.screenshot({ path: `${out}/nl4-plan.png` });
+await p.evaluate(() => { Object.assign(S.req, { step: 3 }); render(); }); await p.waitForTimeout(500);
+await p.screenshot({ path: `${out}/nl4-content.png` });
+const m = await b.newPage({ viewport: { width: 390, height: 844 } });
+await m.goto(`file://${file}?sample&today=2026-11-12#/new`); await m.waitForTimeout(500);
+await m.evaluate(() => document.querySelector(".main").scrollTo(0, 700)); await m.waitForTimeout(200);
+await m.screenshot({ path: `${out}/nl4-phone-who.png` });
+await b.close();
