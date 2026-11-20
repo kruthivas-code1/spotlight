@@ -1,0 +1,26 @@
+// Launch time: set on When, carried into the plan, Review, the created launch.
+import { createRequire } from "node:module";
+const require = createRequire("/Users/kruthivas/Emergent-Dc/package.json");
+const { chromium } = require("playwright");
+const [file, out, w = "1512", scheme = "light", fit = ""] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" }); let errs = 0;
+const p = await (await b.newContext({ viewport: { width: +w, height: w === "390" ? 844 : 900 }, colorScheme: scheme })).newPage(); p.on("pageerror", (e) => { errs++; console.log("ERR", e.message); });
+await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.evaluate((fit) => { localStorage.setItem("spotlight:onboarded", "true"); if (fit) localStorage.setItem("spotlight:n3Fit", '"fit"'); }, fit); await p.reload(); await p.waitForTimeout(400);
+await p.fill('[data-in="v1ReqName"]', "Team workspaces"); await p.click('.n3-opt[data-lv="feature"]'); for (const s of ['[data-act="n3Aud"][data-v="all"]','[data-act="n3Pick"][data-f="plans"][data-v="pro"]','[data-act="n3Pick"][data-f="plat"][data-v="web"]','[data-act="n3Reg"][data-v="all"]']) await p.click(s);
+await p.click('[data-act="n3Next"]'); await p.waitForTimeout(250);
+console.log("time before a day:", !!(await p.$(".dv-time")));
+await p.evaluate(() => { const el = document.createElement("button"); el.dataset.iso = "2026-12-15"; ACT.v1PickDay(el); render(); }); await p.waitForTimeout(150);
+console.log("default:", await p.$eval(".dv-tf", (x) => x.innerText.replace(/\s+/g, " ")), "| head:", await p.$eval(".dv-h .grow > span:last-child", (x) => x.textContent));
+await p.click(".dv-tf"); await p.waitForTimeout(150); console.log("picker:", await p.$$eval(".dv-tq .dv-tc", (xs) => xs.length), "quick times |", await p.$$eval(".dv-tzc .dv-tc", (xs) => xs.length), "zones");
+await p.click('.dv-tc[data-t="14:00"]'); await p.click('[data-act="v1TimeStep"][data-by="15"]'); await p.click('[data-act="v1TimeStep"][data-by="15"]'); await p.click('.dv-tc[data-z="PT"]'); await p.waitForTimeout(150);
+await p.screenshot({ path: `${out}/time-${w}-${scheme}${fit}-picker.png` });
+await p.click('.dv-tdone [data-act="v1TimeOpen"]'); await p.waitForTimeout(150); console.log("closed:", !(await p.$(".dv-tp")));
+console.log("set:", await p.$eval(".dv-h .grow > span:last-child", (x) => x.textContent), "| footer:", await p.$eval(".n3-fs", (x) => x.textContent));
+const card = await p.$(".wh-side, .dv-h"); await p.screenshot({ path: `${out}/time-${w}-${scheme}${fit}-when.png` });
+await p.click('[data-act="n3Next"]'); await p.waitForTimeout(250);
+console.log("timeline launch stop:", await p.$eval(".n3t-s.launch", (x) => x.innerText.replace(/\s+/g, " ").slice(0, 60)).catch(() => "-"));
+await p.click('[data-act="n3Next"]'); await p.waitForTimeout(250);
+console.log("review footer:", await p.$eval(".n3-fs", (x) => x.textContent));
+await p.click('[data-act="v1ReqCreate"]'); await p.waitForTimeout(400);
+console.log("launch page:", await p.$eval(".page .faint, .v1-head .meta, .vh-meta, header p", (x) => x.textContent).catch(() => "?"), "| saved:", await p.evaluate(() => { const l = LAUNCHES.at(-1); return l.time + " " + l.tz; }));
+console.log("errors", errs); await b.close();

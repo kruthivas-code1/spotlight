@@ -1,0 +1,31 @@
+import { createRequire } from "node:module";
+const require = createRequire("/Users/kruthivas/Emergent-Dc/package.json");
+const { chromium } = require("playwright");
+const [file, out, w = "1512", scheme = "light"] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" }); let errs = 0;
+const ctx = await b.newContext({ viewport: { width: +w, height: w === "390" ? 844 : 900 }, colorScheme: scheme }); const p = await ctx.newPage(); p.on("pageerror", (e) => { errs++; console.log("ERR", e.message); });
+const shot = (n) => p.screenshot({ path: `${out}/dr-${w}-${scheme}-${n}.png`, fullPage: false });
+await p.goto(`file://${file}?sample&today=2026-11-12#/playbook`); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(400);
+console.log("tabs on touchpoints:", await p.$$eval(".pb-tabs a", (xs) => xs.map((x) => x.textContent + (x.getAttribute("aria-current") ? "*" : "")).join(" | ")));
+await p.click('.pb-tabs a[href="#/playbook/rules"]'); await p.waitForTimeout(300);
+await p.evaluate(() => { S.pbMode = "view"; render(); }); await shot("1-view");
+console.log("view: rows", await p.$$eval(".dr-r", (x) => x.length), "| switches", await p.$$eval(".dr-r .sw", (x) => x.length), "| note:", await p.$eval(".dr-note", (x) => x.textContent));
+await p.evaluate(() => { S.pbMode = "edit"; render(); }); await p.waitForTimeout(150); await shot("2-edit");
+console.log("edit: switches", await p.$$eval(".dr-r .sw", (x) => x.length));
+// day check before edits: Wed 25 Nov (Thanksgiving next day) and Sat 21 Nov
+const verdict = async (iso) => { const q = await p.context().newPage(); q.on("pageerror", (e) => { errs++; console.log("ERR", e.message); }); await q.goto(`file://${file}?sample&today=2026-11-12#/new`); await q.evaluate(() => localStorage.removeItem("spotlight:nlDraft")); await q.reload(); await q.waitForTimeout(400); // each check starts a fresh launch, not the kept draft
+  await q.fill('[data-in="v1ReqName"]', "X"); await q.click('.n3-opt[data-lv="feature"]'); for (const s of ['[data-act="n3Aud"][data-v="all"]', '[data-act="n3Pick"][data-f="plans"][data-v="pro"]', '[data-act="n3Pick"][data-f="plat"][data-v="web"]', '[data-act="n3Reg"][data-v="all"]']) await q.click(s);
+  await q.click('[data-act="n3Next"]'); await q.waitForTimeout(250); await q.evaluate((iso) => { const el = document.createElement("button"); el.dataset.iso = iso; ACT.v1PickDay(el); render(); }, iso); await q.waitForTimeout(150);
+  const out = await q.evaluate(() => document.querySelector(".dv-v b").textContent + " | alts " + document.querySelectorAll(".dv-alts .tchip").length + " | best " + (document.querySelector(".dv-bm .grow b")?.textContent || "-") + " | link " + document.querySelector(".dv-rules")?.getAttribute("href")); await q.close(); return out; };
+console.log("before  Wed 25 Nov:", await verdict("2026-11-25")); console.log("before  Sat 21 Nov:", await verdict("2026-11-21"));
+await p.goto(`file://${file}?sample&today=2026-11-12#/playbook/rules`); await p.waitForTimeout(300); await p.evaluate(() => { S.pbMode = "edit"; render(); });
+await p.click('[data-act="v1DrNum"][data-k="festival"][data-by="-1"]'); await p.click('[data-act="v1DrNum"][data-k="festival"][data-by="-1"]'); console.log("festival stepper stops at 1:", await p.$eval('[data-act="v1DrNum"][data-k="festival"][data-by="-1"]', (x) => x.disabled));
+await p.click('.sw:has([data-k="weekend"])'); await p.waitForTimeout(100);
+await p.click('[data-act="v1DrSet"][data-k="suggest"][data-f="alts"][data-v="3"]'); await p.click('[data-act="v1DrDow"][data-d="1"]'); await p.waitForTimeout(150);
+console.log("rules now:", await p.evaluate(() => JSON.stringify({ f: S.dayRules.festival, w: S.dayRules.weekend.on, s: S.dayRules.suggest, d: S.dayRules.weekdays.days })), "| edited chips", await p.$$eval(".dr .pb2-ed", (x) => x.length));
+await shot("3-edited");
+console.log("after   Wed 25 Nov:", await verdict("2026-11-25")); console.log("after   Sat 21 Nov:", await verdict("2026-11-21"));
+await p.goto(`file://${file}?sample&today=2026-11-12#/playbook/rules`); await p.waitForTimeout(300); await p.evaluate(() => { S.pbMode = "edit"; render(); }); await p.click('[data-act="v1DrReset"]'); await p.waitForTimeout(100);
+console.log("after reset edited chips:", await p.$$eval(".dr .pb2-ed", (x) => x.length));
+console.log("hscroll:", await p.evaluate(() => document.documentElement.scrollWidth > innerWidth));
+console.log(errs ? `${errs} errors` : "no errors"); await b.close();

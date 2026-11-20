@@ -1,0 +1,21 @@
+// Layout "One screen each": every step fits the window (no page scroll), words live in Review's Words tab.
+import { createRequire } from "node:module";
+const require = createRequire("/Users/kruthivas/Emergent-Dc/package.json");
+const { chromium } = require("playwright");
+const [file, out, w = "1512", h = "900", scheme = "light"] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" }); let errs = 0;
+const p = await (await b.newContext({ viewport: { width: +w, height: +h }, colorScheme: scheme })).newPage(); p.on("pageerror", (e) => { errs++; console.log("ERR", e.message); });
+await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.evaluate(()=>{localStorage.setItem("spotlight:onboarded","true");localStorage.setItem("spotlight:n3Fit",'"fit"');}); await p.reload(); await p.waitForTimeout(400);
+const fit = (tag) => p.evaluate(() => { const m = document.querySelector(".main"), b2 = document.querySelector(".n3-main"); return `page overflow ${m.scrollHeight - m.clientHeight} | inner overflow ${b2.scrollHeight - b2.clientHeight}`; }).then((x) => console.log(`${w}x${h} ${tag}: ${x}`));
+const shot = (n) => p.waitForTimeout(450).then(() => p.screenshot({ path: `${out}/fitv-${w}x${h}-${scheme}-${n}.png` }));
+await fit("1 What"); console.log("  words on step 1:", !!(await p.$(".n3-main .n3-words")), "| rail:", !!(await p.$(".n3-sum")));
+await p.fill('[data-in="v1ReqName"]', "Team workspaces"); await p.click('.n3-opt[data-lv="feature"]'); for (const s of ['[data-act="n3Aud"][data-v="all"]','[data-act="n3Pick"][data-f="plans"][data-v="pro"]','[data-act="n3Pick"][data-f="plat"][data-v="web"]','[data-act="n3Reg"][data-v="all"]']) await p.click(s);
+await fit("1 What filled"); await shot(1);
+await p.click('[data-act="n3Next"]'); await p.waitForTimeout(250); await p.evaluate(() => { const el=document.createElement("button"); el.dataset.iso="2026-11-25"; ACT.v1PickDay(el); render(); }); await p.waitForTimeout(150); await fit("2 When"); await shot(2);
+await p.click('[data-act="n3Next"]'); await p.waitForTimeout(250); await fit("3 How"); console.log("  words fold on How:", !!(await p.$(".n3-more"))); await shot(3);
+await p.click('[data-act="n3Next"]'); await p.waitForTimeout(250); await fit("4 Review");
+await p.click('[data-act="n3PvTab"][data-v="words"]'); await p.waitForTimeout(150);
+await p.fill('.n3-pvw [data-k="line"]', "Work together in one place"); await p.waitForTimeout(150);
+console.log("  words tab:", await p.$eval('[data-act="n3PvTab"][data-v="words"]', (x) => x.textContent.trim()), "| focus kept:", await p.evaluate(() => document.activeElement?.dataset?.k), "| preview shows it:", await p.evaluate(() => document.querySelector(".n3-stage").textContent.includes("Work together in one place")));
+await fit("4 Review · words"); await shot(4);
+console.log("errors", errs); await b.close();
