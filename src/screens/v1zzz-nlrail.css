@@ -7,12 +7,12 @@
 .n3r-top { padding: 20px 0 16px; border-bottom: 1px solid var(--border-subtle); }
 .n3r { display: grid; grid-template-columns: 200px minmax(0, 1fr) 360px; gap: 40px; align-items: start; }
 .n3r-main { min-width: 0; display: flex; flex-direction: column; }
-.n3r-main .n3-main { padding-top: 32px; display: flex; flex-direction: column; gap: 24px; }
+.n3r-main .n3-main { padding-top: 24px; display: flex; flex-direction: column; gap: 16px; }
 .n3r-main .nl-intro { margin: 0; }
-.n3r-main .rq-foot { margin-top: 24px; }
+.n3r-main .rq-foot { margin-top: 16px; }
 
 /* ── The steps ── */
-.n3r-rail { position: sticky; top: 88px; padding-top: 32px; }
+.n3r-rail { position: sticky; top: 88px; padding-top: 24px; }
 .n3r-rail ol { list-style: none; margin: 0; padding: 0; }
 .n3r-s { position: relative; padding-bottom: 20px; }
 .n3r-s:last-child { padding-bottom: 0; }
@@ -28,6 +28,8 @@
 .n3r-s.done .n3r-c { background: var(--positive); color: var(--surface-raised); box-shadow: none; }
 .n3r-l { font-size: 14px; line-height: 24px; font-weight: 500; transition: color 150ms ease; }
 .n3r-s.on .n3r-l { color: var(--content-primary); font-weight: 600; }
+.n3r-cap { display: block; padding: 2px 0 0 36px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3r-s.done .n3r-cap { color: var(--content-secondary); }
 .n3r-rail .n3r-sub { display: flex; flex-direction: column; gap: 4px; padding: 8px 0 0 36px; }
 .n3r-sub button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 18px; text-align: left; cursor: pointer; color: var(--content-tertiary); transition: color 150ms ease; }
 .n3r-sub button:hover { color: var(--content-primary); }
@@ -40,16 +42,50 @@
 
 /* ── The sheet: every question asked the same way, a hairline between them ── */
 .n3q-sheet { padding: 0 24px; }
-.n3q { display: flex; flex-direction: column; gap: 12px; padding: 24px 0; scroll-margin-top: 104px; }
+.n3q { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; scroll-margin-top: 104px; }
+/* A row question: the question on the left, the choices on the right, so four fit without a scroll. */
+.n3q.row { display: grid; grid-template-columns: 176px minmax(0, 1fr); align-items: center; gap: 16px; }
 .n3q + .n3q { border-top: 1px solid var(--border-subtle); }
 .n3q-l { display: flex; flex-direction: column; gap: 4px; }
 .n3q-t { display: flex; align-items: center; gap: 8px; }
-.n3q-t b { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--content-primary); }
+.n3q-t b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
 .n3q-t i { margin-left: auto; font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3q-d { margin-left: 8px; font-size: 13px; line-height: 18px; font-weight: 450; color: var(--content-tertiary); }
 .n3q-h { font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
 .n3q-c { min-width: 0; }
 .n3q-c .n3-links { margin-top: 12px; }
 .n3q-add { display: flex; align-items: center; gap: 4px; margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3q-more { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 8px; }
+.n3q-mf { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.n3q-more .n3q-pic { aspect-ratio: auto; min-height: 0; height: 100%; margin: 0; }
+/* Sizes: three side by side, the same height, what each gets at the foot */
+.n3z-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.n3z { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border: 0; border-radius: 12px; background: var(--surface-fill-subtle); font: inherit; text-align: left; cursor: pointer; color: var(--content-primary); transition: background-color 150ms ease, box-shadow 150ms ease; }
+.n3z:hover { background: var(--surface-fill-strong); }
+.n3z.on { background: var(--surface-raised); box-shadow: inset 0 0 0 1.5px var(--border-accent), var(--elevation-1); }
+.n3z-t { display: flex; align-items: center; gap: 8px; }
+.n3z-t .nl-radio { margin: 0; }
+.n3z-t b { font-size: 14px; line-height: 16px; font-weight: 600; }
+.n3z-l { font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
+.n3z-f { margin-top: auto; padding-top: 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-secondary); }
+/* Step 4: touchpoints as chips. The box keeps one; the name shows it on the right. Off is dashed and quiet. */
+.n3k-top { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3k-top b { font-weight: 600; color: var(--content-primary); }
+.n3k-cs { display: flex; flex-wrap: wrap; gap: 8px; }
+.n3k { display: inline-flex; align-items: center; min-width: 0; border-radius: 10px; background: var(--surface-fill-subtle); transition: background-color 150ms ease, box-shadow 150ms ease; }
+.n3k:hover { background: var(--surface-fill-strong); }
+.n3k:not(.on) { background: transparent; outline: 1px dashed var(--border-default); outline-offset: -1px; }
+.n3k.sel { box-shadow: inset 0 0 0 1.5px var(--content-primary); }
+.n3k-x { position: relative; display: grid; place-items: center; padding: 8px 0 8px 8px; cursor: pointer; }
+.n3k-x input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.n3k-n { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 8px 12px 8px 8px; border: 0; background: none; font: inherit; font-size: 13px; line-height: 18px; color: var(--content-primary); cursor: pointer; }
+.n3k-n svg { flex: none; color: var(--content-tertiary); }
+.n3k:not(.on) .n3k-n { color: var(--content-tertiary); }
+.n3k-n i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3k.late .n3k-n i { color: var(--negative); font-weight: 500; }
+/* The calendar, shorter, so the day and the time fit on one screen */
+.n3p.rail .wh-cal .mg-day { min-height: 0; height: 48px; padding: 4px 8px; }
+.n3p.rail .wh-cal .vc-title { font-size: 16px; line-height: 20px; }
 .n3q-wait { margin: 0; font-size: 14px; line-height: 24px; color: var(--content-tertiary); }
 /* The calendar and the time sit in the sheet flat: no card inside a card. */
 .n3q-sheet .wh { grid-template-columns: minmax(0, 1fr); }
@@ -68,26 +104,12 @@
 .n3r-words .n3-pvwn { margin: 0 0 16px; }
 .n3r-words .n3-wp { aspect-ratio: auto; min-height: 120px; }
 
-/* Sizes: one row each, full width, so what each gets reads across; the chosen one opens to say when it fits. */
-.n3p.rail .n3-opts { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; overflow: visible; }
-.n3p.rail .n3o .n3-opt { flex-direction: row; align-items: flex-start; gap: 12px; min-height: 0; padding: 16px; }
-.n3p.rail .n3o .n3-opt .nl-radio { margin: 2px 0 0; }
-.n3p.rail .n3o .n3-opt b { font-size: 16px; line-height: 20px; }
-.n3p.rail .n3o .n3-opt .grow > span:not(.n3o-f) { font-size: 14px; line-height: 24px; }
-.n3p.rail .n3o .n3-opt .n3o-f { margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
-.n3o.on .n3o-f { color: var(--content-secondary); }
-.n3o-more { display: flex; flex-direction: column; gap: 4px; padding: 0 16px 16px 48px; }
-.n3o-l { margin-top: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-tertiary); }
-.n3o-l:first-child { margin-top: 0; }
-.n3o-w { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
-.n3o-w svg { flex: none; margin-top: 3px; color: var(--positive); }
-
 /* ── The card: "Your launch" ── */
-.n3r-side { position: sticky; top: 88px; padding: 32px 0 24px; max-height: calc(100vh - 88px); overflow-y: auto; scrollbar-width: none; }
+.n3r-side { position: sticky; top: 88px; padding: 24px 0; max-height: calc(100vh - 88px); overflow-y: auto; scrollbar-width: none; }
 .n3r-side::-webkit-scrollbar { display: none; }
 .n3r-side:hover { scrollbar-width: thin; }
 .n3c { padding: 0; overflow: hidden; }
-.n3c-h { display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 16px; }
+.n3c-h { display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px; }
 .n3c-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--surface-fill-strong); font-size: 20px; }
 .n3c-h .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .n3c-nm { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -108,16 +130,16 @@
 .n3c-b { padding: 16px 20px 20px; background: var(--surface-fill-subtle); border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 12px; }
 .n3c-bh { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
 .n3c-bh.sub { margin-top: 4px; }
+.n3c-when { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.n3c-when li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3c-when svg { flex: none; margin-top: 3px; color: var(--positive); }
+.n3c-when li.q svg { color: var(--content-tertiary); }
 .n3c-empty { margin: 0; font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
 .n3c-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
 .n3c-stats b { font-weight: 600; color: var(--content-primary); }
 .n3c-new { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--positive); }
 .n3c-gs { display: flex; flex-direction: column; gap: 12px; }
-/* The plan's shape in steps 1–2: stages as rows, places as chips */
-.n3c-sum { display: flex; flex-direction: column; }
-.n3c-sr { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border-subtle); font-size: 13px; line-height: 18px; color: var(--content-secondary); }
-.n3c-sr:first-child { border-top: 0; padding-top: 0; }
-.n3c-sr b { font-weight: 600; color: var(--content-primary); }
+/* The plan's shape: places as chips */
 .n3c-pl { display: flex; flex-wrap: wrap; gap: 8px; }
 .n3c-pc { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; background: var(--surface-raised); font-size: 12px; line-height: 16px; color: var(--content-secondary); }
 .n3c-pc svg { color: var(--content-tertiary); }
@@ -184,7 +206,11 @@
   .n3r-rail .n3r-sub { display: none; }
   .n3r-main .n3-main { padding-top: 24px; }
   .n3q-sheet { padding: 0 16px; }
-  .n3q { padding: 20px 0; }
+  .n3q { padding: 16px 0; }
+  .n3q.row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .n3z-row { grid-template-columns: minmax(0, 1fr); }
+  .n3q-more { grid-template-columns: minmax(0, 1fr); }
+  .n3q-more .n3q-pic { height: 96px; }
+  .n3r-cap { display: none; }
   /* On a phone the card keeps its top and the open step's check; the full list waits for step 4. */
-  .n3c-at-what .n3c-gs, .n3c-at-who .n3c-gs { display: none; }
 }

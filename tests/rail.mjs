@@ -13,24 +13,26 @@ await p.evaluate(() => store.set("n3Fit", "rail"));
 await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.reload(); await p.waitForTimeout(600);
 const rail = () => p.evaluate(() => [...document.querySelectorAll(".n3r-s")].map((li) => `${li.querySelector(".n3r-l").textContent}:${li.className.split(" ")[1]}${li.querySelector(".n3r-sub") ? "[" + [...li.querySelectorAll(".n3r-sub li")].map((x) => x.textContent.trim() + "=" + x.className).join(",") + "]" : ""}`).join(" | "));
 const side = () => p.evaluate(() => (document.querySelector(".n3c-bh")?.textContent || "") + " | foot: " + document.querySelector(".nl-fs").textContent);
+// How much each step scrolls: the page (the middle) and the card on the right, beyond the window.
+const fit = () => p.evaluate(() => { const m = document.querySelector(".main"), sd = document.querySelector(".n3r-side"); return `page +${Math.max(0, m.scrollHeight - m.clientHeight)}px, card +${sd ? Math.max(0, sd.scrollHeight - sd.clientHeight) : 0}px`; });
 const wait = () => p.evaluate(() => document.querySelector(".nl-foot .btn.primary").classList.contains("n3-wait"));
 console.log("1 rail:", await rail()); console.log("  side:", await side()); await shot("1");
-await p.fill('[data-in="v1ReqName"]', "Team workspaces"); await p.fill('[data-k="line"]', "Work on the same apps with your team, in one place"); await p.click('.n3-opt[data-lv="feature"]'); await p.waitForTimeout(200);
-console.log("  after name+size waits:", await wait(), "| rail:", await rail()); await shot("1-done");
+await p.fill('[data-in="v1ReqName"]', "Team workspaces"); await p.fill('[data-k="line"]', "Work on the same apps with your team, in one place"); await p.click('.n3z[data-lv="feature"]'); await p.waitForTimeout(200);
+console.log("  after name+size waits:", await wait(), "| rail:", await rail(), "|", await fit()); await shot("1-done");
 await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(400);
 console.log("2 rail:", await rail()); await shot("2");
 await p.click('[data-act="n3RNext"]', { force: true }); await p.waitForTimeout(150);
 console.log("  toast:", await p.evaluate(() => document.querySelector(".toast")?.textContent));
 await p.click('[data-act="n3Aud"][data-v="all"]'); await p.click('[data-act="n3Pick"][data-f="plans"][data-v="pro"]');
 await p.click('[data-act="n3Pick"][data-f="plat"][data-v="web"]'); await p.click('[data-act="n3Reg"][data-v="all"]'); await p.waitForTimeout(150);
-console.log("  after who waits:", await wait()); await shot("2-done");
+console.log("  after who waits:", await wait(), "|", await fit()); await shot("2-done");
 await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(400); console.log("3 rail:", await rail(), "| side:", await side()); await shot("3");
-await p.click('[data-act="v1PickDay"][data-iso="2026-12-15"]'); await p.waitForTimeout(300); console.log("  side after day:", await side()); await shot("3-day");
-await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(500); console.log("4 rail:", await rail(), "| side:", await side()); await shot("4");
+await p.click('[data-act="v1PickDay"][data-iso="2026-12-15"]'); await p.waitForTimeout(300); console.log("  side after day:", await side(), "|", await fit()); await shot("3-day");
+await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(500); console.log("4 rail:", await rail(), "| side:", await side(), "|", await fit()); await shot("4");
 const n0 = await p.evaluate(() => document.querySelector(".n3r-stage .ce-nav b")?.textContent);
 const eye = await p.$$('.n3r-main [data-act="v1PkPv"]'); if (eye[2]) await eye[2].click({ force: true }); await p.waitForTimeout(300);
 console.log("  eye → preview:", n0, "→", await p.evaluate(() => document.querySelector(".n3r-stage .ce-nav b")?.textContent), "| modal:", await p.evaluate(() => !!S.modal));
-if (w !== "390") { await p.click('.n3r-sub [data-a="n3a-words"]'); await p.waitForTimeout(700); await shot("4-words"); }
+
 await p.click('.n3r-s [data-act="n3RGo"][data-s="0"]'); await p.waitForTimeout(300); console.log("  back to 1 keeps answers:", await p.evaluate(() => S.req.name), "|", await rail());
 await p.click('.n3r-s [data-act="n3RGo"][data-s="3"]'); await p.waitForTimeout(300);
 await p.click('[data-act="v1ReqCreate"]'); await p.waitForTimeout(400); console.log("created:", await p.evaluate(() => location.hash));
