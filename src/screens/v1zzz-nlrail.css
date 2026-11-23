@@ -5,7 +5,7 @@
    card moves under the questions; below 768 the steps become one row across the top. */
 .n3p.rail { padding-bottom: 0; }
 .n3r-top { padding: 20px 0 16px; border-bottom: 1px solid var(--border-subtle); }
-.n3r { display: grid; grid-template-columns: 184px minmax(0, 1fr) 360px; gap: 40px; align-items: start; }
+.n3r { display: grid; grid-template-columns: 200px minmax(0, 1fr) 360px; gap: 40px; align-items: start; }
 .n3r-main { min-width: 0; display: flex; flex-direction: column; }
 .n3r-main .n3-main { padding-top: 32px; display: flex; flex-direction: column; gap: 24px; }
 .n3r-main .nl-intro { margin: 0; }
@@ -68,6 +68,20 @@
 .n3r-words .n3-pvwn { margin: 0 0 16px; }
 .n3r-words .n3-wp { aspect-ratio: auto; min-height: 120px; }
 
+/* Sizes: one row each, full width, so what each gets reads across; the chosen one opens to say when it fits. */
+.n3p.rail .n3-opts { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; overflow: visible; }
+.n3p.rail .n3o .n3-opt { flex-direction: row; align-items: flex-start; gap: 12px; min-height: 0; padding: 16px; }
+.n3p.rail .n3o .n3-opt .nl-radio { margin: 2px 0 0; }
+.n3p.rail .n3o .n3-opt b { font-size: 16px; line-height: 20px; }
+.n3p.rail .n3o .n3-opt .grow > span:not(.n3o-f) { font-size: 14px; line-height: 24px; }
+.n3p.rail .n3o .n3-opt .n3o-f { margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3o.on .n3o-f { color: var(--content-secondary); }
+.n3o-more { display: flex; flex-direction: column; gap: 4px; padding: 0 16px 16px 48px; }
+.n3o-l { margin-top: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-tertiary); }
+.n3o-l:first-child { margin-top: 0; }
+.n3o-w { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3o-w svg { flex: none; margin-top: 3px; color: var(--positive); }
+
 /* ── The card: "Your launch" ── */
 .n3r-side { position: sticky; top: 88px; padding: 32px 0 24px; max-height: calc(100vh - 88px); overflow-y: auto; scrollbar-width: none; }
 .n3r-side::-webkit-scrollbar { display: none; }
@@ -99,6 +113,17 @@
 .n3c-stats b { font-weight: 600; color: var(--content-primary); }
 .n3c-new { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--positive); }
 .n3c-gs { display: flex; flex-direction: column; gap: 12px; }
+/* The plan's shape in steps 1–2: stages as rows, places as chips */
+.n3c-sum { display: flex; flex-direction: column; }
+.n3c-sr { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border-subtle); font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3c-sr:first-child { border-top: 0; padding-top: 0; }
+.n3c-sr b { font-weight: 600; color: var(--content-primary); }
+.n3c-pl { display: flex; flex-wrap: wrap; gap: 8px; }
+.n3c-pc { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; background: var(--surface-raised); font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+.n3c-pc svg { color: var(--content-tertiary); }
+.n3c-pc b { font-weight: 600; color: var(--content-primary); }
+.n3c-added ul { margin-top: 4px; }
+.n3c-foot { margin: 0; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
 .n3c-g ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; }
 .n3c-gh { display: flex; align-items: center; justify-content: space-between; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
 .n3c-gh b { font-weight: 500; }

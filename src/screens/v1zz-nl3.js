@@ -440,12 +440,12 @@
      Middle, one sheet of questions per step, asked the same way: a question, a hint, the control. Right, one
      card, the same on every step: the launch's name, size and one line on top, who gets it and its day under
      them, then what the open step changes:
-       1 The launch      name · what it does in one line · size     → what the size gets, by stage
+       1 What you're launching  name · what it does in one line · size     → what the size gets, by stage
        2 Who gets it     audience · plans · platforms · regions     → how many get it, and what this audience adds
        3 Launch day      day · time                                 → the day check, and the plan with its dates
        4 Plan and create the plan to trim · the words               → what people will see, touchpoint by touchpoint
      The plan watched on the right in steps 1–3 is the one edited in the middle in step 4. ── */
-  const RAIL_STEPS = [["what", "The launch"], ["who", "Who gets it"], ["day", "Launch day"], ["plan", "Plan and create"]];
+  const RAIL_STEPS = [["what", "What you're launching"], ["who", "Who gets it"], ["day", "Launch day"], ["plan", "Plan and create"]];
   const RAIL_INTRO = {
     what: ["What are you launching?", "Its name, what it does and how big it is. The size decides what people will see."],
     who: ["Who gets it?", "Four quick answers. Some add a thing or two for teams; the plan on the right shows what."],
@@ -495,8 +495,12 @@
     const name = `<div class="n3-namer"><div class="nl-namef n3-namef"><input id="n3-name" class="nl-namei" data-in="v1ReqName" maxlength="48" value="${esc(r.name)}" placeholder="e.g. Team workspaces" aria-label="Launch name"></div>
       <div class="rq-emo"><button class="nl-emo n3-emo" data-act="v1EmoOpen" aria-label="Change the icon" aria-expanded="${!!r.emo}">${esc(r.icon)}<span class="n3-emo-b" aria-hidden="true">${icon("chevD", 10)}</span><span class="tip" role="tooltip">Change the icon</span></button>${r.emo ? V1.req.emojiPicker(r) : ""}</div></div>`;
     const lineIn = `<span class="nl-namef ev-in"><input class="nl-namei" data-in="v1Copy" data-l="__req" data-k="line" maxlength="140" value="${esc(line)}" placeholder="e.g. Work on the same apps with your team, in one place" aria-label="What it does, in one line"></span>`;
-    const opt = (k) => { const z = V1.req.sizeOf(k), on = sz === k;
-      return `<div class="n3-size ${on ? "on" : ""}"><button class="n3-opt" role="radio" aria-checked="${on}" data-act="v1ReqLevel" data-lv="${k}">${radio(on)}<span class="grow"><b>${SIZE[k].name}</b><span>${SIZE[k].line}</span></span><span class="n3-meta tnum">${z.n} things</span></button></div>`; };
+    // Each size says what it gets, so the three can be compared before choosing; the chosen one also says when
+    // it's the right pick (the playbook's own words) and where it stands on a shared day.
+    const opt = (k) => { const z = V1.req.sizeOf(k), on = sz === k, p = V1.prioOfLevel ? V1.prioOfLevel(k) : "";
+      const when = LEVELS[k].boxes.map((b) => b.replace(/^Or (\w)/, (_, c) => c.toUpperCase()));
+      return `<div class="n3-size n3o ${on ? "on" : ""}"><button class="n3-opt" role="radio" aria-checked="${on}" data-act="v1ReqLevel" data-lv="${k}">${radio(on)}<span class="grow"><b>${SIZE[k].name}</b><span>${SIZE[k].line}</span><span class="n3o-f tnum">${z.n} things people see · ${plural(z.teams, "team")} · work starts ${z.first} days before</span></span></button>
+        ${on ? `<div class="n3o-more"><span class="n3o-l">Pick it when it's ${k === "big" ? "all of these" : "any of these"}</span>${when.map((w) => `<span class="n3o-w">${icon("check", 12)}${esc(w)}</span>`).join("")}${FIRST[p] ? `<span class="n3o-l">On a shared day</span><span class="n3o-w">${icon("calendar", 12)}${esc(FIRST[p])}</span>` : ""}</div>` : ""}</div>`; };
     const size = `<div class="n3-opts" role="radiogroup" aria-label="Size">${["big", "feature", "improvement"].map(opt).join("")}</div>
       <div class="n3-links"><button class="n3-link" data-act="n3QzOpen" aria-expanded="${!!r.qz}">${r.qz ? "Hide the questions" : "Not sure? Answer 3 questions"}</button></div>${r.qz ? quiz(r) : ""}`;
     return sheet(q("n3a-name", "What's it called?", "The name teams and the calendar will know it by.", name)
@@ -526,13 +530,19 @@
   function railPlan(r, l, { mark = false, dated = false } = {}) {
     const all = V1.allItems(l), picks = picksOf(r, l), picked = all.filter((k) => picks.has(k.id));
     const teams = new Set(picked.map((k) => k.owner)).size, z = V1.reqSize ? V1.reqSize(r) : { first: 0, n: picked.length };
-    const d = r.picked && !r.nodate ? parseISO(r.date) : null, extra = picked.filter((k) => k.why).length;
+    const d = r.picked && !r.nodate ? parseISO(r.date) : null;
     const stats = `<div class="n3c-stats"><span><b class="tnum">${picked.length}</b> things people see</span><span><b class="tnum">${teams}</b> teams</span><span>Starts <b class="tnum">${d ? fmtDay(addDays(d, -z.first)) : `${z.first} days before`}</b></span></div>`;
     const groups = V1.planGroups(picked, l);
     if (dated) return stats + `<ol class="n3c-ph">${groups.map(([, name, ks]) => { const ds = ks.map((k) => V1.outDate(l, k)).filter(Boolean).sort((x, y) => x - y), late = d ? ks.filter((k) => !V1.feasible(k)) : [];
       return `<li><span class="n3c-pn"><b>${esc(name)}</b><span class="tnum">${ks.length}</span></span><span class="n3c-pd tnum">${ds.length ? (sameDay(ds[0], ds[ds.length - 1]) ? fmtDay(ds[0]) : `${fmtDay(ds[0])} – ${fmtDay(ds[ds.length - 1])}`) : esc(V1.outLabel(l, ks[0]))}</span>${late.length ? `<span class="n3c-late">${icon("clock", 12)} ${esc(late.map((k) => k.name).join(", "))}: too late for this day</span>` : ""}</li>`; }).join("")}</ol>`;
-    return stats + (mark && extra ? `<p class="n3c-new">${icon("plus", 12)} ${plural(extra, "thing")} added for who gets it</p>` : "") + `<div class="n3c-gs">${groups.map(([, name, ks]) => `<div class="n3c-g"><span class="n3c-gh"><b>${esc(name)}</b><span class="tnum">${ks.length}</span></span><ul>${ks.map((k) => { const w = V1.WHERE[V1.cat(k).where];
-      return `<li class="${mark && k.why ? "new" : ""}"><span class="n3c-gi">${icon(w.icon, 12)}</span><span class="grow">${esc(k.name)}</span>${mark && k.why ? `<i>${esc(WHY_SHORT[k.why] || "added")}</i>` : `<span class="n3c-gw">${esc(w.name)}</span>`}</li>`; }).join("")}</ul></div>`).join("")}</div>`;
+    // Steps 1 and 2 give the plan's shape, not its 19 rows: how many per stage and where people see them. Step 2
+    // names only what this audience adds. Every touchpoint, one by one, waits for step 4, where it can be switched off.
+    const byPlace = {}; picked.forEach((k) => { const w = V1.WHERE[V1.cat(k).where]; (byPlace[w.name] ||= { n: 0, icon: w.icon }).n++; });
+    const stages = `<div class="n3c-sum">${groups.map(([, name, ks]) => `<div class="n3c-sr"><span>${esc(name)}</span><b class="tnum">${ks.length}</b></div>`).join("")}</div>`;
+    const places = `<div class="n3c-pl">${Object.entries(byPlace).sort((x, y) => y[1].n - x[1].n).map(([n, v]) => `<span class="n3c-pc">${icon(v.icon, 12)}${esc(n)}<b class="tnum">${v.n}</b></span>`).join("")}</div>`;
+    const added = picked.filter((k) => k.why);
+    const addedHtml = !mark ? "" : added.length ? `<div class="n3c-g n3c-added"><span class="n3c-gh"><b>Added for who gets it</b><span class="tnum">${added.length}</span></span><ul>${added.map((k) => `<li class="new"><span class="n3c-gi">${icon(V1.WHERE[V1.cat(k).where].icon, 12)}</span><span class="grow">${esc(k.name)}</span><i>${esc(WHY_SHORT[k.why] || "added")}</i></li>`).join("")}</ul></div>` : `<p class="n3c-empty">Nothing added yet: answers like a rollout, paid plans or the mobile app add a thing or two.</p>`;
+    return stats + addedHtml + `<div class="n3c-bh sub">By stage</div>${stages}<div class="n3c-bh sub">Where people see it</div>${places}<p class="n3c-foot">You'll see each one, and switch off what this launch doesn't need, in step 4.</p>`;
   }
   function railCard(key, r, l, pv) {
     const sz = chosenSize(r), dayKnown = r.picked && !r.nodate, a = ans(r), line = lineOf(), at = r.rs || 0;
