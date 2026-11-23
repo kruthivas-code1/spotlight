@@ -1,0 +1,101 @@
+/* New launch, steps on the left (⌘K › New launch › Layout). Three columns: the steps, what you fill in, and what the
+   app says back. The steps and the right column stay in view while the middle scrolls; the buttons sit under
+   the inputs they finish. Monochrome like the rest: a done step is the positive tick the progress line uses,
+   the current one a ring in ink, what's ahead a dashed ring. Below 1100 the right column moves under the
+   middle; below 768 the steps become one row across the top and only the current step shows its parts. */
+.n3p.rail { padding-bottom: 0; }
+.n3r-top { padding: 20px 0 16px; border-bottom: 1px solid var(--border-subtle); }
+.n3r { display: grid; grid-template-columns: 200px minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
+.n3r-main { min-width: 0; display: flex; flex-direction: column; }
+.n3r-main .n3-main { padding-top: 32px; display: flex; flex-direction: column; gap: 24px; }
+.n3r-main .nl-intro { margin: 0; }
+.n3r-main .rq-foot { margin-top: 24px; }
+
+/* The steps */
+.n3r-rail { position: sticky; top: 88px; padding-top: 32px; }
+.n3r-rail ol { list-style: none; margin: 0; padding: 0; }
+.n3r-s { position: relative; padding-bottom: 20px; }
+.n3r-s:last-child { padding-bottom: 0; }
+.n3r-s:not(:last-child)::before { content: ""; position: absolute; left: 11px; top: 28px; bottom: 4px; width: 2px; border-radius: 2px; background: var(--border-subtle); transition: background-color 250ms ease; }
+.n3r-s.done:not(:last-child)::before { background: var(--positive); }
+.n3r-s > button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--content-secondary); }
+.n3r-s > button:disabled { cursor: default; color: var(--content-tertiary); }
+.n3r-s > button:not(:disabled):hover .n3r-l { color: var(--content-primary); }
+.n3r-c { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface-raised); box-shadow: inset 0 0 0 1.5px var(--border-default); transition: background-color 250ms ease, box-shadow 250ms ease; }
+.n3r-s.todo .n3r-c { background: transparent; box-shadow: none; outline: 1.5px dashed var(--border-default); outline-offset: -2px; }
+.n3r-s.on .n3r-c { box-shadow: inset 0 0 0 2px var(--content-primary); }
+.n3r-s.on .n3r-c::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--content-primary); }
+.n3r-s.done .n3r-c { background: var(--positive); color: var(--surface-raised); box-shadow: none; }
+.n3r-l { font-size: 14px; line-height: 24px; font-weight: 500; transition: color 150ms ease; }
+.n3r-s.on .n3r-l { color: var(--content-primary); font-weight: 600; }
+/* The parts of the current step */
+.n3r-rail .n3r-sub { display: flex; flex-direction: column; gap: 4px; padding: 8px 0 0 36px; }
+.n3r-sub button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 18px; text-align: left; cursor: pointer; color: var(--content-tertiary); transition: color 150ms ease; }
+.n3r-sub button:hover { color: var(--content-primary); }
+.n3r-sub i { margin-left: auto; font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-quaternary); }
+.n3r-d { width: 12px; height: 12px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface-fill-strong); }
+.n3r-sub .done .n3r-d { background: var(--positive); color: var(--surface-raised); }
+.n3r-sub .done button { color: var(--content-secondary); }
+.n3r-sub .on .n3r-d { background: transparent; box-shadow: inset 0 0 0 2px var(--content-primary); }
+.n3r-sub .on button { color: var(--content-primary); font-weight: 600; }
+
+/* The middle: the calendar alone (its verdict is on the right), the plan as one column */
+.n3p.rail .wh { grid-template-columns: minmax(0, 1fr); }
+.n3p.rail .wh .wh-day { display: none; }
+.n3p.rail .n3s { grid-template-columns: minmax(0, 1fr); }
+.n3p.rail .n3s-tl { position: static; }
+/* The plan's header: its count on one line, the view and Reset on the next, so neither squeezes the other. */
+.n3p.rail .n3-plan .tv-ch { flex-wrap: wrap; row-gap: 12px; }
+.n3p.rail .n3-plan .tv-ch > .grow { flex-basis: 100%; }
+.n3p.rail [id^="n3a-"] { scroll-margin-top: 104px; }
+.n3r-words .n3-qh { margin-bottom: 8px; }
+/* Who gets it: the page title already asks it, and the four audiences sit two by two in the narrower middle. */
+.n3r-at-who .n3-who > .n3-qh { display: none; }
+.n3p.rail .n3-aud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.n3r-words .n3-wp { aspect-ratio: auto; min-height: 120px; }
+.n3r-words .n3-pvwn { margin: 0 0 16px; }
+
+/* The right: checks, the preview, the summary */
+.n3r-side { position: sticky; top: 88px; padding: 32px 0 24px; display: flex; flex-direction: column; gap: 16px; max-height: calc(100vh - 88px); overflow-y: auto; scrollbar-width: none; }
+.n3r-side::-webkit-scrollbar { display: none; }
+.n3r-side > * { flex: none; } /* the column scrolls; its cards keep their height */
+.n3r-side:hover { scrollbar-width: thin; }
+.n3r-side .n3-sum { position: static; margin-top: 0; }
+.n3r-note { display: flex; gap: 12px; padding: 16px; }
+.n3r-note .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.n3r-note b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.n3r-note .grow > span { font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3r-note .btn { align-self: flex-start; margin-top: 8px; }
+.n3r-ni { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--surface-fill-subtle); color: var(--content-secondary); }
+.n3r-note.ok .n3r-ni { background: var(--positive-subtle); color: var(--positive); }
+.n3r-note.bad .n3r-ni { background: var(--surface-fill-strong); color: var(--content-primary); }
+.n3r-note.warn .n3r-ni { background: var(--surface-fill-strong); color: var(--content-primary); }
+/* The day check is the calendar step's verdict card, moved here unchanged. */
+.n3r-mini, .n3r-stage { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.n3r-mh { display: flex; flex-direction: column; gap: 4px; }
+.n3r-mh b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.n3r-mh span { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3p.rail .n3r-frame, .n3p.rail .n3r-stage .n3-frame { min-height: 0; }
+.n3r-stage .ce-nav { gap: 8px; }
+.n3r-stage .ce-nav .grow { min-width: 0; }
+.n3r-stage .ce-nav .grow > b, .n3r-stage .ce-nav .grow > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .n3r { grid-template-columns: 180px minmax(0, 1fr); gap: 32px; }
+  .n3r-side { grid-column: 2; position: static; max-height: none; overflow: visible; padding-top: 0; }
+  .n3r-main .rq-foot { position: static; }
+}
+@media (max-width: 767px) {
+  .n3r-top { padding: 12px 0; }
+  .n3r { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .n3r-side { grid-column: auto; padding-bottom: 96px; }
+  .n3r-main .rq-foot { position: sticky; }
+  .n3r-rail { position: static; padding-top: 16px; overflow-x: auto; scrollbar-width: none; }
+  .n3r-rail::-webkit-scrollbar { display: none; }
+  .n3r-rail > ol { display: flex; gap: 16px; }
+  .n3r-s { padding-bottom: 0; flex: none; }
+  .n3r-s::before { display: none; }
+  .n3r-s > button { width: auto; gap: 8px; }
+  .n3r-rail .n3r-sub { display: none; }
+  .n3r-main .n3-main { padding-top: 24px; }
+}
