@@ -12,10 +12,10 @@ await p.goto(`file://${file}?sample&today=2026-11-12#/launches`); await p.waitFo
 await p.evaluate(() => store.set("n3Fit", "rail"));
 await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.reload(); await p.waitForTimeout(600);
 const rail = () => p.evaluate(() => [...document.querySelectorAll(".n3r-s")].map((li) => `${li.querySelector(".n3r-l").textContent}:${li.className.split(" ")[1]}${li.querySelector(".n3r-sub") ? "[" + [...li.querySelectorAll(".n3r-sub li")].map((x) => x.textContent.trim() + "=" + x.className).join(",") + "]" : ""}`).join(" | "));
-const side = () => p.evaluate(() => [...document.querySelectorAll(".n3r-side > *")].map((x) => x.className.replace("nl-card ", "")).join(", "));
+const side = () => p.evaluate(() => (document.querySelector(".n3c-bh")?.textContent || "") + " | foot: " + document.querySelector(".nl-fs").textContent);
 const wait = () => p.evaluate(() => document.querySelector(".nl-foot .btn.primary").classList.contains("n3-wait"));
 console.log("1 rail:", await rail()); console.log("  side:", await side()); await shot("1");
-await p.fill('[data-in="v1ReqName"]', "Team workspaces"); await p.click('.n3-opt[data-lv="feature"]'); await p.waitForTimeout(200);
+await p.fill('[data-in="v1ReqName"]', "Team workspaces"); await p.fill('[data-k="line"]', "Work on the same apps with your team, in one place"); await p.click('.n3-opt[data-lv="feature"]'); await p.waitForTimeout(200);
 console.log("  after name+size waits:", await wait(), "| rail:", await rail()); await shot("1-done");
 await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(400);
 console.log("2 rail:", await rail()); await shot("2");

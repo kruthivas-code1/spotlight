@@ -93,6 +93,7 @@
       </div>` : ""}
     </div>`;
   };
+  V1.timeRow = timeRow; // the steps-on-the-left layout asks the time as its own question
   V1.dayVerdict = (r, l, { d, others, near, late, free }) => {
     // The playbook's launch day rules decide what is checked here (Playbook › Launch day rules).
     const R = (k) => (V1.dayRule ? V1.dayRule(k) : { on: true, days: 3, alts: 2 });

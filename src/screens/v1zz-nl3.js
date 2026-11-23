@@ -46,15 +46,13 @@
     const teams = new Set(picked.map((k) => k.owner)).size;
     const z = V1.reqSize ? V1.reqSize(r) : { first: 0, n: picked.length };
     const extra = picked.length - z.n; // a paid plan or the mobile app adds a few things on top of the size
-    const at = RAIL() ? r.rs || 0 : r.f, go = RAIL() ? "n3RGo" : "n3Go";
-    const row = (label, value, step, placeholder) => `<div class="n3-sr"><span class="n3-sk">${label}</span>${value ? `<span class="n3-sv">${value}</span>` : `<span class="n3-sv none">${placeholder}</span>`}${value && step !== at ? `<button class="n3-edit" data-act="${go}" data-s="${step}">Change</button>` : ""}</div>`;
+    const row = (label, value, step, placeholder) => `<div class="n3-sr"><span class="n3-sk">${label}</span>${value ? `<span class="n3-sv">${value}</span>` : `<span class="n3-sv none">${placeholder}</span>`}${value && step !== r.f ? `<button class="n3-edit" data-act="n3Go" data-s="${step}">Change</button>` : ""}</div>`;
     return `<aside class="n3-sum" aria-label="Your launch">
       <div class="n3-sh">Your launch</div>
       ${row("Name", r.name.trim() ? `${esc(r.icon)} ${esc(r.name)}` : "", 0, "Not named yet")}
-      ${row("Words", (() => { const c = S.copy.__req || {}; const n = ["line", "desc", "button"].filter((k) => (c[k] || "").trim()).length + ((S.pics.__req || {}).wide ? 1 : 0); return n ? `${n} of 4 added` : ""; })(), RAIL() ? 3 : 0, "Optional, not yet")}
+      ${row("Words", (() => { const c = S.copy.__req || {}; const n = ["line", "desc", "button"].filter((k) => (c[k] || "").trim()).length + ((S.pics.__req || {}).wide ? 1 : 0); return n ? `${n} of 4 added` : ""; })(), 0, "Optional, not yet")}
       ${row("Size", sz && SIZE[sz] ? SIZE[sz].name : "", 0, "Not chosen yet")}
-      ${RAIL() ? row("Day", dayKnown ? `${fmtDay(parseISO(r.date))}, ${esc(V1.launchTime(r))}` : r.nodate ? "No date yet" : "", 2, "Not picked yet") : ""}
-      ${row("Who", whoDone(r) ? esc(whoLine(r.t)) : "", RAIL() ? 1 : 0, whoMissing(r).length === 4 ? "Not chosen yet" : `Still to choose: ${whoMissing(r).join(", ")}`)}
+      ${row("Who", whoDone(r) ? esc(whoLine(r.t)) : "", 0, whoMissing(r).length === 4 ? "Not chosen yet" : `Still to choose: ${whoMissing(r).join(", ")}`)}
       ${sz ? `<div class="n3-adds">
         <div class="n3-sh sm">What it adds up to</div>
         <div class="n3-kv"><span>Things people will see${extra > 0 ? `<i>${z.n} for the size, ${extra} more from who gets it</i>` : ""}</span><b class="tnum">${picked.length}</b></div>
@@ -346,13 +344,13 @@
     if (RAIL()) {
       return {
         centre: `<section class="nl-card n3r-words" id="n3a-words"><div class="n3-qh"><h2>What it says</h2><span class="n3-opt-l">Optional</span></div>${wordsL}</section>`,
-        side: `<section class="nl-card n3-pvs n3r-stage" id="n3a-preview">
+        side: `<div class="n3-pvs n3r-stage" id="n3a-preview">
           <div class="ce-nav"><span class="n3-pvic lg">${icon(w.icon, 16)}</span><span class="grow"><b>${esc(cur.name)}</b><span>${w.name} · ${esc(V1.outLabel(l, cur))} · ${esc(cur.owner)}</span></span>
             <span class="ce-n tnum">${at + 1} of ${order.length}</span>
             <button class="btn sm icon" data-act="v1Cpv" data-l="${l.id}" data-i="${prevK ? prevK.id : ""}" ${prevK ? "" : "disabled"} aria-label="Previous">${icon("chevL", 16)}<span class="tip" role="tooltip">Previous</span></button>
             <button class="btn sm icon" data-act="v1Cpv" data-l="${l.id}" data-i="${nextK ? nextK.id : ""}" ${nextK ? "" : "disabled"} aria-label="Next">${icon("chevR", 16)}<span class="tip" role="tooltip">Next</span></button></div>
           <div class="n3-stage"><div class="ke-frame ce-frame n3-frame">${KIT.preview(l, cur)}</div></div>
-        </section>`,
+        </div>`,
       };
     }
     return `<div class="n3-pv">
@@ -437,37 +435,44 @@
     preview: ["Preview and create", "Every touchpoint as people will see it. Add the words in the Words tab, now or later."],
   };
 
-  /* ── Steps on the left (⌘K › New launch › Layout): three columns and its own four steps. The first step of the
-     other layouts asked three things at once, so here name and size and who gets it are two steps; plan and review
-     were two steps that showed the same touchpoints, so here they are one, with the preview beside the plan.
-     Left, the steps with the parts of the current one, each part ticked as it's answered and a click away.
-     Middle, only what you fill in. Right, what the app says back: the day check, things too late, the message
-     budget, the preview and the running summary. The rules (what's ready, what's late) are the other layouts'. ── */
-  const RAIL_STEPS = [["what", "Name and size"], ["who", "Who gets it"], ["day", "Launch day"], ["plan", "Plan and create"]];
+  /* ── Steps on the left (⌘K › New launch › Layout). One idea runs through it: every answer shapes the plan,
+     and the right column shows the launch taking shape. Left, the four steps and the parts of the open one.
+     Middle, one sheet of questions per step, asked the same way: a question, a hint, the control. Right, one
+     card, the same on every step: the launch's name, size and one line on top, who gets it and its day under
+     them, then what the open step changes:
+       1 The launch      name · what it does in one line · size     → what the size gets, by stage
+       2 Who gets it     audience · plans · platforms · regions     → how many get it, and what this audience adds
+       3 Launch day      day · time                                 → the day check, and the plan with its dates
+       4 Plan and create the plan to trim · the words               → what people will see, touchpoint by touchpoint
+     The plan watched on the right in steps 1–3 is the one edited in the middle in step 4. ── */
+  const RAIL_STEPS = [["what", "The launch"], ["who", "Who gets it"], ["day", "Launch day"], ["plan", "Plan and create"]];
   const RAIL_INTRO = {
-    what: ["What are you launching?", "Its name and its size. The size decides what people will see and when work starts."],
-    who: ["Who gets it?", "Everyone or a first rollout, and which plans, platforms and regions. Some answers add a few things for teams."],
-    day: ["When does it launch?", "Pick the day people get it. Everything counts back from here."],
-    plan: ["Plan it and create", "What people will see and when, from the playbook. Switch off what this launch doesn't need, add the words if you have them, and check the preview."],
+    what: ["What are you launching?", "Its name, what it does and how big it is. The size decides what people will see."],
+    who: ["Who gets it?", "Four quick answers. Some add a thing or two for teams; the plan on the right shows what."],
+    day: ["When does it launch?", "Pick the day people get it. Every team's dates count back from it."],
+    plan: ["Check the plan and create it", "Everything here came from your answers. Switch off what this launch doesn't need, and add the words if you have them."],
   };
+  const lineOf = () => ((S.copy.__req || {}).line || "").trim();
   const railReady = (r, i) => (i === 0 ? !!r.name.trim() && !!chosenSize(r) : i === 1 ? whoDone(r) : i === 2 ? !!(r.nodate || r.picked) : true);
-  const RAIL_NEED = ["Name it and choose its size to continue", "Answer who gets it to continue", "Pick a day, or tick No date yet, to continue"];
+  const railMissing = (r, i) => (i === 0 ? [!r.name.trim() && "a name", !chosenSize(r) && "a size"].filter(Boolean) : i === 1 ? whoMissing(r) : i === 2 && !(r.nodate || r.picked) ? ["a day"] : []);
   const railGo = (s) => { const r = S.req; r.rs = s; r.rsMax = Math.max(r.rsMax || 0, s); if (s > 0) r.whoSeen = true; r.f = [0, 0, 1, 3][s]; r.f3max = Math.max(r.f3max || 0, r.f); document.querySelector(".main")?.scrollTo(0, 0); };
   ACT.n3RNext = () => {
     const r = S.req, i = r.rs || 0;
-    if (!railReady(r, i)) { toast(i === 0 ? `Still to choose: ${[!r.name.trim() && "a name", !chosenSize(r) && "a size"].filter(Boolean).join(", ")}` : i === 1 ? `Still to choose: ${whoMissing(r).join(", ")}` : RAIL_NEED[i]); return; }
+    if (!railReady(r, i)) { toast(`Still to choose: ${railMissing(r, i).join(", ")}`); return; }
     if (i === 2 && r.picked && !r.nodate && V1.onDay(parseISO(r.date), "__req").length && !r.sameDay) { toast("Keep the day, or pick one of the free days"); return; }
     railGo(Math.min(3, i + 1));
   };
   ACT.n3RBack = () => railGo(Math.max(0, (S.req.rs || 0) - 1));
-  ACT.n3RGo = (el) => { const r = S.req, s = Number(el.dataset.s), i = r.rs || 0; if (s > (r.rsMax || 0) && !(s === i + 1 && railReady(r, i))) { toast(RAIL_NEED[i] || ""); return; } railGo(s); };
+  ACT.n3RGo = (el) => { const r = S.req, s = Number(el.dataset.s), i = r.rs || 0; if (s > (r.rsMax || 0) && !(s === i + 1 && railReady(r, i))) { toast(`Still to choose: ${railMissing(r, i).join(", ")}`); return; } railGo(s); };
+
+  /* The left column */
   function railParts(r) {
     const a = ans(r), c = S.copy.__req || {}, wN = WORDS.filter(([k]) => (c[k] || "").trim()).length + ((S.pics.__req || {}).wide ? 1 : 0);
     return [
-      [["n3a-name", "Name", !!r.name.trim()], ["n3a-size", "Size", !!chosenSize(r)]],
-      [["n3a-who", "Audience", !!a.aud], ["n3a-who", "Plans", !!a.plans], ["n3a-who", "Platform", !!a.plat], ["n3a-who", "Region", !!a.region]],
-      [["n3a-day", "Day", !!(r.nodate || r.picked)]],
-      [["n3a-plan", "Touchpoints", false], ["n3a-words", "Words", wN > 0, "Optional"], ["n3a-preview", "Preview", false]],
+      [["n3a-name", "Name", !!r.name.trim()], ["n3a-line", "One line", !!lineOf(), true], ["n3a-size", "Size", !!chosenSize(r)]],
+      [["n3a-aud", "Audience", !!a.aud], ["n3a-plans", "Plans", !!a.plans], ["n3a-plat", "Platforms", !!a.plat], ["n3a-region", "Regions", !!a.region]],
+      [["n3a-day", "Day", !!(r.nodate || r.picked)], ["n3a-time", "Time", !!(r.picked && !r.nodate)]],
+      [["n3a-plan", "Touchpoints", false], ["n3a-words", "Words", wN > 0, true], ["n3a-preview", "Preview", false]],
     ];
   }
   function railNav(r) {
@@ -475,33 +480,86 @@
     const done = (i) => i !== at && (i < at || (i <= max && railReady(r, i)));
     return `<nav class="n3r-rail" aria-label="Steps"><ol>${RAIL_STEPS.map(([, name], i) => {
       const st = i === at ? "on" : done(i) ? "done" : "todo", off = i > max && !(i === at + 1 && railReady(r, at));
-      const curN = i === at ? parts[i].findIndex((p) => !p[2]) : -1; // none, once every part is answered
-      const subs = i === at ? `<ol class="n3r-sub">${parts[i].map(([a, label, ok, note], n) => { const s2 = n === curN ? "on" : ok ? "done" : "todo";
-        return `<li class="${s2}"><button data-act="n3Rail" data-s="${i}" data-a="${a}" aria-current="${n === curN ? "true" : "false"}"><span class="n3r-d" aria-hidden="true">${s2 === "done" ? icon("check", 10) : ""}</span><span>${esc(label)}</span>${note && !ok ? `<i>${esc(note)}</i>` : ""}</button></li>`; }).join("")}</ol>` : "";
+      const curN = i === at ? parts[i].findIndex((p) => !p[2] && !p[3]) : -1; // the first required part still open; none once they're answered
+      const subs = i === at ? `<ol class="n3r-sub">${parts[i].map(([a, label, ok, opt], n) => { const s2 = n === curN ? "on" : ok ? "done" : "todo";
+        return `<li class="${s2}"><button data-act="n3Rail" data-s="${i}" data-a="${a}" aria-current="${n === curN ? "true" : "false"}"><span class="n3r-d" aria-hidden="true">${s2 === "done" ? icon("check", 10) : ""}</span><span>${esc(label)}</span>${opt && !ok ? `<i>Optional</i>` : ""}</button></li>`; }).join("")}</ol>` : "";
       return `<li class="n3r-s ${st}"><button data-act="n3RGo" data-s="${i}" ${off ? "disabled" : ""} aria-current="${i === at ? "step" : "false"}" aria-label="${esc(name)}${st === "done" ? ", done" : ""}"><span class="n3r-c" aria-hidden="true">${st === "done" ? icon("check", 12) : ""}</span><span class="n3r-l">${esc(name)}</span></button>${subs}</li>`;
     }).join("")}</ol></nav>`;
   }
-  // The right column's checks: the same words and actions as the banners in the other layouts, set as cards.
-  const railNote = (tone, ic, title, text, action = "") => `<section class="nl-card n3r-note ${tone}" role="status"><span class="n3r-ni">${icon(ic, 16)}</span><span class="grow"><b>${title}</b><span>${text}</span>${action}</span></section>`;
-  function railSide(key, r, l, pv) {
+
+  /* The middle: one sheet per step, each question asked the same way */
+  const q = (id, label, hint, control, { opt = false, count = "" } = {}) => `<div class="n3q" id="${id}"><div class="n3q-l"><span class="n3q-t"><b>${label}</b>${opt ? `<span class="n3-opt-l">Optional</span>` : ""}${count ? `<i class="tnum">${count}</i>` : ""}</span>${hint ? `<span class="n3q-h">${hint}</span>` : ""}</div><div class="n3q-c">${control}</div></div>`;
+  const sheet = (qs) => `<section class="nl-card n3q-sheet">${qs}</section>`;
+  function railWhat(r) {
+    const sz = chosenSize(r), line = (S.copy.__req || {}).line || "";
+    const name = `<div class="n3-namer"><div class="nl-namef n3-namef"><input id="n3-name" class="nl-namei" data-in="v1ReqName" maxlength="48" value="${esc(r.name)}" placeholder="e.g. Team workspaces" aria-label="Launch name"></div>
+      <div class="rq-emo"><button class="nl-emo n3-emo" data-act="v1EmoOpen" aria-label="Change the icon" aria-expanded="${!!r.emo}">${esc(r.icon)}<span class="n3-emo-b" aria-hidden="true">${icon("chevD", 10)}</span><span class="tip" role="tooltip">Change the icon</span></button>${r.emo ? V1.req.emojiPicker(r) : ""}</div></div>`;
+    const lineIn = `<span class="nl-namef ev-in"><input class="nl-namei" data-in="v1Copy" data-l="__req" data-k="line" maxlength="140" value="${esc(line)}" placeholder="e.g. Work on the same apps with your team, in one place" aria-label="What it does, in one line"></span>`;
+    const opt = (k) => { const z = V1.req.sizeOf(k), on = sz === k;
+      return `<div class="n3-size ${on ? "on" : ""}"><button class="n3-opt" role="radio" aria-checked="${on}" data-act="v1ReqLevel" data-lv="${k}">${radio(on)}<span class="grow"><b>${SIZE[k].name}</b><span>${SIZE[k].line}</span></span><span class="n3-meta tnum">${z.n} things</span></button></div>`; };
+    const size = `<div class="n3-opts" role="radiogroup" aria-label="Size">${["big", "feature", "improvement"].map(opt).join("")}</div>
+      <div class="n3-links"><button class="n3-link" data-act="n3QzOpen" aria-expanded="${!!r.qz}">${r.qz ? "Hide the questions" : "Not sure? Answer 3 questions"}</button></div>${r.qz ? quiz(r) : ""}`;
+    return sheet(q("n3a-name", "What's it called?", "The name teams and the calendar will know it by.", name)
+      + q("n3a-line", "What does it do for people?", "One sentence. Every touchpoint's words start from it.", lineIn, { opt: true, count: `${line.length}/140` })
+      + q("n3a-size", "How big is it?", "The playbook gives every launch of a size the same plan.", size));
+  }
+  function railWho(r) {
+    const t = r.t, a = ans(r);
+    const chip = (on, kind, act, f, v, label) => `<button class="n3-chip ${on ? "on" : ""}" role="${kind === "radio" ? "radio" : "checkbox"}" aria-checked="${on}" data-act="${act}" data-f="${f}" data-v="${v}">${kind === "radio" ? radio(on) : box(on)}<span>${esc(label)}</span></button>`;
+    const adds = (why, ok) => { if (!ok) return ""; const on = V1.EXTRA.filter((e) => e.why === why && e.when(t)); return on.length ? `<p class="n3q-add">${icon("plus", 12)} Adds ${esc(on.map((e) => e.name).join(", "))}</p>` : ""; };
+    const audOn = (v) => a.aud && (v === "all" ? t.aud === "all" : t.aud === "rollout" && t.rollout === v);
+    const everywhere = a.region && t.regions.includes("Global");
+    const chips = (label, html) => `<div class="n3-chips" role="group" aria-label="${label}">${html}</div>`;
+    return sheet(q("n3a-aud", "Everyone at once, or a first rollout?", "A first rollout lets some people try it before everyone gets it.", chips("Audience", [["all", "Everyone"], ...V1.ROLLOUTS.map((x) => [x, `${ROLLS[x]}% first`])].map(([v, n]) => chip(audOn(v), "radio", "n3Aud", "aud", v, n)).join("")) + adds("Staged rollout", a.aud))
+      + q("n3a-plans", "Which plans get it?", "Pick any.", chips("Plans", Object.entries(V1.PLANS).map(([p, n]) => chip(a.plans && t.plans.includes(p), "box", "n3Pick", "plans", p, n)).join("")) + adds("Paid plans only", a.plans))
+      + q("n3a-plat", "Where can they use it?", "Pick any.", chips("Platforms", chip(a.plat && t.plat.includes("web"), "box", "n3Pick", "plat", "web", "Web") + chip(a.plat && t.plat.includes("mobile"), "box", "n3Pick", "plat", "mobile", "Mobile app")) + adds("Mobile", a.plat))
+      + q("n3a-region", "Which regions?", "Everywhere, or pick any.", chips("Regions", chip(everywhere, "radio", "n3Reg", "region", "all", "Everywhere") + V1.REGIONS.filter((g) => g !== "Global").map((g) => chip(a.region && t.regions.includes(g), "box", "n3Pick", "regions", g, g)).join("")) + adds("Regional", a.region)));
+  }
+  function railDay(r, l) {
     const dayKnown = r.picked && !r.nodate;
-    let checks = "";
+    return sheet(q("n3a-day", "Which day?", "Festivals, our events and other launches are marked on it.", day(r, l))
+      + q("n3a-time", "What time?", "Launch-day touchpoints go out from it.", dayKnown ? V1.timeRow(r) : `<p class="n3q-wait">${r.nodate ? "Set with the day, once you pick one." : "Pick a day first."}</p>`));
+  }
+
+  /* The right column: one card, "Your launch" */
+  const WHY_SHORT = { "Staged rollout": "for the rollout", Mobile: "for mobile", "Paid plans only": "for paid plans", Regional: "for the regions" };
+  function railPlan(r, l, { mark = false, dated = false } = {}) {
+    const all = V1.allItems(l), picks = picksOf(r, l), picked = all.filter((k) => picks.has(k.id));
+    const teams = new Set(picked.map((k) => k.owner)).size, z = V1.reqSize ? V1.reqSize(r) : { first: 0, n: picked.length };
+    const d = r.picked && !r.nodate ? parseISO(r.date) : null, extra = picked.filter((k) => k.why).length;
+    const stats = `<div class="n3c-stats"><span><b class="tnum">${picked.length}</b> things people see</span><span><b class="tnum">${teams}</b> teams</span><span>Starts <b class="tnum">${d ? fmtDay(addDays(d, -z.first)) : `${z.first} days before`}</b></span></div>`;
+    const groups = V1.planGroups(picked, l);
+    if (dated) return stats + `<ol class="n3c-ph">${groups.map(([, name, ks]) => { const ds = ks.map((k) => V1.outDate(l, k)).filter(Boolean).sort((x, y) => x - y), late = d ? ks.filter((k) => !V1.feasible(k)) : [];
+      return `<li><span class="n3c-pn"><b>${esc(name)}</b><span class="tnum">${ks.length}</span></span><span class="n3c-pd tnum">${ds.length ? (sameDay(ds[0], ds[ds.length - 1]) ? fmtDay(ds[0]) : `${fmtDay(ds[0])} – ${fmtDay(ds[ds.length - 1])}`) : esc(V1.outLabel(l, ks[0]))}</span>${late.length ? `<span class="n3c-late">${icon("clock", 12)} ${esc(late.map((k) => k.name).join(", "))}: too late for this day</span>` : ""}</li>`; }).join("")}</ol>`;
+    return stats + (mark && extra ? `<p class="n3c-new">${icon("plus", 12)} ${plural(extra, "thing")} added for who gets it</p>` : "") + `<div class="n3c-gs">${groups.map(([, name, ks]) => `<div class="n3c-g"><span class="n3c-gh"><b>${esc(name)}</b><span class="tnum">${ks.length}</span></span><ul>${ks.map((k) => { const w = V1.WHERE[V1.cat(k).where];
+      return `<li class="${mark && k.why ? "new" : ""}"><span class="n3c-gi">${icon(w.icon, 12)}</span><span class="grow">${esc(k.name)}</span>${mark && k.why ? `<i>${esc(WHY_SHORT[k.why] || "added")}</i>` : `<span class="n3c-gw">${esc(w.name)}</span>`}</li>`; }).join("")}</ul></div>`).join("")}</div>`;
+  }
+  function railCard(key, r, l, pv) {
+    const sz = chosenSize(r), dayKnown = r.picked && !r.nodate, a = ans(r), line = lineOf(), at = r.rs || 0;
+    const fact = (label, value, step, placeholder) => `<div class="n3c-f ${step === at ? "now" : ""}"><span class="n3c-fk">${label}</span>${value ? `<span class="n3c-fv">${value}</span>` : `<span class="n3c-fv none">${placeholder}</span>`}${value && step !== at ? `<button class="n3c-ch" data-act="n3RGo" data-s="${step}" aria-label="Change ${label.toLowerCase()}">Change</button>` : ""}</div>`;
+    const head = `<header class="n3c-h"><span class="n3c-ic">${esc(r.icon)}</span><span class="grow"><span class="n3c-nm"><b class="${r.name.trim() ? "" : "none"}">${r.name.trim() ? esc(r.name) : "Untitled launch"}</b>${sz && SIZE[sz] ? `<span class="n3c-sz">${SIZE[sz].name}</span>` : ""}</span><span class="n3c-line ${line ? "" : "none"}">${line ? esc(line) : "What it does, in one line"}</span></span></header>`;
+    const facts = `<div class="n3c-fs">${fact("Who", whoDone(r) ? esc(whoLine(r.t)) : "", 1, "Step 2")}${fact("Day", dayKnown ? `${fmtDay(parseISO(r.date))}, ${esc(V1.launchTime(r))}` : r.nodate ? "No date yet" : "", 2, "Step 3")}</div>`;
+    let title = "", body = "";
+    if (key === "what") { title = sz ? `What a ${SIZE[sz].name.toLowerCase()} gets` : "What it gets"; body = sz ? railPlan(r, l) : `<p class="n3c-empty">Choose a size and its plan shows here: what people will see, and which teams make it.</p>`; }
+    if (key === "who") {
+      const pc = a.aud ? (r.t.aud === "rollout" ? ROLLS[r.t.rollout] : 100) : null;
+      title = "What it gets for this audience";
+      body = (pc != null ? `<div class="n3c-reach"><span class="n3c-rl"><b class="tnum">${pc}%</b><span>${pc === 100 ? "of people get it on launch day" : "get it first, the rest later"}</span></span><span class="n3c-bar" aria-hidden="true"><i style="width:${pc}%"></i></span></div>` : "") + railPlan(r, l, { mark: true });
+    }
     if (key === "day") {
-      const a = V1.reqParts.dayArgs(r, l);
-      checks = a.d ? `<section class="nl-card wh-day n3r-day">${V1.dayVerdict ? V1.dayVerdict(r, l, a) : ""}</section>` : railNote("", "calendar", r.nodate ? "No date yet" : "Pick a day", r.nodate ? "It goes on the calendar without a day. Pick one later from the launch's page." : "We'll check it against festivals, our events and other launches, and say if a nearby day is better.");
+      const da = V1.reqParts.dayArgs(r, l);
+      title = "The day check";
+      body = r.nodate ? `<p class="n3c-empty">No date yet. The plan keeps its order and gets dates when you pick one.</p>` : `<div class="n3c-day">${V1.dayVerdict ? V1.dayVerdict(r, l, da) : ""}</div>`;
+      if (dayKnown) body += `<div class="n3c-bh sub">When teams deliver</div>${railPlan(r, l, { dated: true })}`;
     }
     if (key === "plan") {
       const all = V1.allItems(l), picks = picksOf(r, l), picked = all.filter((k) => picks.has(k.id));
       const late = dayKnown ? picked.filter((k) => !V1.feasible(k)).length : 0, b = dayKnown && V1.nlBudget ? V1.nlBudget(r) : null;
-      checks = (late ? railNote("bad", "clock", `${plural(late, "thing")} can't be ready by ${fmtDay(parseISO(r.date))}`, "Teams wouldn't have their usual time. Pick a later day, or switch them off.", `<button class="btn sm" data-act="n3RGo" data-s="2">Change the day</button>`) : "")
-        + (b && b.over ? railNote("warn", "inbox", `${b.total} messages per person that week, over the limit of 3`, "The extras will wait for free days or go into the weekly summary. Another day or a smaller audience avoids it.") : "")
-        || railNote("ok", "check", "Every touchpoint fits", dayKnown ? `Teams have their usual time before ${fmtDay(parseISO(r.date))}, and the week stays within 3 messages a person.` : "With no date yet, nothing can be late.");
-      return checks + (pv ? pv.side : "") + summary(r, l);
+      const note = late ? [`bad`, "clock", `${plural(late, "thing")} can't be ready by ${fmtDay(parseISO(r.date))}`, `<button class="n3-link" data-act="n3RGo" data-s="2">Change the day</button>`] : b && b.over ? ["warn", "inbox", `${b.total} messages a person that week, over 3`, ""] : ["ok", "check", dayKnown ? "Every touchpoint fits its day" : "No date yet, so nothing is late", ""];
+      title = "What people will see";
+      body = `<p class="n3c-chk ${note[0]}">${icon(note[1], 14)}<span class="grow">${note[2]}</span>${note[3]}</p>${pv ? pv.side : ""}`;
     }
-    // From the first step, a preview: the home's card fills in with the name as you type it.
-    const home = key !== "day" ? kitFor(l).find((k) => V1.cat(k).where === "home") || kitFor(l)[0] : null;
-    const mini = home ? `<section class="nl-card n3r-mini"><div class="n3r-mh"><b>Preview</b><span>${esc(home.name)}, as people will see it</span></div><div class="ke-frame ce-frame n3-frame n3r-frame">${KIT.preview(l, home)}</div></section>` : "";
-    return checks + summary(r, l) + mini;
+    return `<section class="nl-card n3c n3c-at-${key}" aria-label="Your launch">${head}${facts}<div class="n3c-b"><div class="n3c-bh">${title}</div>${body}</div></section>`;
   }
   // A part in the left column: open its step if it isn't open, then bring the part into view.
   ACT.n3Rail = (el) => {
@@ -509,7 +567,7 @@
     if (s !== (S.req.rs || 0)) { ACT.n3RGo(el); if ((S.req.rs || 0) !== s) return; }
     setTimeout(() => { const t = document.getElementById(a); if (!t) return; t.scrollIntoView({ behavior: "smooth", block: "start" }); t.querySelector("input, button, textarea")?.focus({ preventScroll: true }); }, 30);
   };
-  // In the plan step, the eye on a touchpoint shows it in the preview on the right instead of a pop-up.
+  // In the plan step, the eye on a touchpoint shows it in the card on the right instead of a pop-up.
   const pkPv = ACT.v1PkPv;
   ACT.v1PkPv = (el, e) => {
     if (RAIL() && parseRoute().name === "new" && (S.req.rs || 0) === 3) { const l = draft(); if (kitFor(l).some((k) => k.id === el.dataset.i && k.id !== "support-brief" && !["translations", "rollout-note", "pricing"].includes(k.id))) { S.cpv[l.id] = el.dataset.i; return; } }
@@ -567,10 +625,11 @@
     const dir = S.n3RLast == null || S.n3RLast === r.rs ? "" : r.rs > S.n3RLast ? "fwd" : "back";
     S.n3RLast = r.rs;
     const pv = key === "plan" ? previewPage(r, l) : null;
-    const body = key === "what" ? basics(r) : key === "who" ? who(r) : key === "day" ? day(r, l) : planPage(r, l) + (pv ? pv.centre : "");
+    const body = key === "what" ? railWhat(r) : key === "who" ? railWho(r) : key === "day" ? railDay(r, l) : planPage(r, l) + (pv ? pv.centre : "");
     const [ttl, line] = RAIL_INTRO[key];
     const last = r.rs === 3, ok = railReady(r, r.rs);
-    let short = `Step ${r.rs + 1} of 4`;
+    // The foot says what's still to choose, or where Continue goes; on the last step, what Create does.
+    let short = ok ? `Next: ${RAIL_STEPS[r.rs + 1] ? RAIL_STEPS[r.rs + 1][1] : ""}` : `Still to choose: ${railMissing(r, r.rs).join(", ")}`;
     if (last) { const ks = kitFor(l), tm = new Set(ks.map((k) => k.owner)).size; short = `Create puts it on the calendar${r.picked && !r.nodate ? ` for <b>${fmtDay(parseISO(r.date))}</b>` : ""} and sends <b>${plural(ks.length, "request")}</b> to ${plural(tm, "team")} in Linear.`; }
     return `<div class="page v1p rqp nlp n3p rail n3r-at-${key}">
       <div class="nl-top n3r-top"><div class="nl-tt"><span class="nl-ic">${esc(r.icon)}</span><span class="grow"><b class="ellipsis">${esc(r.name || "New launch")}</b><span>New launch</span></span><button class="btn sm ghost" data-act="v1NlCancel">Cancel</button></div></div>
@@ -585,7 +644,7 @@
             ${r.rs ? `<button class="btn" data-act="n3RBack">Back</button>` : ""}
             <button class="btn primary ${ok ? "" : "n3-wait"}" data-act="${last ? "v1ReqCreate" : "n3RNext"}" ${ok ? "" : 'aria-disabled="true"'}>${last ? "Create launch" : "Continue"}</button></div>
         </div>
-        <aside class="n3r-side" aria-label="Checks and preview">${railSide(key, r, l, pv)}</aside>
+        <aside class="n3r-side" aria-label="Your launch">${railCard(key, r, l, pv)}</aside>
       </div>
     </div>`;
   }
