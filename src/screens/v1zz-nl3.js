@@ -632,7 +632,8 @@
     let short = ok ? `Next: ${RAIL_STEPS[r.rs + 1] ? RAIL_STEPS[r.rs + 1][1] : ""}` : `Still to choose: ${railMissing(r, r.rs).join(", ")}`;
     if (last) { const ks = kitFor(l), tm = new Set(ks.map((k) => k.owner)).size; short = `Create puts it on the calendar${r.picked && !r.nodate ? ` for <b>${fmtDay(parseISO(r.date))}</b>` : ""} and sends <b>${plural(ks.length, "request")}</b> to ${plural(tm, "team")} in Linear.`; }
     return `<div class="page v1p rqp nlp n3p rail n3r-at-${key}">
-      <div class="nl-top n3r-top"><div class="nl-tt"><span class="nl-ic">${esc(r.icon)}</span><span class="grow"><b class="ellipsis">${esc(r.name || "New launch")}</b><span>New launch</span></span><button class="btn sm ghost" data-act="v1NlCancel">Cancel</button></div></div>
+      ${"" /* The top bar is about making a launch (which step of four); the launch's own name and icon live in the card on the right. */}
+      <div class="nl-top n3r-top"><div class="nl-tt"><span class="nl-ic">${icon("plus", 16)}</span><span class="grow"><b class="ellipsis">New launch</b><span>Step ${r.rs + 1} of 4 · ${esc(RAIL_STEPS[r.rs][1])}</span></span><button class="btn sm ghost" data-act="v1NlCancel">Cancel</button></div></div>
       <div class="n3r">
         ${railNav(r)}
         <div class="n3r-main">
