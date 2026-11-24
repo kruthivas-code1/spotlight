@@ -18,3 +18,23 @@
 .n3s2 .n3k-top { padding: 12px 0; }
 @media (max-width: 1100px) { .n3r { grid-template-columns: 168px minmax(0, 1fr); } }
 @media (max-width: 767px) { .n3s2 .n3q.row { grid-template-columns: minmax(0, 1fr); gap: 8px; } .n3q-sheet.n3s2 { padding: 0 16px; } .n3s2-h { margin: 0 -16px; padding: 16px; } .n3r { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── Fewer words: smaller step marks, number tiles in the card, the day check without its list ── */
+.n3r-c { width: 20px; height: 20px; }
+.n3r-c svg { width: 10px; height: 10px; }
+.n3r-s.on .n3r-c::after { width: 6px; height: 6px; }
+.n3r-s:not(:last-child)::before { left: 9px; top: 24px; }
+.n3r-s > button { gap: 12px; }
+.n3r-rail .n3r-sub { padding-left: 32px; }
+.n3r-cap { padding-left: 32px; }
+.n3r-d { width: 10px; height: 10px; }
+.n3r-d svg { width: 8px; height: 8px; }
+.n3c-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.n3c-tiles span { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: var(--surface-raised); min-width: 0; }
+.n3c-tiles b { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--content-primary); }
+.n3c-tiles i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3c-day .dv-cs, .n3c-day .dv-rules { display: none; }
+.n3c-h { padding: 20px; }
+.n3c-ic { width: 48px; height: 48px; border-radius: 14px; font-size: 24px; }
+.n3c-nm b { font-size: 18px; line-height: 28px; }
+.n3s2-h:not(:has(p)) { padding-bottom: 20px; }

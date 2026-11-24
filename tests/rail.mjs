@@ -17,7 +17,9 @@ const side = () => p.evaluate(() => (document.querySelector(".n3c-bh")?.textCont
 const fit = () => p.evaluate(() => { const m = document.querySelector(".main"), sd = document.querySelector(".n3r-side"); return `page +${Math.max(0, m.scrollHeight - m.clientHeight)}px, card +${sd ? Math.max(0, sd.scrollHeight - sd.clientHeight) : 0}px`; });
 const wait = () => p.evaluate(() => document.querySelector(".nl-foot .btn.primary").classList.contains("n3-wait"));
 console.log("1 rail:", await rail()); console.log("  side:", await side()); await shot("1");
-await p.fill('[data-in="v1ReqName"]', "Team workspaces"); await p.fill('[data-k="line"]', "Work on the same apps with your team, in one place"); await p.click('.n3z[data-lv="feature"]'); await p.waitForTimeout(200);
+await p.fill('[data-in="v1ReqName"]', "Team workspaces"); await p.click('.n3z[data-lv="feature"]'); await p.waitForTimeout(150);
+console.log("  name+size, no line, waits:", await wait(), "|", await p.evaluate(() => document.querySelector(".nl-fs").textContent));
+await p.fill('[data-k="line"]', "Work on the same apps with your team, in one place"); await p.waitForTimeout(200);
 console.log("  after name+size waits:", await wait(), "| rail:", await rail(), "|", await fit()); await shot("1-done");
 await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(400);
 console.log("2 rail:", await rail()); await shot("2");
