@@ -45,7 +45,6 @@
 .mb2-m b { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--content-primary); }
 .mb2-m b small { font-size: 13px; font-weight: 450; color: var(--content-tertiary); }
 .mb2-m.over b { color: var(--negative); }
-.mb2-m.over .mb2-track i { background: var(--negative); }
 .mb2-two { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
 .mb2-main { min-width: 0; }
 .mb2-grid { display: flex; flex-direction: column; padding: 0 16px; }
