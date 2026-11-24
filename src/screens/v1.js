@@ -242,7 +242,7 @@ var V1 = {};
   function seedLog(l) {
     const p = l.planned || {};
     const lv = l.level;
-    const out = [{ who: "Claude", when: p.on, what: `Started the plan from Sprint ${p.sprint} in Linear`, why: "Prioritised by the feature's product manager" }];
+    const out = [{ who: "Claude", when: p.on, what: p.sprint ? `Started the plan from Sprint ${p.sprint} in Linear` : "Started the plan", why: "Prioritised by the feature's product manager" }];
     if (l.kind !== "festival") out.push(lv ? { who: "Claude", when: p.on, what: `Set the level to ${LEVELS[lv].name}`, why: `The playbook means it when: ${LEVELS[lv].boxes.join("; ").toLowerCase()}` } : { who: "ToF pod", when: "10 Nov", what: "Left the level to decide", why: "The team hasn't agreed on its size yet" });
     if (l.id === "connectors") out.push({ who: "Feature's pod", when: "3 Nov", what: "Held the rollout at 1/16", why: "" });
     return out;
