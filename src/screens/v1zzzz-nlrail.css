@@ -1,0 +1,20 @@
+
+/* ── Each step as a Settings page: a header with the step's title and line, then rows. A short answer sits beside
+   its question (label and hint left, control right); a wide one (sizes, the calendar, the plan) under it. ── */
+.n3r { grid-template-columns: 200px minmax(0, 1fr) 340px; gap: 32px; }
+.n3r-main .n3-main { padding-top: 24px; }
+.n3q-sheet.n3s2 { padding: 0 24px; }
+.n3s2-h { margin: 0 -24px; padding: 20px 24px 16px; border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 4px; }
+.n3s2-h h1 { margin: 0; font-size: 18px; line-height: 28px; font-weight: 600; color: var(--content-primary); }
+.n3s2-h p { margin: 0; font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
+.n3s2-h + .n3q { border-top: 0; }
+.n3s2 .n3q { padding: 16px 0; }
+.n3s2 .n3q.row { grid-template-columns: 184px minmax(0, 1fr); gap: 24px; align-items: center; }
+.n3s2 .n3q-t b { font-size: 14px; line-height: 16px; font-weight: 600; }
+.n3s2 .n3q-h { font-size: 12px; line-height: 16px; }
+.n3s2 .n3q.row .n3q-t { flex-wrap: wrap; row-gap: 4px; }
+.n3s2 .n3q.row .n3q-t i { margin-left: 0; }
+.n3s2 .n3q.row .n3q-c .n3-chips { justify-content: flex-start; }
+.n3s2 .n3k-top { padding: 12px 0; }
+@media (max-width: 1100px) { .n3r { grid-template-columns: 168px minmax(0, 1fr); } }
+@media (max-width: 767px) { .n3s2 .n3q.row { grid-template-columns: minmax(0, 1fr); gap: 8px; } .n3q-sheet.n3s2 { padding: 0 16px; } .n3s2-h { margin: 0 -16px; padding: 16px; } .n3r { grid-template-columns: minmax(0, 1fr); } }

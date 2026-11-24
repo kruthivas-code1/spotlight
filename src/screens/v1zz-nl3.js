@@ -513,8 +513,8 @@
     const field = (k, ph, max, area) => `<span class="nl-namef ev-in ${area ? "ev-ta" : ""}">${area ? `<textarea class="nl-namei" rows="2" data-in="v1Copy" data-l="__req" data-k="${k}" maxlength="${max}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">${esc(c[k] || "")}</textarea>` : `<input class="nl-namei" data-in="v1Copy" data-l="__req" data-k="${k}" maxlength="${max}" value="${esc(c[k] || "")}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">`}</span>`;
     const more = `<div class="n3q-more"><div class="n3q-mf">${field("desc", "Description: what it does and why it matters", 300, true)}${field("button", "Button word, e.g. Try it", 20)}</div>
       <label class="n3-wp sm n3q-pic ${pic ? "has" : ""}">${pic ? `<img src="${pic}" alt="">` : `${icon("upload", 16)}<b>Picture</b><span>16:9</span>`}<input type="file" accept="image/*,video/*" data-in="v1Pic" data-l="__req" data-k="wide" aria-label="Main picture"></label></div>`;
-    return sheet(q("n3a-name", "What's it called?", "", name)
-      + q("n3a-line", "What does it do for people?", "One sentence. Every touchpoint's words start from it.", lineIn, { opt: true, count: `${line.length}/140` })
+    return sheet(q("n3a-name", "What's it called?", "Teams and the calendar know it by this", name, { row: true })
+      + q("n3a-line", "What does it do for people?", "One sentence; every touchpoint's words start from it", lineIn, { opt: true, count: `${line.length}/140`, row: true })
       + q("n3a-size", "How big is it?", "The playbook gives every launch of a size the same plan.", size)
       + q("n3a-words", "Anything more to say?", "You can also add these later.", more, { opt: true }));
   }
@@ -524,10 +524,10 @@
     const audOn = (v) => a.aud && (v === "all" ? t.aud === "all" : t.aud === "rollout" && t.rollout === v);
     const everywhere = a.region && t.regions.includes("Global");
     const chips = (label, html) => `<div class="n3-chips" role="group" aria-label="${label}">${html}</div>`;
-    return sheet(q("n3a-aud", "Everyone, or a first rollout?", "A rollout lets some try it first.", chips("Audience", [["all", "Everyone"], ...V1.ROLLOUTS.map((x) => [x, `${ROLLS[x]}%`])].map(([v, n]) => chip(audOn(v), "radio", "n3Aud", "aud", v, n)).join("")))
-      + q("n3a-plans", "Which plans?", "Pick any.", chips("Plans", Object.entries(V1.PLANS).map(([p, n]) => chip(a.plans && t.plans.includes(p), "box", "n3Pick", "plans", p, n)).join("")))
-      + q("n3a-plat", "Where can they use it?", "Pick any.", chips("Platforms", chip(a.plat && t.plat.includes("web"), "box", "n3Pick", "plat", "web", "Web") + chip(a.plat && t.plat.includes("mobile"), "box", "n3Pick", "plat", "mobile", "Mobile app")))
-      + q("n3a-region", "Which regions?", "Everywhere, or pick any.", chips("Regions", chip(everywhere, "radio", "n3Reg", "region", "all", "Everywhere") + V1.REGIONS.filter((g) => g !== "Global").map((g) => chip(a.region && t.regions.includes(g), "box", "n3Pick", "regions", g, g)).join(""))));
+    return sheet(q("n3a-aud", "Everyone, or a first rollout?", "A rollout lets some try it first.", chips("Audience", [["all", "Everyone"], ...V1.ROLLOUTS.map((x) => [x, `${ROLLS[x]}%`])].map(([v, n]) => chip(audOn(v), "radio", "n3Aud", "aud", v, n)).join("")), { row: true })
+      + q("n3a-plans", "Which plans?", "Pick any.", chips("Plans", Object.entries(V1.PLANS).map(([p, n]) => chip(a.plans && t.plans.includes(p), "box", "n3Pick", "plans", p, n)).join("")), { row: true })
+      + q("n3a-plat", "Where can they use it?", "Pick any.", chips("Platforms", chip(a.plat && t.plat.includes("web"), "box", "n3Pick", "plat", "web", "Web") + chip(a.plat && t.plat.includes("mobile"), "box", "n3Pick", "plat", "mobile", "Mobile app")), { row: true })
+      + q("n3a-region", "Which regions?", "Everywhere, or pick any.", chips("Regions", chip(everywhere, "radio", "n3Reg", "region", "all", "Everywhere") + V1.REGIONS.filter((g) => g !== "Global").map((g) => chip(a.region && t.regions.includes(g), "box", "n3Pick", "regions", g, g)).join("")), { row: true }));
   }
   function railDay(r, l) {
     const dayKnown = r.picked && !r.nodate;
@@ -679,8 +679,7 @@
         ${railNav(r)}
         <div class="n3r-main">
           <div class="nl-body n3-main ${dir ? `nl-in-${dir}` : ""}">
-            <header class="nl-intro"><h1>${esc(ttl)}</h1><p>${esc(line)}</p></header>
-            ${body}
+            ${body.replace('<section class="nl-card n3q-sheet">', `<section class="nl-card n3q-sheet n3s2"><header class="n3s2-h"><h1>${esc(ttl)}</h1><p>${esc(line)}</p></header>`)}
           </div>
           <div class="rq-foot nl-foot"><span class="nl-fs n3-fs">${short}</span><span class="grow"></span>
             ${r.rs ? `<button class="btn" data-act="n3RBack">Back</button>` : ""}
