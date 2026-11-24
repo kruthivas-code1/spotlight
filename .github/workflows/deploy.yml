@@ -1,0 +1,45 @@
+# Hosting on Cloudflare Pages, the same way Emergent-DC is hosted: a pull request gets a preview at
+# pr-<number>.<project>.pages.dev, and a merge to main updates the site.
+#   /             production (the chosen design)
+#   /playground/  the playground, empty;  /playground/sample.html  with sample launches (add ?sample)
+# Needs the secret CLOUDFLARE_API_TOKEN and the variable CLOUDFLARE_ACCOUNT_ID (and optionally
+# CLOUDFLARE_PROJECT, default "spotlight"). Without them it builds and says it can't deploy yet.
+name: Deploy
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ${{ github.repository_owner == 'emergentbase' && 'arc-runner-dev-amd64' || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the site
+        run: |
+          node production/build.mjs
+          node playground/build.mjs
+          SPOTLIGHT_SAMPLE=1 node playground/build.mjs playground/dist/test.html
+          mkdir -p _site/playground
+          cp production/dist/spotlight.html _site/index.html
+          cp playground/dist/spotlight.html _site/playground/index.html
+          cp playground/dist/test.html _site/playground/sample.html
+      - name: No Cloudflare token yet
+        if: ${{ env.CF_TOKEN == '' }}
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: echo "Built, not deployed. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to deploy."
+      - name: Deploy to Cloudflare Pages
+        if: ${{ env.CF_TOKEN != '' }}
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site --project-name=${{ vars.CLOUDFLARE_PROJECT || 'spotlight' }} --branch=${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'main' }}

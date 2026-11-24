@@ -1,0 +1,20 @@
+# Every pull request and every push to main: both folders build, and their styles stay on Emergent's design system.
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ${{ github.repository_owner == 'emergentbase' && 'arc-runner-dev-amd64' || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playground builds, styles on the system
+        run: SPOTLIGHT_STRICT=1 node playground/build.mjs
+      - name: Playground with sample data builds
+        run: SPOTLIGHT_SAMPLE=1 node playground/build.mjs playground/dist/test.html
+      - name: Production builds, styles on the system
+        run: SPOTLIGHT_STRICT=1 node production/build.mjs
