@@ -1,0 +1,115 @@
+/* Responsive by the room the page actually has. The sidebar takes 240 of the window, so a 1280 laptop leaves the
+   page about 1000; breakpoints on the window width alone squeezed three-column screens there. The page area is a
+   container, and each screen steps down by its own width: three columns, then two, then one. */
+.main { container: main / inline-size; }
+
+/* ── New launch, steps on the left ── */
+@container main (max-width: 1180px) {
+  .n3r { grid-template-columns: 184px minmax(0, 1fr); gap: 32px; }
+  .n3r-side { grid-column: 2; position: static; max-height: none; overflow: visible; padding-top: 0; }
+  .n3r-main .rq-foot { position: static; }
+}
+@container main (max-width: 820px) {
+  .n3r { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .n3r-side { grid-column: auto; padding-bottom: 24px; }
+  .n3r-rail { position: static; padding-top: 16px; overflow-x: auto; scrollbar-width: none; }
+  .n3r-rail::-webkit-scrollbar { display: none; }
+  .n3r-rail > ol { display: flex; gap: 16px; }
+  .n3r-s { padding-bottom: 0; flex: none; }
+  .n3r-s::before, .n3r-s:not(:last-child)::before { display: none; }
+  .n3r-s > button { width: auto; gap: 8px; }
+  .n3r-rail .n3r-sub, .n3r-cap { display: none; }
+  .n3r-main .rq-foot { position: sticky; }
+}
+/* Each step's sheet steps down by its own width: answers go under their questions, sizes stack. */
+.n3q-sheet { container: sheet / inline-size; }
+@container sheet (max-width: 560px) {
+  .n3s2 .n3q.row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .n3z-row { grid-template-columns: minmax(0, 1fr); }
+  .n3q-more { grid-template-columns: minmax(0, 1fr); }
+  .n3q-more .n3q-pic { height: 96px; }
+}
+.n3-emo .tip, .nl-emo .tip { left: auto; right: 0; transform: none; }
+/* A help tip never runs past the page: on a narrow page it fits the room and spans the question's width under its label. */
+@container main (max-width: 520px) {
+  .n3q, .n3-qh { position: relative; }
+  .n3q .n3-help, .n3-qh .n3-help { position: static; }
+  .n3q .n3-tip, .n3-qh .n3-tip { width: auto; left: 0; right: 0; top: calc(100% + 4px); }
+}
+
+/* ── A launch's page ── */
+@container main (max-width: 900px) {
+  .lo-two { grid-template-columns: minmax(0, 1fr); }
+  .lo-scroll { height: auto; max-height: 336px; }
+  .lo-empty { height: auto; }
+}
+@container main (max-width: 760px) {
+  .lo-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lo-c:nth-child(3) { border-left: 0; }
+  .lo-c:nth-child(n+3) { border-top: 1px solid var(--border-subtle); }
+  .lo-sh .linkish { margin-left: 0; }
+  .lp-dco { flex-direction: column; padding-left: 0; }
+}
+
+/* ── Overview: the calendar and its side column ── */
+@container main (max-width: 980px) {
+  .hm-top { grid-template-columns: minmax(0, 1fr); }
+  .hm-sidecol { height: auto; min-height: 0; }
+  .hm-sidecol .hm-side .hs-list { max-height: 360px; }
+}
+
+/* ── Message budget ── */
+@container main (max-width: 1040px) { .mb2-two { grid-template-columns: minmax(0, 1fr); } }
+@container main (max-width: 760px) {
+  .mb2-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mb2-m:nth-child(3) { border-left: 0; }
+  .mb2-m:nth-child(n+3) { border-top: 1px solid var(--border-subtle); }
+  .mb2-grid { overflow-x: auto; }
+  .mb2-r { min-width: 640px; }
+}
+
+/* ── The playbook ── */
+.pb5-sw { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.pb5-sw::-webkit-scrollbar { display: none; }
+.pb5-sw .seg { flex: none; }
+@container main (max-width: 900px) {
+  .pb5 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .pb5-nav { position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 4px; }
+  .pb5-nav::-webkit-scrollbar { display: none; }
+  .pb5-i { width: auto; flex: none; white-space: nowrap; }
+  .pb5-h { flex-direction: column; }
+}
+.pl-r { flex-wrap: wrap; row-gap: 12px; }
+@container main (max-width: 720px) {
+  .pl-r .grow { flex-basis: 100%; }
+  .pl-r { padding-left: 16px; padding-right: 16px; }
+}
+
+/* ── Settings: the list beside the page, then above it ── */
+@container main (max-width: 760px) {
+  .lg-set, .st-set { grid-template-columns: minmax(0, 1fr); display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .lg-snav { position: static; min-width: 0; margin: 0; padding: 0; }
+  .lg-setc { width: 100%; }
+  .lg-snav { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .lg-snav::-webkit-scrollbar { display: none; }
+  .lg-snav .lg-si { flex: none; white-space: nowrap; }
+  .st-r { flex-direction: column; align-items: stretch; }
+  .st-c { max-width: none; justify-content: flex-start; }
+  .st-c .ap-in { width: 100%; }
+}
+
+/* ── New launch, the current layout ── */
+@container main (max-width: 900px) {
+  .n3-grid { grid-template-columns: minmax(0, 1fr); }
+  .n3-sum { position: static; }
+}
+
+/* ── People and roles: on a narrow page, the last-seen column goes and the role and Remove sit under the name ── */
+@container main (max-width: 640px) {
+  .ap-roles { grid-template-columns: minmax(0, 1fr); }
+  .ap-last { display: none; }
+  .ap-pr { flex-wrap: wrap; row-gap: 8px; }
+  .ap-pr .grow { flex: 1 1 calc(100% - 48px); }
+  .ap-pr .ap-rsel { margin-left: 40px; flex: 1 1 auto; max-width: 180px; }
+  .ap-th .ap-search { max-width: none; flex: 1 1 100%; order: 3; }
+}

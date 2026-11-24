@@ -33,7 +33,7 @@ function scope(text, version) {
       if (text[k] === "/" && text[k + 1] === "*") { const e = text.indexOf("*/", k + 2) + 2; r += text.slice(k, e); k = e; continue; }
       const open = text.indexOf("{", k); if (open < 0 || open >= to) { r += text.slice(k, to); break; }
       const head = text.slice(k, open), end = block(open), h = head.trim();
-      if (h.startsWith("@media") || h.startsWith("@supports")) r += head + "{" + walk(open + 1, end) + "}";
+      if (h.startsWith("@media") || h.startsWith("@supports") || h.startsWith("@container")) r += head + "{" + walk(open + 1, end) + "}";
       else if (h.startsWith("@")) r += text.slice(k, end + 1);
       else r += pre(head) + "{" + text.slice(open + 1, end) + "}";
       k = end + 1;
