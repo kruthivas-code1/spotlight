@@ -151,7 +151,8 @@
   // Health: a day that's gone without a word is a risk, and the first reason; once it's out, lateness before the day no longer counts.
   const health0 = V1.health;
   V1.health = (l) => {
-    const h = health0(l);
+    // The check is cached for the whole draw, so work on a copy rather than adding to the cached one each call.
+    const h0 = health0(l), h = { ...h0, reasons: [...h0.reasons] };
     if (unconfirmed(l)) {
       h.reasons.unshift({ t: `Not confirmed out since ${fmtDay(launchDate(l))}`, href: `#/l/${l.id}` });
       if (h.status === "on") { h.status = "risk"; h.label = "At risk"; }

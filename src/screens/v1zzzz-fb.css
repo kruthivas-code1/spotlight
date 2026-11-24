@@ -236,7 +236,7 @@
 .sb3-lh { margin-top: 8px; }
 .sb3-lh .sb-c { color: var(--content-quaternary); }
 .sb3-lh .sb-add { margin-left: auto; }
-.sb3 .sb-list .sb-d.faint { color: var(--content-quaternary); }
+.sb3 .sb-list .sb-d.faint { color: var(--content-tertiary); }
 /* The foot: the avatar on the left, the theme switch on the right */
 .sb3-foot { gap: 8px; }
 .sb3-fr { display: flex; align-items: center; gap: 12px; }
