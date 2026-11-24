@@ -1,0 +1,306 @@
+/* Feedback round, 24 Nov: the Overview, the message budget, the playbook and Settings.
+   - Overview: a launch performance card beside the calendar; Needs attention says where it comes from and how
+     health is decided; Add event is the admins' (v1events.js); the ⋯ menu is gone (v1home.js).
+   - Message limits live in the playbook, per channel, and the message budget reads them: what one person on a
+     plan gets in a week, channel by channel, what overlaps, and what to move.
+   - The playbook is one page with one switch (Touchpoints · Launch day rules · Message limits); admins edit in
+     place, so there's no Everyone's view; checkpoints are a short list you drag; a new touchpoint is a short form.
+   - Settings: Emergent's profile, a Preferences page with the theme, and a flat list with no group titles. */
+(() => {
+  if (typeof isV1 !== "function") return;
+  Object.assign(ICONS, {
+    grip: '<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',
+    monitor: '<rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/>',
+  });
+  // Settings › Linear's team map is the one Spotlight uses (it was also in the Overview's ⋯ menu).
+  const apMap = IN.v1ApMap;
+  IN.v1ApMap = (el) => { const out = apMap ? apMap(el) : true; S.lin = S.lin || {}; S.lin.map = { ...(S.lin.map || {}), [el.dataset.k]: el.value }; return out; };
+
+  /* ── Message limits: per channel, per person. The playbook keeps them; the budget checks against them. ── */
+  const CH = [["home", "In the product", "home", "Launches shown in the product: all of one launch's cards and tips on a day count once"], ["inbox", "Email", "inbox", "Launch, reminder and offer emails"], ["phone", "Push and SMS", "phone", "Notifications on the phone"]];
+  // In the product counts launches: all of one launch's cards and tips on a day are one. Email and push count each one.
+  const CAPS_DEF = { home: { day: 1, week: 4 }, inbox: { day: 1, week: 2 }, phone: { day: 1, week: 2 }, all: { day: 2, week: 6 } };
+  const loadCaps = () => { const s = store.get("msgCaps") || {}, out = JSON.parse(JSON.stringify(CAPS_DEF)); for (const k of Object.keys(out)) if (s[k]) Object.assign(out[k], s[k]); return out; };
+  S.caps = loadCaps();
+  V1.caps = () => S.caps;
+  const capsEdited = () => JSON.stringify(S.caps) !== JSON.stringify(CAPS_DEF);
+  ACT.v1CapNum = (el) => { const c = S.caps[el.dataset.k], f = el.dataset.f; c[f] = Math.max(1, Math.min(f === "day" ? 5 : 20, c[f] + Number(el.dataset.by))); if (c.week < c.day) c.week = c.day; store.set("msgCaps", S.caps); };
+  ACT.v1CapReset = () => { S.caps = JSON.parse(JSON.stringify(CAPS_DEF)); store.set("msgCaps", S.caps); toast("Message limits are back to the defaults"); };
+
+  /* ── Who gets what: one person on a plan, signed up early or not, by channel and day ── */
+  const EARLY_ONLY = new Set(["teaser-card", "teaser-email", "early-bird-sms", "ready-sms", "launch-sms", "sms"]);
+  const FREE_ONLY = new Set(["upsell", "special-offer"]); // upgrade nudges go to people who can upgrade
+  // Who a sample launch is for; a launch made in New launch carries its own plans.
+  const SAMPLE_PLANS = { ads: ["pro", "teams"], connectors: ["pro", "teams"], "black-friday": ["free"] };
+  const plansOf = (l) => (l.t && l.t.plans) || SAMPLE_PLANS[l.id] || ["free", "pro", "teams"];
+  V1.msgsFor = (plan, early) => {
+    const out = [];
+    for (const l of LAUNCHES.filter((x) => !x.example && (launchDate(x) || x.rollout))) {
+      const forPlan = plansOf(l).includes(plan);
+      for (const k of kitFor(l)) {
+        const c = V1.cat(k); if (c.team || !CH.some(([w]) => w === c.where)) continue;
+        const d = V1.outDate(l, k); if (!d) continue;
+        if (EARLY_ONLY.has(k.id) && !early) continue;
+        if (FREE_ONLY.has(k.id) ? plan !== "free" : !forPlan) continue;
+        out.push({ l, k, ch: c.where, d, early: EARLY_ONLY.has(k.id) });
+      }
+    }
+    return out;
+  };
+
+  /* ── The message budget, by channel ── */
+  S.mb2 ||= { plan: "pro", early: false, w: null };
+  S.mbLook = store.get("mbLook") === "weeks" ? "weeks" : "channels";
+  const prevBudget = SCREENS.budget;
+  const dayKey = (d) => toISO(d);
+  function weekOf(plan, early, mon) {
+    const ms = V1.msgsFor(plan, early).filter((m) => daysFrom(mon, m.d) >= 0 && daysFrom(mon, m.d) < 7);
+    const days = [...Array(7)].map((_, i) => addDays(mon, i));
+    // One unit per email or push; in the product, one per launch per day, however many cards and tips it has.
+    const unitsOf = (xs) => { const g = new Map(); for (const m of xs) { const key = m.ch === "home" ? `${m.l.id}|${toISO(m.d)}` : `${m.l.id}|${m.k.id}|${toISO(m.d)}`; if (!g.has(key)) g.set(key, { ...m, items: [] }); g.get(key).items.push(m.k.name); } return [...g.values()]; };
+    const us = unitsOf(ms);
+    const cell = (d, ch) => us.filter((m) => sameDay(m.d, d) && m.ch === ch);
+    const cap = V1.caps();
+    const perCh = Object.fromEntries(CH.map(([ch]) => [ch, us.filter((m) => m.ch === ch).length]));
+    const overs = [];
+    for (const d of days) {
+      for (const [ch] of CH) { const xs = cell(d, ch); if (xs.length > cap[ch].day) overs.push({ kind: "day", d, ch, xs, cap: cap[ch].day }); }
+      const all = us.filter((m) => sameDay(m.d, d)); if (all.length > cap.all.day) overs.push({ kind: "all", d, xs: all, cap: cap.all.day });
+    }
+    for (const [ch] of CH) if (perCh[ch] > cap[ch].week) overs.push({ kind: "week", ch, n: perCh[ch], cap: cap[ch].week });
+    if (us.length > cap.all.week) overs.push({ kind: "allweek", n: us.length, cap: cap.all.week });
+    return { ms: us, days, cell, perCh, overs, total: us.length };
+  }
+  const chName = (ch) => (CH.find(([w]) => w === ch) || [, ch])[1];
+  // A free day near the one that's full, for that channel, inside the limits, not in the past.
+  function freeDayFor(wk, m) {
+    const cap = V1.caps();
+    for (const s of [1, -1, 2, -2, 3]) {
+      const d = addDays(m.d, s); if (daysFrom(TODAY, d) < 0) continue;
+      const sameCh = wk.ms.filter((x) => sameDay(x.d, d) && x.ch === m.ch).length, all = wk.ms.filter((x) => sameDay(x.d, d)).length;
+      if (sameCh < cap[m.ch].day && all < cap.all.day) return d;
+    }
+    return null;
+  }
+  function recs(wk) {
+    const out = [];
+    for (const o of wk.overs) {
+      if (o.kind === "day") {
+        const move = o.xs.slice().sort((a, b) => (V1.prioOf(b.l) > V1.prioOf(a.l) ? 1 : -1))[0], to = freeDayFor(wk, move);
+        out.push({ tone: "bad", title: `${fmtDay(o.d)}: ${o.xs.length} ${o.ch === "home" ? "launches in the product" : `${chName(o.ch).toLowerCase()} messages`}, the limit is ${o.cap}`, text: to ? `Move ${move.l.name}'s ${move.ch === "home" ? "cards and tips" : move.k.name.toLowerCase()} to ${fmtDay(to)}, which has room.` : `${move.l.name}'s ${move.ch === "home" ? "cards and tips" : move.k.name.toLowerCase()} can go into the weekly summary instead.`, href: `#/l/${move.l.id}/plan` });
+      } else if (o.kind === "all") {
+        const ls = [...new Set(o.xs.map((m) => m.l.name))];
+        if (!wk.overs.some((x) => x.kind === "day" && sameDay(x.d, o.d))) out.push({ tone: "warn", title: `${fmtDay(o.d)}: ${o.xs.length} messages across channels, the limit is ${o.cap}`, text: ls.length > 1 ? `${ls.join(" and ")} both reach people that day. Keep one launch's messages, move the other's by a day.` : "Spread this launch's messages over two days.", href: `#/l/${o.xs[0].l.id}/plan` });
+      } else if (o.kind === "week") {
+        out.push({ tone: "warn", title: `${chName(o.ch)}: ${o.n} this week, the limit is ${o.cap}`, text: "Make the reminders optional, or let the extras go into the weekly summary.", href: "#/playbook/limits" });
+      } else out.push({ tone: "warn", title: `${o.n} messages this week, the limit is ${o.cap}`, text: "Two launches share the week. Moving the smaller one a week later keeps both noticed.", href: "#/launches" });
+    }
+    return out.slice(0, 4);
+  }
+  SCREENS.budget = (r) => {
+    if (!isV1() || V1.none() || S.mbLook === "weeks") return prevBudget(r);
+    const st = S.mb2, start = mondayOf(TODAY);
+    if (st.w == null) { st.w = 0; for (let w = 0; w < 8; w++) if (weekOf(st.plan, st.early, addDays(start, w * 7)).overs.length) { st.w = w; break; } }
+    const mon = addDays(start, st.w * 7), wk = weekOf(st.plan, st.early, mon), cap = V1.caps();
+    const plan = V1.PLANS[st.plan], wkName = st.w === 0 ? "This week" : st.w === 1 ? "Next week" : `Week of ${fmtDM(mon)}`;
+    const meter = (n, c, label, ic) => `<div class="mb2-m ${n > c ? "over" : ""}"><span class="mb2-ml">${icon(ic, 14)}${label}</span><b class="tnum">${n}<small> of ${c}</small></b><span class="mb2-track"><i style="width:${Math.min(100, (n / c) * 100)}%"></i></span></div>`;
+    const strip = `<div class="mb2-strip">${CH.map(([ch, n, ic]) => meter(wk.perCh[ch], cap[ch].week, n, ic)).join("")}${meter(wk.total, cap.all.week, "All channels", "bell")}</div>`;
+    const chipOf = (m) => `<a class="mb2-c ${m.early ? "early" : ""}" href="#/l/${m.l.id}/plan" title="${esc(m.l.name)}: ${esc(m.items.join(", "))}${m.early ? " · early birds only" : ""}"><span>${m.l.icon}</span><span class="ellipsis">${esc(m.ch === "home" ? m.l.name : m.k.name)}</span>${m.items.length > 1 ? `<i class="tnum">${m.items.length}</i>` : ""}</a>`;
+    const grid = `<div class="mb2-grid" role="table" aria-label="${esc(wkName)}, by channel">
+      <div class="mb2-r mb2-hd" role="row"><span role="columnheader"></span>${wk.days.map((d) => { const n = wk.ms.filter((m) => sameDay(m.d, d)).length; return `<span role="columnheader" class="${sameDay(d, TODAY) ? "today" : ""} ${n > cap.all.day ? "over" : ""}"><b>${DOW[d.getDay()]}</b><span class="tnum">${d.getDate()}</span></span>`; }).join("")}</div>
+      ${CH.map(([ch, n, ic]) => `<div class="mb2-r" role="row"><span class="mb2-rh" role="rowheader">${icon(ic, 14)}<span><b>${n}</b><i>${cap[ch].day} a day${ch === "home" ? ", by launch" : ""}</i></span></span>${wk.days.map((d) => { const xs = wk.cell(d, ch); return `<span class="mb2-cell ${xs.length > cap[ch].day ? "over" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""}" role="cell">${xs.map(chipOf).join("")}</span>`; }).join("")}</div>`).join("")}
+    </div>`;
+    const rs = recs(wk);
+    const plansCmp = `<div class="mb2-plans">${Object.entries(V1.PLANS).map(([p, n]) => { const w = weekOf(p, st.early, mon); return `<button class="mb2-p ${p === st.plan ? "on" : ""}" data-act="v1Mb2Plan" data-v="${p}"><span>${n}</span><b class="tnum ${w.overs.length ? "late-ink" : ""}">${w.total}</b><i>${w.overs.length ? `${plural(w.overs.length, "issue")}` : "fits"}</i></button>`; }).join("")}</div>`;
+    return `<div class="page v1p mb2p">
+      ${V1.head({ title: "Message budget", meta: "What one person gets from us in a week, by channel, against the playbook's limits." })}
+      <div class="mb2-bar">
+        <span class="mb2-who"><span class="faint">A person on</span><span class="seg" role="group" aria-label="Plan">${Object.entries(V1.PLANS).map(([p, n]) => `<button data-act="v1Mb2Plan" data-v="${p}" aria-pressed="${st.plan === p}">${n}</button>`).join("")}</span>
+          <label class="check mb2-early"><input type="checkbox" data-in="v1Mb2Early" ${st.early ? "checked" : ""}><span>Signed up early</span></label></span>
+        <span class="mb2-wk"><button class="btn sm icon" data-act="v1Mb2Wk" data-by="-1" ${st.w <= 0 ? "disabled" : ""} aria-label="Previous week">${icon("chevL", 16)}<span class="tip" role="tooltip">Previous week</span></button><b>${esc(wkName)}</b><span class="faint tnum">${fmtDM(mon)} – ${fmtDM(addDays(mon, 6))}</span><button class="btn sm icon" data-act="v1Mb2Wk" data-by="1" ${st.w >= 7 ? "disabled" : ""} aria-label="Next week">${icon("chevR", 16)}<span class="tip" role="tooltip">Next week</span></button></span>
+      </div>
+      ${strip}
+      <div class="mb2-two">
+        <section class="card mb2-main"><div class="ch"><span class="grow"><h2>What a ${esc(plan)} user gets</h2><span class="faint">${plural(wk.total, "message")}${st.early ? ", with the early-bird ones" : ""} · point at one for what's in it, click to open its plan</span></span></div>${grid}
+          <div class="mb2-key"><span><i class="k-over"></i>Over the day's limit</span><span><i class="k-early"></i>Early birds only</span></div></section>
+        <aside class="mb2-side">
+          <section class="card mb2-rec"><div class="ch"><h2>What to change</h2></div>
+            ${rs.length ? `<ul class="mb2-rl">${rs.map((x) => `<li class="${x.tone}"><span class="mb2-ri">${icon(x.tone === "bad" ? "x" : "clock", 13)}</span><span class="grow"><b>${esc(x.title)}</b><span>${esc(x.text)}</span></span><a class="btn sm" href="${x.href}">Open</a></li>`).join("")}</ul>` : `<p class="mb2-ok">${icon("check", 14)} ${esc(wkName)} fits every limit for ${esc(plan)} users. Nothing to change.</p>`}</section>
+          <section class="card mb2-cmp"><div class="ch"><span class="grow"><h2>By plan</h2><span class="faint">Messages each plan gets ${esc(wkName.toLowerCase())}</span></span></div>${plansCmp}</section>
+          <p class="mb2-src faint">Limits come from <a href="#/playbook/limits">the playbook › Message limits</a>. Who a sample launch is for is an example.</p>
+        </aside>
+      </div>
+    </div>`;
+  };
+  ACT.v1Mb2Plan = (el) => { S.mb2.plan = el.dataset.v; };
+  IN.v1Mb2Early = (el) => { S.mb2.early = el.checked; return true; };
+  ACT.v1Mb2Wk = (el) => { S.mb2.w = Math.max(0, Math.min(7, (S.mb2.w || 0) + Number(el.dataset.by))); };
+
+  /* ── Overview: how launches are doing, beside the calendar ── */
+  V1.perfCard = (list) => {
+    const live = list.filter((l) => RESULTS[l.id]).slice(0, 1);
+    const next = list.filter((l) => launchDate(l) && daysFrom(TODAY, launchDate(l)) > 0).sort((a, b) => launchDate(a) - launchDate(b)).slice(0, 2);
+    const liveRow = (l) => { const ms = RESULTS[l.id].metrics.filter((m) => m.value != null), m = ms[ms.length - 1] || RESULTS[l.id].metrics[0], ok = m.value != null && m.value >= m.target;
+      return `<a class="hp-r" href="#/l/${l.id}/results"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${esc(m.name)} · ${m.value == null ? "collecting" : `${m.value}%`} of ${m.target}% target</span></span><span class="hp-m ${m.value == null ? "" : ok ? "good" : "bad"}"><span class="bar"><i style="width:${Math.min(100, m.value || 0)}%"></i><em style="left:${Math.min(100, m.target)}%"></em></span></span></a>`; };
+    const nextRow = (l) => { const h = V1.health(l), pct = h.total ? Math.round((h.ready / h.total) * 100) : 0, n = daysFrom(TODAY, launchDate(l));
+      return `<a class="hp-r" href="#/l/${l.id}"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${n === 1 ? "Tomorrow" : `In ${n} days`} · ${h.ready} of ${h.total} ready</span></span><span class="hp-m ${h.status}"><span class="bar"><i style="width:${pct}%"></i></span></span></a>`; };
+    return `<section class="card hm-perf"><div class="ch"><h2>Launch performance</h2><a class="btn sm ghost" href="#/results">All results</a></div>
+      ${live.length ? `<div class="hp-g"><span class="hp-gh">Out now <span class="faint">· against its target</span></span>${live.map(liveRow).join("")}</div>` : ""}
+      ${next.length ? `<div class="hp-g"><span class="hp-gh">Coming up <span class="faint">· how ready</span></span>${next.map(nextRow).join("")}</div>` : ""}</section>`;
+  };
+  // How a launch's health is decided, in plain words, from V1.health (v1model.js) and the early-risk check (v1smart.js).
+  MODALS.v1HealthHow = () => `<div class="modal hh" role="dialog" aria-modal="true" aria-label="How health is decided" style="width:min(600px,100%)">
+    <div class="modal-head"><div><b>How health is decided</b><span>Spotlight checks every launch each time the page draws</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
+    <div class="modal-body hh-b">
+      <div class="hh-r"><span class="hb hb-off"><i></i>Off track</span><p>Requests are late in Linear close to launch: <b>any late within 7 days</b> of launch day, or <b>3 or more late within 14 days</b>.</p></div>
+      <div class="hh-r"><span class="hb hb-risk"><i></i>At risk</span><p>Any one of these: something late further out, two launches on the same day not settled, the size not decided, results below target, early birds getting more than one launch message on a day near launch, or a touchpoint due in the next 2 days that hasn't started.</p></div>
+      <div class="hh-r"><span class="hb hb-on"><i></i>On track</span><p>It has a day and none of the above. <b>Ready counts only approved touchpoints</b>, and one that isn't due yet doesn't change health: a plan 2 of 19 ready, three weeks out, is on track.</p></div>
+      <div class="hh-r"><span class="hb hb-none"><i></i>Not scheduled</span><p>No launch day yet. It gets a health once it has one.</p></div>
+      <div class="hh-r"><span class="hb hb-on"><i></i>Rolling out</span><p>On track unless its results are below target.</p></div>
+      <p class="hh-n">Needs attention lists every reason behind an Off track or At risk launch, highest priority first. Statuses come from Linear when a launch is linked; otherwise they're examples.</p>
+    </div></div>`;
+
+  /* ── The playbook: one page, one switch ── */
+  const baseCan = V1.canAdminPb;
+  V1.canEditRules = () => (baseCan ? baseCan() : false); // admins edit in place; nobody needs a separate view
+  V1.pbModeBar = () => (V1.canAdminPb && V1.canAdminPb() ? "" : `<span class="pb-ro">${icon("lock", 14)} Kept by the playbook admins</span>`);
+  V1.pbExplain = () => "";
+  const pbTabs = (on) => `<div class="pb4-sw"><span class="seg" role="group" aria-label="The playbook">${[["touch", "#/playbook", "Touchpoints"], ["rules", "#/playbook/rules", "Launch day rules"], ["limits", "#/playbook/limits", "Message limits"]].map(([k, h, t]) => `<a href="${h}" role="button" aria-pressed="${on === k}">${t}</a>`).join("")}</span><span class="pb4-say faint">${{ touch: "What each size of launch gets, and when", rules: "How a launch day is checked and suggested", limits: "How much one person hears from us" }[on]}</span></div>`;
+  const stepper = (k, f, v, min, max) => `<span class="dr-step" role="group" aria-label="${f === "day" ? "A day" : "A week"}"><button data-act="v1CapNum" data-k="${k}" data-f="${f}" data-by="-1" ${v <= min ? "disabled" : ""} aria-label="Fewer">${icon("minus", 14)}</button><b class="tnum">${v}</b><button data-act="v1CapNum" data-k="${k}" data-f="${f}" data-by="1" ${v >= max ? "disabled" : ""} aria-label="More">${icon("plus", 14)}</button></span>`;
+  V1.limitsPage = () => {
+    const can = V1.canEditRules(), cap = V1.caps();
+    const row = (k, name, ic, say) => `<div class="pl-r"><span class="tile sm">${icon(ic, 14)}</span><span class="grow"><b>${name}</b><span class="faint">${say}</span></span>
+      <span class="pl-c"><span class="pl-l">A day</span>${can ? stepper(k, "day", cap[k].day, 1, 5) : `<b class="tnum">${cap[k].day}</b>`}</span><span class="pl-c"><span class="pl-l">A week</span>${can ? stepper(k, "week", cap[k].week, cap[k].day, 20) : `<b class="tnum">${cap[k].week}</b>`}</span></div>`;
+    return `<section class="card pl">
+      <div class="dr-h"><span class="grow"><b>Message limits</b><span>The most one person gets from all launches together, per channel. The message budget checks every week against these.</span></span>${can && capsEdited() ? `<button class="btn sm" data-act="v1CapReset">Reset to defaults</button>` : ""}</div>
+      ${CH.map(([k, n, ic, say]) => row(k, n, ic, say)).join("")}${row("all", "All channels together", "bell", "Every launch message, wherever it shows")}
+      ${can ? "" : `<p class="dr-note">Only playbook admins can change these.</p>`}
+    </section>`;
+  };
+  const prevPb = SCREENS.playbook;
+  SCREENS.playbook = (r) => {
+    const out = prevPb(r);
+    if (!isV1() || typeof out !== "string") return out;
+    const meta = "Every launch's plan starts here: its size picks the touchpoints, and each one becomes a request for its team.";
+    if (r.sub === "limits") return `<div class="page v1p">${V1.head({ title: "The playbook", meta, action: V1.pbModeBar() })}${pbTabs("limits")}${V1.limitsPage()}</div>`;
+    const on = r.sub === "rules" ? "rules" : "touch";
+    return out
+      .replace(/<nav class="vt pb-tabs"[\s\S]*?<\/nav>/, pbTabs(on))
+      .replace(/<section class="card pb3-rules">[\s\S]*?<\/section>/, "")
+      .replace(/(<p class="vh-meta">)[^<]*?(\s·\s)?(<a|<\/p>)/, (_, a, sep, c) => `${a}${meta}${c === "<a" ? " · " : ""}${c}`);
+  };
+
+  /* ── Checkpoints: a short list. Drag to reorder, type a name, pick when it starts. No preview. ── */
+  const kindOf = (c) => (c.team ? "team" : c.day == null ? "start" : c.day < 0 ? "before" : c.day === 0 ? "on" : "after");
+  MODALS.v1CpMgr = () => {
+    const m = S.cpMgr, L = m.list, hasTeam = L.some((c) => c.team), lvName = { big: "Big launch", feature: "Feature", improvement: "Improvement", festival: "Festival" }[m.lv] || m.lv;
+    const kinds = (c) => [["start", "From the start"], ["before", "Before launch"], ["on", "On launch day"], ["after", "After launch"], ...(!hasTeam || c.team ? [["team", "For the teams"]] : [])];
+    const rowH = (c, i) => `<li class="cm2-r ${m.focus === c.id ? "on" : ""}" draggable="true" data-i="${i}">
+        <span class="cm2-h" aria-hidden="true">${icon("grip", 14)}</span>
+        <input class="input cm2-n" value="${esc(c.name)}" data-in="v1CmName" data-i="${i}" placeholder="Name, e.g. Early access" aria-label="Checkpoint name" ${m.focus === c.id && c.isNew ? "autofocus" : ""}>
+        <label class="v1-role cm2-k"><select data-in="v1CmKind" data-i="${i}" aria-label="Starts">${kinds(c).map(([v, t]) => `<option value="${v}" ${kindOf(c) === v ? "selected" : ""}>${t}</option>`).join("")}</select>${icon("chevD", 14)}</label>
+        ${kindOf(c) === "before" || kindOf(c) === "after" ? `<span class="cm2-d"><input class="input re-n" type="number" min="1" max="90" value="${Math.abs(c.day)}" data-in="v1CmDays" data-i="${i}" aria-label="Days"><span class="faint">days</span></span>` : `<span class="cm2-d"></span>`}
+        <button class="cm2-x" data-act="v1CmRemove" data-i="${i}" aria-label="Remove ${esc(c.name || "checkpoint")}">${icon("x", 14)}<span class="tip" role="tooltip">Remove</span></button></li>`;
+    return `<div class="modal cm2" role="dialog" aria-modal="true" aria-label="Checkpoints" style="width:min(600px,100%)">
+      <div class="modal-head"><div><b>Checkpoints · ${esc(lvName)}</b><span>Drag to reorder. Touchpoints fall into the checkpoint their day is in.</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
+      <div class="modal-body"><ol class="cm2-l">${L.map(rowH).join("")}</ol><button class="cm2-add" data-act="v1CmAdd">${icon("plus", 15)} Add checkpoint</button></div>
+      <div class="cm-foot"><span class="grow"></span><button class="btn" data-act="closeModal">Cancel</button><button class="btn primary" data-act="v1CmSave">Save</button></div>
+    </div>`;
+  };
+  // Drag and drop: the handlers are bound after each draw; a drop reorders the draft and redraws.
+  AFTER.push(() => {
+    const list = document.querySelector(".cm2-l"); if (!list || list.dataset.dnd) return; list.dataset.dnd = "1";
+    let from = null;
+    list.addEventListener("dragstart", (e) => { const li = e.target.closest(".cm2-r"); if (!li) return; from = Number(li.dataset.i); li.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(from)); } catch {} });
+    list.addEventListener("dragover", (e) => { const li = e.target.closest(".cm2-r"); if (from == null || !li) return; e.preventDefault(); list.querySelectorAll(".cm2-r").forEach((x) => x.classList.toggle("over", x === li)); });
+    list.addEventListener("dragend", () => { list.querySelectorAll(".cm2-r").forEach((x) => x.classList.remove("drag", "over")); from = null; });
+    list.addEventListener("drop", (e) => { const li = e.target.closest(".cm2-r"); if (from == null || !li) return; e.preventDefault(); const to = Number(li.dataset.i), L = S.cpMgr.list; const [x] = L.splice(from, 1); L.splice(to, 0, x); x.moved = true; S.cpMgr.focus = x.id; from = null; render(); });
+  });
+
+  /* ── A new touchpoint: a short form; the preview waits until you've said where people see it ── */
+  const WH = [["home", "On the home"], ["inbox", "Email"], ["phone", "Push or SMS"], ["social", "Social"], ["web", "Web page"], ["support", "For a team"]];
+  const LVS = [["big", "Big launch"], ["feature", "Feature"], ["improvement", "Improvement"]];
+  const TEAMS = [POD, "Feature's pod", "Marketing", "Support", "Design", "Business and product"];
+  ACT.v1TpNew = (el) => {
+    const out = Number(el.dataset.out ?? -7), lv = S.pbLevel || "big", i = LVS.findIndex(([k]) => k === lv);
+    S.ruleEdit = { id: "__new", isNew: true, d: { name: "", what: "", where: null, stops: "", owner: POD, before: LVS.map((_, j) => (j === i ? 7 : null)), fest: lv === "festival" ? 7 : null, optional: false, out } };
+    S.modal = { kind: "v1TpForm" };
+  };
+  MODALS.v1TpForm = () => {
+    const d = S.ruleEdit && S.ruleEdit.d; if (!d) return "";
+    const outSign = d.out < 0 ? "before" : d.out > 0 ? "after" : "on", ready = d.before.find((x) => x != null) ?? 7;
+    const q = (label, ctl, hint = "") => `<div class="tf-q"><span class="tf-l"><b>${label}</b>${hint ? `<span>${hint}</span>` : ""}</span>${ctl}</div>`;
+    const l = launchById("github") || { id: "sample", name: "Your feature", icon: "✨", kind: "feature", level: "feature" };
+    const pv = d.where && d.name.trim() && window.pvGeneric ? `<div class="tf-pv"><span class="tf-pvh">How it looks</span><div class="pbv-frame">${window.pvGeneric(l, d.where, { title: d.name, body: d.what })}</div></div>` : "";
+    return `<div class="modal tf" role="dialog" aria-modal="true" aria-label="New touchpoint" style="width:min(640px,100%)">
+      <div class="modal-head"><div><b>New touchpoint</b><span>Teams get it as a request in Linear, for the sizes you pick</span></div><button class="btn sm" data-act="v1TfClose">Close</button></div>
+      <div class="modal-body tf-b">
+        ${q("What is it?", `<input class="input" value="${esc(d.name)}" data-in="v1TfTxt" data-k="name" placeholder="e.g. Webinar invite" aria-label="Name" autofocus>`)}
+        ${q("What do people get?", `<input class="input" value="${esc(d.what)}" data-in="v1TfTxt" data-k="what" placeholder="One line, e.g. An invite to a live walkthrough" aria-label="What people get">`, "Optional")}
+        ${q("Where do people see it?", `<div class="n3-chips">${WH.map(([v, t]) => `<button class="n3-chip ${d.where === v ? "on" : ""}" role="radio" aria-checked="${d.where === v}" data-act="v1TfWhere" data-v="${v}">${icon(V1.WHERE[v].icon, 14)}<span>${t}</span></button>`).join("")}</div>`)}
+        ${q("When does it reach them?", `<span class="tf-in">${outSign === "on" ? "" : `<input class="input re-n" type="number" min="1" max="60" value="${Math.abs(d.out)}" data-in="v1TfOut" aria-label="Days"><span class="faint">days</span>`}<span class="seg">${[["before", "Before"], ["on", "Launch day"], ["after", "After"]].map(([v, t]) => `<button data-act="v1TfSign" data-v="${v}" aria-pressed="${outSign === v}">${t}</button>`).join("")}</span></span>`)}
+        ${q("Which sizes get it?", `<span class="tf-col"><span class="n3-chips">${LVS.map(([k, n], i) => `<button class="n3-chip ${d.before[i] != null ? "on" : ""}" role="checkbox" aria-checked="${d.before[i] != null}" data-act="v1TfLv" data-i="${i}"><span class="nl-box ${d.before[i] != null ? "on" : ""}">${d.before[i] != null ? icon("check", 12) : ""}</span><span>${n}</span></button>`).join("")}</span><span class="tf-in tf-rdy"><span class="faint">Ready</span><input class="input re-n" type="number" min="0" max="60" value="${ready}" data-in="v1TfReady" aria-label="Ready days before launch"><span class="faint">days before launch, so the team has time</span></span></span>`)}
+        ${q("Who makes it?", `<label class="v1-role"><select data-in="v1TfOwner" aria-label="Team">${TEAMS.map((t) => `<option ${t === d.owner ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>${icon("chevD", 14)}</label>`)}
+        ${q("In new plans", `<span class="seg"><button data-act="v1TfOpt" data-v="0" aria-pressed="${!d.optional}">Suggested</button><button data-act="v1TfOpt" data-v="1" aria-pressed="${d.optional}">Optional</button></span>`)}
+        ${pv}
+      </div>
+      <div class="cm-foot"><span class="faint">${d.where ? "" : "Say where people see it to add it"}</span><span class="grow"></span><button class="btn" data-act="v1TfClose">Cancel</button><button class="btn primary ${d.name.trim() && d.where ? "" : "n3-wait"}" data-act="v1TfSave">Add touchpoint</button></div>
+    </div>`;
+  };
+  IN.v1TfTxt = (el) => { S.ruleEdit.d[el.dataset.k] = el.value; return true; };
+  ACT.v1TfWhere = (el) => { S.ruleEdit.d.where = el.dataset.v; };
+  ACT.v1TfSign = (el) => { const d = S.ruleEdit.d, n = Math.abs(d.out) || 7; d.out = el.dataset.v === "on" ? 0 : el.dataset.v === "before" ? -n : n; };
+  IN.v1TfOut = (el) => { const d = S.ruleEdit.d, n = Math.max(1, Math.min(60, Math.round(Number(el.value) || 1))); d.out = d.out < 0 ? -n : n; };
+  ACT.v1TfLv = (el) => { const d = S.ruleEdit.d, i = Number(el.dataset.i), r = d.before.find((x) => x != null) ?? 7; d.before[i] = d.before[i] != null ? null : r; };
+  IN.v1TfReady = (el) => { const d = S.ruleEdit.d, n = Math.max(0, Math.min(60, Math.round(Number(el.value) || 0))); d.before = d.before.map((x) => (x != null ? n : null)); };
+  IN.v1TfOwner = (el) => { S.ruleEdit.d.owner = el.value; };
+  ACT.v1TfOpt = (el) => { S.ruleEdit.d.optional = el.dataset.v === "1"; };
+  ACT.v1TfClose = () => { S.ruleEdit = null; S.modal = null; };
+  ACT.v1TfSave = () => {
+    const d = S.ruleEdit.d;
+    if (!d.name.trim()) { toast("Give it a name"); return; }
+    if (!d.where) { toast("Say where people see it"); return; }
+    S.modal = null; ACT.v1RuleSave();
+  };
+
+  /* ── Settings: a flat list; Emergent's profile; Preferences with the theme ── */
+  const prevSet = SCREENS.settings;
+  const isAdm = () => S.pbRole !== "member" && S.pbRole !== "editor";
+  const sRow = (label, desc, ctl) => `<div class="st-r"><span class="st-l"><b>${label}</b>${desc ? `<span>${desc}</span>` : ""}</span><span class="st-c">${ctl}</span></div>`;
+  const themeCards = () => `<div class="st-th" role="radiogroup" aria-label="Theme">${[["light", "Light", "sun"], ["dark", "Dark", "moon"], ["auto", "System", "monitor"]].map(([t, n, ic]) => `<button class="st-tc ${S.theme === t ? "on" : ""}" role="radio" aria-checked="${S.theme === t}" data-act="v1Theme" data-t="${t}"><span class="st-mini ${t}" aria-hidden="true"><i></i><i></i><i></i></span><span class="st-tn">${icon(ic, 14)}${n}</span></button>`).join("")}</div>`;
+  SCREENS.settings = (r) => {
+    let sub = r.sub || "profile";
+    if (sub === "notifications") sub = "preferences";
+    if (!isV1()) return prevSet(r);
+    const m = (V1.me && V1.me()) || { name: (S.me && S.me.name) || "Priya Shah", email: "priya.shah@emergent.sh" };
+    const nav = [["profile", "Profile", "user"], ["preferences", "Preferences", "gear"], ...(isAdm() ? [["people", "People and roles", "users"], ["connections", "Connections", "plug"], ["general", "General", "grid"]] : [])];
+    const conn = ["connections", "linear", "slack", "posthog", "moengage", "claude"].includes(sub);
+    const onNav = conn ? "connections" : sub;
+    const navH = `<nav class="lg-snav st-nav" aria-label="Settings">${nav.map(([k, n, ic]) => `<a class="lg-si ${onNav === k ? "on" : ""}" href="#/settings/${k}" ${onNav === k ? 'aria-current="page"' : ""}>${icon(ic, 16)}<span>${n}</span></a>`).join("")}</nav>`;
+    let body;
+    if (sub === "profile") {
+      const ini = (m.name || "?").split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
+      body = `<section class="card st-card"><header class="st-h"><h2>Profile</h2></header>
+        ${sRow("Profile picture", "From your Google account", `<span class="ap-av xl">${esc(ini)}</span>`)}
+        ${sRow("Name", "How people see you on launches and events", `<span class="nl-namef ev-in ap-in"><input class="nl-namei" data-in="v1ApName" value="${esc(S.me ? S.me.name : "")}" placeholder="${esc(m.name)}" aria-label="Name"></span>`)}
+        ${sRow("Email", "The address you sign in with", `<span class="st-v">${esc(m.email || "priya.shah@emergent.sh")}</span>`)}
+        ${sRow("Team", "My items and Needs attention show this team's work", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1Team" aria-label="Team">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<option ${x === S.role ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span>`)}
+        ${sRow("Role", isAdm() ? "Change anyone's role in People and roles" : "Set by the admins", `<span class="chip">${esc({ admin: "Admin", editor: "Editor", member: "Viewer" }[S.pbRole] || "Admin")}</span>`)}
+        ${sRow("Sign out", "Of Spotlight on this device", `<button class="btn" data-act="v1SignOut">${icon("logout", 16)} Sign out</button>`)}
+      </section>`;
+    } else if (sub === "preferences") {
+      const notif = prevSet({ ...r, sub: "notifications" });
+      const nb = (notif.match(/<section class="nl-card[\s\S]*?<\/section>/) || [""])[0];
+      body = `<section class="card st-card"><header class="st-h"><h2>Preferences</h2></header>
+        ${sRow("Theme", "Light, dark, or follow your device", themeCards())}
+        ${sRow("What you mostly do", "Decides what you see first", `<div class="ap-chips">${(V1.DOES || []).map(([v, n]) => `<button class="n3-chip ${S.me && S.me.does === v ? "on" : ""}" data-act="v1OnbDoes" data-v="${v}">${n}</button>`).join("")}</div>`)}
+      </section><div class="st-sub"><h3>Notifications</h3>${nb}</div>`;
+    } else {
+      const out = prevSet({ ...r, sub });
+      const i = out.indexOf('<div class="lg-setc">');
+      body = i >= 0 ? out.slice(i + 21).replace(/<section class="lg-sec lg-faqs">[\s\S]*$/, "").replace(/(<\/div>\s*){2,3}$/, "") : out;
+      body = body.replace('class="ap-back lg-hide"', 'class="ap-back"');
+    }
+    return `<div class="page v1p ap-set">${V1.head({ title: "Settings", meta: "Your profile and preferences" + (isAdm() ? ", and the team's people and connections" : "") })}<div class="lg-set st-set">${navH}<div class="lg-setc">${body}</div></div></div>`;
+  };
+})();

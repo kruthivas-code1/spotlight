@@ -155,10 +155,10 @@
     if (V1.teamSide && S.role && S.role !== "All teams") return V1.teamSide();
     const rows = list.map((l) => ({ l, h: V1.health(l) })).filter((x) => x.h.status === "off" || x.h.status === "risk")
       .flatMap(({ l, h }) => h.reasons.map((r) => ({ l, h, r })));
-    return `<section class="card hm-side">
-      <div class="ch"><h2>Needs attention</h2><span class="faint tnum">${rows.length}</span></div>
+    return `<div class="hm-sidecol">${V1.perfCard ? V1.perfCard(list) : ""}<section class="card hm-side">
+      <div class="ch"><span class="grow hm-sh"><h2>Needs attention <span class="faint tnum">${rows.length}</span></h2><span class="faint">From Spotlight's health checks · <button class="linkish" data-act="modal" data-modal="v1HealthHow">How it's decided</button></span></span></div>
       <div class="hs-list" data-scroll="hs">${rows.map(({ l, h, r }) => `<a class="hs-row" href="${r.href}"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(r.t)}</b><span class="faint">${esc(l.name)} · ${V1.prioOf(l)}</span></span><span class="sd sd-${h.status}"></span></a>`).join("") || `<p class="empty">${icon("check", 16)} Nothing late or at risk.</p>`}</div>
-    </section>`;
+    </section></div>`;
   }
 
   const origLaunches = SCREENS.launches;
@@ -172,8 +172,9 @@
       ${V1.head({
         title: "Overview",
         meta: V1.none() ? `${fmtLong(TODAY)} · No launches yet` : `${fmtLong(TODAY)} · Every launch, its day and what needs you`, // the status banner says how things stand; the weekly report is in ⋯
-        action: `<a class="btn primary" href="#/new">${icon("plus", 16)}<span class="lbl">New launch</span></a>`,
-        menu: V1.menu("home", [{ label: "Search  /", act: "v1CmdOpen" }, { label: "Weekly report", act: "modal", data: { modal: "report" } }, { label: "Message budget", href: "#/budget" }, { label: "My items", href: "#/mine" }, { sep: true }, { label: "Linear team map", act: "v1LinMapOpen" }]),
+        // No ⋯ menu: search, the budget and My items are in the sidebar, the Linear team map is in Settings › Linear,
+        // and the weekly report is the one extra thing, so it's a button.
+        action: `<button class="btn" data-act="modal" data-modal="report">${icon("calendar", 16)}<span class="lbl">Weekly report</span></button><a class="btn primary" href="#/new">${icon("plus", 16)}<span class="lbl">New launch</span></a>`,
       })}
       ${!V1.none() && store.get("role") == null ? `<div class="team-ask"><span class="grow"><b>Which team are you on?</b><span class="faint">Your items come first. Change it any time in the sidebar.</span></span>
         <span class="team-ask-opts">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<button class="tchip" data-act="v1RolePick" data-role="${esc(x)}">${esc(x)}</button>`).join("")}<button class="tchip" data-act="v1RolePick" data-role="All teams">Everyone</button></span></div>` : ""}
