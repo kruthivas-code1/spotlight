@@ -31,9 +31,10 @@ console.log("  after who waits:", await wait(), "|", await fit()); await shot("2
 await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(400); console.log("3 rail:", await rail(), "| side:", await side()); await shot("3");
 await p.click('[data-act="v1PickDay"][data-iso="2026-12-15"]'); await p.waitForTimeout(300); console.log("  side after day:", await side(), "|", await fit()); await shot("3-day");
 await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(500); console.log("4 rail:", await rail(), "| side:", await side(), "|", await fit()); await shot("4");
-const n0 = await p.evaluate(() => document.querySelector(".n3r-stage .ce-nav b")?.textContent);
-const eye = await p.$$('.n3r-main [data-act="v1PkPv"]'); if (eye[2]) await eye[2].click({ force: true }); await p.waitForTimeout(300);
-console.log("  eye → preview:", n0, "→", await p.evaluate(() => document.querySelector(".n3r-stage .ce-nav b")?.textContent), "| modal:", await p.evaluate(() => !!S.modal));
+const before = await p.evaluate(() => document.querySelectorAll(".n3r-tl .tv-r:not(.ghost):not(.off)").length);
+await p.evaluate(() => document.querySelector('.n3r-tl .tv-r .n3-sw input').click()); await p.waitForTimeout(250);
+console.log("  switch off one:", before, "→", await p.evaluate(() => document.querySelectorAll(".n3r-tl .tv-r:not(.ghost):not(.off)").length), "| right card preview:", !!(await p.$(".n3r-side .n3r-stage")));
+await p.evaluate(() => document.querySelector('.n3r-tl [data-act="v1PkPv"]')?.click()); await p.waitForTimeout(250); console.log("  Preview opens pop-up:", await p.evaluate(() => S.modal && S.modal.kind)); await p.evaluate(() => { S.modal = null; render(); });
 
 await p.click('.n3r-s [data-act="n3RGo"][data-s="0"]'); await p.waitForTimeout(300); console.log("  back to 1 keeps answers:", await p.evaluate(() => S.req.name), "|", await rail());
 await p.click('.n3r-s [data-act="n3RGo"][data-s="3"]'); await p.waitForTimeout(300);

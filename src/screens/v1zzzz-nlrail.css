@@ -38,3 +38,9 @@
 .n3c-ic { width: 48px; height: 48px; border-radius: 14px; font-size: 24px; }
 .n3c-nm b { font-size: 18px; line-height: 28px; }
 .n3s2-h:not(:has(p)) { padding-bottom: 20px; }
+
+/* Step 4: the plan's timeline of cards under its summary, no box around it, as on a launch's Plan */
+.n3r-at-plan .n3q-sheet.n3s2 { margin-bottom: 8px; }
+.n3r-tl { min-width: 0; }
+.n3r-tl > .tv { margin-left: -8px; }
+.n3r-tl .tv-side .n3-sw { margin-left: 4px; }
