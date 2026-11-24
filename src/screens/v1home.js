@@ -174,7 +174,7 @@
         meta: V1.none() ? `${fmtLong(TODAY)} · No launches yet` : `${fmtLong(TODAY)} · Every launch, its day and what needs you`, // the status banner says how things stand; the weekly report is in ⋯
         // No ⋯ menu: search, the budget and My items are in the sidebar, the Linear team map is in Settings › Linear,
         // and the weekly report is the one extra thing, so it's a button.
-        action: `<button class="btn" data-act="modal" data-modal="report">${icon("calendar", 16)}<span class="lbl">Weekly report</span></button><a class="btn primary" href="#/new">${icon("plus", 16)}<span class="lbl">New launch</span></a>`,
+        action: `${V1.none() ? "" : `<button class="btn" data-act="modal" data-modal="report">${icon("calendar", 16)}<span class="lbl">Weekly report</span></button>`}<a class="btn primary" href="#/new">${icon("plus", 16)}<span class="lbl">New launch</span></a>`, // no report to show before there's a launch
       })}
       ${!V1.none() && store.get("role") == null ? `<div class="team-ask"><span class="grow"><b>Which team are you on?</b><span class="faint">Your items come first. Change it any time in the sidebar.</span></span>
         <span class="team-ask-opts">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<button class="tchip" data-act="v1RolePick" data-role="${esc(x)}">${esc(x)}</button>`).join("")}<button class="tchip" data-act="v1RolePick" data-role="All teams">Everyone</button></span></div>` : ""}

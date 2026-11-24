@@ -270,3 +270,16 @@
 .pb5-sw { display: flex; }
 .pb5-sc { margin-left: 8px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
 @media (max-width: 767px) { .pb5-sw { overflow-x: auto; scrollbar-width: none; } .pb5-sw::-webkit-scrollbar { display: none; } }
+
+/* The first run: what a launch gets once it's made, and the playbook to check first */
+.fr2-then { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 24px; border-top: 1px solid var(--border-subtle); font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.fr2-then svg { flex: none; margin-top: 2px; color: var(--positive); }
+.fr2-then b { font-weight: 600; color: var(--content-primary); }
+.fr2-chk { display: flex; flex-direction: column; gap: 8px; padding: 12px 24px 16px; border-top: 1px solid var(--border-subtle); }
+.fr2-l { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-tertiary); }
+.fr2-cs { display: flex; flex-wrap: wrap; gap: 4px; }
+.fr2-c { display: inline-flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 999px; background: var(--surface-fill-subtle); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-primary); text-decoration: none; transition: background-color 150ms ease; }
+.fr2-c:hover { background: var(--surface-fill-strong); }
+.fr2-c svg { color: var(--content-tertiary); }
+.fr2 { height: auto; min-height: 100%; display: flex; flex-direction: column; }
+.fr2 .fr-steps { flex: 1; }

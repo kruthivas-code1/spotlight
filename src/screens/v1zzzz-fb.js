@@ -382,3 +382,39 @@
       return `${a} sb3-av"${attrs.replace(/^ class="ap-acct"/, "")} aria-label="Account">${esc(ini)}<span class="sb-tip" role="tooltip">${esc(name)}</span></button>`; })
     .replace('<button class="ap-acct" sb3-av"', '<button class="ap-acct sb3-av"');
 })();
+
+/* ── The first run, brought up to date (25 Nov) ──
+   The steps follow the New launch layout picked in ⌘K, so the card previews the flow the button opens; it says
+   what a launch gets once it's made (Overview, Plan, Results); and an admin sees the three things the playbook
+   keeps, to check before the first launch uses them. */
+(() => {
+  if (typeof V1 === "undefined" || !V1.firstRun) return;
+  const prev = V1.firstRun;
+  V1.firstRun = () => {
+    // Someone who doesn't plan launches: how their part will reach them, step by step, and where to look meanwhile.
+    if (V1.canPlan && !V1.canPlan()) {
+      const team = S.role && S.role !== "All teams" ? S.role : "your team";
+      const vs = [["A launch is planned", "Someone on the launch team picks its size, who gets it and its day"], [`${team === "your team" ? "Your team" : team} gets its part`, "Each touchpoint you make lands in My items, and in Linear"], ["You make it by its ready-by date", "My items puts what's late and due soon first"], ["Results come in after launch", "See how each launch did in Results"]];
+      return `<section class="card fr fr2"><div class="fr-body"><h2>No launches yet</h2><p class="muted">When one is planned, here's how ${esc(team)}'s part reaches you:</p><a class="btn" href="#/mine">My items</a></div>
+        <ol class="fr-steps fr-4">${vs.map(([t, d], i) => `<li class="fr-step"><span class="fr-n tnum">${i + 1}</span><span class="grow"><b>${esc(t)}</b><span class="faint">${esc(d)}</span></span></li>`).join("")}</ol>
+        <div class="fr2-chk"><span class="fr2-l">Meanwhile, see what each launch size asks of ${esc(team)}</span><div class="fr2-cs"><a class="fr2-c" href="#/playbook">${icon("grid", 14)}Launch sizes</a><a class="fr2-c" href="#/how">${icon("help", 14)}How it works</a></div></div></section>`;
+    }
+    const rail = S.n3Fit === "rail";
+    const steps = rail
+      ? [["What you're launching", "Name, one line, size and words"], ["Who gets it", "Audience, plans, platforms, regions"], ["Launch day", "Pick a day; clashes are flagged"], ["Plan and create", "Check what people see, then create"]]
+      : [["What", "Name, size and who gets it"], ["When", "Pick a day; clashes are flagged"], ["How", "Switch off what it doesn't need"], ["Review", "Preview it all, then create"]];
+    const admin = V1.canAdminPb && V1.canAdminPb();
+    const checks = admin ? `<div class="fr2-chk"><span class="fr2-l">First, check what the playbook gives it</span>
+        <div class="fr2-cs"><a class="fr2-c" href="#/playbook">Launch sizes</a><a class="fr2-c" href="#/playbook/rules">Launch day rules</a><a class="fr2-c" href="#/playbook/limits">Message limits</a></div></div>` : "";
+    return `<section class="card fr fr2">
+      <div class="fr-body">
+        <h2>Plan your first launch</h2>
+        <p class="muted">Four short steps, then it's on the calendar and each team has its part.</p>
+        ${V1.newBtn()}
+      </div>
+      <ol class="fr-steps fr-4">${steps.map(([t, d], i) => `<li class="fr-step"><span class="fr-n tnum">${i + 1}</span><span class="grow"><b>${esc(t)}</b><span class="faint">${esc(d)}</span></span></li>`).join("")}</ol>
+      <p class="fr2-then">${icon("check", 14)}<span>Then each launch has an <b>Overview</b>, a <b>Plan</b> and its <b>Results</b>.</span></p>
+      ${checks}
+    </section>`;
+  };
+})();
