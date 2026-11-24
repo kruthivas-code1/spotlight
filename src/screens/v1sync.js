@@ -32,6 +32,8 @@
     if (S.camps && S.camps[id] && S.camps[id].length) o.camps = S.camps[id];
     if (S.retro && S.retro[id]) o.retro = S.retro[id];
     if (S.life && S.life[id]) o.life = S.life[id];
+    // The makers' part: links to the work, asks for time, given time, moved and send-late touchpoints.
+    for (const name of ["work", "dueX", "outX", "askX", "missX"]) { const x = sub(S[name] || {}); if (Object.keys(x).length) o[name] = x; }
     const pics = Object.fromEntries(Object.entries(S.pics[id] || {}).filter(([, u]) => !String(u).startsWith("blob:")));
     if (Object.keys(pics).length) o.pics = pics;
     return o;
@@ -53,6 +55,7 @@
     if (o.camps) (S.camps ||= {})[id] = o.camps.map((c) => ({ ...c }));
     if (o.retro) (S.retro ||= {})[id] = { ...o.retro };
     if (o.life) (S.life ||= {})[id] = { ...o.life }; else if (S.life) delete S.life[id];
+    for (const name of ["work", "dueX", "outX", "askX", "missX"]) put((S[name] ||= {}), o[name]);
   }
   function applyBoard(o) {
     if (o.prio && o.prio.order && o.prio.p) S.prio = { order: [...o.prio.order], p: { ...o.prio.p } };
