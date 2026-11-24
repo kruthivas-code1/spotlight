@@ -322,7 +322,7 @@
       body = `<section class="card st-card"><header class="st-h"><h2>Preferences</h2></header>
         ${sRow("Theme", "Light or dark", themeCards())}
         ${sRow("What you mostly do", "Decides what you see first", `<div class="ap-chips">${(V1.DOES || []).map(([v, n]) => `<button class="n3-chip ${S.me && S.me.does === v ? "on" : ""}" data-act="v1OnbDoes" data-v="${v}">${n}</button>`).join("")}</div>`)}
-      </section><div class="st-sub"><h3>Notifications</h3>${nb}</div>`;
+      </section>${nb.replace("<b>What you hear about</b>", "<b>Notifications</b>")}`; // one card per section, its name inside it, as on every other settings page
     } else {
       const out = prevSet({ ...r, sub });
       const i = out.indexOf('<div class="lg-setc">');

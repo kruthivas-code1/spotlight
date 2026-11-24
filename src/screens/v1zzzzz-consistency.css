@@ -1,0 +1,49 @@
+/* One playground, one set of parts. An audit of every screen found the same job done a few ways; each rule here
+   picks the one most screens already use and moves the rest onto it. */
+
+/* Cards: 20 in from the edge for the head and the rows, everywhere (Settings and the New launch sheet were at 24). */
+.st-h { padding: 16px 20px; }
+.st-r { margin: 0 20px; }
+.n3q-sheet.n3s2 { padding: 0 20px; }
+.n3s2-h { margin: 0 -20px; padding: 16px 20px; }
+.n3s2-h:not(:has(p)) { padding-bottom: 16px; }
+/* A card's title is 16 semibold, whether it is Settings › Profile or a New launch step */
+.n3s2-h h1 { font-size: 16px; line-height: 20px; }
+
+/* Fields: 40 tall in a form, 36 in a toolbar beside 36 buttons (New launch and its pop-ups were at 44). */
+.nl-namef, .ev-in { height: 40px; }
+.n3-namer .n3-emo { width: 40px; height: 40px; }
+.dv-tf { height: 40px; }
+
+/* Statuses are one pill: 22 tall, fully round, 12 medium (Connected, On target, Below target, Example numbers were
+   squarer and shorter than the timeline's In review / Late). */
+.ap-chip { padding: 3px 8px; border-radius: 999px; }
+.tv-r .st { padding: 3px 8px; line-height: 16px; }
+.mi-sum .pill { padding: 3px 8px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-secondary); cursor: default; }
+.mi-sum .pill:hover { background: var(--fill); }
+
+/* Side lists: the playbook's and Settings' are one width with one item style */
+.lg-set { grid-template-columns: 200px minmax(0, 720px); margin-top: 16px; }
+.lg-si { height: auto; padding: 8px 12px; font-weight: 500; }
+.lg-si.on { font-weight: 600; }
+
+/* Settings › Preferences: the notification table's columns fit "Not connected" on one line */
+.ap-colh, .ap-colc { width: 96px; }
+.ap-colc .ap-hint { white-space: nowrap; }
+@container main (max-width: 560px) {
+  .n3q-sheet.n3s2 { padding: 0 16px; }
+  .n3s2-h { margin: 0 -16px; padding: 16px; }
+  .st-h { padding: 16px; }
+  .st-r { margin: 0 16px; }
+}
+
+/* An item's status reads the same in My items as on a launch's Plan: a pill, no dot */
+.mi-card .st { padding: 3px 8px; border-radius: 999px; background: var(--surface-fill-subtle); font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+.mi-card .st i { display: none; }
+.mi-card .st-good { background: var(--positive-subtle); color: var(--positive); }
+.mi-card .st-bad { background: var(--negative-subtle); color: var(--negative); }
+.mi-card .st-warn, .mi-card .st-ink { background: var(--surface-fill-strong); color: var(--content-primary); }
+@container main (max-width: 560px) {
+  .ap-colh, .ap-colc { width: 64px; }
+  .ap-colc .ap-hint { white-space: normal; text-align: center; }
+}
