@@ -269,7 +269,7 @@
   const prevSet = SCREENS.settings;
   const isAdm = () => S.pbRole !== "member" && S.pbRole !== "editor";
   const sRow = (label, desc, ctl) => `<div class="st-r"><span class="st-l"><b>${label}</b>${desc ? `<span>${desc}</span>` : ""}</span><span class="st-c">${ctl}</span></div>`;
-  const themeCards = () => `<div class="st-th" role="radiogroup" aria-label="Theme">${[["light", "Light", "sun"], ["dark", "Dark", "moon"], ["auto", "System", "monitor"]].map(([t, n, ic]) => `<button class="st-tc ${S.theme === t ? "on" : ""}" role="radio" aria-checked="${S.theme === t}" data-act="v1Theme" data-t="${t}"><span class="st-mini ${t}" aria-hidden="true"><i></i><i></i><i></i></span><span class="st-tn">${icon(ic, 14)}${n}</span></button>`).join("")}</div>`;
+  const themeCards = () => `<div class="st-th" role="radiogroup" aria-label="Theme">${[["light", "Light", "sun"], ["dark", "Dark", "moon"]].map(([t, n, ic]) => `<button class="st-tc ${themeNow() === t ? "on" : ""}" role="radio" aria-checked="${themeNow() === t}" data-act="v1Theme" data-t="${t}"><span class="st-mini ${t}" aria-hidden="true"><i></i><i></i><i></i></span><span class="st-tn">${icon(ic, 14)}${n}</span></button>`).join("")}</div>`;
   SCREENS.settings = (r) => {
     let sub = r.sub || "profile";
     if (sub === "notifications") sub = "preferences";
@@ -294,7 +294,7 @@
       const notif = prevSet({ ...r, sub: "notifications" });
       const nb = (notif.match(/<section class="nl-card[\s\S]*?<\/section>/) || [""])[0];
       body = `<section class="card st-card"><header class="st-h"><h2>Preferences</h2></header>
-        ${sRow("Theme", "Light, dark, or follow your device", themeCards())}
+        ${sRow("Theme", "Light or dark", themeCards())}
         ${sRow("What you mostly do", "Decides what you see first", `<div class="ap-chips">${(V1.DOES || []).map(([v, n]) => `<button class="n3-chip ${S.me && S.me.does === v ? "on" : ""}" data-act="v1OnbDoes" data-v="${v}">${n}</button>`).join("")}</div>`)}
       </section><div class="st-sub"><h3>Notifications</h3>${nb}</div>`;
     } else {

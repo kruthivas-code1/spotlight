@@ -57,9 +57,9 @@
       ${S.acct ? `<div class="ap-menu" role="menu">
         <div class="ap-who"><span class="ap-av lg">${initials(m.name)}</span><span class="grow"><b>${esc(m.name)}</b><span>${esc(m.email)}</span><span>${esc(S.role && S.role !== "All teams" ? S.role : "No team yet")} · ${role}</span></span></div>
         <a class="ap-mi" href="#/settings/profile" role="menuitem">${icon("user", 16)}Profile</a>
-        <a class="ap-mi" href="#/settings/notifications" role="menuitem">${icon("bell", 16)}Notifications</a>
+        <a class="ap-mi" href="#/settings/preferences" role="menuitem">${icon("gear", 16)}Preferences</a>
         ${isAdmin() ? `<a class="ap-mi" href="#/settings/people" role="menuitem">${icon("users", 16)}People and roles</a><a class="ap-mi" href="#/settings/connections" role="menuitem">${icon("plug", 16)}Connections</a>` : ""}
-        <div class="ap-mrow"><span>Theme</span><span class="seg ap-seg">${[["light", "Light"], ["dark", "Dark"], ["auto", "System"]].map(([t, n]) => `<button data-act="v1Theme" data-t="${t}" aria-pressed="${S.theme === t}">${n}</button>`).join("")}</span></div>
+        <div class="ap-mrow"><span>Theme</span><span class="seg ap-seg">${[["light", "Light"], ["dark", "Dark"]].map(([t, n]) => `<button data-act="v1Theme" data-t="${t}" aria-pressed="${themeNow() === t}">${n}</button>`).join("")}</span></div>
         <a class="ap-mi" href="#/how" role="menuitem">${icon("help", 16)}How it works</a>
         <button class="ap-mi" data-act="v1SignOut" role="menuitem">${icon("logout", 16)}Sign out</button>
       </div>` : ""}

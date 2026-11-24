@@ -90,7 +90,7 @@
           ${link("#/results", "Results", at("results"), icon("chart", 16))}
           ${link("#/playbook", "The playbook", at("playbook"), icon("grid", 16))}
           ${link("#/how", "How it works", at("how"), icon("help", 16))}
-          ${link("#/settings/profile", "Settings", at("settings"), icon("gear", 16))}
+          ${"" /* Settings opens from the account menu at the foot of the sidebar, not from this list. */}
         </nav>
       </div>
       <div class="sb-scroll" data-scroll="sb">
