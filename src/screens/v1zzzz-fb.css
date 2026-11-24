@@ -255,3 +255,10 @@
 /* The page's frame: an outline, painted above the sticky page header, so its top edge doesn't disappear under it. */
 .main { box-shadow: none; outline: 1px solid var(--border-subtle); outline-offset: -1px; }
 @media (max-width: 767px) { .main { outline: 0; } }
+
+/* Results › Which touchpoint worked: each one opens its report in MoEngage; the launch's in MoEngage or PostHog */
+.ap-th-acts { display: flex; gap: 8px; }
+.ap-ext { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.ap-ext svg { color: var(--content-tertiary); flex: none; }
+.ap-ext:hover b { text-decoration: underline; }
+.ap-ext:hover svg { color: var(--content-primary); }
