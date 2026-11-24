@@ -105,11 +105,11 @@
     }, () => { asking = false; });
   }
 
-  /* The footer line: who you are, and whether changes are saved for everyone. */
+  /* The footer line: whether changes are saved for everyone. */
   const LINE = { local: "Changes stay on this device", connecting: "Connecting…", live: "Saved for everyone", saving: "Saving…", readonly: "View only", empty: "Empty view · stays on this device", offline: "Can't reach the shared store; showing what's here" };
   V1.syncLine = () => {
-    const me = SY.me && SY.me.name ? `<b class="ellipsis">${esc(SY.me.name)}</b>` : "";
-    return `<div class="sync"><span class="sync-dot s-${SY.status}"></span><span class="grow">${me}<span class="sync-t">${LINE[SY.status]}</span></span></div>`;
+    // Just the state: who you are is the avatar above it (one name, not two).
+    return `<div class="sync"><span class="sync-dot s-${SY.status}"></span><span class="grow"><span class="sync-t">${LINE[SY.status]}</span></span></div>`;
   };
   function paintLine() { const el = document.querySelector(".sync"); if (el) el.outerHTML = V1.syncLine(); }
 

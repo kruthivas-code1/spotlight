@@ -251,3 +251,7 @@
 .sb3-th { padding: 2px; gap: 2px; }
 .sb3-th button { position: relative; width: 32px; height: 28px; padding: 0; display: grid; place-items: center; }
 .sb3-av .sb-tip, .sb3-th .sb-tip { bottom: calc(100% + 8px); top: auto; left: 50%; transform: translateX(-50%); }
+
+/* The page's frame: an outline, painted above the sticky page header, so its top edge doesn't disappear under it. */
+.main { box-shadow: none; outline: 1px solid var(--border-subtle); outline-offset: -1px; }
+@media (max-width: 767px) { .main { outline: 0; } }

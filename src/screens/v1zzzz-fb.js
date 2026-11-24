@@ -380,7 +380,7 @@
   const acct = V1.acctMenu;
   if (acct) V1.acctMenu = () => acct()
     .replace(/<div class="ap-mrow">[\s\S]*?<\/div>/, "")
-    .replace(/(<button class="ap-acct")([^>]*)>[\s\S]*?<\/button>/, (_, a, attrs) => { const name = (S.me && S.me.name && S.me.name.trim()) || "Priya Shah"; const ini = name.split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
+    .replace(/(<button class="ap-acct")([^>]*)>[\s\S]*?<\/button>/, (_, a, attrs) => { const name = (V1.me ? V1.me().name : (S.me && S.me.name && S.me.name.trim())) || "Priya Shah"; const ini = name.split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
       return `${a} sb3-av"${attrs.replace(/^ class="ap-acct"/, "")} aria-label="Account">${esc(ini)}<span class="sb-tip" role="tooltip">${esc(name)}</span></button>`; })
     .replace('<button class="ap-acct" sb3-av"', '<button class="ap-acct sb3-av"');
 })();

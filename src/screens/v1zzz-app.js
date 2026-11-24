@@ -18,7 +18,10 @@
   const isAdmin = () => S.pbRole !== "member" && S.pbRole !== "editor";
   const isViewer = () => S.pbRole === "member";
   const initials = (n) => (n || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-  const me = () => ({ name: (S.me && S.me.name.trim()) || "Priya Shah", email: "priya.shah@emergent.sh" });
+  // Signed in through claude.ai, you're you; on its own, the example person. One name everywhere.
+  const me = () => { const sy = (V1.sync && V1.sync.me) || {}, own = S.me && S.me.name && S.me.name.trim(), real = sy.name && sy.name.trim();
+    return { name: own || real || "Priya Shah", email: sy.email || (real && !own ? "Signed in with claude.ai" : "priya.shah@emergent.sh") }; };
+  V1.me = me;
   const ROLE_NAME = { admin: "Admin", editor: "Editor", member: "Viewer" };
   const chip = (label, tone = "") => `<span class="ap-chip ${tone}">${esc(label)}</span>`;
 
