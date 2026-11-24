@@ -102,3 +102,20 @@
 .lo-past .faint { font-size: 12px; line-height: 16px; }
 .lo-pt { font-size: 12px; line-height: 16px; font-weight: 500; }
 .lo-sub .faint { font-weight: 450; }
+
+/* Plan: one toolbar, a clash as one decision card, the touchpoint cards with no box around them */
+.lp-bar { flex-wrap: wrap; }
+.lp-bar .ap-syncchip { margin-right: 4px; }
+.lp-dc { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+.lp-dch { display: flex; align-items: flex-start; gap: 12px; }
+.lp-dch .td-dot { margin-top: 4px; }
+.lp-dch .grow { display: flex; flex-direction: column; gap: 2px; }
+.lp-dch b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.lp-dch .grow > span { font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.lp-dco { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-left: 20px; }
+.lp-dg { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.lp-dl { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-tertiary); }
+.lp-main { min-width: 0; }
+.lp-main > .tv { margin-left: -8px; }
+.lp-none { height: auto; padding: 48px 24px; border: 1px dashed var(--border-default); border-radius: 16px; }
+@media (max-width: 767px) { .lp-dco { padding-left: 0; flex-direction: column; } }

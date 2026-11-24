@@ -110,6 +110,7 @@
   ACT.v1LoHist = (el) => { S.loHist ||= {}; S.loHist[el.dataset.id] = !S.loHist[el.dataset.id]; };
   // The fade at the foot of a scrolling list shows while there's more below, and goes at the end.
   AFTER.push(() => { document.querySelectorAll(".lo-scroll").forEach((el) => { const f = () => el.classList.toggle("more", el.scrollTop + el.clientHeight < el.scrollHeight - 2); f(); if (!el.dataset.lo) { el.dataset.lo = "1"; el.addEventListener("scroll", f, { passive: true }); } }); });
+  ACT.v1LpView2 = (el) => { const id = el.dataset.id, v = el.dataset.v; S.lpView[id] = v === "previews" ? "previews" : "list"; S.tlMode[`plan-${id}`] = v === "timeline" ? "overview" : "list"; };
   ACT.v1LpView = (el) => { S.lpView[el.dataset.id] = el.dataset.v; };
 
   SCREENS.launch = (r) => {
@@ -131,10 +132,35 @@
     let body = out.slice(navEnd, end);
     if (tab === "overview") body = overview(l);
     if (tab === "plan") {
-      const view = S.lpView[l.id] === "previews" ? "previews" : "list", canEdit = !(V1.isMember && V1.isMember());
-      const bar = `<div class="lp-bar"><span class="seg" role="group" aria-label="View">${[["list", "List"], ["previews", "Previews"]].map(([v, t]) => `<button data-act="v1LpView" data-id="${l.id}" data-v="${v}" aria-pressed="${view === v}">${t}</button>`).join("")}</span><span class="grow"></span>${canEdit ? `<a class="btn sm" href="#/l/${l.id}/content">${icon("wand", 14)} Words</a>` : ""}</div>`;
-      if (view === "previews") { const dw = (body.match(/<a class="pp-scrim"[\s\S]*$/) || [""])[0]; body = gallery(l) + dw; }
-      body = bar + body;
+      /* One toolbar: the three ways to look at the plan on the left (List, Timeline with other launches, Previews),
+         what you can do on the right (Linear, Words, Add touchpoint). A clash is one decision card above it.
+         The touchpoints are the cards themselves, with no box around them; a card opens its drawer, where its
+         preview and words are, so there's no Preview button on each row. */
+      const canEdit = !(V1.isMember && V1.isMember()), key = `plan-${l.id}`, d = launchDate(l);
+      const view = S.lpView[l.id] === "previews" ? "previews" : S.tlMode[key] === "overview" && d ? "timeline" : "list";
+      const seg = `<span class="seg" role="group" aria-label="View">${[["list", "List"], ...(d ? [["timeline", "With other launches"]] : []), ["previews", "Previews"]].map(([v, t]) => `<button data-act="v1LpView2" data-id="${l.id}" data-v="${v}" aria-pressed="${view === v}">${t}</button>`).join("")}</span>`;
+      const tools = `<div class="lp-bar">${seg}<span class="grow"></span>${V1.syncChip ? V1.syncChip() : ""}${canEdit ? `<a class="btn sm" href="#/l/${l.id}/content">${icon("wand", 14)} Words</a><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button>` : ""}</div>`;
+      const c = conflictFor(l), decide = [];
+      if (canEdit && c && !c.resolved) { const to = addDays(c.date, 1);
+        decide.push(`<section class="card lp-dc"><div class="lp-dch"><span class="td-dot bad"></span><span class="grow"><b>${c.launches.length} launches on ${fmtDay(c.date)}</b><span>Each person sees one launch a day. Move one to ${fmtDay(to)}, or keep both and say who goes first.</span></span></div>
+          <div class="lp-dco"><span class="lp-dg"><span class="lp-dl">Move to ${fmtDay(to)}</span>${c.launches.map((x) => `<button class="btn sm" data-act="planMove" data-id="${x.id}" data-to="${toISO(to)}">${x.icon} ${esc(x.name)}</button>`).join("")}</span>
+            <span class="lp-dg"><span class="lp-dl">Keep both, first</span>${c.launches.map((x) => `<button class="btn sm" data-act="planFirst" data-iso="${c.iso}" data-id="${x.id}">${x.icon} ${esc(x.name)}</button>`).join("")}</span></div></section>`); }
+      if (canEdit && l.kind !== "festival" && !levelOf(l)) decide.push(`<section class="card lp-dc"><div class="lp-dch"><span class="td-dot"></span><span class="grow"><b>Size to decide</b><span>It decides which touchpoints the plan suggests.</span></span><button class="btn sm" data-act="planEdit" data-id="${l.id}">Set size</button></div></section>`);
+      const dw = (body.match(/<a class="pp-scrim"[\s\S]*$/) || [""])[0];
+      let main;
+      if (view === "previews") main = gallery(l);
+      else if (!kit.length) main = `<div class="lo-empty lp-none">${icon("plus", 18)}<b>No touchpoints yet</b><span>Add some, or switch them back on, to start the plan.</span>${canEdit ? `<button class="btn" data-act="v1Add" data-id="${l.id}">Add touchpoint</button>` : ""}</div>`;
+      else {
+        const brief = kit.find((k) => k.id === "support-brief");
+        const rows = kit.map((k) => { const cc = V1.cat(k), w = V1.WHERE[cc.where];
+          return { id: k.id, name: k.name, out: cc.out, date: V1.outDate(l, k), rel: V1.outLabel(l, k), late: !!k.late, lateNote: false, sel: sub === k.id, go: `#/l/${l.id}/plan/${k.id}`,
+            meta: `${esc(w.name)} · ${esc(k.owner)} · ready ${k.due ? fmtDay(k.due) : `${k.before}d before`}`,
+            side: `${V1.itemSt(k)}${k.late && canEdit ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}` }; });
+        if (brief) rows.push({ id: "brief", name: "Brief Support and Marketing", out: -99, date: brief.due || null, rel: "Before launch", sel: sub === "brief", go: `#/l/${l.id}/plan/brief`,
+          meta: `Email · ${esc(POD)} · what's coming and what they do`, side: S.planX.sent[l.id] ? V1.st("Sent", "good") : brief.late ? V1.st("Late", "bad") : V1.st("Not sent", "quiet") });
+        main = V1.tlView({ key, l, d, time: l.time && V1.clock ? `${V1.clock(l.time)} ${l.tz || "IST"}` : "", rows, mode: view === "timeline" ? "overview" : "list" });
+      }
+      body = `${decide.join("")}${tools}<div class="lp-main">${main}</div>${dw}`;
       if (sub === "__words" && canEdit) body += drawer(l, "Words for every touchpoint", V1.contentEditor(l, { noPreview: true }));
     }
     return `${head}${nav}${body}</div>`;
