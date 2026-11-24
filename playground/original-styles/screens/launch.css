@@ -1,0 +1,11 @@
+/* A launch's page frame */
+.steps-bar { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; min-height: 40px; }
+.steps-bar .seg { flex-shrink: 0; }
+.steps-line { font-size: 14px; }
+.launch-next { margin-left: auto; }
+@media (max-width: 767px) {
+  .steps-bar { flex-wrap: wrap; gap: 10px; }
+  .steps-bar .seg { max-width: 100%; overflow-x: auto; }
+  .steps-line { width: 100%; order: 3; font-size: 13px; }
+  .launch-next { margin-left: 0; order: 4; }
+}

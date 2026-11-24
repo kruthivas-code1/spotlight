@@ -1,0 +1,20 @@
+import { createRequire } from "node:module";
+const require = createRequire("/Users/kruthivas/Emergent-Dc/package.json");
+const { chromium } = require("playwright");
+const [file, out, w = "1512", scheme = "light", iso = ""] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" }); let errs = 0;
+const ctx = await b.newContext({ viewport: { width: +w, height: w === "390" ? 844 : 900 }, colorScheme: scheme }); const p = await ctx.newPage(); p.on("pageerror", (e) => { errs++; console.log("ERR", e.message); });
+await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.waitForTimeout(400);
+await p.fill('[data-in="v1ReqName"]', "Team workspaces"); await p.click('.n3-opt[data-lv="feature"]'); for (const s of ['[data-act="n3Aud"][data-v="all"]', '[data-act="n3Pick"][data-f="plans"][data-v="pro"]', '[data-act="n3Pick"][data-f="plat"][data-v="web"]', '[data-act="n3Reg"][data-v="all"]']) await p.click(s);
+await p.click('[data-act="n3Next"]'); await p.waitForTimeout(300);
+if (iso) await p.evaluate((iso) => { const el = document.createElement("button"); el.dataset.iso = iso; ACT.v1PickDay(el); S.req.sameDay = true; render(); }, iso); else await p.click('.dv-best [data-act="v1PickDay"]');
+await p.click('[data-act="n3Next"]'); await p.waitForTimeout(500);
+const tag = `${w}-${scheme}${iso ? "-" + iso : ""}`;
+await p.screenshot({ path: `${out}/split-${tag}-1.png` });
+const m = await p.evaluate(() => { const rows = [...document.querySelectorAll(".n3g-r")]; const mis = rows.filter((r) => { const a = r.querySelector(".n3g-l").getBoundingClientRect(), o = r.querySelector(".n3g-out")?.getBoundingClientRect(); return o && Math.abs((a.top + a.height / 2) - (o.top + o.height / 2)) > 1; }).length;
+  return { rows: rows.length, misaligned: mis, ghosts: [...document.querySelectorAll(".n3g-ghost")].map((g) => g.textContent.trim()).join(", "), dw: getComputedStyle(document.querySelector(".n3g-in")).getPropertyValue("--dw"), sc: [document.querySelector(".n3g-sc").scrollWidth, document.querySelector(".n3g-sc").clientWidth, Math.round(document.querySelector(".n3g-sc").scrollLeft)] }; });
+console.log(tag, JSON.stringify(m));
+const n0 = await p.$$eval(".n3g-bar.off", (x) => x.length); await p.click(".n3g-r.on .sw"); await p.waitForTimeout(200); console.log("switch off → off bars", n0, "→", await p.$$eval(".n3g-bar.off", (x) => x.length));
+const g = await p.$(".n3g-gh:not(.open) .n3-pgh"); if (g) { await g.click(); await p.waitForTimeout(200); }
+await p.evaluate(() => document.querySelector(".n3g").scrollIntoView({ block: "start" })); await p.waitForTimeout(150); await p.screenshot({ path: `${out}/split-${tag}-2.png` });
+console.log("hscroll page:", await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), errs ? `${errs} errors` : "no errors"); await b.close();

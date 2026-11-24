@@ -1,0 +1,10 @@
+import { createRequire } from "node:module";
+const require = createRequire("/Users/kruthivas/Emergent-Dc/package.json");
+const { chromium } = require("playwright");
+const [base, out] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" });
+const p = await b.newPage({ viewport: { width: 1512, height: 900 } });
+await p.goto(`${base}/?scenario=manage&page=blue-light`); await p.waitForTimeout(5000);
+await p.screenshot({ path: `${out}/probe.png` });
+console.log(await p.evaluate(() => [...document.querySelectorAll("*")].filter((e) => e.childElementCount === 0 && /Domain|Connectors|Usage/.test(e.textContent)).slice(0, 8).map((e) => `${e.tagName}.${e.className} < ${e.parentElement.tagName}.${String(e.parentElement.className).slice(0, 60)}`).join("\n")));
+await b.close();

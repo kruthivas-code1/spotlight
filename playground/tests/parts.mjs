@@ -1,0 +1,15 @@
+import { createRequire } from "node:module";
+const require = createRequire("/Users/kruthivas/Emergent-Dc/package.json");
+const { chromium } = require("playwright");
+const [file, out, setup = ""] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" });
+const p = await (await b.newContext({ viewport: { width: 1512, height: 900 } })).newPage(); p.on("pageerror", (e) => console.log("ERR", e.message));
+await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.evaluate((s)=>{localStorage.setItem("spotlight:onboarded","true"); if (s) localStorage.setItem("spotlight:n3Fit", JSON.stringify(s));}, setup); await p.reload(); await p.waitForTimeout(400);
+const parts = (tag) => p.evaluate(() => [".nl-top", ".nl-intro", ".n3-main > section, .n3-main > div, .n3-main > details", ".rq-foot"].flatMap((s) => [...document.querySelectorAll(s)].map((e) => `${(e.className||"").toString().split(" ").slice(0,2).join(".")}:${Math.round(e.getBoundingClientRect().height)}`)).join("  ")).then((x) => console.log(tag, x));
+await parts("1"); await p.screenshot({ path: `${out}/fit-1-${setup||"cur"}.png` });
+await p.fill('[data-in="v1ReqName"]', "Team workspaces"); await p.click('.n3-opt[data-lv="feature"]'); for (const s of ['[data-act="n3Aud"][data-v="all"]','[data-act="n3Pick"][data-f="plans"][data-v="pro"]','[data-act="n3Pick"][data-f="plat"][data-v="web"]','[data-act="n3Reg"][data-v="all"]']) await p.click(s);
+await p.click('[data-act="n3Next"]'); await p.waitForTimeout(250); await parts("2"); 
+await p.evaluate(() => { const el=document.createElement("button"); el.dataset.iso="2026-11-25"; ACT.v1PickDay(el); render(); }); await p.waitForTimeout(150); await p.screenshot({ path: `${out}/fit-2-${setup||"cur"}.png` });
+await p.click('[data-act="n3Next"]'); await p.waitForTimeout(250); await parts("3"); await p.screenshot({ path: `${out}/fit-3-${setup||"cur"}.png` });
+await p.click('[data-act="n3Next"]'); await p.waitForTimeout(250); await parts("4"); await p.screenshot({ path: `${out}/fit-4-${setup||"cur"}.png` });
+await b.close();

@@ -1,0 +1,29 @@
+/* The playbook */
+.pb-card { overflow: hidden; }
+.pb-head { display: flex; align-items: flex-start; gap: 16px; padding: 16px 24px 16px; flex-wrap: wrap; }
+.pb-head h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
+.pb-filters { display: flex; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+.pb-filters .seg { max-width: 100%; overflow-x: auto; }
+.pb-wrap { overflow-x: auto; }
+.pb-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; min-width: 1120px; }
+.pb-table th { text-align: left; font-weight: 500; color: var(--muted); padding: 12px 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--panel); }
+.pb-table td { padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.pb-table th:first-child, .pb-table td:first-child { padding-left: 12px; }
+.pb-table tbody tr:not(.pb-scope):hover td { background: var(--panel-2); }
+.pb-scope td { background: var(--fill); padding: 8px 12px; }
+.pb-scope b { font-weight: 600; }
+.pb-name { min-width: 180px; }
+.pb-name b { font-weight: 600; font-size: 13px; line-height: 18px; }
+.pb-name .muted { display: block; margin-top: 2px; }
+.pb-name .chip { height: 20px; font-size: 12px; }
+.pb-where { gap: 8px; white-space: nowrap; color: var(--ink); }
+.pb-where svg { color: var(--muted); }
+.pb-c { text-align: center !important; width: 64px; }
+.pb-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); vertical-align: middle; }
+.pb-dot.hollow { background: none; box-shadow: inset 0 0 0 1.5px var(--faint); }
+@media (max-width: 767px) {
+  .pb-head { padding: 16px; }
+  .pb-table th:first-child, .pb-table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--panel); box-shadow: 1px 0 0 var(--line); }
+  .pb-scope td:first-child { background: var(--fill); }
+  .pb-name { min-width: 150px; max-width: 150px; }
+}

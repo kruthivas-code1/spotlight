@@ -1,0 +1,18 @@
+import { createRequire } from "node:module";
+const require = createRequire("/Users/kruthivas/Emergent-Dc/package.json");
+const { chromium } = require("playwright");
+const [file, out] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" }); let errs = 0;
+const p = await b.newPage({ viewport: { width: 1512, height: 900 } }); p.on("pageerror", (e) => { errs++; console.log("ERR", e.message); });
+await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.waitForTimeout(500);
+await p.click('[data-act="n3QzOpen"]'); await p.waitForTimeout(200);
+console.log("opens:", await p.evaluate(() => document.querySelector(".n3-qt")?.textContent));
+await p.evaluate(() => document.querySelector(".n3-quiz").scrollIntoView({ block: "center" })); await p.screenshot({ path: `${out}/quiz-1.png` });
+await p.click('[data-act="n3QzAns"][data-a="no"]'); await p.waitForTimeout(150);
+console.log("after No:", await p.evaluate(() => document.querySelector(".n3-qn")?.textContent));
+await p.click('[data-act="n3QzAns"][data-a="yes"]'); await p.waitForTimeout(150);
+console.log("after Yes:", await p.evaluate(() => [document.querySelector(".n3-quiz.done b")?.textContent, S.req.level, document.querySelector('.n3-opt[aria-checked="true"]')?.dataset.lv]));
+await p.evaluate(() => document.querySelector(".n3-quiz").scrollIntoView({ block: "center" })); await p.screenshot({ path: `${out}/quiz-2.png` });
+await p.click('[data-act="n3QzAgain"]'); await p.click('[data-act="n3QzAns"][data-a="no"]'); await p.click('[data-act="n3QzAns"][data-a="no"]'); await p.click('[data-act="n3QzAns"][data-a="no"]'); await p.waitForTimeout(150);
+console.log("three noes:", await p.evaluate(() => S.req.level));
+console.log(errs ? `${errs} errors` : "no errors"); await b.close();
