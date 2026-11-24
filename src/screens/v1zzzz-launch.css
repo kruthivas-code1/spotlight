@@ -11,13 +11,6 @@
 .lo-cl { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
 .lo-c b { font-size: 18px; line-height: 28px; font-weight: 600; color: var(--content-primary); }
 .lo-cs { font-size: 12px; line-height: 16px; color: var(--content-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lo-teams { display: flex; flex-direction: column; gap: 8px; }
-.lo-tb { display: flex; gap: 4px; height: 8px; }
-.lo-tb i { display: block; height: 100%; border-radius: 999px; background: var(--surface-fill-strong); overflow: hidden; }
-.lo-tb i b { display: block; height: 100%; border-radius: 999px; background: var(--positive); }
-.lo-tb i.late b { background: var(--negative); }
-.lo-tl { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
-.lo-tl b { font-weight: 600; color: var(--content-primary); }
 .lo-day { margin-bottom: 16px; }
 .lo-dl { display: flex; flex-direction: column; padding: 0 16px 8px; }
 .lo-dr { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border-subtle); text-decoration: none; color: inherit; font-size: 14px; line-height: 16px; }

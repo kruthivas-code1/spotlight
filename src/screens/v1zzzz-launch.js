@@ -37,9 +37,7 @@
     const reason = h.reasons[0] && h.reasons[0].t;
     const head = reason ? `${reason}${h.reasons.length > 1 ? `, and ${plural(h.reasons.length - 1, "more thing")}` : ""}` : h.status === "none" ? "No launch day yet. It gets a health once it has one." : l.rollout ? "Rolling out with nothing late." : "Everything is on track.";
     const next = kit.map((k) => ({ k, t: V1.outDate(l, k) })).filter((x) => x.t && daysFrom(TODAY, x.t) >= 0 && !V1.cat(x.k).team).sort((a, b) => a.t - b.t)[0];
-    const teams = {}; kit.forEach((k) => { const x = (teams[k.owner] ||= { n: 0, ready: 0, late: 0 }); x.n++; if (k.status === "approved") x.ready++; if (k.late) x.late++; });
     const cell = (label, value, sub = "", tone = "") => `<div class="lo-c"><span class="lo-cl">${label}</span><b class="tnum ${tone}">${value}</b>${sub ? `<span class="lo-cs">${sub}</span>` : ""}</div>`;
-    const bar = `<span class="lo-tb" aria-hidden="true">${Object.entries(teams).map(([, x]) => `<i style="flex:${x.n}" class="${x.late ? "late" : ""}"><b style="width:${Math.round((x.ready / x.n) * 100)}%"></b></i>`).join("")}</span>`;
     const status = `<section class="card lo-st ${h.status}">
       <div class="lo-sh">${V1.healthSt(h)}<b>${esc(head)}</b>${h.reasons.length ? `<button class="linkish" data-act="modal" data-modal="v1HealthHow">How health is decided</button>` : ""}</div>
       <div class="lo-cells">
@@ -48,7 +46,6 @@
         ${cell("Ready", `${ok} of ${kit.length}`, "", ok === kit.length ? "good-ink" : "")}
         ${cell("Late", late ? String(late) : "None", late ? "Nudge from Needs action" : "", late ? "late-ink" : "")}
       </div>
-      <div class="lo-teams">${bar}<span class="lo-tl">${Object.entries(teams).map(([n, x]) => `<span>${esc(n)} <b class="tnum ${x.late ? "late-ink" : ""}">${x.ready}/${x.n}</b></span>`).join("")}</span></div>
     </section>`;
     // The day before and the day itself: what goes out, and whether it's ready.
     const until = d ? daysFrom(TODAY, d) : null, dayKs = until === 0 || until === 1 ? kit.filter((k) => V1.cat(k).out === 0) : [], dayReady = dayKs.filter((k) => k.status === "approved").length;
