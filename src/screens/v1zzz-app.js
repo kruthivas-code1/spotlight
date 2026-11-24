@@ -105,6 +105,7 @@
     ["Dev Patel", "dev.patel", "Support", "member", "Today"], ["Lena Fischer", "lena.fischer", "Design", "member", "3 days ago"], ["Omar Haddad", "omar.haddad", "Business and product", "admin", "Today"],
     ["Mei Lin", "mei.lin", "Marketing", "editor", "Last week"], ["Tom Becker", "tom.becker", "ToF pod", "member", "Never signed in"],
   ].map(([n, e, t, r, a]) => ({ n, e: `${e}@emergent.sh`, t, r, a })));
+  V1.people = PEOPLE; // who can lead a launch, who keeps the playbook
   PAGES.people = () => {
     const ps = PEOPLE(), q = (S.set.pq || "").toLowerCase(), list = ps.filter((p) => !q || p.n.toLowerCase().includes(q) || p.t.toLowerCase().includes(q));
     const count = (r) => ps.filter((p) => p.r === r).length;

@@ -148,7 +148,7 @@ Reply with only JSON: {"summary": "two sentences", "keep": ["up to 3 short point
         ${SY().ai ? `<button class="btn sm" data-act="v1RepSum" ${S.repBusy ? "disabled" : ""}>${icon("wand", 13)} ${S.repBusy ? "Writing…" : S.repSum ? "Summarise again" : "Summary with Claude"}</button>` : ""}</div>
       <p class="faint ra-note">Built from live data. Posting to Slack or email needs a connector, so copy it there for now.</p></div>`;
   ACT.v1RepCopy = () => {
-    const t = reportText();
+    const t = V1.reportText ? V1.reportText() : reportText();
     const done = () => toast("Copied. Paste it into Slack.");
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => fallback(t, done)); else fallback(t, done);
     return false;
@@ -156,7 +156,7 @@ Reply with only JSON: {"summary": "two sentences", "keep": ["up to 3 short point
   function fallback(t, done) { const ta = document.createElement("textarea"); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand("copy"); done(); } catch { toast("Couldn't copy here; use Download instead."); } ta.remove(); }
   ACT.v1RepDl = () => {
     const dl = SY().dl; if (!dl) return false;
-    dl.save({ filename: `spotlight-weekly-${toISO(nextReport())}.md`, data: reportText().replace(/^\*(.+)\*$/gm, "## $1").replace(/^• /gm, "- ") })
+    dl.save({ filename: `spotlight-weekly-${toISO(nextReport())}.md`, data: (V1.reportText ? V1.reportText() : reportText()).replace(/^\*(.+)\*$/gm, "## $1").replace(/^• /gm, "- ") })
       .then(() => toast("Report saved"), (e) => { if (!e || e.code !== "declined") toast("Couldn't save the report here."); });
     return false;
   };

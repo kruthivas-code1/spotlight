@@ -38,7 +38,7 @@
     if (Object.keys(pics).length) o.pics = pics;
     return o;
   }
-  const boardState = () => ({ prio: S.prio, resolved: S.resolved, launches: [...LAUNCHES, ...(V1.parked || [])].filter((l) => l.custom), prioSet: S.prioSet || {}, templates: S.templates || [], rules: S.rules || {}, pbLog: (S.pbLog || []).slice(-200), customTps: S.customTps || [], cpByLevel: S.cpByLevel || {}, lin: S.lin || {}, prioByLevel: S.prioByLevel || {} });
+  const boardState = () => ({ prio: S.prio, resolved: S.resolved, launches: [...LAUNCHES, ...(V1.parked || [])].filter((l) => l.custom), prioSet: S.prioSet || {}, lead: S.lead || {}, pbAsks: S.pbAsks || [], templates: S.templates || [], rules: S.rules || {}, pbLog: (S.pbLog || []).slice(-200), customTps: S.customTps || [], cpByLevel: S.cpByLevel || {}, lin: S.lin || {}, prioByLevel: S.prioByLevel || {} });
 
   function applyLaunch(id, o) {
     if ("date" in o) S.dates[id] = o.date;
@@ -68,6 +68,8 @@
     if (o.lin) S.lin = JSON.parse(JSON.stringify(o.lin));
     if (o.prioByLevel) S.prioByLevel = { ...o.prioByLevel };
     if (o.prioSet) S.prioSet = { ...o.prioSet };
+    if (o.lead) S.lead = { ...o.lead };
+    if (o.pbAsks) S.pbAsks = o.pbAsks.map((a) => ({ ...a }));
     if (o.pbLog) S.pbLog = o.pbLog.map((e) => ({ ...e }));
     if (V1.applyRules) V1.applyRules();
   }
