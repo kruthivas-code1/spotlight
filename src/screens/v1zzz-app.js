@@ -219,6 +219,7 @@
     { id: "past-teams", name: "Shared workspaces", icon: "🤝", day: 34, level: "Big launch", res: [["Heard about it", 71, 60], ["Tried it in 7 days", 44, 40], ["Came back in 14 days", 52, 50]] },
     { id: "past-mobile", name: "Mobile preview", icon: "📱", day: 21, level: "Feature", res: [["Heard about it", 58, 60], ["Tried it in 7 days", 22, 30], ["Came back in 14 days", 38, 45]] },
   ];
+  V1.pastResults = PAST; // the launch page shows how a similar launch did, before this one has numbers
   const launched = () => LAUNCHES.filter((l) => RESULTS[l.id]);
   const statusOf = (ms) => { const done = ms.filter((m) => m.value != null); if (!done.length) return ["Collecting", ""]; return done.every((m) => m.value >= m.target) ? ["On target", "good"] : ["Below target", "bad"]; };
   const bar = (v, t) => `<span class="ap-bar"><i style="width:${Math.min(100, v || 0)}%" class="${v == null ? "" : v >= t ? "good" : "bad"}"></i><em style="left:${Math.min(100, t)}%"></em></span>`;

@@ -79,3 +79,26 @@
 .lo-hb { border-top: 1px solid var(--border-subtle); max-height: 360px; overflow-y: auto; }
 .lo-empty-s { margin: 0; padding: 16px 20px; font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
 @media (max-width: 1100px) { .lo-scroll { height: auto; max-height: 336px; } .lo-empty { height: auto; } }
+
+/* All clear, made useful: why it's clear, then what's next. Before launch, the target rows waiting to fill. */
+.lo-ok { display: flex; align-items: flex-start; gap: 12px; margin: 12px 20px 4px; padding: 12px 16px; border-radius: 12px; background: var(--positive-subtle); }
+.lo-ok svg { flex: none; margin-top: 2px; color: var(--positive); }
+.lo-ok .grow { display: flex; flex-direction: column; gap: 2px; }
+.lo-ok b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.lo-ok .grow > span { font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.lo-sub { padding: 12px 20px 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-tertiary); }
+.lo-nx { display: flex; align-items: center; gap: 12px; padding: 8px 20px; text-decoration: none; color: inherit; transition: background-color 150ms ease; }
+.lo-nx:hover { background: var(--surface-hover); }
+.lo-nx .grow { display: flex; flex-direction: column; min-width: 0; }
+.lo-nx b { font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-primary); }
+.lo-nx .faint { font-size: 12px; line-height: 16px; }
+.lo-note { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 20px; border-top: 1px solid var(--border-subtle); font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.lo-note svg { flex: none; margin-top: 1px; }
+.lo-mb.wait { background: var(--surface-fill-subtle); outline: 1px dashed var(--border-default); outline-offset: -1px; }
+.lo-m:has(> .lo-mb.wait) { grid-template-columns: minmax(0, 1fr) auto 80px; }
+.lo-past { display: flex; align-items: center; gap: 12px; padding: 8px 20px; }
+.lo-past .grow { display: flex; flex-direction: column; min-width: 0; }
+.lo-past b { font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-primary); }
+.lo-past .faint { font-size: 12px; line-height: 16px; }
+.lo-pt { font-size: 12px; line-height: 16px; font-weight: 500; }
+.lo-sub .faint { font-weight: 450; }

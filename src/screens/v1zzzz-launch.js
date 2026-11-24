@@ -54,20 +54,40 @@
     /* Needs action and Results stand side by side at one height, about six rows each; longer lists scroll inside
        their card, with a fade at the foot while there's more below. Each has a state for nothing to show. */
     const list = todos(l);
-    const scrollBox = (rows, empty) => `<div class="lo-scroll" data-scroll="lo">${rows || `<div class="lo-empty">${empty}</div>`}</div>`;
-    const action = `<section class="card lo-box lo-act"><div class="ch"><span class="grow"><h2>Needs action</h2><span class="faint">${list.length ? (viewer ? "Your team's items" : "Act on these first") : "All clear"}</span></span>${list.length ? `<span class="lo-n tnum">${list.length}</span>` : ""}</div>
-      ${scrollBox(list.map((x) => `<div class="td-row"><span class="td-dot ${x.tone || ""}"></span><span class="grow"><b>${esc(x.t)}</b>${x.sub ? `<span class="faint">${esc(x.sub)}</span>` : ""}</span>${viewer ? "" : x.btn || ""}</div>`).join(""),
-        `${icon("check", 18)}<b>Nothing needs action</b><span>${viewer ? "Nothing of your team's is late or waiting on you." : h.status === "none" ? "Pick a launch day and Spotlight starts checking it." : "Nothing is late and nothing is waiting on a decision."}</span>`)}</section>`;
+    // Things that need a person but aren't problems yet: no day to plan against, a rollout waiting on its results.
+    if (!viewer && !d && !l.rollout && l.kind !== "festival") list.unshift({ t: "Pick a launch day", sub: "Teams can't plan their dates, and health can't be checked, until it has one", btn: `<button class="btn sm" data-act="planEdit" data-id="${l.id}">Pick a day</button>`, tone: "" });
+    const resBelow = RESULTS[l.id] ? RESULTS[l.id].metrics.filter((m) => m.value != null && m.value < m.target) : [];
+    if (!viewer && l.rollout && resBelow.length) list.unshift({ t: `${plural(resBelow.length, "result")} below target`, sub: `Keep the rollout at ${l.rollout} until they recover; widen it once they're on target`, btn: `<a class="btn sm" href="#/l/${l.id}/results">Results</a>`, tone: "bad" });
+    const scrollBox = (rows) => `<div class="lo-scroll" data-scroll="lo">${rows}</div>`;
+    const row = (x) => `<div class="td-row"><span class="td-dot ${x.tone || ""}"></span><span class="grow"><b>${esc(x.t)}</b>${x.sub ? `<span class="faint">${esc(x.sub)}</span>` : ""}</span>${viewer ? "" : x.btn || ""}</div>`;
+    /* All clear isn't an empty box: it says why it's clear, then what's coming next, so the card stays useful. */
+    const mineOnly = (k) => !viewer || !S.role || S.role === "All teams" || k.owner === S.role;
+    const upcoming = kit.filter((k) => k.status !== "approved" && mineOnly(k) && k.due).sort((x, y) => x.due - y.due).slice(0, 5);
+    const isOut = !!(l.rollout || (d && daysFrom(d, TODAY) > 0));
+    const clearWhy = viewer ? `Nothing of ${S.role && S.role !== "All teams" ? esc(S.role) : "your team"}'s is late or waiting on you.` : isOut ? "It's out, and nothing is late." : d ? "Nothing is late, no clash, and every team has its usual time." : "Nothing is late yet.";
+    const clear = `<div class="lo-ok">${icon("check", 16)}<span class="grow"><b>Nothing needs action</b><span>${clearWhy}</span></span></div>${upcoming.length ? `<div class="lo-sub">Next up</div>${upcoming.map((k) => `<a class="lo-nx" href="#/l/${l.id}/plan/${k.id}"><span class="tile sm">${icon(V1.WHERE[V1.cat(k).where].icon, 13)}</span><span class="grow"><b class="ellipsis">${esc(k.name)}</b><span class="faint">${esc(k.owner)} · ready by ${fmtDay(k.due)}</span></span>${V1.itemSt(k)}</a>`).join("")}` : `<p class="lo-note">${isOut ? "Results come in daily; they're on the right." : "Every touchpoint is ready."}</p>`}`;
+    // Under a short list, what's next fills the room: the next touchpoints due, so the card never ends in a blank.
+    const nextUp = upcoming.length ? `<div class="lo-sub">Next up</div>${upcoming.map((k) => `<a class="lo-nx" href="#/l/${l.id}/plan/${k.id}"><span class="tile sm">${icon(V1.WHERE[V1.cat(k).where].icon, 13)}</span><span class="grow"><b class="ellipsis">${esc(k.name)}</b><span class="faint">${esc(k.owner)} · ready by ${fmtDay(k.due)}</span></span>${V1.itemSt(k)}</a>`).join("")}`
+      : !d && !l.rollout ? (() => { // No day yet: what the plan will ask of each team, so they can see it coming.
+          const by = {}; kit.forEach((k) => { const x = (by[k.owner] ||= { n: 0, lead: 0 }); x.n++; x.lead = Math.max(x.lead, k.before || 0); });
+          return `<div class="lo-sub">What the plan will ask of each team</div>${Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([t, x]) => `<div class="lo-past"><span class="grow"><b>${esc(t)}</b><span class="faint">${plural(x.n, "touchpoint")} · starts ${x.lead} days before launch</span></span></div>`).join("")}<p class="lo-note">Each gets its date once the launch has a day.</p>`; })()
+      : `<p class="lo-note">${isOut ? "Every touchpoint has gone out; results come in daily." : "Every touchpoint is ready."}</p>`;
+    const action = `<section class="card lo-box lo-act"><div class="ch"><span class="grow"><h2>Needs action</h2><span class="faint">${list.length ? (viewer ? "Your team's items" : "Act on these first") : upcoming.length ? "All clear · what's next" : "All clear"}</span></span>${list.length ? `<span class="lo-n tnum">${list.length}</span>` : ""}</div>
+      ${scrollBox(list.length ? list.map(row).join("") + (list.length < 4 ? nextUp : "") : clear)}</section>`;
     const res = RESULTS[l.id];
     const targets = (S.tgt && S.tgt[l.id]) || [["Heard about it", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
-    const metric = (m) => { if (m.value == null) return `<div class="lo-m"><span class="grow">${esc(m.name)}</span><span class="faint tnum">Collecting · at ${esc(m.at || "14 days")}</span></div>`;
+    const metric = (m) => { if (m.value == null) return `<div class="lo-m"><span class="grow">${esc(m.name)}</span><span class="faint tnum">Collecting · at ${esc(m.at || "14 days")}</span><span class="lo-mb wait"><em style="left:${Math.min(100, m.target || 0)}%"></em></span></div>`;
       const good = m.value >= m.target; return `<div class="lo-m"><span class="grow">${esc(m.name)}</span><b class="tnum ${good ? "good-ink" : "late-ink"}">${m.value}%</b><span class="faint tnum">of ${m.target}%</span><span class="lo-mb"><i class="${good ? "good" : "bad"}" style="width:${Math.min(100, m.value)}%"></i><em style="left:${Math.min(100, m.target)}%"></em></span></div>`; };
     const below = res ? res.metrics.filter((m) => m.value != null && m.value < m.target).length : 0;
+    // Before launch the card has the same rows it will fill: each target on an empty bar, and when it starts.
+    const startLine = d ? `Starts ${fmtDay(d)}${until > 0 ? ` · in ${plural(until, "day")}` : ""}` : "Starts on launch day";
     const results = res
       ? `<section class="card lo-box lo-res"><div class="ch"><span class="grow"><h2>Results</h2><span class="faint">Day ${res.day} · ${below ? `${below} below target` : "on target"} · example numbers</span></span><a class="btn sm ghost" href="#/l/${l.id}/results">All results</a></div>
-        ${scrollBox(res.metrics.map(metric).join(""), "")}</section>`
-      : `<section class="card lo-box lo-res"><div class="ch"><span class="grow"><h2>Results</h2><span class="faint">${d ? `Start on ${fmtDay(d)}` : l.rollout ? "Collecting" : "Start on launch day"}</span></span><a class="btn sm ghost" href="#/l/${l.id}/results">${viewer ? "Targets" : "Edit targets"}</a></div>
-        ${scrollBox("", `${icon("chart", 18)}<b>${d ? `Results start ${fmtDay(d)}` : "Results start on launch day"}</b><span>Measured against these targets:</span><span class="lo-tg">${targets.map(([n, t, by]) => `<i>${esc(n)} · ${t}% by ${esc(by)}</i>`).join("")}</span>`)}</section>`;
+        ${scrollBox(res.metrics.map(metric).join(""))}</section>`
+      : `<section class="card lo-box lo-res"><div class="ch"><span class="grow"><h2>Results</h2><span class="faint">${startLine}</span></span><a class="btn sm ghost" href="#/l/${l.id}/results">${viewer ? "Targets" : "Edit targets"}</a></div>
+        ${scrollBox(`${targets.map(([n, t, by]) => `<div class="lo-m"><span class="grow">${esc(n)}</span><span class="faint tnum">Target ${t}% by ${esc(by)}</span><span class="lo-mb wait"><em style="left:${Math.min(100, t)}%"></em></span></div>`).join("")}
+          <p class="lo-note">${icon("chart", 14)} ${d ? "Fills in from launch day" : "Fills in once it launches"}: who heard about it from MoEngage, who tried it and came back from PostHog.</p>
+          ${(V1.pastResults || []).length ? `<div class="lo-sub">How earlier launches did <span class="faint">· example numbers</span></div>${V1.pastResults.map((p) => `<div class="lo-past"><span class="tile sm">${p.icon}</span><span class="grow"><b>${esc(p.name)}</b><span class="faint">${esc(p.level)} · ${p.res.map(([n, v, t]) => `${v}%`).join(" · ")}</span></span>${p.res.every(([, v, t]) => v >= t) ? `<span class="good-ink lo-pt">On target</span>` : `<span class="late-ink lo-pt">Below target</span>`}</div>`).join("")}` : ""}`)}</section>`;
     // Decisions and updates are a log: folded, opened when someone needs the history.
     const nLog = V1.logOf ? V1.logOf(l).length : 0, open = !!(S.loHist && S.loHist[l.id]);
     const updates = `<section class="card lo-hist ${open ? "open" : ""}"><button class="lo-hh" data-act="v1LoHist" data-id="${l.id}" aria-expanded="${open}"><span class="grow"><b>Decisions and updates</b><span class="faint">${nLog ? `${plural(nLog, "entry", "entries")}: what changed and why` : "Nothing logged yet"}</span></span>${icon("chevD", 16)}</button>
