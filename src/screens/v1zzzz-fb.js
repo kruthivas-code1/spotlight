@@ -336,8 +336,8 @@
 })();
 
 /* ── The left navigation, grouped the way Emergent's is (25 Nov) ──
-   No label on the everyday three (Search, Overview, My items); one group, Workspace, for the shared things (the
-   playbook, the message budget, results); then Launches as one flat list, soonest first, with no sub-groups.
+   No label on the everyday three (Search, Overview, My items); one group, Plan and measure: the rules every launch
+   follows (the playbook, the message budget) and how launches did (results); then Launches as one flat list, soonest first, with no sub-groups.
    How it works and Settings live in the account menu only. The foot is just the avatar (it opens that menu)
    and, apart from it, a small light/dark switch; the theme leaves the menu so it shows once. */
 (() => {
@@ -358,7 +358,7 @@
         ${link("#/launches", "Overview", at("launches"), icon("list", 16), count(attention, "warn"))}
         ${link("#/mine", "My items", at("mine"), icon("check", 16), count(mine, "bad"))}
       </nav>
-      <nav class="sb-group sb3-g" aria-label="Workspace"><span class="sb3-gh">Workspace</span>
+      <nav class="sb-group sb3-g" aria-label="Plan and measure"><span class="sb3-gh">Plan and measure</span>
         ${link("#/playbook", "The playbook", at("playbook"), icon("grid", 16))}
         ${link("#/budget", "Message budget", at("budget"), icon("inbox", 16))}
         ${link("#/results", "Results", at("results"), icon("chart", 16))}
