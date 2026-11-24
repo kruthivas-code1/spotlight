@@ -220,3 +220,15 @@
   .pb5-i { width: auto; flex: none; white-space: nowrap; }
   .pb5-p { flex-direction: column; align-items: flex-start; }
 }
+
+/* ── Results as cards: one card per launch, its status at the top, its three numbers stacked ── */
+.nl-card.ap-res { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.ap-res .ap-rr { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "t n c" "m m m"; align-items: start; row-gap: 20px; column-gap: 12px; padding: 20px; border: 1px solid var(--border-subtle); border-top: 1px solid var(--border-subtle); border-radius: 16px; background: var(--surface-raised); }
+.ap-res .ap-rr:first-child { border-top: 1px solid var(--border-subtle); }
+.ap-res .ap-rr > .tile { grid-area: t; }
+.ap-res .ap-rr > .ap-rn { grid-area: n; align-self: center; }
+.ap-res .ap-rr > .ap-chip { grid-area: c; align-self: center; }
+.ap-res .ap-rms { grid-area: m; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ap-res .ap-rm { gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.ap-res .ap-rmv b { width: 40px; text-align: right; }
+.ap-res .ap-rmv .ap-bar { flex: 1; }
