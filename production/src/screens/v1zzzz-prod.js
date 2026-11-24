@@ -7,7 +7,9 @@
      file (local development, no account), you're an Admin. */
 (() => {
   S.version = "v1"; document.documentElement.dataset.version = "v1";
-  const CHOSEN = { n3Fit: "fit", tlLook: "new", pbLook: "simple", nlFlow: "new", n3Bar: "tabs", whatV: "new" };
+  // The designs chosen in the playground (24 Nov): New launch with steps on the left, the playbook's grid and list, the
+  // budget by channel, a launch page in three tabs.
+  const CHOSEN = { n3Fit: "rail", tlLook: "new", pbLook: "current", nlFlow: "new", n3Bar: "tabs", whatV: "new", mbLook: "channels", lpLook: "new" };
   Object.assign(S, CHOSEN);
   const setRole = (role) => { S.pbRole = role; S.evRole = role === "member" ? "viewer" : "editor"; if (role !== "admin") S.pbMode = "view"; };
   const can = typeof claude !== "undefined" && claude && typeof claude.use === "function";

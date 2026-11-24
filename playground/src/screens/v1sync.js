@@ -2,7 +2,10 @@
    pictures become shared files (assets), and Claude drafts the words (sample).
    Each capability is optional: without it the page works as before, on this device only. */
 (() => {
-  const SY = (V1.sync = { status: EMPTY ? "empty" : "local", me: null, names: {}, canWrite: true, db: null, user: null, ai: null, comments: null, assets: null });
+  // A sandbox (the playground's empty view) never touches the team's shared launches. Production starts empty too,
+  // but its launches are real, so it is not a sandbox: SANDBOX comes from data.js.
+  const SANDBOX_ = typeof SANDBOX !== "undefined" ? SANDBOX : EMPTY;
+  const SY = (V1.sync = { status: SANDBOX_ ? "empty" : "local", me: null, names: {}, canWrite: true, db: null, user: null, ai: null, comments: null, assets: null });
   const last = {};          // doc path → the JSON last read or written, so nothing is written twice
   let timer = null, applying = false, chain = Promise.resolve();
   /* Compare documents by content: the store hands them back with fields in its own order, so plain JSON text would
@@ -289,7 +292,7 @@ Reply with only JSON: {"<field key>": "..."}`;
       if ((await user.can("data.write")) === false) SY.canWrite = false;
     }
     // Empty mode is a sandbox: it never reads or writes the team's shared launches.
-    if (!db || EMPTY) { if (EMPTY) SY.status = "empty"; render(); return; }
+    if (!db || SANDBOX_) { if (SANDBOX_) SY.status = "empty"; render(); return; }
     SY.db = db;
     SY.status = SY.canWrite ? "connecting" : "readonly";
     render();

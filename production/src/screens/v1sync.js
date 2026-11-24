@@ -2,12 +2,42 @@
    pictures become shared files (assets), and Claude drafts the words (sample).
    Each capability is optional: without it the page works as before, on this device only. */
 (() => {
-  const SY = (V1.sync = { status: EMPTY ? "empty" : "local", me: null, names: {}, canWrite: true, db: null, user: null, ai: null, comments: null, assets: null });
+  // A sandbox (the playground's empty view) never touches the team's shared launches. Production starts empty too,
+  // but its launches are real, so it is not a sandbox: SANDBOX comes from data.js.
+  const SANDBOX_ = typeof SANDBOX !== "undefined" ? SANDBOX : EMPTY;
+  const SY = (V1.sync = { status: SANDBOX_ ? "empty" : "local", me: null, names: {}, canWrite: true, db: null, user: null, ai: null, comments: null, assets: null });
   const last = {};          // doc path → the JSON last read or written, so nothing is written twice
   let timer = null, applying = false, chain = Promise.resolve();
   /* Compare documents by content: the store hands them back with fields in its own order, so plain JSON text would
      differ from what we wrote, look "changed", and set off a save → echo → save loop. Sorted keys make them equal. */
   const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((key) => [key, x[key]])) : x));
+  /* Merging, not overwriting (24 Nov). Each tab remembers the copy it last agreed with the store (its base). When
+     it saves, or hears of a change, it keeps what it changed since the base and takes everything else from the
+     store's latest copy. A tab left open on an old copy can no longer bring back a launch someone removed, or undo
+     a day someone moved, just because its owner clicked something. Only when both sides changed the very same
+     thing does this tab's edit win, as the latest. */
+  const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+  const same = (a, b) => canon(a) === canon(b);
+  const keyOf = (x) => (isObj(x) && "id" in x ? `id:${x.id}` : canon(x));
+  function merge3(base, mine, theirs) {
+    if (same(mine, base)) return theirs;
+    if (same(theirs, base) || same(mine, theirs)) return mine;
+    if (isObj(mine) && isObj(theirs)) {
+      const b = isObj(base) ? base : {}, out = {};
+      for (const k of new Set([...Object.keys(theirs), ...Object.keys(mine), ...Object.keys(b)])) { const v = merge3(b[k], mine[k], theirs[k]); if (v !== undefined) out[k] = v; }
+      return out;
+    }
+    if (Array.isArray(mine) && Array.isArray(theirs)) {
+      // Lists merge item by item: by id when items have one (launches, templates), else by content (logs).
+      const B = new Map((Array.isArray(base) ? base : []).map((x) => [keyOf(x), x])), M = new Map(mine.map((x) => [keyOf(x), x])), T = new Map(theirs.map((x) => [keyOf(x), x]));
+      const out = [];
+      for (const k of new Set([...T.keys(), ...M.keys()])) { const v = merge3(B.get(k), M.get(k), T.get(k)); if (v !== undefined) out.push(v); }
+      return out;
+    }
+    return mine;
+  }
+  V1.merge3 = merge3; // for the tests
+
   /* Write only after someone acts: opening the page never writes. */
   let acted = false;
   const mark = (e) => { if (e.target.closest && e.target.closest("[data-act], [data-in], [data-drag], [data-day]")) acted = true; };
@@ -31,55 +61,83 @@
     if (S.v1log[id]) o.log = S.v1log[id].slice(-200);
     if (S.camps && S.camps[id] && S.camps[id].length) o.camps = S.camps[id];
     if (S.retro && S.retro[id]) o.retro = S.retro[id];
+    if (S.life && S.life[id]) o.life = S.life[id];
+    // The makers' part: links to the work, asks for time, given time, moved and send-late touchpoints.
+    for (const name of ["work", "dueX", "outX", "askX", "missX"]) { const x = sub(S[name] || {}); if (Object.keys(x).length) o[name] = x; }
     const pics = Object.fromEntries(Object.entries(S.pics[id] || {}).filter(([, u]) => !String(u).startsWith("blob:")));
     if (Object.keys(pics).length) o.pics = pics;
     return o;
   }
-  const boardState = () => ({ prio: S.prio, resolved: S.resolved, launches: LAUNCHES.filter((l) => l.custom), templates: S.templates || [], rules: S.rules || {}, pbLog: (S.pbLog || []).slice(-200), customTps: S.customTps || [], cpByLevel: S.cpByLevel || {}, lin: S.lin || {}, prioByLevel: S.prioByLevel || {} });
+  const boardState = () => ({ prio: S.prio, resolved: S.resolved, launches: [...LAUNCHES, ...(V1.parked || [])].filter((l) => l.custom), prioSet: S.prioSet || {}, lead: S.lead || {}, pbAsks: S.pbAsks || [], templates: S.templates || [], rules: S.rules || {}, pbLog: (S.pbLog || []).slice(-200), customTps: S.customTps || [], cpByLevel: S.cpByLevel || {}, lin: S.lin || {}, prioByLevel: S.prioByLevel || {} });
 
   function applyLaunch(id, o) {
-    if ("date" in o) S.dates[id] = o.date;
-    if ("level" in o) S.levels[id] = o.level;
-    if (o.target) S.target[id] = o.target;
-    if (o.pick) S.pick[id] = new Set(o.pick);
-    if (o.copy) S.copy[id] = { ...o.copy };
+    // The merged copy is the whole truth for this launch, so what it doesn't have is cleared, not kept.
+    if ("date" in o) S.dates[id] = o.date; else delete S.dates[id];
+    if ("level" in o) S.levels[id] = o.level; else delete S.levels[id];
+    if (o.target) S.target[id] = o.target; else delete S.target[id];
+    if (o.pick) S.pick[id] = new Set(o.pick); else delete S.pick[id];
+    if (o.copy) S.copy[id] = { ...o.copy }; else delete S.copy[id];
     const put = (map, sub) => { for (const k of Object.keys(map)) if (k.startsWith(pre(id))) delete map[k]; for (const [k, v] of Object.entries(sub || {})) map[pre(id) + k] = v; };
     put(S.linear, o.linear);
     put(S.kitX.fields, o.fields);
-    if (o.briefSent) S.planX.sent[id] = true;
-    if (o.log) S.v1log[id] = o.log.map((e) => ({ ...e }));
+    if (o.briefSent) S.planX.sent[id] = true; else delete S.planX.sent[id];
+    if (o.log) S.v1log[id] = o.log.map((e) => ({ ...e })); else delete S.v1log[id];
     if (o.pics) S.pics[id] = { ...(S.pics[id] || {}), ...o.pics };
     if (o.camps) (S.camps ||= {})[id] = o.camps.map((c) => ({ ...c }));
     if (o.retro) (S.retro ||= {})[id] = { ...o.retro };
+    if (o.life) (S.life ||= {})[id] = { ...o.life }; else if (S.life) delete S.life[id];
+    for (const name of ["work", "dueX", "outX", "askX", "missX"]) put((S[name] ||= {}), o[name]);
   }
   function applyBoard(o) {
     if (o.prio && o.prio.order && o.prio.p) S.prio = { order: [...o.prio.order], p: { ...o.prio.p } };
     if (o.resolved) S.resolved = { ...o.resolved };
-    for (const l of o.launches || []) if (!launchById(l.id)) LAUNCHES.push({ ...l, custom: true });
+    for (const l of o.launches || []) if (!launchById(l.id) && !(V1.parkedById && V1.parkedById(l.id))) LAUNCHES.push({ ...l, custom: true });
+    // A made launch the merged copy no longer lists was removed elsewhere: it goes here too.
+    if (Array.isArray(o.launches)) { const keep = new Set(o.launches.map((l) => l.id)); for (let i = LAUNCHES.length - 1; i >= 0; i--) if (LAUNCHES[i].custom && !keep.has(LAUNCHES[i].id)) LAUNCHES.splice(i, 1); if (V1.parked) V1.parked = V1.parked.filter((l) => !l.custom || keep.has(l.id)); }
     if (o.templates) S.templates = o.templates.map((t) => ({ ...t }));
     if (o.rules) S.rules = JSON.parse(JSON.stringify(o.rules));
     if (o.customTps) S.customTps = JSON.parse(JSON.stringify(o.customTps));
     if (o.cpByLevel) S.cpByLevel = JSON.parse(JSON.stringify(o.cpByLevel));
     if (o.lin) S.lin = JSON.parse(JSON.stringify(o.lin));
     if (o.prioByLevel) S.prioByLevel = { ...o.prioByLevel };
+    if (o.prioSet) S.prioSet = { ...o.prioSet };
+    if (o.lead) S.lead = { ...o.lead };
+    if (o.pbAsks) S.pbAsks = o.pbAsks.map((a) => ({ ...a }));
     if (o.pbLog) S.pbLog = o.pbLog.map((e) => ({ ...e }));
     if (V1.applyRules) V1.applyRules();
+  }
+
+  /* Save one document: read the store's latest copy, merge this tab's changes into it, write the result, and take
+     in what others had changed. */
+  const pending = new Set();
+  const exists = (snap) => (typeof snap.exists === "function" ? snap.exists() : snap.exists);
+  async function save(path, mine) {
+    const base = last[path] ? JSON.parse(last[path]) : undefined;
+    let theirs = base;
+    try { const snap = await SY.db.doc(path).get(); theirs = exists(snap) ? snap.data() : undefined; } catch (e) { /* offline: merge against what we last knew */ }
+    // A launch whose document someone deleted stays deleted unless this tab changed it since.
+    const merged = theirs === undefined && base !== undefined ? merge3(base, mine, undefined) : merge3(base === undefined ? theirs : base, mine, theirs === undefined ? mine : theirs);
+    if (merged === undefined) { last[path] = canon(mine); return; }
+    const json = canon(merged);
+    if (json !== canon(theirs)) await SY.db.doc(path).set(JSON.parse(json));
+    last[path] = json;
+    if (json !== canon(mine)) { applying = true; try { if (path === "spotlight/board") applyBoard(merged); else applyLaunch(path.slice("launches/".length), merged); } finally { applying = false; } render(); }
   }
 
   /* Write what changed, a moment after the change, one write at a time. */
   function flush() {
     if (!SY.db || !SY.canWrite || !acted) return;
     const docs = { "spotlight/board": boardState() };
-    for (const l of LAUNCHES) if (!l.id.startsWith("__")) docs["launches/" + l.id] = launchState(l.id);
+    for (const l of [...LAUNCHES, ...(V1.parked || [])]) if (!l.id.startsWith("__")) docs["launches/" + l.id] = launchState(l.id);
     let n = 0;
     for (const [path, data] of Object.entries(docs)) {
       const json = canon(data);
-      if (json === last[path] || (json === "{}" && !(path in last))) continue;
-      last[path] = json; n++;
-      chain = chain.then(() => SY.db.doc(path).set(JSON.parse(json))).catch((e) => {
+      if (json === last[path] || pending.has(path) || (json === "{}" && !(path in last))) continue;
+      n++; pending.add(path);
+      chain = chain.then(() => save(path, data)).catch((e) => {
         if (e && e.code === "invalid_argument") { SY.canWrite = false; SY.status = "readonly"; render(); }
         else if (e && e.code === "quota_exceeded") toast("The shared store is full; changes stay on this device.");
-      });
+      }).finally(() => pending.delete(path));
     }
     if (n) { SY.status = "saving"; paintLine(); chain.then(() => { if (SY.status === "saving") { SY.status = "live"; paintLine(); } }); }
   }
@@ -105,11 +163,11 @@
     }, () => { asking = false; });
   }
 
-  /* The footer line: who you are, and whether changes are saved for everyone. */
+  /* The footer line: whether changes are saved for everyone. */
   const LINE = { local: "Changes stay on this device", connecting: "Connecting…", live: "Saved for everyone", saving: "Saving…", readonly: "View only", empty: "Empty view · stays on this device", offline: "Can't reach the shared store; showing what's here" };
   V1.syncLine = () => {
-    const me = SY.me && SY.me.name ? `<b class="ellipsis">${esc(SY.me.name)}</b>` : "";
-    return `<div class="sync"><span class="sync-dot s-${SY.status}"></span><span class="grow">${me}<span class="sync-t">${LINE[SY.status]}</span></span></div>`;
+    // Just the state: who you are is the avatar above it (one name, not two).
+    return `<div class="sync"><span class="sync-dot s-${SY.status}"></span><span class="grow"><span class="sync-t">${LINE[SY.status]}</span></span></div>`;
   };
   function paintLine() { const el = document.querySelector(".sync"); if (el) el.outerHTML = V1.syncLine(); }
 
@@ -234,7 +292,7 @@ Reply with only JSON: {"<field key>": "..."}`;
       if ((await user.can("data.write")) === false) SY.canWrite = false;
     }
     // Empty mode is a sandbox: it never reads or writes the team's shared launches.
-    if (!db || EMPTY) { if (EMPTY) SY.status = "empty"; render(); return; }
+    if (!db || SANDBOX_) { if (SANDBOX_) SY.status = "empty"; render(); return; }
     SY.db = db;
     SY.status = SY.canWrite ? "connecting" : "readonly";
     render();
@@ -244,15 +302,23 @@ Reply with only JSON: {"<field key>": "..."}`;
     db.doc("spotlight/board").onSnapshot((snap) => {
       settle(snap.metadata.fromCache);
       if (!snap.exists) { paintLine(); return; }
-      const json = canon(snap.data());
+      const theirs = snap.data(), json = canon(theirs);
       if (json === last["spotlight/board"]) { paintLine(); return; }
+      const base = last["spotlight/board"] ? JSON.parse(last["spotlight/board"]) : undefined;
       last["spotlight/board"] = json;
-      merge(() => applyBoard(snap.data()));
+      merge(() => applyBoard(base === undefined ? theirs : merge3(base, boardState(), theirs)));
     }, () => { clearTimeout(slow); SY.status = "offline"; paintLine(); });
     db.collection("launches").onSnapshot((snap) => {
       settle(snap.metadata.fromCache);
-      const fresh = snap.docs.filter((d) => { const j = canon(d.data()); if (j === last["launches/" + d.id]) return false; last["launches/" + d.id] = j; return true; });
-      if (fresh.length) merge(() => fresh.forEach((d) => applyLaunch(d.id, d.data()))); else paintLine();
+      const fresh = [];
+      for (const d of snap.docs) {
+        const path = "launches/" + d.id, theirs = d.data(), j = canon(theirs);
+        if (j === last[path]) continue;
+        const base = last[path] ? JSON.parse(last[path]) : undefined;
+        last[path] = j;
+        fresh.push([d.id, base === undefined ? theirs : merge3(base, launchState(d.id), theirs)]);
+      }
+      if (fresh.length) merge(() => fresh.forEach(([id, o]) => applyLaunch(id, o))); else paintLine();
     }, () => { clearTimeout(slow); SY.status = "offline"; paintLine(); });
   })();
 })();

@@ -1,0 +1,216 @@
+/* New launch, steps on the left (⌘K › New launch › Layout). Three columns: the steps, one sheet of questions,
+   and one card, "Your launch", that takes shape as you answer. The steps and the card stay in view while the
+   middle scrolls; the buttons sit under the questions they finish. Monochrome like the rest: a done step is the
+   positive tick the progress line uses, the open one a ring in ink, what's ahead a dashed ring. Below 1100 the
+   card moves under the questions; below 768 the steps become one row across the top. */
+.n3p.rail { padding-bottom: 0; }
+.n3r-top { padding: 20px 0 16px; border-bottom: 1px solid var(--border-subtle); }
+.n3r { display: grid; grid-template-columns: 200px minmax(0, 1fr) 360px; gap: 40px; align-items: start; }
+.n3r-main { min-width: 0; display: flex; flex-direction: column; }
+.n3r-main .n3-main { padding-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+.n3r-main .nl-intro { margin: 0; }
+.n3r-main .rq-foot { margin-top: 16px; }
+
+/* ── The steps ── */
+.n3r-rail { position: sticky; top: 88px; padding-top: 24px; }
+.n3r-rail ol { list-style: none; margin: 0; padding: 0; }
+.n3r-s { position: relative; padding-bottom: 20px; }
+.n3r-s:last-child { padding-bottom: 0; }
+.n3r-s:not(:last-child)::before { content: ""; position: absolute; left: 11px; top: 28px; bottom: 4px; width: 2px; border-radius: 2px; background: var(--border-subtle); transition: background-color 250ms ease; }
+.n3r-s.done:not(:last-child)::before { background: var(--positive); }
+.n3r-s > button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--content-secondary); }
+.n3r-s > button:disabled { cursor: default; color: var(--content-tertiary); }
+.n3r-s > button:not(:disabled):hover .n3r-l { color: var(--content-primary); }
+.n3r-c { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface-raised); box-shadow: inset 0 0 0 1.5px var(--border-default); transition: background-color 250ms ease, box-shadow 250ms ease; }
+.n3r-s.todo .n3r-c { background: transparent; box-shadow: none; outline: 1.5px dashed var(--border-default); outline-offset: -2px; }
+.n3r-s.on .n3r-c { box-shadow: inset 0 0 0 2px var(--content-primary); }
+.n3r-s.on .n3r-c::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--content-primary); }
+.n3r-s.done .n3r-c { background: var(--positive); color: var(--surface-raised); box-shadow: none; }
+.n3r-l { font-size: 14px; line-height: 24px; font-weight: 500; transition: color 150ms ease; }
+.n3r-s.on .n3r-l { color: var(--content-primary); font-weight: 600; }
+.n3r-cap { display: block; padding: 2px 0 0 36px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3r-s.done .n3r-cap { color: var(--content-secondary); }
+.n3r-rail .n3r-sub { display: flex; flex-direction: column; gap: 4px; padding: 8px 0 0 36px; }
+.n3r-sub button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 18px; text-align: left; cursor: pointer; color: var(--content-tertiary); transition: color 150ms ease; }
+.n3r-sub button:hover { color: var(--content-primary); }
+.n3r-sub i { margin-left: auto; font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-quaternary); }
+.n3r-d { width: 12px; height: 12px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface-fill-strong); }
+.n3r-sub .done .n3r-d { background: var(--positive); color: var(--surface-raised); }
+.n3r-sub .done button { color: var(--content-secondary); }
+.n3r-sub .on .n3r-d { background: transparent; box-shadow: inset 0 0 0 2px var(--content-primary); }
+.n3r-sub .on button { color: var(--content-primary); font-weight: 600; }
+
+/* ── The sheet: every question asked the same way, a hairline between them ── */
+.n3q-sheet { padding: 0 24px; }
+.n3q { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; scroll-margin-top: 104px; }
+/* A row question: the question on the left, the choices on the right, so four fit without a scroll. */
+.n3q.row { display: grid; grid-template-columns: 176px minmax(0, 1fr); align-items: center; gap: 16px; }
+.n3q + .n3q { border-top: 1px solid var(--border-subtle); }
+.n3q-l { display: flex; flex-direction: column; gap: 4px; }
+.n3q-t { display: flex; align-items: center; gap: 8px; }
+.n3q-t b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.n3q-t i { margin-left: auto; font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3q-d { margin-left: 8px; font-size: 13px; line-height: 18px; font-weight: 450; color: var(--content-tertiary); }
+.n3q-h { font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
+.n3q-c { min-width: 0; }
+.n3q-c .n3-links { margin-top: 12px; }
+.n3q-add { display: flex; align-items: center; gap: 4px; margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3q-more { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 8px; }
+.n3q-mf { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.n3q-more .n3q-pic { aspect-ratio: auto; min-height: 0; height: 100%; margin: 0; }
+/* Sizes: three side by side, the same height, what each gets at the foot */
+.n3z-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.n3z { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border: 0; border-radius: 12px; background: var(--surface-fill-subtle); font: inherit; text-align: left; cursor: pointer; color: var(--content-primary); transition: background-color 150ms ease, box-shadow 150ms ease; }
+.n3z:hover { background: var(--surface-fill-strong); }
+.n3z.on { background: var(--surface-raised); box-shadow: inset 0 0 0 1.5px var(--border-accent), var(--elevation-1); }
+.n3z-t { display: flex; align-items: center; gap: 8px; }
+.n3z-t .nl-radio { margin: 0; }
+.n3z-t b { font-size: 14px; line-height: 16px; font-weight: 600; }
+.n3z-l { font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
+.n3z-f { margin-top: auto; padding-top: 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-secondary); }
+/* Step 4: touchpoints as chips. The box keeps one; the name shows it on the right. Off is dashed and quiet. */
+.n3k-top { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3k-top b { font-weight: 600; color: var(--content-primary); }
+.n3k-cs { display: flex; flex-wrap: wrap; gap: 8px; }
+.n3k { display: inline-flex; align-items: center; min-width: 0; border-radius: 10px; background: var(--surface-fill-subtle); transition: background-color 150ms ease, box-shadow 150ms ease; }
+.n3k:hover { background: var(--surface-fill-strong); }
+.n3k:not(.on) { background: transparent; outline: 1px dashed var(--border-default); outline-offset: -1px; }
+.n3k.sel { box-shadow: inset 0 0 0 1.5px var(--content-primary); }
+.n3k-x { position: relative; display: grid; place-items: center; padding: 8px 0 8px 8px; cursor: pointer; }
+.n3k-x input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.n3k-n { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 8px 12px 8px 8px; border: 0; background: none; font: inherit; font-size: 13px; line-height: 18px; color: var(--content-primary); cursor: pointer; }
+.n3k-n svg { flex: none; color: var(--content-tertiary); }
+.n3k:not(.on) .n3k-n { color: var(--content-tertiary); }
+.n3k-n i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3k.late .n3k-n i { color: var(--negative); font-weight: 500; }
+/* The calendar, shorter, so the day and the time fit on one screen */
+.n3p.rail .wh-cal .mg-day { min-height: 0; height: 48px; padding: 4px 8px; }
+.n3p.rail .wh-cal .vc-title { font-size: 16px; line-height: 20px; }
+.n3q-wait { margin: 0; font-size: 14px; line-height: 24px; color: var(--content-tertiary); }
+/* The calendar and the time sit in the sheet flat: no card inside a card. */
+.n3q-sheet .wh { grid-template-columns: minmax(0, 1fr); }
+.n3q-sheet .wh .wh-day { display: none; }
+.n3q-sheet .wh-cal { border: 0; box-shadow: none; background: none; border-radius: 0; }
+.n3q-sheet .wh-cal > .ch { padding-left: 0; padding-right: 0; }
+.n3q-sheet .wh-cal .vc-body, .n3q-sheet .wh-cal .vc-key { padding-left: 0; padding-right: 0; }
+.n3q-sheet .dv-time .dv-tl { display: none; }
+/* The plan in step 4: its header on two lines, the list as one column */
+.n3p.rail .n3s { grid-template-columns: minmax(0, 1fr); }
+.n3p.rail .n3s-tl { position: static; }
+.n3p.rail .n3-plan .tv-ch { flex-wrap: wrap; row-gap: 12px; }
+.n3p.rail .n3-plan .tv-ch > .grow { flex-basis: 100%; }
+.n3p.rail [id^="n3a-"] { scroll-margin-top: 104px; }
+.n3r-words .n3-qh { margin-bottom: 8px; }
+.n3r-words .n3-pvwn { margin: 0 0 16px; }
+.n3r-words .n3-wp { aspect-ratio: auto; min-height: 120px; }
+
+/* ── The card: "Your launch" ── */
+.n3r-side { position: sticky; top: 88px; padding: 24px 0; max-height: calc(100vh - 88px); overflow-y: auto; scrollbar-width: none; }
+.n3r-side::-webkit-scrollbar { display: none; }
+.n3r-side:hover { scrollbar-width: thin; }
+.n3c { padding: 0; overflow: hidden; }
+.n3c-h { display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px; }
+.n3c-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--surface-fill-strong); font-size: 20px; }
+.n3c-h .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.n3c-nm { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.n3c-nm b { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--content-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n3c-nm b.none { color: var(--content-tertiary); font-weight: 500; }
+.n3c-sz { flex: none; padding: 0 8px; border-radius: 6px; background: var(--surface-fill-strong); font-size: 12px; line-height: 20px; font-weight: 500; color: var(--content-secondary); }
+.n3c-line { font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3c-line.none { color: var(--content-quaternary); }
+.n3c-ch { flex: none; border: 0; background: none; padding: 0; font: inherit; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-tertiary); cursor: pointer; }
+.n3c-ch:hover, .n3c-ch:focus-visible { color: var(--content-primary); text-decoration: underline; }
+.n3c-fs { display: flex; flex-direction: column; padding: 0 20px 4px; }
+.n3c-f { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: baseline; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border-subtle); }
+.n3c-fk { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3c-fv { font-size: 13px; line-height: 18px; color: var(--content-primary); }
+.n3c-fv.none { color: var(--content-quaternary); }
+.n3c-f.now .n3c-fk { color: var(--content-primary); font-weight: 500; }
+/* What the open step changes: a quieter band under the facts, so the card reads as one thing that grows */
+.n3c-b { padding: 16px 20px 20px; background: var(--surface-fill-subtle); border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 12px; }
+.n3c-bh { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.n3c-bh.sub { margin-top: 4px; }
+.n3c-when { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.n3c-when li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3c-when svg { flex: none; margin-top: 3px; color: var(--positive); }
+.n3c-when li.q svg { color: var(--content-tertiary); }
+.n3c-empty { margin: 0; font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
+.n3c-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3c-stats b { font-weight: 600; color: var(--content-primary); }
+.n3c-new { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--positive); }
+.n3c-gs { display: flex; flex-direction: column; gap: 12px; }
+/* The plan's shape: places as chips */
+.n3c-pl { display: flex; flex-wrap: wrap; gap: 8px; }
+.n3c-pc { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; background: var(--surface-raised); font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+.n3c-pc svg { color: var(--content-tertiary); }
+.n3c-pc b { font-weight: 600; color: var(--content-primary); }
+.n3c-added ul { margin-top: 4px; }
+.n3c-foot { margin: 0; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3c-g ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; }
+.n3c-gh { display: flex; align-items: center; justify-content: space-between; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3c-gh b { font-weight: 500; }
+.n3c-g li { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; line-height: 18px; color: var(--content-primary); }
+.n3c-gi { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; flex: none; background: var(--surface-raised); color: var(--content-tertiary); }
+.n3c-g li .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n3c-gw { flex: none; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3c-g li i { flex: none; font-style: normal; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--positive); }
+.n3c-g li.new .n3c-gi { background: var(--positive-subtle); color: var(--positive); }
+.n3c-g li.new { animation: n3c-in 420ms var(--motion-spring) both; }
+@keyframes n3c-in { from { opacity: 0; transform: translateX(8px); } }
+.n3c-reach { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--surface-raised); }
+.n3c-rl { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3c-rl b { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--content-primary); }
+.n3c-bar { height: 8px; border-radius: 999px; background: var(--surface-fill-strong); overflow: hidden; }
+.n3c-bar i { display: block; height: 100%; border-radius: 999px; background: var(--content-primary); transition: width 420ms var(--motion-spring); }
+/* The day check: the calendar step's verdict, without the date and time it already shows elsewhere */
+.n3c-day .dv-h, .n3c-day .dv-time { display: none; }
+.n3c-day { display: flex; flex-direction: column; gap: 12px; }
+.n3c-day .dv-v { margin: 0; }
+.n3c-ph { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.n3c-ph li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding: 8px 0; border-top: 1px solid var(--border-subtle); }
+.n3c-ph li:first-child { border-top: 0; }
+.n3c-pn { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-primary); }
+.n3c-pn b { font-weight: 500; }
+.n3c-pn span { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.n3c-pd { font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3c-late { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 4px; font-size: 12px; line-height: 16px; color: var(--negative); }
+.n3c-late svg { flex: none; margin-top: 2px; }
+.n3c-chk { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--surface-raised); font-size: 13px; line-height: 18px; color: var(--content-primary); }
+.n3c-chk svg { flex: none; }
+.n3c-chk.ok svg { color: var(--positive); }
+.n3c-chk.bad svg { color: var(--negative); }
+.n3c-chk .n3-link { font-size: 13px; }
+/* The preview, inside the card */
+.n3r-stage { display: flex; flex-direction: column; gap: 12px; height: auto; padding: 0; border: 0; background: none; box-shadow: none; }
+.n3r-stage .ce-nav { gap: 8px; padding: 0; }
+.n3r-stage .ce-nav .grow { min-width: 0; }
+.n3r-stage .ce-nav .grow > b, .n3r-stage .ce-nav .grow > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n3p.rail .n3r-stage .n3-frame { min-height: 0; }
+
+@media (max-width: 1100px) {
+  .n3r { grid-template-columns: 168px minmax(0, 1fr); gap: 32px; }
+  .n3r-side { grid-column: 2; position: static; max-height: none; overflow: visible; padding-top: 0; }
+  .n3r-main .rq-foot { position: static; }
+}
+@media (max-width: 767px) {
+  .n3r-top { padding: 12px 0; }
+  .n3r { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .n3r-side { grid-column: auto; padding-bottom: 96px; }
+  .n3r-main .rq-foot { position: sticky; }
+  .n3r-rail { position: static; padding-top: 16px; overflow-x: auto; scrollbar-width: none; }
+  .n3r-rail::-webkit-scrollbar { display: none; }
+  .n3r-rail > ol { display: flex; gap: 16px; }
+  .n3r-s { padding-bottom: 0; flex: none; }
+  .n3r-s::before { display: none; }
+  .n3r-s > button { width: auto; gap: 8px; }
+  .n3r-rail .n3r-sub { display: none; }
+  .n3r-main .n3-main { padding-top: 24px; }
+  .n3q-sheet { padding: 0 16px; }
+  .n3q { padding: 16px 0; }
+  .n3q.row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .n3z-row { grid-template-columns: minmax(0, 1fr); }
+  .n3q-more { grid-template-columns: minmax(0, 1fr); }
+  .n3q-more .n3q-pic { height: 96px; }
+  .n3r-cap { display: none; }
+  /* On a phone the card keeps its top and the open step's check; the full list waits for step 4. */
+}

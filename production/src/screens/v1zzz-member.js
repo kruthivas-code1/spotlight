@@ -20,7 +20,7 @@
   AFTER.push(() => {
     if (!isV1() || !V1.isMember()) return;
     document.querySelectorAll(".main input, .main textarea, .drawer input, .drawer textarea").forEach((el) => {
-      if (el.closest(".tlo, .ps-search")) return;
+      if (el.closest(".tlo, .ps-search, .wk-sec")) return; // the work section is where a Viewer acts on their own team's touchpoint
       if (el.type === "file" || el.type === "checkbox") el.disabled = true; else { el.readOnly = true; el.tabIndex = -1; }
       el.classList.add("ro");
     });
@@ -35,5 +35,5 @@
   const prevBudget = SCREENS.budget;
   SCREENS.budget = (route) => (isV1() && !V1.seesBudget() ? (setTimeout(() => go("#/launches"), 0), "") : prevBudget(route));
   const prevNew = SCREENS.new;
-  SCREENS.new = (route) => (isV1() && !V1.canPlan() ? (setTimeout(() => go("#/launches"), 0), "") : prevNew(route));
+  SCREENS.new = (route) => (isV1() && !V1.canPlan() ? (V1.noPermission ? V1.noPermission("New launch") : (setTimeout(() => go("#/launches"), 0), "")) : prevNew(route));
 })();

@@ -20,9 +20,11 @@
   const initials = (n) => (n || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   // Signed in through claude.ai, you're you; on its own, the example person. One name everywhere.
   const me = () => { const sy = (V1.sync && V1.sync.me) || {}, own = S.me && S.me.name && S.me.name.trim(), real = sy.name && sy.name.trim();
-    return { name: own || real || "Priya Shah", email: sy.email || (real && !own ? "Signed in with claude.ai" : "priya.shah@emergent.sh") }; };
+    // The example person only when sample data is on; otherwise "You" until the account says who.
+    return { name: own || real || (EMPTY ? "You" : "Priya Shah"), email: sy.email || (real && !own ? "Signed in with claude.ai" : EMPTY ? "" : "priya.shah@emergent.sh") }; };
   V1.me = me;
   const ROLE_NAME = { admin: "Admin", editor: "Editor", member: "Viewer" };
+  const EX = (x) => (EMPTY ? "" : x); // a made-up detail (who connected a tool, when) shows only with sample data on
   const chip = (label, tone = "") => `<span class="ap-chip ${tone}">${esc(label)}</span>`;
 
   /* ── Signing in (before the app) ── */
@@ -100,17 +102,19 @@
       ${NOTIF.filter((n) => !n[4] || isAdmin()).map(([k, t, e, s]) => { const v = S.set.notif[k] || { e, s }; return `<div class="ap-nr"><span class="grow">${esc(t)}</span><span class="ap-colc">${sw(v.e, "v1ApNotif", `data-k="${k}" data-c="e"`, `${t} by email`)}</span><span class="ap-colc">${S.set.slack ? sw(v.s, "v1ApNotif", `data-k="${k}" data-c="s"`, `${t} in Slack`) : `<span class="ap-hint">Not connected</span>`}</span></div>`; }).join("")}
     </section>`;
   IN.v1ApNotif = (el) => { const k = el.dataset.k, d = NOTIF.find((n) => n[0] === k); const v = (S.set.notif[k] ||= { e: d[2], s: d[3] }); v[el.dataset.c] = el.checked; toast("Saved"); return true; };
-  const PEOPLE = () => (S.set.people ||= [
+  const SAMPLE_PEOPLE = () => [
     ["Priya Shah", "priya.shah", "Marketing", "admin", "Now"], ["Arjun Mehta", "arjun.mehta", "ToF pod", "editor", "2 hours ago"], ["Sara Kim", "sara.kim", "Feature's pod", "editor", "Yesterday"],
     ["Dev Patel", "dev.patel", "Support", "member", "Today"], ["Lena Fischer", "lena.fischer", "Design", "member", "3 days ago"], ["Omar Haddad", "omar.haddad", "Business and product", "admin", "Today"],
     ["Mei Lin", "mei.lin", "Marketing", "editor", "Last week"], ["Tom Becker", "tom.becker", "ToF pod", "member", "Never signed in"],
-  ].map(([n, e, t, r, a]) => ({ n, e: `${e}@emergent.sh`, t, r, a })));
+  ].map(([n, e, t, r, a]) => ({ n, e: `${e}@emergent.sh`, t, r, a }));
+  // An empty workspace starts with only you in it; the example team is for sample data.
+  const PEOPLE = () => (S.set.people ||= EMPTY ? [{ n: me().name, e: me().email, t: S.role && S.role !== "All teams" ? S.role : "Marketing", r: S.pbRole || "admin", a: "Now" }] : SAMPLE_PEOPLE());
   V1.people = PEOPLE; // who can lead a launch, who keeps the playbook
   PAGES.people = () => {
     const ps = PEOPLE(), q = (S.set.pq || "").toLowerCase(), list = ps.filter((p) => !q || p.n.toLowerCase().includes(q) || p.t.toLowerCase().includes(q));
     const count = (r) => ps.filter((p) => p.r === r).length;
     return `<section class="nl-card ap-card2">
-      <div class="ap-th"><span class="grow"><b>${plural(ps.length, "person", "people")}</b><span>${count("admin")} admins · ${count("editor")} editors · ${count("member")} viewers</span></span>
+      <div class="ap-th"><span class="grow"><b>${plural(ps.length, "person", "people")}</b><span>${plural(count("admin"), "admin")} · ${plural(count("editor"), "editor")} · ${plural(count("member"), "viewer")}</span></span>
         <span class="nl-namef ev-in ap-search">${icon("search", 14)}<input class="nl-namei" data-in="v1ApPq" value="${esc(S.set.pq || "")}" placeholder="Find someone"></span>
         <button class="btn primary" data-act="v1ApInvite">${icon("plus", 15)} Invite</button></div>
       <div class="ap-roles">${[["Admin", "Runs the whole tool: playbook, rules, people, connections"], ["Editor", "Adds and runs launches, adds events"], ["Viewer", "Sees launches, the calendar and their team's items"]].map(([a, b]) => `<span><b>${a}</b>${b}</span>`).join("")}</div>
@@ -142,11 +146,11 @@
 
   /* Connections: one card each, its state in words, and a page of its own. */
   const CONNS = () => ({
-    linear: { name: "Linear", ic: "link", what: "Each touchpoint becomes an issue for its team; status comes back.", st: S.conn && S.conn.linear === "off" ? ["Not connected", "bad"] : ["Connected", "good"], by: "Omar Haddad · 12 Nov" },
+    linear: { name: "Linear", ic: "link", what: "Each touchpoint becomes an issue for its team; status comes back.", st: S.conn && S.conn.linear === "off" ? ["Not connected", "bad"] : ["Connected", "good"], by: EX("Omar Haddad · 12 Nov") },
     slack: { name: "Slack", ic: "chat", what: "Launch day posts, nudges, the weekly report.", st: S.set.slack ? ["Connected", "good"] : ["Not connected", ""], by: S.set.slack ? `${me().name} · today` : "" },
-    posthog: { name: "PostHog", ic: "chart", what: "Who tried the feature and who kept using it.", st: S.set.ph === "off" ? ["Not connected", ""] : ["Connected", "good"], by: "Omar Haddad · 10 Nov" },
-    moengage: { name: "MoEngage", ic: "inbox", what: "Sent, opened and clicked, for each touchpoint.", st: S.conn && S.conn.moe === "off" ? ["Not connected", ""] : ["Needs reconnecting", "warn"], by: "Arjun Mehta · 2 Oct" },
-    claude: { name: "Claude", ic: "sparkle", what: "Ask Claude about launches, what's due and results.", st: ["On for everyone", "good"], by: "4 people connected" },
+    posthog: { name: "PostHog", ic: "chart", what: "Who tried the feature and who kept using it.", st: S.set.ph === "off" ? ["Not connected", ""] : ["Connected", "good"], by: EX("Omar Haddad · 10 Nov") },
+    moengage: { name: "MoEngage", ic: "inbox", what: "Sent, opened and clicked, for each touchpoint.", st: S.conn && S.conn.moe === "off" ? ["Not connected", ""] : ["Needs reconnecting", "warn"], by: EX("Arjun Mehta · 2 Oct") },
+    claude: { name: "Claude", ic: "sparkle", what: "Ask Claude about launches, what's due and results.", st: ["On for everyone", "good"], by: EX("4 people connected") },
   });
   PAGES.connections = () => `<div class="ap-grid">${Object.entries(CONNS()).map(([k, c]) => `<a class="nl-card ap-conn" href="#/settings/${k}"><span class="ap-cic">${icon(c.ic, 18)}</span><span class="grow"><b>${c.name}</b><span>${esc(c.what)}</span></span>${chip(c.st[0], c.st[1])}${c.by ? `<span class="ap-by">${esc(c.by)}</span>` : ""}</a>`).join("")}</div>`;
   const connHead = (k, extra = "") => { const c = CONNS()[k]; return `<a class="ap-back" href="#/settings/connections">${icon("chevL", 14)} Connections</a><section class="nl-card ap-card2"><div class="ap-prof"><span class="ap-cic lg">${icon(c.ic, 20)}</span><span class="grow"><b>${c.name}</b><span>${esc(c.what)}</span></span>${chip(c.st[0], c.st[1])}${extra}</div>`; };
@@ -220,7 +224,7 @@
     { id: "past-teams", name: "Shared workspaces", icon: "🤝", day: 34, level: "Big launch", res: [["Heard about it", 71, 60], ["Tried it in 7 days", 44, 40], ["Came back in 14 days", 52, 50]] },
     { id: "past-mobile", name: "Mobile preview", icon: "📱", day: 21, level: "Feature", res: [["Heard about it", 58, 60], ["Tried it in 7 days", 22, 30], ["Came back in 14 days", 38, 45]] },
   ];
-  V1.pastResults = PAST; // the launch page shows how a similar launch did, before this one has numbers
+  V1.pastResults = EMPTY ? [] : PAST; // the launch page shows how a similar launch did, before this one has numbers
   const launched = () => LAUNCHES.filter((l) => RESULTS[l.id]);
   const statusOf = (ms) => { const done = ms.filter((m) => m.value != null); if (!done.length) return ["Collecting", ""]; return done.every((m) => m.value >= m.target) ? ["On target", "good"] : ["Below target", "bad"]; };
   const bar = (v, t) => `<span class="ap-bar"><i style="width:${Math.min(100, v || 0)}%" class="${v == null ? "" : v >= t ? "good" : "bad"}"></i><em style="left:${Math.min(100, t)}%"></em></span>`;

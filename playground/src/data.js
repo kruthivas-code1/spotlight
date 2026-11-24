@@ -15,6 +15,7 @@ const EMPTY = (() => {
   if (/[?&]sample\b/.test(q)) return false;
   try { const v = localStorage.getItem("spotlight:empty"); return v == null ? DEFAULT_EMPTY : v === "true"; } catch { return DEFAULT_EMPTY; }
 })();
+const SANDBOX = EMPTY; // the playground's empty view is a sandbox: it never reads or writes the shared launches
 const POD = "ToF pod";
 const REPORT_TO = ["Leadership", "Product managers", "Support", "Marketing", "The ToF pod"];
 

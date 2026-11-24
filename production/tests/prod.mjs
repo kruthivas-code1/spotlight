@@ -14,10 +14,10 @@ ok("real date, ?today ignored", await p.evaluate(() => TODAY.toDateString() === 
 await p.evaluate(() => { localStorage.setItem("spotlight:onboarded", "true"); }); await p.reload(); await p.waitForTimeout(500);
 await p.keyboard.press("Meta+k"); await p.waitForTimeout(250); ok("⌘K does nothing", !(await p.$(".ctl")));
 ok("no Original/V1 or theme switch", await p.$$eval(".sb-sw, [data-act=version]", (x) => x.every((e) => !e.offsetParent)));
-ok("no Playground tag", !(await p.$(".sb-pg")));
+ok("no Playground tag", await p.$$eval(".sb-pg", (x) => x.every((e) => !e.offsetParent)));
 ok("V1 only", await p.evaluate(() => document.documentElement.dataset.version === "v1"));
 ok("local file = Admin", await p.evaluate(() => S.pbRole === "admin"));
-ok("layouts pinned", await p.evaluate(() => S.n3Fit === "fit" && S.tlLook === "new" && S.pbLook === "simple"));
+ok("layouts pinned", await p.evaluate(() => S.n3Fit === "rail" && S.tlLook === "new" && S.pbLook === "current" && S.mbLook === "channels" && S.lpLook === "new"));
 ok("no ControlPanel kit loaded", await p.evaluate(() => typeof ControlPanel === "undefined"));
 await p.close();
 // The test build: the main flows, per role
@@ -29,17 +29,21 @@ for (const role of ["admin", "editor", "member"]) {
   await p.evaluate(() => (location.hash = "#/l/sma/plan")); await p.waitForTimeout(400);
   const rows = await vis(".tv-r"); const add = await vis('[data-act="v1Add"]');
   await p.evaluate(() => (location.hash = "#/playbook")); await p.waitForTimeout(400);
-  const pbEdit = await vis(".pb-mode"); const simple = await vis(".spb-page");
+  const pbEdit = await vis('[data-act="v1CpNew"], [data-act="v1TpAdd"]'); const simple = await vis(".pb5");
   await p.evaluate(() => (location.hash = "#/l/sma/content")); await p.waitForTimeout(400);
   const editable = await p.$$eval(".main input:not([readonly]), .main textarea:not([readonly])", (x) => x.filter((e) => e.offsetParent).length);
   if (role === "admin") ok("admin: New launch, Add touchpoint, playbook Edit, timeline", nl > 0 && add > 0 && pbEdit > 0 && rows > 0 && simple > 0);
   if (role === "editor") ok("editor: New launch and Add, no playbook Edit", nl > 0 && add > 0 && pbEdit === 0);
   if (role === "member") ok("viewer: nothing to add or change", nl === 0 && add === 0 && pbEdit === 0 && editable === 0);
   if (role === "admin") {
+    // New launch, steps on the left: the launch, who gets it, launch day, plan and create.
     await p.evaluate(() => (location.hash = "#/new")); await p.waitForTimeout(300);
-    await p.fill("[data-in=v1ReqName]", "Prod check"); await p.click('.n3-opt[data-lv="feature"]'); for (const s of ['[data-act="n3Aud"][data-v="all"]','[data-act="n3Pick"][data-f="plans"][data-v="pro"]','[data-act="n3Pick"][data-f="plat"][data-v="web"]','[data-act="n3Reg"][data-v="all"]']) await p.click(s);
-    await p.click("[data-act=n3Next]"); await p.waitForTimeout(250); await p.evaluate(() => { const el = document.createElement("button"); el.dataset.iso = "2026-12-15"; ACT.v1PickDay(el); render(); });
-    await p.click("[data-act=n3Next]"); await p.waitForTimeout(250); await p.click("[data-act=n3Next]"); await p.waitForTimeout(250);
+    await p.fill('[data-in="v1ReqName"]', "Prod check"); await p.click('.n3z[data-lv="feature"]'); await p.fill('[data-k="line"]', "Checks production end to end"); await p.waitForTimeout(150);
+    await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(300);
+    for (const s2 of ['[data-act="n3Aud"][data-v="all"]', '[data-act="n3Pick"][data-f="plans"][data-v="pro"]', '[data-act="n3Pick"][data-f="plat"][data-v="web"]', '[data-act="n3Reg"][data-v="all"]']) { await p.click(s2); await p.waitForTimeout(80); }
+    await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(300);
+    await p.click('[data-act="v1PickDay"][data-iso="2026-12-15"]'); await p.waitForTimeout(250);
+    await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(400);
     await p.click("[data-act=v1ReqCreate]"); await p.waitForTimeout(400);
     ok("admin: creates a launch end to end", await p.evaluate(() => LAUNCHES.some((l) => l.name === "Prod check")), await p.evaluate(() => location.hash));
     await p.screenshot({ path: `${out}/prod-admin-created.png` });

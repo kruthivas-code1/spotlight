@@ -13,7 +13,9 @@
   --line-strong: var(--border-default);
   --ink: var(--content-primary);
   --muted: var(--content-tertiary);
-  --faint: var(--content-quaternary);
+  /* Quiet text carries real facts (dates, why a thing is late), so it reads at the tertiary ink, not the
+     quaternary one, which measured about 3:1 on the page. */
+  --faint: var(--content-tertiary);
   --inverse: var(--surface-inverse);       /* primary button */
   --on-inverse: var(--content-inverse);
   --big-bg: var(--accent-subtle);  --big-ink: var(--on-accent-subtle);

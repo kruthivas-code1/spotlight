@@ -10,6 +10,7 @@ const TODAY = (() => {
    ?empty or ?sample in the link wins; otherwise the Prototype panel's choice. The playbook and the
    festival calendar stay, since a new team starts with those too. */
 const EMPTY = !TEST_BUILD; // production holds only real launches; the test build loads the sample ones to check screens
+const SANDBOX = TEST_BUILD; // production saves to the shared store; only the test build stays on its own device
 const POD = "ToF pod";
 const REPORT_TO = ["Leadership", "Product managers", "Support", "Marketing", "The ToF pod"];
 

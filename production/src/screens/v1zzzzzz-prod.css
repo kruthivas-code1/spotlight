@@ -1,0 +1,2 @@
+/* Production isn't the playground: no tag saying so in the sidebar. */
+.sb-pg { display: none; }

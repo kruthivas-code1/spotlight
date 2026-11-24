@@ -93,6 +93,7 @@
       </div>` : ""}
     </div>`;
   };
+  V1.timeRow = timeRow; // the steps-on-the-left layout asks the time as its own question
   V1.dayVerdict = (r, l, { d, others, near, late, free }) => {
     // The playbook's launch day rules decide what is checked here (Playbook › Launch day rules).
     const R = (k) => (V1.dayRule ? V1.dayRule(k) : { on: true, days: 3, alts: 2 });
@@ -179,7 +180,7 @@
 
   /* ── The playbook's two views ──
      Everyone sees what the playbook is and what each size gets, read-only. Playbook admins can switch to
-     editing. Who is an admin comes from the account. */
+     editing. Who is an admin is a role (⌘K › Spotlight › Playbook role, to preview either). */
   // Three roles (⌘K › View): an admin runs the whole tool (the playbook, its rules, reviewing events); an editor
   // adds and runs launches and adds events; a viewer only looks. Stored as admin · editor · member.
   S.pbRole = ["admin", "editor", "member"].includes(store.get("pbRole")) ? store.get("pbRole") : "admin";

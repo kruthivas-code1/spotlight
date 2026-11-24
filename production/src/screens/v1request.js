@@ -148,15 +148,22 @@
   document.addEventListener("pointerdown", (e) => { if (S.req && S.req.emo && !e.target.closest(".rq-emo")) { S.req.emo = false; document.querySelector(".emp")?.remove(); } });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.req && S.req.emo) { S.req.emo = false; render(); } });
 
-  function when(r, l) {
-    const month = parseISO(r.month), sel = r.nodate || !r.picked ? null : r.date, d = sel ? parseISO(sel) : null;
+  // What the day check needs about the picked day: who else is on it, festivals near it, two free days if it's
+  // taken, and how many things couldn't be ready. Shared with the steps-on-the-left layout, which shows the
+  // verdict beside the calendar instead of under it.
+  function dayArgs(r, l) {
+    const sel = r.nodate || !r.picked ? null : r.date, d = sel ? parseISO(sel) : null;
     const others = d ? V1.onDay(d, "__req") : [];
     const near = d ? V1.datedNear(d, 7).filter((f) => r.t.regions.includes("Global") || f.where === "Everywhere" || r.t.regions.some((g) => f.where.includes(g))) : [];
     const free = [];
     if (others.length) for (let i = 1; free.length < 2 && i < 10; i++) for (const s of [i, -i]) { const x = addDays(d, s); if (daysFrom(TODAY, x) > 0 && !V1.onDay(x, "__req").length && !V1.festOn(x).length && x.getDay() % 6 && free.length < 2) free.push(x); }
     const late = d ? V1.allItems(l).filter((k) => !k.optional && !V1.feasible(k)).length : 0;
+    return { sel, d, others, near, late, free };
+  }
+  function when(r, l) {
+    const month = parseISO(r.month), { sel, d, others, near, late, free } = dayArgs(r, l);
     return `<div class="wh">
-      <section class="card wh-cal">
+      <section class="card wh-cal" id="n3a-day">
         <div class="ch"><h2 class="vc-title sm"><b>${MON_LONG[month.getMonth()]}</b> ${month.getFullYear()}</h2><div class="row" style="gap:6px"><label class="check"><input type="checkbox" data-in="v1ReqNoDate" ${r.nodate ? "checked" : ""}><span>No date yet</span></label>
           <button class="btn sm icon" style="width:30px" data-act="v1ReqMonth" data-by="-1" aria-label="Previous month">${icon("chevL", 16)}</button><button class="btn sm icon" style="width:30px" data-act="v1ReqMonth" data-by="1" aria-label="Next month">${icon("chevR", 16)}</button></div></div>
         <div class="vc-body">${V1.monthGrid(month, { pick: true, selected: sel, exclude: "__req" })}</div>
@@ -228,7 +235,7 @@
   };
   ACT.v1Same = () => { S.req.sameDay = !S.req.sameDay; };
   // The pieces the four-step flow (v1zz-nl3.js) reuses as they are: the calendar step, the playbook's picks, the draft.
-  V1.reqParts = { plan: (r, l) => planStep(r, l), when: (r, l) => when(r, l), defaultPicks: (l) => defaultPicks(l), draft: () => draft(), check: () => check() };
+  V1.reqParts = { plan: (r, l) => planStep(r, l), when: (r, l) => when(r, l), dayArgs: (r, l) => dayArgs(r, l), defaultPicks: (l) => defaultPicks(l), draft: () => draft(), check: () => check() };
   IN.v1Pick = (el) => { const r = S.req, set = new Set(r.picks || defaultPicks(draft())); if (el.checked) set.add(el.dataset.i); else set.delete(el.dataset.i); r.picks = [...set]; return true; };
   /* The large preview of one touchpoint, with the same facts and a keep or drop button. */
   ACT.v1PkPv = (el) => { S.pkPv = el.dataset.i; S.modal = { kind: "v1PkPv" }; };

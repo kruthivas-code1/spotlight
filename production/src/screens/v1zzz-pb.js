@@ -5,7 +5,7 @@
    adding a touchpoint opens in the same place. No thumbnails in the list, no explainer block, no rules card:
    the Launch day rules tab and the panel carry what those said. The current layout stays as it is. */
 (() => {
-  S.pbLook = store.get("pbLook") === "current" ? "current" : "simple"; // production pins Simple (v1zzzz-prod.js)
+  S.pbLook = store.get("pbLook") === "simple" ? "simple" : "current"; // the grid and list design is the default; Simple is an option in ⌘K
   const SIZES = [["big", "Big launch", 0], ["feature", "Feature", 1], ["improvement", "Improvement", 2], ["festival", "Festival", -1]];
   const WH = [["home", "On the home"], ["inbox", "Email"], ["phone", "Phone"], ["social", "Social"], ["web", "Web page"], ["support", "For a team"]];
   const TEAMS = ["ToF pod", "Feature's pod", "Marketing", "Support", "Design", "Business and product"];

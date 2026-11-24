@@ -70,6 +70,7 @@
           ${mi("#/launches", "Overview", at("launches"), icon("list", 16), attention, "warn")}
           ${mi("#/mine", "My items", at("mine"), icon("check", 16), mine, "bad")}
           ${mi("#/budget", "Message budget", at("budget"), icon("inbox", 16))}
+          ${mi("#/results", "Results", at("results"), icon("chart", 16))}
           ${mi("#/playbook", "The playbook", at("playbook"), icon("grid", 16))}
           ${mi("#/how", "How it works", at("how"), icon("help", 16))}
           <span class="sb-rsep" aria-hidden="true"></span>
@@ -80,14 +81,16 @@
     }
     return `<aside class="side sb sb2" aria-label="Spotlight">
       <div class="sb-fix">
-        <div class="sb-top"><div class="brand">${LOGO()}<span>Spotlight</span></div>${toggle}</div>
+        <div class="sb-top"><div class="brand">${LOGO()}<span>Spotlight</span><i class="sb-pg" title="The playground: every idea and alternative lives here; production has only the chosen ones">Playground</i></div>${toggle}</div>
         <nav class="sb-group" aria-label="Work">
           <button class="sb-item" data-act="v1CmdOpen">${icon("search", 16)}<span class="sb-t">Search</span><kbd class="kbd">/</kbd></button>
           ${link("#/launches", "Overview", at("launches"), icon("list", 16), count(attention, "warn"))}
           ${link("#/mine", "My items", at("mine"), icon("check", 16), count(mine, "bad"))}
           ${link("#/budget", "Message budget", at("budget"), icon("inbox", 16))}
+          ${link("#/results", "Results", at("results"), icon("chart", 16))}
           ${link("#/playbook", "The playbook", at("playbook"), icon("grid", 16))}
           ${link("#/how", "How it works", at("how"), icon("help", 16))}
+          ${"" /* Settings opens from the account menu at the foot of the sidebar, not from this list. */}
         </nav>
       </div>
       <div class="sb-scroll" data-scroll="sb">
@@ -95,7 +98,7 @@
         ${launchesOpen ? body : ""}
       </div>
       <div class="sb-foot sb-fix-b">
-        ${S.me && S.me.name.trim() ? `<div class="sb-me"><span class="sb-av" aria-hidden="true">${esc(S.me.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase())}</span><b class="ellipsis">${esc(S.me.name.trim())}</b>${V1.DOES ? `<span class="faint ellipsis">${esc((V1.DOES.find(([v]) => v === S.me.does) || [, ""])[1])}</span>` : ""}</div>` : ""}<label class="sb-team"><span>Your team</span><span class="sb-team-v"><select data-in="v1Team" aria-label="Your team">${V1.ROLES.map((x) => `<option ${x === S.role ? "selected" : ""} value="${esc(x)}">${x === "All teams" ? "Everyone" : esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span></label>
+        ${V1.acctMenu ? V1.acctMenu() : ""}
         ${V1.syncLine ? V1.syncLine() : ""}
         <div class="sb-sw">${themeSwitch()}${verSwitch()}</div>
       </div>
@@ -152,10 +155,10 @@
     if (V1.teamSide && S.role && S.role !== "All teams") return V1.teamSide();
     const rows = list.map((l) => ({ l, h: V1.health(l) })).filter((x) => x.h.status === "off" || x.h.status === "risk")
       .flatMap(({ l, h }) => h.reasons.map((r) => ({ l, h, r })));
-    return `<section class="card hm-side">
-      <div class="ch"><h2>Needs attention</h2><span class="faint tnum">${rows.length}</span></div>
+    return `<div class="hm-sidecol">${V1.perfCard ? V1.perfCard(list) : ""}<section class="card hm-side">
+      <div class="ch"><span class="grow hm-sh"><h2>Needs attention <span class="faint tnum">${rows.length}</span></h2><span class="faint">From Spotlight's health checks · <button class="linkish" data-act="modal" data-modal="v1HealthHow">How it's decided</button></span></span></div>
       <div class="hs-list" data-scroll="hs">${rows.map(({ l, h, r }) => `<a class="hs-row" href="${r.href}"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(r.t)}</b><span class="faint">${esc(l.name)} · ${V1.prioOf(l)}</span></span><span class="sd sd-${h.status}"></span></a>`).join("") || `<p class="empty">${icon("check", 16)} Nothing late or at risk.</p>`}</div>
-    </section>`;
+    </section></div>`;
   }
 
   const origLaunches = SCREENS.launches;
@@ -168,9 +171,10 @@
     return `<div class="page v1p">
       ${V1.head({
         title: "Overview",
-        meta: V1.none() ? `${fmtLong(TODAY)} · No launches yet` : `${fmtLong(TODAY)}${V1.reportLine && !(V1.isMember && V1.isMember()) ? ` · ${V1.reportLine()}` : ""}`,
-        action: `<a class="btn primary" href="#/new">${icon("plus", 16)}<span class="lbl">New launch</span></a>`,
-        menu: V1.menu("home", [{ label: "Search  /", act: "v1CmdOpen" }, { label: "Weekly report", act: "modal", data: { modal: "report" } }, { label: "Message budget", href: "#/budget" }, { label: "My items", href: "#/mine" }, { sep: true }, { label: "Linear team map", act: "v1LinMapOpen" }]),
+        meta: V1.none() ? `${fmtLong(TODAY)} · No launches yet` : `${fmtLong(TODAY)} · Every launch, its day and what needs you`, // the status banner says how things stand; the weekly report is in ⋯
+        // No ⋯ menu: search, the budget and My items are in the sidebar, the Linear team map is in Settings › Linear,
+        // and the weekly report is the one extra thing, so it's a button.
+        action: `${V1.none() ? "" : `<button class="btn" data-act="modal" data-modal="report">${icon("calendar", 16)}<span class="lbl">Weekly report</span></button>`}<a class="btn primary" href="#/new">${icon("plus", 16)}<span class="lbl">New launch</span></a>`, // no report to show before there's a launch
       })}
       ${!V1.none() && store.get("role") == null ? `<div class="team-ask"><span class="grow"><b>Which team are you on?</b><span class="faint">Your items come first. Change it any time in the sidebar.</span></span>
         <span class="team-ask-opts">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<button class="tchip" data-act="v1RolePick" data-role="${esc(x)}">${esc(x)}</button>`).join("")}<button class="tchip" data-act="v1RolePick" data-role="All teams">Everyone</button></span></div>` : ""}

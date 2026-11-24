@@ -52,7 +52,8 @@
   /* The calendar's own buttons, for admins only: add an event, and what's waiting for review. */
   V1.evHead = () => {
     const n = pending().length;
-    return can()
+    // Adding an event is the admins' job only: editors run launches, admins keep the calendar's events.
+    return can() && S.pbRole === "admin"
       ? `${n && S.pbRole === "admin" ? `<button class="btn sm ev-rev" data-act="v1EvRev">${plural(n, "event")} to review</button>` : ""}<button class="btn sm" data-act="v1EvNew">${icon("plus", 14)} Add event</button>`
       : ""; // adding is the admins' job: a member gets no button here, only the quiet suggest link in the key
   };
@@ -61,7 +62,7 @@
   V1.evSuggest = () => "";
 
   const blank = () => ({ id: null, name: "", type: "event", from: "", to: "", where: "Everywhere", note: "" });
-  ACT.v1EvNew = () => { S.evDraft = blank(); S.modal = { kind: "v1Ev" }; };
+  ACT.v1EvNew = () => { if (S.pbRole !== "admin") { toast("Only admins add events"); return; } S.evDraft = blank(); S.modal = { kind: "v1Ev" }; };
   ACT.v1EvOpen = (el, e) => {
     e?.preventDefault?.(); e?.stopPropagation?.();
     const ev = S.events.find((x) => x.id === el.dataset.id); if (!ev) return false;

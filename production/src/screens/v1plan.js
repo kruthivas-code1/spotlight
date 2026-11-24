@@ -247,8 +247,8 @@
     const fields = KIT.fieldsFor(l, k).map((f) => {
       const v = KIT.valOf(l, k, f);
       const ctl = f.area
-        ? `<textarea class="textarea" rows="3" data-in="kitField" data-l="${l.id}" data-i="${k.id}" data-k="${f.key}" data-max="${f.max}">${esc(v)}</textarea>`
-        : `<input class="input" value="${esc(v)}" data-in="kitField" data-l="${l.id}" data-i="${k.id}" data-k="${f.key}" data-max="${f.max}">`;
+        ? `<textarea class="textarea" rows="3" aria-label="${esc(f.label)}" data-in="kitField" data-l="${l.id}" data-i="${k.id}" data-k="${f.key}" data-max="${f.max}">${esc(v)}</textarea>`
+        : `<input class="input" aria-label="${esc(f.label)}" value="${esc(v)}" data-in="kitField" data-l="${l.id}" data-i="${k.id}" data-k="${f.key}" data-max="${f.max}">`;
       const own = S.kitX.fields[`${l.id}:${k.id}:${f.key}`] != null;
       return `<div class="cf"><div class="cf-top"><b>${esc(f.label)}</b><span class="faint tnum"><span data-own="${f.key}">${own ? `Changed here · <button class="kf-reset" data-act="kitReset" data-key="${l.id}:${k.id}:${f.key}">Use shared</button> · ` : ""}</span><span data-count="${f.key}">${v.length} / ${f.max}</span></span></div>${ctl}<div data-vocab="${f.key}">${V1.vocabHtml ? V1.vocabHtml(v, "kit", l.id, k.id, f.key) : ""}</div></div>`;
     }).join("");
