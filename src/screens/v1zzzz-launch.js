@@ -80,7 +80,7 @@
       const good = m.value >= m.target; return `<div class="lo-m"><span class="grow">${esc(m.name)}</span><b class="tnum ${good ? "good-ink" : "late-ink"}">${m.value}%</b><span class="faint tnum">of ${m.target}%</span><span class="lo-mb"><i class="${good ? "good" : "bad"}" style="width:${Math.min(100, m.value)}%"></i><em style="left:${Math.min(100, m.target)}%"></em></span></div>`; };
     const below = res ? res.metrics.filter((m) => m.value != null && m.value < m.target).length : 0;
     // Before launch the card has the same rows it will fill: each target on an empty bar, and when it starts.
-    const startLine = d ? `Starts ${fmtDay(d)}${until > 0 ? ` · in ${plural(until, "day")}` : ""}` : "Starts on launch day";
+    const startLine = d ? (until < 0 ? (V1.lifeLaunched && V1.lifeLaunched(l) ? `Out since ${fmtDay(d)} · collecting` : "Starts once it's confirmed out") : `Starts ${fmtDay(d)}${until > 0 ? ` · in ${plural(until, "day")}` : ""}`) : "Starts on launch day";
     const results = res
       ? `<section class="card lo-box lo-res"><div class="ch"><span class="grow"><h2>Results</h2><span class="faint">Day ${res.day} · ${below ? `${below} below target` : "on target"} · example numbers</span></span><a class="btn sm ghost" href="#/l/${l.id}/results">All results</a></div>
         ${scrollBox(res.metrics.map(metric).join(""))}</section>`

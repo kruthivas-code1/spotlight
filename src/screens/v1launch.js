@@ -20,7 +20,7 @@
     return `<div class="page v1p">
       ${V1.head({
         icon: l.icon, title: l.name, status: V1.healthSt(h),
-        meta: `${esc(when)} · ${esc(levelName(levelOf(l)))} · ${V1.prioOf(l)}${l.example ? " · Example" : ""}`,
+        meta: `${esc(when)} · ${esc(levelName(levelOf(l)))} · ${esc(V1.prioLabel ? V1.prioLabel(l) : V1.prioOf(l))}${l.example ? " · Example" : ""}`,
         action: `<button class="btn primary" data-act="v1Share" data-id="${l.id}">${icon("chat", 16)}<span class="lbl">Share update</span></button>`,
         menu: V1.menu("launch", [
           { label: "Change day or level", act: "planEdit", data: { id: l.id } },

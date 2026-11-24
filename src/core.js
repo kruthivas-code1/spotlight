@@ -193,7 +193,8 @@ const conflicts = () => {
     return { iso, date: parseISO(iso), launches: ordered, resolved: !!first };
   });
 };
-const conflictFor = (l) => { const d = launchDate(l); return d ? conflicts().find((c) => c.iso === toISO(d)) : null; };
+// A clash on a day that has gone is history, not a decision: only today and later ask anyone to choose.
+const conflictFor = (l) => { const d = launchDate(l); return d && daysFrom(d, TODAY) <= 0 ? conflicts().find((c) => c.iso === toISO(d)) : null; };
 const festivalsNear = (d, span = 7) => (d ? FESTIVALS.filter((f) => Math.abs(daysFrom(d, parseISO(f.date))) <= span) : []);
 const belowTarget = () => Object.entries(RESULTS).flatMap(([id, r]) => r.metrics.filter((m) => m.value != null && m.value < m.target).map((m) => ({ ...m, launch: launchById(id) })));
 const outNow = () => LAUNCHES.filter((l) => !l.example && (l.rollout || (launchDate(l) && daysFrom(launchDate(l), TODAY) >= 0)));

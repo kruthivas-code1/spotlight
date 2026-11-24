@@ -31,11 +31,12 @@
     if (S.v1log[id]) o.log = S.v1log[id].slice(-200);
     if (S.camps && S.camps[id] && S.camps[id].length) o.camps = S.camps[id];
     if (S.retro && S.retro[id]) o.retro = S.retro[id];
+    if (S.life && S.life[id]) o.life = S.life[id];
     const pics = Object.fromEntries(Object.entries(S.pics[id] || {}).filter(([, u]) => !String(u).startsWith("blob:")));
     if (Object.keys(pics).length) o.pics = pics;
     return o;
   }
-  const boardState = () => ({ prio: S.prio, resolved: S.resolved, launches: LAUNCHES.filter((l) => l.custom), templates: S.templates || [], rules: S.rules || {}, pbLog: (S.pbLog || []).slice(-200), customTps: S.customTps || [], cpByLevel: S.cpByLevel || {}, lin: S.lin || {}, prioByLevel: S.prioByLevel || {} });
+  const boardState = () => ({ prio: S.prio, resolved: S.resolved, launches: [...LAUNCHES, ...(V1.parked || [])].filter((l) => l.custom), prioSet: S.prioSet || {}, templates: S.templates || [], rules: S.rules || {}, pbLog: (S.pbLog || []).slice(-200), customTps: S.customTps || [], cpByLevel: S.cpByLevel || {}, lin: S.lin || {}, prioByLevel: S.prioByLevel || {} });
 
   function applyLaunch(id, o) {
     if ("date" in o) S.dates[id] = o.date;
@@ -51,6 +52,7 @@
     if (o.pics) S.pics[id] = { ...(S.pics[id] || {}), ...o.pics };
     if (o.camps) (S.camps ||= {})[id] = o.camps.map((c) => ({ ...c }));
     if (o.retro) (S.retro ||= {})[id] = { ...o.retro };
+    if (o.life) (S.life ||= {})[id] = { ...o.life }; else if (S.life) delete S.life[id];
   }
   function applyBoard(o) {
     if (o.prio && o.prio.order && o.prio.p) S.prio = { order: [...o.prio.order], p: { ...o.prio.p } };
@@ -62,6 +64,7 @@
     if (o.cpByLevel) S.cpByLevel = JSON.parse(JSON.stringify(o.cpByLevel));
     if (o.lin) S.lin = JSON.parse(JSON.stringify(o.lin));
     if (o.prioByLevel) S.prioByLevel = { ...o.prioByLevel };
+    if (o.prioSet) S.prioSet = { ...o.prioSet };
     if (o.pbLog) S.pbLog = o.pbLog.map((e) => ({ ...e }));
     if (V1.applyRules) V1.applyRules();
   }
@@ -70,7 +73,7 @@
   function flush() {
     if (!SY.db || !SY.canWrite || !acted) return;
     const docs = { "spotlight/board": boardState() };
-    for (const l of LAUNCHES) if (!l.id.startsWith("__")) docs["launches/" + l.id] = launchState(l.id);
+    for (const l of [...LAUNCHES, ...(V1.parked || [])]) if (!l.id.startsWith("__")) docs["launches/" + l.id] = launchState(l.id);
     let n = 0;
     for (const [path, data] of Object.entries(docs)) {
       const json = canon(data);
