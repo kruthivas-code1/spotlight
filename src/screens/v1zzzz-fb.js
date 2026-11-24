@@ -136,6 +136,8 @@
   IN.v1Mb2Early = (el) => { S.mb2.early = el.checked; return true; };
   ACT.v1Mb2Wk = (el) => { S.mb2.w = Math.max(0, Math.min(7, (S.mb2.w || 0) + Number(el.dataset.by))); };
 
+  /* ── Overview: no status banner on top (asked to remove it, 24 Nov); what needs attention is beside the calendar ── */
+  V1.statusBanner = () => "";
   /* ── Overview: how launches are doing, beside the calendar ── */
   V1.perfCard = (list) => {
     const live = list.filter((l) => RESULTS[l.id]).slice(0, 1);
