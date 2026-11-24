@@ -110,6 +110,9 @@
       <div class="mb2-r mb2-hd" role="row"><span role="columnheader"></span>${wk.days.map((d) => { const n = wk.ms.filter((m) => sameDay(m.d, d)).length; return `<span role="columnheader" class="${sameDay(d, TODAY) ? "today" : ""} ${n > cap.all.day ? "over" : ""}"><b>${DOW[d.getDay()]}</b><span class="tnum">${d.getDate()}</span></span>`; }).join("")}</div>
       ${CH.map(([ch, n, ic]) => `<div class="mb2-r" role="row"><span class="mb2-rh" role="rowheader">${icon(ic, 14)}<span><b>${n}</b><i>${cap[ch].day} a day${ch === "home" ? ", by launch" : ""}</i></span></span>${wk.days.map((d) => { const xs = wk.cell(d, ch); return `<span class="mb2-cell ${xs.length > cap[ch].day ? "over" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""}" role="cell">${xs.map(chipOf).join("")}</span>`; }).join("")}</div>`).join("")}
     </div>`;
+    // On a phone the week is a list of the days that have messages, not seven narrow columns to swipe through.
+    const dayList = `<div class="mb2-days">${wk.days.filter((d) => wk.ms.some((m) => sameDay(m.d, d))).map((d) => { const n = wk.ms.filter((m) => sameDay(m.d, d)).length;
+      return `<div class="mb2-dy ${daysFrom(d, TODAY) > 0 ? "past" : ""}"><div class="mb2-dyh"><b>${fmtDay(d)}</b><span class="faint tnum ${n > cap.all.day ? "late-ink" : ""}">${plural(n, "message")}</span></div>${CH.map(([ch, nm, ic]) => { const xs = wk.cell(d, ch); return xs.length ? `<div class="mb2-dyr ${xs.length > cap[ch].day ? "over" : ""}"><span class="mb2-dyc">${icon(ic, 14)}${nm}${xs.length > cap[ch].day ? `<span class="mb2-dyo">${xs.length} of ${cap[ch].day}</span>` : ""}</span><span class="mb2-dyx">${xs.map(chipOf).join("")}</span></div>` : ""; }).join("")}</div>`; }).join("") || `<p class="mb2-ok">${icon("check", 14)} No messages this week.</p>`}</div>`;
     const rs = recs(wk);
     const plansCmp = `<div class="mb2-plans">${Object.entries(V1.PLANS).map(([p, n]) => { const w = weekOf(p, st.early, mon); return `<button class="mb2-p ${p === st.plan ? "on" : ""}" data-act="v1Mb2Plan" data-v="${p}"><span>${n}</span><b class="tnum ${w.overs.length ? "late-ink" : ""}">${w.total}</b><i>${w.overs.length ? `${plural(w.overs.length, "issue")}` : "fits"}</i></button>`; }).join("")}</div>`;
     return `<div class="page v1p mb2p">
@@ -120,15 +123,13 @@
         <span class="mb2-wk"><button class="btn sm icon" data-act="v1Mb2Wk" data-by="-1" ${st.w <= 0 ? "disabled" : ""} aria-label="Previous week">${icon("chevL", 16)}<span class="tip" role="tooltip">Previous week</span></button><b>${esc(wkName)}</b><span class="faint tnum">${fmtDM(mon)} – ${fmtDM(addDays(mon, 6))}</span><button class="btn sm icon" data-act="v1Mb2Wk" data-by="1" ${st.w >= 7 ? "disabled" : ""} aria-label="Next week">${icon("chevR", 16)}<span class="tip" role="tooltip">Next week</span></button></span>
       </div>
       ${strip}
-      <div class="mb2-two">
-        <section class="card mb2-main"><div class="ch"><span class="grow"><h2>What a ${esc(plan)} user gets</h2><span class="faint">${plural(wk.total, "message")}${st.early ? ", with the early-bird ones" : ""} · point at one for what's in it, click to open its plan</span></span></div>${grid}
+      <section class="card mb2-main"><div class="ch"><span class="grow"><h2>What a ${esc(plan)} user gets</h2><span class="faint">${plural(wk.total, "message")}${st.early ? ", with the early-bird ones" : ""} · point at one for what's in it, click to open its plan</span></span></div>${grid}${dayList}
           <div class="mb2-key"><span><i class="k-over"></i>Over the day's limit</span><span><i class="k-early"></i>Early birds only</span></div></section>
-        <aside class="mb2-side">
-          <section class="card mb2-rec"><div class="ch"><h2>What to change</h2></div>
-            ${rs.length ? `<ul class="mb2-rl">${rs.map((x) => `<li class="${x.tone}"><span class="mb2-ri">${icon(x.tone === "bad" ? "x" : "clock", 13)}</span><span class="grow"><b>${esc(x.title)}</b><span>${esc(x.text)}</span></span><a class="btn sm" href="${x.href}">Open</a></li>`).join("")}</ul>` : `<p class="mb2-ok">${icon("check", 14)} ${esc(wkName)} fits every limit for ${esc(plan)} users. Nothing to change.</p>`}</section>
-          <section class="card mb2-cmp"><div class="ch"><span class="grow"><h2>By plan</h2><span class="faint">Messages each plan gets ${esc(wkName.toLowerCase())}</span></span></div>${plansCmp}</section>
-          <p class="mb2-src faint">Limits come from <a href="#/playbook/limits">the playbook › Message limits</a>. Who a sample launch is for is an example.</p>
-        </aside>
+      <div class="mb2-two">
+          <section class="card mb2-rec"><div class="ch"><span class="grow"><h2>What to change</h2><span class="faint">${rs.length ? "Each one moves a launch's messages to a day with room" : "Every day is within its limits"}</span></span>${rs.length ? `<span class="lo-n tnum">${rs.length}</span>` : ""}</div>
+            ${rs.length ? `<ul class="mb2-rl">${rs.map((x) => `<li class="${x.tone}"><span class="mb2-ri">${icon(x.tone === "bad" ? "x" : "clock", 13)}</span><span class="grow"><b>${esc(x.title)}</b><span>${esc(x.text)}</span></span><a class="btn sm ghost" href="${x.href}">Open</a></li>`).join("")}</ul>` : `<p class="mb2-ok">${icon("check", 14)} ${esc(wkName)} fits every limit for ${esc(plan)} users. Nothing to change.</p>`}</section>
+          <aside class="mb2-side"><section class="card mb2-cmp"><div class="ch"><span class="grow"><h2>By plan</h2><span class="faint">Messages each plan gets ${esc(wkName.toLowerCase())}</span></span></div>${plansCmp}</section>
+          <p class="mb2-src faint">Limits come from <a href="#/playbook/limits">the playbook › Message limits</a>. Who a sample launch is for is an example.</p></aside>
       </div>
     </div>`;
   };

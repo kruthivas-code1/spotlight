@@ -45,10 +45,10 @@
 .mb2-m b { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--content-primary); }
 .mb2-m b small { font-size: 13px; font-weight: 450; color: var(--content-tertiary); }
 .mb2-m.over b { color: var(--negative); }
-.mb2-two { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.mb2-two { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; margin-top: 16px; }
 .mb2-main { min-width: 0; }
 .mb2-grid { display: flex; flex-direction: column; padding: 0 16px; }
-.mb2-r { display: grid; grid-template-columns: 136px repeat(7, minmax(0, 1fr)); gap: 4px; padding: 4px 0; }
+.mb2-r { display: grid; grid-template-columns: 152px repeat(7, minmax(0, 1fr)); gap: 4px; padding: 4px 0; }
 .mb2-r + .mb2-r { border-top: 1px solid var(--border-subtle); }
 .mb2-hd span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; font-size: 12px; line-height: 16px; color: var(--content-tertiary); border-radius: 8px; }
 .mb2-hd b { font-weight: 500; }
@@ -313,3 +313,63 @@
 @media (max-width: 767px) { .tv-r { margin-left: 24px; padding: 12px 16px; flex-wrap: wrap; } .tv-r .tv-dot { left: -17px; } .tv-day::before { left: 11px; } .tv-hd { left: 6px; } .tv-h { padding-left: 24px; } }
 .tv .tv-r.ghost .tv-dot, .tv .tv-r.quiet .tv-dot, .tv .tv-r .tv-dot { left: -21px; top: 24px; margin-top: 0; }
 @media (max-width: 767px) { .tv .tv-r .tv-dot, .tv .tv-r.ghost .tv-dot, .tv .tv-r.quiet .tv-dot { left: -17px; } }
+
+/* Message budget, polished: the week is the page, full width, so every message reads by name. What to change and
+   By plan sit under it. Over-limit days are a flat tint, not a red box; today's column is marked down its length. */
+.mb2-main .ch { border-bottom: 1px solid var(--border-subtle); }
+.mb2-grid { padding: 0 20px; }
+.mb2-hd span { padding: 8px 0; }
+.mb2-hd span b { font-size: 12px; line-height: 16px; }
+.mb2-hd span .tnum { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.mb2-hd span.over .tnum { color: var(--negative); }
+.mb2-rh { padding: 12px 0; }
+.mb2-cell { min-height: 72px; padding: 8px 4px; }
+.mb2-cell.over { box-shadow: none; }
+.mb2-c { padding: 4px 8px; gap: 8px; border-radius: 8px; background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border-subtle); transition: background-color 150ms ease; }
+.mb2-c:hover { background: var(--surface-hover); }
+.mb2-cell.over .mb2-c { box-shadow: inset 0 0 0 1px var(--border-negative); }
+.mb2-key .k-over { box-shadow: none; }
+.mb2-key { padding: 12px 20px; }
+.mb2-rec .ch .grow, .mb2-cmp .ch .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mb2-rl { padding: 0 20px 8px; }
+.mb2-rl li { align-items: center; }
+.mb2-rl li:first-child { padding-top: 12px; }
+.mb2-rl b { font-weight: 500; }
+.mb2-rl .grow > span { color: var(--content-tertiary); }
+.mb2-plans { padding: 0 20px 20px; }
+.mb2-src { padding: 0 4px; }
+@container main (max-width: 1040px) { .mb2-two { grid-template-columns: minmax(0, 1fr); } }
+/* A narrow page scrolls the week sideways under a row name that stays put */
+@container main (max-width: 760px) {
+  .mb2-grid { padding: 0; }
+  .mb2-r { min-width: 720px; grid-template-columns: 128px repeat(7, minmax(0, 1fr)); padding-right: 16px; }
+  .mb2-r > :first-child { position: sticky; left: 0; z-index: 1; padding-left: 16px; background: var(--surface-raised); }
+  .mb2-key { flex-wrap: wrap; padding: 12px 16px; }
+  .mb2-rl { padding: 0 16px 8px; }
+  .mb2-rl li { flex-wrap: wrap; }
+  .mb2-rl li .btn { margin-left: 32px; }
+  .mb2-plans { padding: 0 16px 16px; }
+}
+/* A message's name gets two lines before it's cut */
+.mb2-c { align-items: flex-start; }
+.mb2-c .ellipsis { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.mb2-c i { padding-left: 0; }
+/* The phone's list of days */
+.mb2-days { display: none; flex-direction: column; }
+.mb2-dy { padding: 12px 16px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px; }
+.mb2-dy:first-child { border-top: 0; }
+.mb2-dy.past { opacity: .5; }
+.mb2-dyh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mb2-dyh b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.mb2-dyh .faint { font-size: 12px; line-height: 16px; }
+.mb2-dyr { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 12px; background: var(--surface-fill-subtle); }
+.mb2-dyr.over { background: var(--negative-subtle); }
+.mb2-dyr.over .mb2-c { box-shadow: inset 0 0 0 1px var(--border-negative); }
+.mb2-dyc { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-secondary); }
+.mb2-dyo { margin-left: auto; font-weight: 600; color: var(--negative); }
+.mb2-dyx { display: flex; flex-wrap: wrap; gap: 4px; }
+.mb2-dyx .mb2-c { max-width: 100%; }
+@container main (max-width: 560px) {
+  .mb2-main .mb2-grid { display: none; }
+  .mb2-days { display: flex; }
+}

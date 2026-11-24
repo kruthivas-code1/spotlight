@@ -65,7 +65,6 @@
   .mb2-m:nth-child(3) { border-left: 0; }
   .mb2-m:nth-child(n+3) { border-top: 1px solid var(--border-subtle); }
   .mb2-grid { overflow-x: auto; }
-  .mb2-r { min-width: 640px; }
 }
 
 /* ── The playbook ── */
