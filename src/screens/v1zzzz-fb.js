@@ -103,7 +103,7 @@
     if (st.w == null) { st.w = 0; for (let w = 0; w < 8; w++) if (weekOf(st.plan, st.early, addDays(start, w * 7)).overs.length) { st.w = w; break; } }
     const mon = addDays(start, st.w * 7), wk = weekOf(st.plan, st.early, mon), cap = V1.caps();
     const plan = V1.PLANS[st.plan], wkName = st.w === 0 ? "This week" : st.w === 1 ? "Next week" : `Week of ${fmtDM(mon)}`;
-    const meter = (n, c, label, ic) => `<div class="mb2-m ${n > c ? "over" : ""}"><span class="mb2-ml">${icon(ic, 14)}${label}</span><b class="tnum">${n}<small> of ${c}</small></b><span class="mb2-track"><i style="width:${Math.min(100, (n / c) * 100)}%"></i></span></div>`;
+    const meter = (n, c, label, ic) => `<div class="mb2-m ${n > c ? "over" : ""}"><span class="mb2-ml">${icon(ic, 14)}${label}</span><b class="tnum">${n}<small> of ${c}</small></b></div>`; // the number says it; no bar under it
     const strip = `<div class="mb2-strip">${CH.map(([ch, n, ic]) => meter(wk.perCh[ch], cap[ch].week, n, ic)).join("")}${meter(wk.total, cap.all.week, "All channels", "bell")}</div>`;
     const chipOf = (m) => `<a class="mb2-c ${m.early ? "early" : ""}" href="#/l/${m.l.id}/plan" title="${esc(m.l.name)}: ${esc(m.items.join(", "))}${m.early ? " · early birds only" : ""}"><span>${m.l.icon}</span><span class="ellipsis">${esc(m.ch === "home" ? m.l.name : m.k.name)}</span>${m.items.length > 1 ? `<i class="tnum">${m.items.length}</i>` : ""}</a>`;
     const grid = `<div class="mb2-grid" role="table" aria-label="${esc(wkName)}, by channel">
