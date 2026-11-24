@@ -15,7 +15,7 @@ await p.keyboard.press("Escape"); await p.waitForTimeout(150); ok("Esc can't ski
 await p.evaluate(() => { V1.setAuth("out"); render(); }); await p.click("[data-act=v1SignIn]"); await p.waitForTimeout(1300); ok("sign in returns to the app", !(await p.$(".ap-auth")));
 if (w === "390") { await p.click("[data-act=nav]"); await p.waitForTimeout(250); }
 await p.click(".ap-acct"); await p.waitForTimeout(200); ok("account menu", await p.$$eval(".ap-menu .ap-mi", (x) => x.length) >= 5, await p.$eval(".ap-who", (x) => x.innerText.replace(/\s+/g, " "))); await shot("menu");
-await p.click('.ap-menu [data-act=v1Theme][data-t=dark]'); await p.waitForTimeout(200); ok("theme from the menu", await p.evaluate(() => S.theme === "dark")); await p.click('.ap-menu [data-act=v1Theme][data-t=light]'); /* Light or Dark only; System is gone from the menu */
+await p.click('.sb3-th [data-act=v1Theme][data-t=dark]'); await p.waitForTimeout(200); ok("theme from the menu", await p.evaluate(() => S.theme === "dark")); await p.click('.sb3-th [data-act=v1Theme][data-t=light]'); /* Light or Dark only; System is gone from the menu */
 for (const s of ["profile", "notifications", "people", "connections", "general", "linear", "slack", "posthog", "moengage", "claude"]) { await nav(`#/settings/${s}`); ok(`settings ${s}`, !!(await p.$(".ap-set .nl-card, .ap-set .ap-grid, .ap-set .st-card")) ); await shot(`set-${s}`); }
 await nav("#/settings/people"); await p.click("[data-act=v1ApInvite]"); await p.waitForTimeout(200); await p.fill("[data-in=v1ApInvE]", "someone@gmail.com"); await p.waitForTimeout(150);
 ok("invite rejects non-emergent", !!(await p.$(".ap-err")) && await p.$eval("[data-act=v1ApInvSend]", (x) => x.disabled));

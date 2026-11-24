@@ -232,3 +232,22 @@
 .ap-res .ap-rm { gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
 .ap-res .ap-rmv b { width: 40px; text-align: right; }
 .ap-res .ap-rmv .ap-bar { flex: 1; }
+
+/* ── The left navigation, grouped like Emergent's: the everyday three, Workspace, then Launches ── */
+.sb3-g { margin-top: 16px; }
+.sb3-gh { display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; font-size: 12px; line-height: 20px; font-weight: 500; color: var(--content-tertiary); }
+.sb3-lh { margin-top: 8px; }
+.sb3-lh .sb-c { color: var(--content-quaternary); }
+.sb3-lh .sb-add { margin-left: auto; }
+.sb3 .sb-list .sb-d.faint { color: var(--content-quaternary); }
+/* The foot: the avatar on the left, the theme switch on the right */
+.sb3-foot { gap: 8px; }
+.sb3-fr { display: flex; align-items: center; gap: 12px; }
+.sb3-fr .ap-acctw { flex: none; }
+.ap-acct.sb3-av { position: relative; width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 50%; background: var(--surface-fill-strong); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.ap-acct.sb3-av:hover, .ap-acct.sb3-av[aria-expanded="true"] { background: var(--surface-pressed); }
+.sb3-fr .ap-menu { right: auto; width: 216px; }
+.sb3-av[aria-expanded="true"] .sb-tip { display: none; }
+.sb3-th { padding: 2px; gap: 2px; }
+.sb3-th button { position: relative; width: 32px; height: 28px; padding: 0; display: grid; place-items: center; }
+.sb3-av .sb-tip, .sb3-th .sb-tip { bottom: calc(100% + 8px); top: auto; left: 50%; transform: translateX(-50%); }

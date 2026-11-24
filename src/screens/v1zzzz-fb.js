@@ -334,3 +334,53 @@
     return `<div class="page v1p ap-set">${V1.head({ title: "Settings", meta: "Your profile and preferences" + (isAdm() ? ", and the team's people and connections" : "") })}<div class="lg-set st-set">${navH}<div class="lg-setc">${body}</div></div></div>`;
   };
 })();
+
+/* ── The left navigation, grouped the way Emergent's is (25 Nov) ──
+   No label on the everyday three (Search, Overview, My items); one group, Workspace, for the shared things (the
+   playbook, the message budget, results); then Launches as one flat list, soonest first, with no sub-groups.
+   How it works and Settings live in the account menu only. The foot is just the avatar (it opens that menu)
+   and, apart from it, a small light/dark switch; the theme leaves the menu so it shows once. */
+(() => {
+  if (typeof isV1 !== "function") return;
+  const base = HOOKS.sidebar;
+  HOOKS.sidebar = (r) => {
+    const out = base(r);
+    if (!isV1() || typeof out !== "string" || S.sbMini) return typeof out === "string" ? out.replace(/<a class="sb-mi[^"]*" href="#\/how"[\s\S]*?<\/a>/, "") : out;
+    const at = (n) => r.name === n;
+    const link = (href, label, cur, lead, tail = "") => `<a class="sb-item ${cur ? "on" : ""}" href="${href}" ${cur ? 'aria-current="page"' : ""}>${lead}<span class="sb-t">${esc(label)}</span>${tail}</a>`;
+    const count = (n, tone = "") => (n ? `<span class="sb-n ${tone}">${n}</span>` : "");
+    const all = V1.byPriority(), ex = LAUNCHES.filter((l) => l.example);
+    const hs = Object.fromEntries(all.concat(ex).map((l) => [l.id, V1.health(l)]));
+    const attention = all.filter((l) => ["off", "risk"].includes(hs[l.id].status)).length;
+    const mine = needsYou().filter((k) => S.role === "All teams" || k.owner === S.role).length;
+    const nav = `<nav class="sb-group" aria-label="Work">
+        <button class="sb-item" data-act="v1CmdOpen">${icon("search", 16)}<span class="sb-t">Search</span><kbd class="kbd">/</kbd></button>
+        ${link("#/launches", "Overview", at("launches"), icon("list", 16), count(attention, "warn"))}
+        ${link("#/mine", "My items", at("mine"), icon("check", 16), count(mine, "bad"))}
+      </nav>
+      <nav class="sb-group sb3-g" aria-label="Workspace"><span class="sb3-gh">Workspace</span>
+        ${link("#/playbook", "The playbook", at("playbook"), icon("grid", 16))}
+        ${link("#/budget", "Message budget", at("budget"), icon("inbox", 16))}
+        ${link("#/results", "Results", at("results"), icon("chart", 16))}
+      </nav>`;
+    // One list: dated launches soonest first, then rolling out, then no date, examples last.
+    const rank = (l) => (l.example ? 3 : l.rollout ? 1 : launchDate(l) ? 0 : 2);
+    const ls = all.concat(ex).sort((a, b) => rank(a) - rank(b) || (launchDate(a) && launchDate(b) ? launchDate(a) - launchDate(b) : 0));
+    const meta = (l) => (l.example ? "Example" : l.rollout ? esc(l.rollout) : launchDate(l) ? fmtDM(launchDate(l)) : "No date");
+    const list = ls.length ? `<div class="sb-list">${ls.map((l) => link(`#/l/${l.id}`, l.name, r.name === "launch" && r.id === l.id, `<span class="sb-emo">${l.icon}</span>`, `<span class="sb-meta"><span class="sb-d tnum ${launchDate(l) || l.rollout ? "" : "faint"}">${meta(l)}</span><span class="sd sd-${hs[l.id].status}" aria-label="${hs[l.id].label}"></span></span>`)).join("")}</div>` : `<p class="sb-none">No launches yet</p>`;
+    const launches = `<div class="sb-scroll" data-scroll="sb"><div class="sb3-gh sb3-lh"><span>Launches</span><span class="sb-c tnum">${ls.length}</span><a class="sb-add" href="#/new" aria-label="New launch">${icon("plus", 16)}<span class="sb-tip" role="tooltip">New launch</span></a></div>${list}</div>`;
+    const theme = `<span class="seg sb3-th" role="group" aria-label="Theme">${[["light", "sun", "Light"], ["dark", "moon", "Dark"]].map(([t, ic, n]) => `<button data-act="v1Theme" data-t="${t}" aria-pressed="${themeNow() === t}" aria-label="${n}">${icon(ic, 14)}<span class="sb-tip" role="tooltip">${n}</span></button>`).join("")}</span>`;
+    const foot = `<div class="sb-foot sb-fix-b sb3-foot"><div class="sb3-fr">${V1.acctMenu ? V1.acctMenu() : ""}<span class="grow"></span>${theme}</div>${V1.syncLine ? V1.syncLine() : ""}</div>`;
+    const navAt = out.indexOf('<nav class="sb-group" aria-label="Work">'), navEnd = out.indexOf("</nav>", navAt) + 6;
+    const scAt = out.indexOf('<div class="sb-scroll"'), footAt = out.indexOf('<div class="sb-foot');
+    if (navAt < 0 || scAt < 0 || footAt < 0) return out;
+    return `${out.slice(0, navAt).replace('class="side sb sb2"', 'class="side sb sb2 sb3"')}${nav}</div>${launches}${foot}</aside>`;
+  };
+  // The account button is the avatar alone; the theme isn't repeated in its menu.
+  const acct = V1.acctMenu;
+  if (acct) V1.acctMenu = () => acct()
+    .replace(/<div class="ap-mrow">[\s\S]*?<\/div>/, "")
+    .replace(/(<button class="ap-acct")([^>]*)>[\s\S]*?<\/button>/, (_, a, attrs) => { const name = (S.me && S.me.name && S.me.name.trim()) || "Priya Shah"; const ini = name.split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
+      return `${a} sb3-av"${attrs.replace(/^ class="ap-acct"/, "")} aria-label="Account">${esc(ini)}<span class="sb-tip" role="tooltip">${esc(name)}</span></button>`; })
+    .replace('<button class="ap-acct" sb3-av"', '<button class="ap-acct sb3-av"');
+})();
