@@ -5,7 +5,7 @@ const [file, out, w = "1512", scheme = "light"] = process.argv.slice(2);
 const b = await chromium.launch({ channel: "chrome" }); let errs = 0;
 const p = await b.newPage({ viewport: { width: +w, height: w === "390" ? 844 : 900 }, colorScheme: scheme }); p.on("pageerror", (e) => { errs++; console.log("ERR", e.message); });
 const shot = (n) => p.screenshot({ path: `${out}/n3-${w}-${scheme}-${n}.png` });
-await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.waitForTimeout(600);
+await p.goto(`file://${file}?sample&today=2026-11-12#/new`); await p.evaluate(() => store.set("n3Fit", "current")); await p.reload(); await p.waitForTimeout(600);
 await shot("1-empty");
 console.log("continue waits before deciding:", await p.evaluate(() => document.querySelector(".nl-foot .btn.primary").classList.contains("n3-wait")));
 await p.fill('[data-in="v1ReqName"]', "Team workspaces"); await p.click('.n3-opt[data-lv="feature"]'); await p.waitForTimeout(200);

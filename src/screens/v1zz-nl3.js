@@ -11,7 +11,8 @@
   // only name, size and who; the words move to Review, beside the preview they change; How loses its words fold.
   // "rail" (Steps on the left): the steps and their parts in a column on the left, the inputs in the middle, the
   // checks (day verdict, too late, message budget), the running summary and the preview on the right.
-  S.n3Fit = ["fit", "rail"].includes(store.get("n3Fit")) ? store.get("n3Fit") : "current";
+  // Steps on the left is the default (24 Nov); the other two stay one switch away in ⌘K.
+  S.n3Fit = ["current", "fit", "rail"].includes(store.get("n3Fit")) ? store.get("n3Fit") : "rail";
   const FIT = () => S.n3Fit === "fit";
   const RAIL = () => S.n3Fit === "rail";
   const prevNew = SCREENS.new;
@@ -684,12 +685,14 @@
           <div class="nl-body n3-main ${dir ? `nl-in-${dir}` : ""}">
             ${body.replace('<section class="nl-card n3q-sheet">', `<section class="nl-card n3q-sheet n3s2"><header class="n3s2-h"><h1>${esc(ttl)}</h1>${line ? `<p>${esc(line)}</p>` : ""}</header>`)}
           </div>
-          <div class="rq-foot nl-foot"><span class="nl-fs n3-fs">${short}</span><span class="grow"></span>
-            ${r.rs ? `<button class="btn" data-act="n3RBack">Back</button>` : ""}
-            <button class="btn primary ${ok ? "" : "n3-wait"}" data-act="${last ? "v1ReqCreate" : "n3RNext"}" ${ok ? "" : 'aria-disabled="true"'}>${last ? "Create launch" : "Continue"}</button></div>
         </div>
         <aside class="n3r-side" aria-label="Your launch">${railCard(key, r, l, pv)}</aside>
       </div>
+      ${"" /* The foot belongs to the page, not the questions' column: it sits at the window's foot on every step and
+        width, lined up under the questions, whether the launch card is beside them or below. */}
+      <div class="rq-foot nl-foot n3r-foot"><div class="n3r-fin"><span class="nl-fs n3-fs">${short}</span><span class="grow"></span>
+        ${r.rs ? `<button class="btn" data-act="n3RBack">Back</button>` : ""}
+        <button class="btn primary ${ok ? "" : "n3-wait"}" data-act="${last ? "v1ReqCreate" : "n3RNext"}" ${ok ? "" : 'aria-disabled="true"'}>${last ? "Create launch" : "Continue"}</button></div></div>
     </div>`;
   }
   // A finished launch starts the next one from the top; leaving forgets the slide direction.
