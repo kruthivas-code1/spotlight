@@ -262,3 +262,11 @@
 .ap-ext svg { color: var(--content-tertiary); flex: none; }
 .ap-ext:hover b { text-decoration: underline; }
 .ap-ext:hover svg { color: var(--content-primary); }
+
+/* The playbook: three items in the list; the sizes are a switch at the top of Launch sizes */
+.pb5-il { display: flex; align-items: center; gap: 12px; }
+.pb5-il svg { color: var(--content-tertiary); }
+.pb5-i.on .pb5-il svg { color: var(--content-primary); }
+.pb5-sw { display: flex; }
+.pb5-sc { margin-left: 8px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+@media (max-width: 767px) { .pb5-sw { overflow-x: auto; scrollbar-width: none; } .pb5-sw::-webkit-scrollbar { display: none; } }

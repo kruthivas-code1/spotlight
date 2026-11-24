@@ -186,18 +186,16 @@
   const LV4 = [["big", "Big launch"], ["feature", "Feature"], ["improvement", "Improvement"], ["festival", "Festival"]];
   const PRIO_SAY = { P0: "Goes first when launches share a day", P1: "Goes after any P0 on a shared day", P2: "Gives way to P0 and P1 launches" };
   ACT.v1Pb5Lv = (el) => { S.pbLevel = el.dataset.v; S.ruleEdit = null; if (location.hash !== "#/playbook") location.hash = "#/playbook"; };
+  // The list holds the three things the playbook keeps; the four sizes are a switch inside Launch sizes.
   const pbNav = (on) => `<nav class="pb5-nav" aria-label="The playbook">
-      <span class="pb5-g">Launch sizes</span>
-      ${LV4.map(([k, n]) => `<button class="pb5-i ${on === k ? "on" : ""}" data-act="v1Pb5Lv" data-v="${k}" ${on === k ? 'aria-current="page"' : ""}><span>${n}</span><span class="tnum faint">${V1.pbLevelItems ? V1.pbLevelItems(k).length : ""}</span></button>`).join("")}
-      <span class="pb5-g">Rules</span>
-      <a class="pb5-i ${on === "rules" ? "on" : ""}" href="#/playbook/rules" ${on === "rules" ? 'aria-current="page"' : ""}><span>Launch day rules</span></a>
-      <a class="pb5-i ${on === "limits" ? "on" : ""}" href="#/playbook/limits" ${on === "limits" ? 'aria-current="page"' : ""}><span>Message limits</span></a>
+      ${[["touch", "#/playbook", "Launch sizes", "grid"], ["rules", "#/playbook/rules", "Launch day rules", "calendar"], ["limits", "#/playbook/limits", "Message limits", "inbox"]].map(([k, h, n, ic]) => `<a class="pb5-i ${on === k ? "on" : ""}" href="${h}" ${on === k ? 'aria-current="page"' : ""}><span class="pb5-il">${icon(ic, 16)}${n}</span></a>`).join("")}
     </nav>`;
   const sizeHead = () => {
     const lv = S.pbLevel || "big", name = (LV4.find(([k]) => k === lv) || LV4[0])[1], can = V1.canEditRules(), p = V1.prioOfLevel ? V1.prioOfLevel(lv) : "P1";
     const n = V1.pbLevelItems ? V1.pbLevelItems(lv).length : 0, L = LEVELS[lv];
     const when = lv === "festival" ? "A season or event the product dresses up for, with its own kit." : `Pick it when it's ${lv === "big" ? "all of these" : "any of these"}: ${L.boxes.map((x) => x.replace(/^Or (\w)/, (_, c) => c.toLowerCase())).join(" · ")}`;
-    return `<div class="pb5-h"><span class="grow"><span class="pb5-t"><h2>${esc(name)}</h2><span class="tnum faint">${plural(n, "touchpoint")}</span></span><span class="pb5-w">${esc(when)}</span></span>
+    const sw = `<div class="pb5-sw"><span class="seg" role="group" aria-label="Launch size">${LV4.map(([k, n2]) => `<button data-act="v1Pb5Lv" data-v="${k}" aria-pressed="${lv === k}">${n2}<span class="tnum pb5-sc">${V1.pbLevelItems ? V1.pbLevelItems(k).length : ""}</span></button>`).join("")}</span></div>`;
+    return `${sw}<div class="pb5-h"><span class="grow"><span class="pb5-t"><h2>${esc(name)}</h2><span class="tnum faint">${plural(n, "touchpoint")}</span></span><span class="pb5-w">${esc(when)}</span></span>
       <span class="pb5-acts">${can ? `<button class="btn sm" data-act="v1CpNew">${icon("plus", 14)} Add checkpoint</button>` : ""}<span class="seg pb-view" role="group" aria-label="View">${[["grid", "Grid"], ["list", "List"]].map(([v, t]) => `<button data-act="v1PbView" data-v="${v}" aria-pressed="${S.pbView === v}" aria-label="${t}">${icon(v, 16)}<span class="tip" role="tooltip">${t}</span></button>`).join("")}</span></span></div>
       <div class="pb5-p"><span class="pb5-pl"><b>Priority ${p}</b><span class="faint">${PRIO_SAY[p] || ""}</span></span>${can ? `<span class="seg" role="group" aria-label="Priority for ${esc(name)}">${["P0", "P1", "P2"].map((x) => `<button data-act="v1PbPrio" data-p="${x}" aria-pressed="${p === x}">${x}</button>`).join("")}</span>` : ""}</div>`;
   };
@@ -215,7 +213,7 @@
     // The size's content: everything after the old one-line definition (the checkpoints, the cards, the drawer).
     const i = out.indexOf('<div class="pb3-def">'), j = i >= 0 ? out.indexOf("</div>", i) + 6 : -1;
     const rest = j > 5 ? out.slice(j).replace(/<section class="card pb3-rules">[\s\S]*?<\/section>/, "").replace(/<\/div>\s*$/, "") : out;
-    return page(S.pbLevel || "big", sizeHead() + rest);
+    return page("touch", sizeHead() + rest);
   };
 
   /* ── Checkpoints: a short list. Drag to reorder, type a name, pick when it starts. No preview. ── */
