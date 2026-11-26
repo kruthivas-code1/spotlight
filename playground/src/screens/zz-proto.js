@@ -268,21 +268,22 @@
   const ROLES = ["ToF pod", "Feature's pod", "Marketing", "Support", "Design", "Business and product"];
   const ROLE_SAY = { "ToF pod": "Home cards, emails, SMS", "Feature's pod": "In-product tips and tours", Marketing: "Pages, posts, PR", Support: "Help articles and briefs", Design: "Art and screenshots", "Business and product": "Offers and pricing" };
   const step = (s) => {
-    // A welcome first: who it's for and what's coming, with a week of launches drawn small.
+    // A welcome to the tool first (no name yet): one launch, and the touchpoints it hands to each team.
     if (s === 0) {
-      const days = [["Mon", ""], ["Tue", "bolt"], ["Wed", ""], ["Thu", "video"], ["Fri", ""], ["Sat", ""], ["Sun", "sparkle"]];
-      const first = S.me.name.trim() ? esc(S.me.name.trim().split(" ")[0]) : "";
-      return `<div class="onb-wel"><div class="onb-week" aria-hidden="true">${days.map(([d, e], i) => `<span class="onb-day ${e ? "has" : ""} ${i === 3 ? "on" : ""}"><i>${d}</i>${e ? `<b>${icon(e, 16)}</b>` : "<b></b>"}</span>`).join("")}</div>
-        <h2>${first ? `Welcome, ${first}` : "Welcome to Spotlight"}</h2>
+      const chip = (cls, ic, t, team) => `<span class="onb-vc ${cls}"><span class="onb-vi">${icon(ic, 12)}</span><span><b>${t}</b><i>${team}</i></span></span>`;
+      return `<div class="onb-wel"><div class="onb-vis" aria-hidden="true">
+          <svg class="onb-vl" viewBox="0 0 560 208" fill="none"><path d="M280 104 C210 104 200 40 144 40"/><path d="M280 104 C350 104 360 40 416 40"/><path d="M280 104 C210 104 200 168 144 168"/><path d="M280 104 C350 104 360 168 416 168"/></svg>
+          ${chip("tl", "inbox", "Teaser email", "ToF pod")}${chip("tr", "home", "Announcement", "Feature's pod")}${chip("bl", "help", "Help article", "Support")}${chip("br", "globe", "Social post", "Marketing")}
+          <span class="onb-vk"><span class="onb-vkh"><span class="onb-vki">${icon("bolt", 14)}</span><span><b>Team workspaces</b><i>Big launch · Thu 19 Nov</i></span></span><span class="onb-vkb"><i style="width:64%"></i></span><span class="onb-vkf"><i>12 of 19 ready</i><i>On track</i></span></span>
+        </div>
+        <h2>Welcome to Spotlight</h2>
         <p class="muted">Where Emergent plans its launches together: one calendar, one plan each, and every team knowing its part.</p>
         <span class="onb-wt faint">Takes about a minute</span></div>`;
     }
     if (s === 1) return `<div class="onb-hero"><span class="onb-mark">${icon("bolt", 20)}</span>
         <h2>Plan every launch in one place</h2>
         <p class="muted">Spotlight turns a launch into a plan: what users see, on which day, made by which team. So people hear about it once, at the right time.</p></div>
-      <div class="onb-three">
-        ${[["calendar", "One calendar", "Every launch and festival, so two never land on the same day"], ["list", "A plan from the playbook", "Each launch gets the touchpoints its size calls for"], ["check", "Teams get their part", "Each touchpoint is a Linear issue with its due date"]].map(([ic, t, d]) => `<div><span class="tile sm">${icon(ic, 14)}</span><b>${t}</b><span class="faint">${d}</span></div>`).join("")}
-      </div>`;
+      <div class="onb-ks">${kcard(skCal(), "One calendar", "Two launches never land on the same day")}${kcard(skList(), "A plan from the playbook", "Each size gets its own touchpoints")}${kcard(skTeams(), "Teams get their part", "Each touchpoint is a Linear issue")}</div>`;
     if (s === 2) {
       if (!S.me.name && V1.sync && V1.sync.me && V1.sync.me.name) S.me.name = V1.sync.me.name; // the signed-in name, when there is one, as a start
       const miss = S.onb.tried ? aboutMissing() : [];
@@ -297,17 +298,21 @@
           ${other ? `<span class="nl-namef ev-in onb-other"><input class="nl-namei onb-otheri" data-in="v1OnbOther" maxlength="40" value="${esc(ROLES.includes(S.role) ? "" : S.role || "")}" placeholder="Your team's name, e.g. Growth" aria-label="Your team's name"></span>` : ""}</div>
       </div>`;
     }
-    // How a launch works: three pictures, one line each.
-    const caps = V1.caps ? V1.caps() : null, perDay = caps && caps.home ? caps.home.day : 1, perWeek = caps && caps.home ? caps.home.week : 3, onDays = [0, 2, 4, 6, 1, 3, 5].slice(0, Math.min(7, perWeek));
-    const sz = (k, n) => `<span class="onb-sz"><b>${n}</b><span class="tnum">${V1.req ? V1.req.sizeOf(k).n : ""}</span></span>`;
-    const tp = (d, n, on) => `<span class="onb-tp ${on ? "on" : ""}"><i></i><b>${n}</b><span class="tnum">${d}</span></span>`;
-    return `<div class="onb-hero"><h2>How a launch works</h2></div>
-      <div class="onb-how2">
-        <div class="onb-hc"><div class="onb-hv">${sz("big", "Big launch")}${sz("feature", "Feature")}${sz("improvement", "Improvement")}</div><b>Its size sets the plan</b><span class="faint">From the playbook</span></div>
-        <div class="onb-hc"><div class="onb-hv onb-tps">${tp("14 days before", "Teaser card")}${tp("7 days before", "Teaser email")}${tp("Launch day", "Announcement", true)}</div><b>Each team gets its part</b><span class="faint">With a day, in Linear</span></div>
-        <div class="onb-hc"><div class="onb-hv onb-wk">${["M", "T", "W", "T", "F", "S", "S"].map((d, i) => `<span class="${onDays.includes(i) ? "on" : ""}"><i></i>${d}</span>`).join("")}</div><b>Nobody hears too much</b><span class="faint tnum">${perDay} a day, ${perWeek} a week</span></div>
-      </div>`;
+    // How a launch works: three skeleton drawings, the words under them.
+    const caps = V1.caps ? V1.caps() : null, perDay = caps && caps.home ? caps.home.day : 1, perWeek = caps && caps.home ? caps.home.week : 4;
+    return `<div class="onb-hero"><h2>How a launch works</h2><p class="muted">Three ideas, in order.</p></div>
+      <div class="onb-ks">${kcard(skSizes(), "Its size sets the plan", "Big launch, Feature or Improvement, from the playbook")}${kcard(skLine(), "Each team gets its part", "Every touchpoint has a day and a team, in Linear")}${kcard(skWeek(perWeek), "Nobody hears too much", `At most ${perDay} a day and ${perWeek} a week in the product`)}</div>`;
   };
+  /* The cards both screens share: one size, a skeleton drawing inside, the words outside. Drawn in grey bars, so
+     they read as pictures of the idea, not as content to read. */
+  const kcard = (vis, t, d) => `<div class="onb-k"><div class="onb-kv" aria-hidden="true">${vis}</div><b>${t}</b><span class="faint">${d}</span></div>`;
+  const bar = (w, cls = "") => `<i class="sk-b ${cls}" style="width:${w}%"></i>`;
+  const skCal = () => `<div class="sk-cal">${[...Array(21)].map((_, i) => `<span class="${i === 10 ? "on" : i === 16 ? "on2" : ""}"></span>`).join("")}</div>`;
+  const skList = () => `<div class="sk-rows">${[80, 64, 72].map((w, i) => `<span class="sk-r"><i class="sk-sq ${i < 2 ? "on" : ""}"></i>${bar(w)}</span>`).join("")}</div>`;
+  const skTeams = () => `<div class="sk-rows">${[[70, 32], [56, 40], [64, 28]].map(([w, t]) => `<span class="sk-r"><i class="sk-av"></i>${bar(w)}<i class="sk-tag" style="width:${t}px"></i></span>`).join("")}</div>`;
+  const skSizes = () => `<div class="sk-rows">${[76, 60, 68].map((w, i) => `<span class="sk-r sk-pill ${i === 0 ? "on" : ""}">${bar(w, i === 0 ? "inv" : "")}<i class="sk-n ${i === 0 ? "inv" : ""}"></i></span>`).join("")}</div>`;
+  const skLine = () => `<div class="sk-tl">${[66, 52, 74].map((w, i) => `<span class="sk-r"><i class="sk-dot ${i === 2 ? "on" : ""}"></i>${bar(w)}</span>`).join("")}</div>`;
+  const skWeek = (n) => { const on = [0, 2, 4, 6, 1, 3, 5].slice(0, Math.min(7, n)); return `<div class="sk-wk">${[...Array(7)].map((_, i) => `<i class="${on.includes(i) ? "on" : ""}"></i>`).join("")}</div>`; };
   MODALS.v1Onb = () => {
     const s = S.onb.step, last = s === STEPS.length - 1;
     return `<div class="modal onb" role="dialog" aria-modal="true" aria-label="Welcome to Spotlight">
