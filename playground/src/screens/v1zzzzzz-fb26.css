@@ -137,3 +137,43 @@
 .onb-body:has(.onb-ks) .onb-hero p { margin-bottom: 24px; }
 .onb-body:has(.onb-ks) .onb-hero h2:last-child { margin-bottom: 24px; }
 .onb-k > b { margin-bottom: 0; }
+
+/* ── Polish pass (26 Nov): the same screens, saying less ── */
+/* Overview › Launch performance: a big % for what's out, a date block and its health for what's next. */
+.hm-perf .hp-r { gap: 12px; padding: 8px 0; }
+.hp-num { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.hp-num b { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--content-primary); }
+.hp-num i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.hp-date { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: var(--surface-fill-subtle); }
+.hp-date b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.hp-date i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.hm-perf .hp-r .st { flex: none; }
+.hm-perf .hp-gh { padding: 8px 0 4px; }
+
+/* My items: the status pill says late; the date and the Linear id stay quiet. */
+.mi-row .mi-id.chip { background: none; box-shadow: none; padding: 0; color: var(--content-tertiary); font-weight: 450; }
+.mi-row .mi-due.late-ink { color: var(--content-secondary); }
+
+/* A launch's plan and Settings › People: the row's action shows when you point at the row. Always there on touch. */
+@media (hover: hover) and (min-width: 768px) {
+  .tv-r [data-act="v1Nudge"], .ap-pr [data-act="v1ApRemove"] { opacity: 0; transition: opacity 150ms ease; }
+  .tv-side [data-act="v1Nudge"] { order: -1; } /* left of the status, so the status keeps its place */
+  .tv-r:hover [data-act="v1Nudge"], .tv-r:focus-within [data-act="v1Nudge"], .ap-pr:hover [data-act="v1ApRemove"], .ap-pr:focus-within [data-act="v1ApRemove"] { opacity: 1; }
+}
+
+/* The calendar's "events to review" is a plain button, not an accent one. */
+.ev-rev { box-shadow: var(--elevation-1), inset 0 0 0 1px var(--border-subtle); color: var(--content-primary); }
+
+/* Settings › Connections: the status sits under the name, so the description keeps its width. */
+.ap-conn { grid-template-columns: auto minmax(0, 1fr); }
+.ap-conn .ap-chip { grid-column: 2; grid-row: 2; justify-self: start; }
+.ap-conn .ap-by { grid-column: 2; grid-row: 3; }
+/* My items: every status pill starts at one line, so the column reads straight down. */
+@container main (min-width: 900px) { .mi-row .mi-id { flex: none; width: 72px; text-align: right; } .mi-row .mi-due { flex: none; width: 96px; text-align: right; } }
+/* How it works: the link sits at the foot of each card, so a row of cards lines up. */
+.hw-card { display: flex; flex-direction: column; }
+.hw-card .hw-go { margin-top: auto; }
+/* Settings › Connections: a little room above the status. */
+.ap-conn .ap-chip { margin-top: 8px; }
+/* The playbook's step header: the title and its line sit together. */
+.pbf-sh:not(:has(.grow)) { gap: 4px; }

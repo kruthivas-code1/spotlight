@@ -91,7 +91,7 @@
     return `<section class="nl-card ap-card2">
       <div class="ap-prof"><span class="ap-av xl">${initials(m.name)}</span><span class="grow"><b>${esc(m.name)}</b><span>${esc(m.email)} · from your Google account</span></span><button class="btn" data-act="v1SignOut">${icon("logout", 16)} Sign out</button></div>
       ${row("Name", `<span class="nl-namef ev-in ap-in"><input class="nl-namei" data-in="v1ApName" value="${esc(S.me ? S.me.name : "")}" placeholder="${esc(m.name)}"></span>`, "How people see you on launches and events")}
-      ${row("Team", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1Team">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<option ${x === S.role ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span>`, "My items and Needs attention show this team's work")}
+      ${row("Team", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1Team">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<option ${x === S.role ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span>`, "My items shows this team's work first")}
       ${row("What you mostly do", `<div class="ap-chips">${(V1.DOES || []).map(([v, n]) => `<button class="n3-chip ${S.me && S.me.does === v ? "on" : ""}" data-act="v1OnbDoes" data-v="${v}" ${v === "plan" && isViewer() ? "disabled" : ""}>${n}</button>`).join("")}</div>`, "Decides what you see first")}
       ${row("Role", `${chip(ROLE_NAME[S.pbRole] || "Admin")}<span class="ap-hint">${isAdmin() ? "You can change roles in People and roles." : "Set by the admins. Ask one to change it."}</span>`)}
     </section>`;

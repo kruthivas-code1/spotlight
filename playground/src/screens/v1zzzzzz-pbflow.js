@@ -5,7 +5,8 @@
    as before. Everything inside a step is the playbook's own parts, so editing works the same way for admins. */
 (() => {
   if (typeof isV1 !== "function") return;
-  if (store.get("pbLook") === "flow") S.pbLook = "flow";
+  // Steps is the playbook's layout (26 Nov). Its own key, so an older pick of Grid and list doesn't hold it back.
+  { const v = store.get("pbLayout"); S.pbLook = ["current", "simple", "flow"].includes(v) ? v : "flow"; }
   S.pbStep ||= "size";
   const prev = SCREENS.playbook;
   const LV = [["big", "Big launch", "A new product, or new revenue"], ["feature", "Feature", "Something new people can click"], ["improvement", "Improvement", "A fix, or a small upgrade"], ["festival", "Festival", "A season the product dresses up for"]];
@@ -59,8 +60,8 @@
     const cards = `<div class="n3z-row pbf-szs" role="radiogroup" aria-label="Launch size">${LV.map(([k, n, line]) => { const on = lv === k, c = V1.pbLevelItems ? V1.pbLevelItems(k).length : 0;
       return `<button class="n3z ${on ? "on" : ""}" role="radio" aria-checked="${on}" data-act="v1Pb5Lv" data-v="${k}"><span class="n3z-t">${radio(on)}<b>${n}</b><span class="tnum faint pbf-szn">${plural(c, "touchpoint")}</span></span><span class="n3z-l">${line}</span></button>`; }).join("")}</div>`;
     // The size's own header (when to pick it, Add checkpoint, the view switch) and its priority, without the old switch.
-    const rest = headPart.replace(/<div class="pb5-sw">[\s\S]*?<\/span><\/div>/, "").replace(/<span class="seg pb-view"[\s\S]*?<\/span><\/span>/, "</span>");
-    return `<section class="nl-card pbf-sheet"><div class="pbf-sh"><h2>Which size?</h2><span class="faint">Each size gets its own checkpoints and touchpoints. Pick one to see and change its plan.</span></div>
+    const rest = headPart.replace(/<div class="pb5-sw">[\s\S]*?<\/span><\/div>/, "").replace(/<span class="seg pb-view"[\s\S]*?<\/span><\/span>/, "</span>").replace(/<span class="pb5-t">[\s\S]*?<\/span><\/span>/, "");
+    return `<section class="nl-card pbf-sheet"><div class="pbf-sh"><h2>Which size?</h2><span class="faint">Pick one to see its plan.</span></div>
       <div class="pbf-sb">${cards}<div class="pbf-sd">${rest}</div></div></section>`;
   }
 

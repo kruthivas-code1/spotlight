@@ -144,12 +144,12 @@
     const live = list.filter((l) => RESULTS[l.id]).slice(0, 4);
     const next = list.filter((l) => launchDate(l) && daysFrom(TODAY, launchDate(l)) > 0).sort((a, b) => launchDate(a) - launchDate(b)).slice(0, 6);
     const liveRow = (l) => { const ms = RESULTS[l.id].metrics.filter((m) => m.value != null), m = ms[ms.length - 1] || RESULTS[l.id].metrics[0], ok = m.value != null && m.value >= m.target;
-      return `<a class="hp-r" href="#/l/${l.id}/results"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${esc(m.name)} · ${m.value == null ? "collecting" : `${m.value}%`} of ${m.target}% target</span></span><span class="hp-m ${m.value == null ? "" : ok ? "good" : "bad"}"><span class="bar"><i style="width:${Math.min(100, m.value || 0)}%"></i><em style="left:${Math.min(100, m.target)}%"></em></span></span></a>`; };
-    const nextRow = (l) => { const h = V1.health(l), pct = h.total ? Math.round((h.ready / h.total) * 100) : 0, n = daysFrom(TODAY, launchDate(l));
-      return `<a class="hp-r" href="#/l/${l.id}"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${n === 1 ? "Tomorrow" : `In ${n} days`} · ${h.ready} of ${h.total} ready</span></span><span class="hp-m ${h.status}"><span class="bar"><i style="width:${pct}%"></i></span></span></a>`; };
+      return `<a class="hp-r" href="#/l/${l.id}/results"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${esc(m.name)}</span></span><span class="hp-num"><b class="tnum ${m.value == null ? "" : ok ? "good-ink" : "late-ink"}">${m.value == null ? "–" : `${m.value}%`}</b><i class="tnum">of ${m.target}%</i></span></a>`; };
+    const nextRow = (l) => { const h = V1.health(l), d = launchDate(l), n = daysFrom(TODAY, d);
+      return `<a class="hp-r" href="#/l/${l.id}"><span class="hp-date"><b class="tnum">${d.getDate()}</b><i>${MON[d.getMonth()]}</i></span><span class="grow"><b>${esc(l.name)}</b><span class="faint tnum">${n === 1 ? "Tomorrow" : `In ${n} days`} · ${h.ready} of ${h.total} ready</span></span>${V1.healthSt(h)}</a>`; };
     const body = live.length || next.length
-      ? `${live.length ? `<div class="hp-g"><span class="hp-gh">Out now <span class="faint">· against its target</span></span>${live.map(liveRow).join("")}</div>` : ""}
-        ${next.length ? `<div class="hp-g"><span class="hp-gh">Coming up <span class="faint">· how ready</span></span>${next.map(nextRow).join("")}</div>` : ""}`
+      ? `${live.length ? `<div class="hp-g"><span class="hp-gh">Out now</span>${live.map(liveRow).join("")}</div>` : ""}
+        ${next.length ? `<div class="hp-g"><span class="hp-gh">Coming up</span>${next.map(nextRow).join("")}</div>` : ""}`
       : `<p class="hp-none faint">Nothing out or coming up yet. Launches show here from their day.</p>`;
     return `<section class="card hm-perf"><div class="ch"><h2>Launch performance</h2><a class="btn sm ghost" href="#/results">All results</a></div>
       <div class="hp-body" data-scroll="hp">${body}</div></section>`;
@@ -315,7 +315,7 @@
         ${sRow("Profile picture", "From your Google account", `<span class="ap-av xl">${esc(ini)}</span>`)}
         ${sRow("Name", "How people see you on launches and events", `<span class="nl-namef ev-in ap-in"><input class="nl-namei" data-in="v1ApName" value="${esc(S.me ? S.me.name : "")}" placeholder="${esc(m.name)}" aria-label="Name"></span>`)}
         ${sRow("Email", "The address you sign in with", `<span class="st-v">${esc(m.email || "priya.shah@emergent.sh")}</span>`)}
-        ${sRow("Team", "My items and Needs attention show this team's work", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1Team" aria-label="Team">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<option ${x === S.role ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span>`)}
+        ${sRow("Team", "My items shows this team's work first", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1Team" aria-label="Team">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<option ${x === S.role ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span>`)}
         ${sRow("Role", isAdm() ? "Change anyone's role in People and roles" : "Set by the admins", `<span class="chip">${esc({ admin: "Admin", editor: "Editor", member: "Viewer" }[S.pbRole] || "Admin")}</span>`)}
         ${sRow("Sign out", "Of Spotlight on this device", `<button class="btn" data-act="v1SignOut">${icon("logout", 16)} Sign out</button>`)}
       </section>`;
