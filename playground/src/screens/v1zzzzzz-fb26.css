@@ -92,7 +92,7 @@
 /* The cards of What it is and How it works: one size each, a skeleton drawing inside, the words below. */
 .onb-ks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .onb-k { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.onb-kv { display: flex; align-items: center; justify-content: center; height: 136px; margin-bottom: 12px; padding: 20px; border-radius: 16px; background: var(--surface-fill-subtle); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.onb-kv { display: flex; align-items: center; justify-content: center; height: 176px; margin-bottom: 16px; padding: 20px; border-radius: 16px; background: var(--surface-fill-subtle); box-shadow: inset 0 0 0 1px var(--border-subtle); }
 .onb-k > b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
 .onb-k > .faint { font-size: 13px; line-height: 18px; }
 .sk-b { display: block; height: 8px; border-radius: 999px; background: var(--surface-fill-strong); }
@@ -124,8 +124,16 @@
 @media (max-width: 640px) {
   .onb-vis { transform: scale(.571); margin: -44px -120px; }
   .onb-wel h2 { font-size: 24px; line-height: 32px; }
-  .onb-ks { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .onb-kv { height: 112px; }
+  /* On a phone the cards are one row you swipe, not a tall column. */
+  .onb-ks { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; scroll-padding: 0 20px; }
+  .onb-ks::-webkit-scrollbar { display: none; }
+  .onb-k { flex: 0 0 76%; scroll-snap-align: start; }
+  .onb-kv { height: 152px; }
 }
 .onb-body:has(.onb-wel) { display: flex; align-items: center; justify-content: center; }
 .onb-kv > * { max-width: 240px; }
+/* The two card screens sit in the middle of the window, so the cards don't leave a gap above the buttons. */
+.onb-body:has(.onb-ks) { display: flex; flex-direction: column; justify-content: center; }
+.onb-body:has(.onb-ks) .onb-hero p { margin-bottom: 24px; }
+.onb-body:has(.onb-ks) .onb-hero h2:last-child { margin-bottom: 24px; }
+.onb-k > b { margin-bottom: 0; }

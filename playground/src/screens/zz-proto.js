@@ -282,8 +282,8 @@
     }
     if (s === 1) return `<div class="onb-hero"><span class="onb-mark">${icon("bolt", 20)}</span>
         <h2>Plan every launch in one place</h2>
-        <p class="muted">Spotlight turns a launch into a plan: what users see, on which day, made by which team. So people hear about it once, at the right time.</p></div>
-      <div class="onb-ks">${kcard(skCal(), "One calendar", "Two launches never land on the same day")}${kcard(skList(), "A plan from the playbook", "Each size gets its own touchpoints")}${kcard(skTeams(), "Teams get their part", "Each touchpoint is a Linear issue")}</div>`;
+        <p class="muted">What people see, on which day, made by which team.</p></div>
+      <div class="onb-ks">${kcard(skCal(), "One calendar", "No two launches on a day")}${kcard(skList(), "A plan from the playbook", "Touchpoints by size")}${kcard(skTeams(), "Teams get their part", "As Linear issues")}</div>`;
     if (s === 2) {
       if (!S.me.name && V1.sync && V1.sync.me && V1.sync.me.name) S.me.name = V1.sync.me.name; // the signed-in name, when there is one, as a start
       const miss = S.onb.tried ? aboutMissing() : [];
@@ -300,8 +300,8 @@
     }
     // How a launch works: three skeleton drawings, the words under them.
     const caps = V1.caps ? V1.caps() : null, perDay = caps && caps.home ? caps.home.day : 1, perWeek = caps && caps.home ? caps.home.week : 4;
-    return `<div class="onb-hero"><h2>How a launch works</h2><p class="muted">Three ideas, in order.</p></div>
-      <div class="onb-ks">${kcard(skSizes(), "Its size sets the plan", "Big launch, Feature or Improvement, from the playbook")}${kcard(skLine(), "Each team gets its part", "Every touchpoint has a day and a team, in Linear")}${kcard(skWeek(perWeek), "Nobody hears too much", `At most ${perDay} a day and ${perWeek} a week in the product`)}</div>`;
+    return `<div class="onb-hero"><h2>How a launch works</h2></div>
+      <div class="onb-ks">${kcard(skSizes(), "Pick a size", "Big, Feature or Improvement")}${kcard(skLine(), "Touchpoints get days", "Counted back from launch")}${kcard(skWeek(perWeek), "No one hears too much", `${perDay} a day, ${perWeek} a week`)}</div>`;
   };
   /* The cards both screens share: one size, a skeleton drawing inside, the words outside. Drawn in grey bars, so
      they read as pictures of the idea, not as content to read. */
