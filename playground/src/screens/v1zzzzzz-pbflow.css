@@ -1,86 +1,62 @@
-/* The playbook as steps: New launch's three columns (the steps, one step, a summary card). Below 1100 the card
-   moves under the step and the steps become one row across the top. */
-.pbf { display: grid; grid-template-columns: 200px minmax(0, 1fr) 320px; gap: 32px; align-items: start; padding-top: 8px; }
-.pbf-rail { position: sticky; top: 16px; padding-top: 8px; }
-.pbf-rail .n3r-sub li button span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pbf-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.pbf-side { position: sticky; top: 16px; min-width: 0; }
+/* The playbook as one timeline: the sizes on top, then every touchpoint by its day, each a card with its picture.
+   It sits in the playbook's main column, beside the list of Launch sizes, Launch day rules and Message limits. */
+.pbt-szs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pbt-szs .n3z-t { width: 100%; }
+.pbt-szn { margin-left: auto; font-size: 12px; line-height: 16px; font-weight: 450; }
+.pbt-about { margin-top: 16px; }
+.pbt-about .pb5-h { margin: 0 0 12px; }
+.pbt-about .pb5-p { margin: 0; }
+.pbt-sum { margin: 24px 0 0; font-size: 13px; line-height: 18px; }
+.pbt { display: flex; flex-direction: column; gap: 32px; margin-top: 16px; }
 
-/* A step's header */
-.pbf-sheet { padding: 0; overflow: hidden; }
-.pbf-sh { display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 16px; border-bottom: 1px solid var(--border-subtle); }
-.pbf-sh, .pbf-sh .grow { flex-direction: column; }
-.pbf-sh:has(.grow) { flex-direction: row; }
-.pbf-sh .grow { display: flex; gap: 4px; min-width: 0; }
-.pbf-sh h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--content-primary); }
-.pbf-sh .faint { font-size: 13px; line-height: 18px; }
-.pbf-st { display: flex; align-items: baseline; gap: 8px; }
+/* A checkpoint */
+.pbt-sh { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.pbt-sh .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pbt-st { display: flex; align-items: baseline; gap: 8px; }
+.pbt-st h2 { margin: 0; font-size: 18px; line-height: 28px; font-weight: 600; color: var(--content-primary); }
+.pbt-sh .faint { font-size: 13px; line-height: 18px; }
 
-/* Size */
-.pbf-sb { display: flex; flex-direction: column; gap: 20px; padding: 20px; }
-.pbf-szs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.pbf-szs .n3z-t { width: 100%; }
-.pbf-szn { margin-left: auto; font-size: 12px; line-height: 16px; font-weight: 450; }
-.pbf-sd { display: flex; flex-direction: column; gap: 16px; padding-top: 20px; border-top: 1px solid var(--border-subtle); }
-.pbf-sd .pb5-h { margin: 0; }
-.pbf-sd .pb5-p { margin: 0; }
+/* Its days, on one line down the side */
+.pbt-tl { list-style: none; margin: 0; padding: 0; }
+.pbt-g { position: relative; padding: 0 0 20px 28px; }
+.pbt-g::before { content: ""; position: absolute; left: 7px; top: 20px; bottom: 0; width: 2px; border-radius: 2px; background: var(--border-subtle); }
+.pbt-g:last-child { padding-bottom: 0; }
+.pbt-g:last-child::before { bottom: 8px; }
+.pbt-gh { position: relative; display: flex; align-items: center; gap: 8px; height: 24px; margin-bottom: 8px; }
+.pbt-gh i { position: absolute; left: -28px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface-canvas); box-shadow: inset 0 0 0 4px var(--content-tertiary); }
+.pbt-gh b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.pbt-gh .faint { margin-left: auto; font-size: 12px; line-height: 16px; }
+.pbt-cs { display: flex; flex-direction: column; gap: 8px; }
 
-/* A checkpoint: its touchpoints day by day */
-.pbf-tl { list-style: none; margin: 0; padding: 16px 20px 8px; }
-.pbf-g { position: relative; padding: 0 0 16px 24px; }
-.pbf-g::before { content: ""; position: absolute; left: 4px; top: 12px; bottom: 0; width: 2px; border-radius: 2px; background: var(--border-subtle); }
-.pbf-g:last-child::before { bottom: 16px; }
-.pbf-gh { position: relative; display: flex; align-items: center; height: 24px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-secondary); }
-.pbf-gh i { position: absolute; left: -24px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface-raised); box-shadow: inset 0 0 0 2px var(--content-tertiary); }
-.pbf-r { display: flex; align-items: center; gap: 16px; margin-top: 8px; padding: 8px; border-radius: 12px; text-decoration: none; color: inherit; transition: background-color 150ms ease; }
-.pbf-r:hover { background: var(--surface-fill-subtle); }
-.pbf-r > svg { flex: none; color: var(--content-tertiary); }
-.pbf-r .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pbf-r b { font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-primary); }
-.pbf-r .faint { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; }
-.pbf-r .faint svg { flex: none; width: 12px; height: 12px; }
-.pbf-th { flex: none; width: 112px; height: 72px; border-radius: 8px; overflow: hidden; background: var(--surface-fill-subtle); padding: 0; pointer-events: none; }
-.pbf-th .pbg-in { display: block; padding: 8px; }
-.pbf-add { padding: 0 20px 20px 44px; }
-.pbf-add .pbg-add { width: 100%; min-height: 48px; }
-.pbf-none { margin: 0; padding: 20px; font-size: 13px; line-height: 18px; }
+/* A touchpoint */
+.pbt-c { display: flex; align-items: center; gap: 16px; padding: 12px 16px 12px 12px; border-radius: 16px; background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border-subtle); text-decoration: none; color: inherit; transition: background-color 150ms ease; }
+.pbt-c:hover { background: var(--surface-hover); }
+.pbt-c > svg { flex: none; color: var(--content-tertiary); }
+.pbt-c .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pbt-c b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.pbt-c .faint { display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; }
+.pbt-c .faint + .faint { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.pbt-c .faint svg { flex: none; width: 12px; height: 12px; }
+.pbt-th { flex: none; width: 120px; height: 76px; padding: 0; border-radius: 8px; overflow: hidden; background: var(--surface-fill-subtle); pointer-events: none; }
+.pbt-th .pbg-in { display: block; padding: 8px; }
+.pbt-add { padding: 12px 0 0 28px; }
+.pbt-add .pbg-add { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; }
+.pbt-none { margin: 0 0 0 28px; font-size: 13px; line-height: 18px; }
 
-/* The summary */
-.pbf-sum { padding: 0; overflow: hidden; }
-.pbf-sumh { display: flex; padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); }
-.pbf-sumh .grow { display: flex; flex-direction: column; gap: 2px; }
-.pbf-sumh b { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--content-primary); }
-.pbf-sumh .faint { font-size: 13px; line-height: 18px; }
-.pbf-sl { list-style: none; margin: 0; padding: 8px; }
-.pbf-sl button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; line-height: 24px; text-align: left; cursor: pointer; color: var(--content-primary); }
-.pbf-sl button:hover { background: var(--surface-fill-subtle); }
-.pbf-sf { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 20px; border-top: 1px solid var(--border-subtle); }
-.pbf-sf > span { display: flex; flex-direction: column; gap: 2px; }
-.pbf-sf b { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-secondary); }
-.pbf-sf .faint { font-size: 13px; line-height: 18px; }
-
-/* Back and Next, under the step, held at the foot of the window */
-.pbf-foot { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 16px 0; background: var(--surface-canvas); border-top: 1px solid var(--border-subtle); }
-.pbf-foot .faint { font-size: 13px; line-height: 18px; text-align: center; }
-
-@container main (max-width: 1100px) {
-  .pbf { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .pbf-side { position: static; }
-  .pbf-rail { position: static; padding-top: 0; overflow-x: auto; scrollbar-width: none; }
-  .pbf-rail::-webkit-scrollbar { display: none; }
-  .pbf-rail > ol { display: flex; gap: 16px; }
-  .pbf-rail .n3r-s { padding-bottom: 0; flex: none; }
-  .pbf-rail .n3r-s::before, .pbf-rail .n3r-sub, .pbf-rail .n3r-cap { display: none; }
-  .pbf-rail .n3r-s > button { width: auto; gap: 8px; white-space: nowrap; }
+@container main (max-width: 900px) {
+  .pbt-szs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@container main (max-width: 760px) {
-  .pbf-szs { grid-template-columns: minmax(0, 1fr); }
-  .pbf-th { width: 80px; height: 52px; }
-  .pbf-sh, .pbf-sb { padding: 16px; }
-  .pbf-tl { padding: 16px 16px 8px; }
-  .pbf-add { padding: 0 16px 16px 40px; }
-  .pbf-foot .faint { display: none; }
-  .pbf-foot { justify-content: space-between; }
+@container main (max-width: 560px) {
+  .pbt-szs { grid-template-columns: minmax(0, 1fr); }
+  .pbt-th { width: 80px; height: 52px; }
+  .pbt-c { gap: 12px; }
 }
-.pbf-add .pbg-add { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
-.pbf-own { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pbt-sec.solo .pbt-g { padding-left: 0; }
+.pbt-sec.solo .pbt-g::before { display: none; }
+.pbt-sec.solo .pbt-add, .pbt-sec.solo .pbt-none { padding-left: 0; margin-left: 0; }
+/* On a phone the sizes are one row you swipe. */
+@container main (max-width: 560px) {
+  .pbt-szs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 8px; }
+  .pbt-szs::-webkit-scrollbar { display: none; }
+  .pbt-szs .n3z { flex: 0 0 72%; scroll-snap-align: start; }
+}
