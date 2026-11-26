@@ -1,6 +1,5 @@
 /* Feedback round, 24 Nov: the Overview, the message budget, the playbook and Settings.
-   - Overview: a launch performance card beside the calendar; Needs attention says where it comes from and how
-     health is decided; Add event is the admins' (v1events.js); the ⋯ menu is gone (v1home.js).
+   - Overview: a launch performance card beside the calendar, as tall as it (Needs attention removed 26 Nov); Add event is the admins' (v1events.js); the ⋯ menu is gone (v1home.js).
    - Message limits live in the playbook, per channel, and the message budget reads them: what one person on a
      plan gets in a week, channel by channel, what overlaps, and what to move.
    - The playbook is one page with one switch (Touchpoints · Launch day rules · Message limits); admins edit in
@@ -141,15 +140,19 @@
   V1.statusBanner = () => "";
   /* ── Overview: how launches are doing, beside the calendar ── */
   V1.perfCard = (list) => {
-    const live = list.filter((l) => RESULTS[l.id]).slice(0, 1);
-    const next = list.filter((l) => launchDate(l) && daysFrom(TODAY, launchDate(l)) > 0).sort((a, b) => launchDate(a) - launchDate(b)).slice(0, 2);
+    // It has the calendar's height to itself now, so it lists every launch that's out and the next six coming up.
+    const live = list.filter((l) => RESULTS[l.id]).slice(0, 4);
+    const next = list.filter((l) => launchDate(l) && daysFrom(TODAY, launchDate(l)) > 0).sort((a, b) => launchDate(a) - launchDate(b)).slice(0, 6);
     const liveRow = (l) => { const ms = RESULTS[l.id].metrics.filter((m) => m.value != null), m = ms[ms.length - 1] || RESULTS[l.id].metrics[0], ok = m.value != null && m.value >= m.target;
       return `<a class="hp-r" href="#/l/${l.id}/results"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${esc(m.name)} · ${m.value == null ? "collecting" : `${m.value}%`} of ${m.target}% target</span></span><span class="hp-m ${m.value == null ? "" : ok ? "good" : "bad"}"><span class="bar"><i style="width:${Math.min(100, m.value || 0)}%"></i><em style="left:${Math.min(100, m.target)}%"></em></span></span></a>`; };
     const nextRow = (l) => { const h = V1.health(l), pct = h.total ? Math.round((h.ready / h.total) * 100) : 0, n = daysFrom(TODAY, launchDate(l));
       return `<a class="hp-r" href="#/l/${l.id}"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${n === 1 ? "Tomorrow" : `In ${n} days`} · ${h.ready} of ${h.total} ready</span></span><span class="hp-m ${h.status}"><span class="bar"><i style="width:${pct}%"></i></span></span></a>`; };
+    const body = live.length || next.length
+      ? `${live.length ? `<div class="hp-g"><span class="hp-gh">Out now <span class="faint">· against its target</span></span>${live.map(liveRow).join("")}</div>` : ""}
+        ${next.length ? `<div class="hp-g"><span class="hp-gh">Coming up <span class="faint">· how ready</span></span>${next.map(nextRow).join("")}</div>` : ""}`
+      : `<p class="hp-none faint">Nothing out or coming up yet. Launches show here from their day.</p>`;
     return `<section class="card hm-perf"><div class="ch"><h2>Launch performance</h2><a class="btn sm ghost" href="#/results">All results</a></div>
-      ${live.length ? `<div class="hp-g"><span class="hp-gh">Out now <span class="faint">· against its target</span></span>${live.map(liveRow).join("")}</div>` : ""}
-      ${next.length ? `<div class="hp-g"><span class="hp-gh">Coming up <span class="faint">· how ready</span></span>${next.map(nextRow).join("")}</div>` : ""}</section>`;
+      <div class="hp-body" data-scroll="hp">${body}</div></section>`;
   };
   // How a launch's health is decided, in plain words, from V1.health (v1model.js) and the early-risk check (v1smart.js).
   MODALS.v1HealthHow = () => `<div class="modal hh" role="dialog" aria-modal="true" aria-label="How health is decided" style="width:min(600px,100%)">
@@ -160,7 +163,7 @@
       <div class="hh-r"><span class="hb hb-on"><i></i>On track</span><p>It has a day and none of the above. <b>Ready counts only approved touchpoints</b>, and one that isn't due yet doesn't change health: a plan 2 of 19 ready, three weeks out, is on track.</p></div>
       <div class="hh-r"><span class="hb hb-none"><i></i>Not scheduled</span><p>No launch day yet. It gets a health once it has one.</p></div>
       <div class="hh-r"><span class="hb hb-on"><i></i>Rolling out</span><p>On track unless its results are below target.</p></div>
-      <p class="hh-n">Needs attention lists every reason behind an Off track or At risk launch, highest priority first. Statuses come from Linear when a launch is linked; otherwise they're examples.</p>
+      <p class="hh-n">Each launch's page lists every reason behind an Off track or At risk launch. Statuses come from Linear when a launch is linked; otherwise they're examples.</p>
     </div></div>`;
 
   /* ── The playbook: one page, one switch ── */

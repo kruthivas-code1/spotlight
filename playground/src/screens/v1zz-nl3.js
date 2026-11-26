@@ -455,8 +455,8 @@
   };
   const lineOf = () => ((S.copy.__req || {}).line || "").trim();
   const wordsN = () => { const c = S.copy.__req || {}; return WORDS.filter(([k]) => (c[k] || "").trim()).length + ((S.pics.__req || {}).wide ? 1 : 0); };
-  const railReady = (r, i) => (i === 0 ? !!r.name.trim() && !!lineOf() && !!chosenSize(r) : i === 1 ? whoDone(r) : i === 2 ? !!(r.nodate || r.picked) : true);
-  const railMissing = (r, i) => (i === 0 ? [!r.name.trim() && "a name", !lineOf() && "what it does", !chosenSize(r) && "a size"].filter(Boolean) : i === 1 ? whoMissing(r) : i === 2 && !(r.nodate || r.picked) ? ["a day"] : []);
+  const railReady = (r, i) => (i === 0 ? !!r.name.trim() && !!chosenSize(r) : i === 1 ? whoDone(r) : i === 2 ? !!(r.nodate || r.picked) : true);
+  const railMissing = (r, i) => (i === 0 ? [!r.name.trim() && "a name", !chosenSize(r) && "a size"].filter(Boolean) : i === 1 ? whoMissing(r) : i === 2 && !(r.nodate || r.picked) ? ["a day"] : []);
   const railGo = (s) => { const r = S.req; r.rs = s; r.rsMax = Math.max(r.rsMax || 0, s); if (s > 0) r.whoSeen = true; r.f = [0, 0, 1, 3][s]; r.f3max = Math.max(r.f3max || 0, r.f); document.querySelector(".main")?.scrollTo(0, 0); };
   ACT.n3RNext = () => {
     const r = S.req, i = r.rs || 0;
@@ -471,10 +471,10 @@
   function railParts(r) {
     const a = ans(r);
     return [
-      [["n3a-name", "Name", !!r.name.trim()], ["n3a-line", "What it does", !!lineOf()], ["n3a-size", "Size", !!chosenSize(r)], ["n3a-words", "More words", wordsN() - (lineOf() ? 1 : 0) > 0, true]],
+      [["n3a-name", "Name", !!r.name.trim()], ["n3a-size", "Size", !!chosenSize(r)]],
       [["n3a-aud", "Audience", !!a.aud], ["n3a-plans", "Plans", !!a.plans], ["n3a-plat", "Platforms", !!a.plat], ["n3a-region", "Regions", !!a.region]],
       [["n3a-day", "Day", !!(r.nodate || r.picked)], ["n3a-time", "Time", !!(r.picked && !r.nodate)]],
-      [["n3a-plan", "Touchpoints", false], ["n3a-words", "Words", wordsN() > 0, true]],
+      [["n3a-plan", "Touchpoints", false]],
     ];
   }
   function railChose(r, i) {
@@ -504,21 +504,36 @@
     const sz = chosenSize(r), c = S.copy.__req || {}, line = c.line || "", pic = (S.pics.__req || {}).wide;
     const name = `<div class="n3-namer"><div class="nl-namef n3-namef"><input id="n3-name" class="nl-namei" data-in="v1ReqName" maxlength="48" value="${esc(r.name)}" placeholder="e.g. Team workspaces" aria-label="Launch name"></div>
       <div class="rq-emo"><button class="nl-emo n3-emo" data-act="v1EmoOpen" aria-label="Change the icon" aria-expanded="${!!r.emo}">${esc(r.icon)}<span class="n3-emo-b" aria-hidden="true">${icon("chevD", 10)}</span><span class="tip" role="tooltip">Change the icon</span></button>${r.emo ? V1.req.emojiPicker(r) : ""}</div></div>`;
-    const lineIn = `<span class="nl-namef ev-in"><input class="nl-namei" data-in="v1Copy" data-l="__req" data-k="line" maxlength="140" value="${esc(line)}" placeholder="One sentence, e.g. Build apps together, in one place" aria-label="What it does, in one line"></span>`;
+    const lineIn = `<span class="nl-namef ev-in ev-ta"><textarea class="nl-namei" rows="2" data-in="v1Copy" data-l="__req" data-k="line" maxlength="280" placeholder="What it is and who it's for, so every team has the context" aria-label="Description">${esc(line)}</textarea></span>`;
+    // Context for the teams: a link (a PRD, a doc, a Figma file) or the PRD itself.
+    const link = c.link || "", prd = c.prd || "";
+    const ctx = `<div class="n3-ctx"><span class="nl-namef ev-in n3-ctxl">${icon("link", 14)}<input class="nl-namei" type="url" data-in="v1Copy" data-l="__req" data-k="link" value="${esc(link)}" placeholder="Paste a link: a PRD, a doc, a Figma file" aria-label="Link for context"></span>
+      ${prd ? `<span class="n3-prd">${icon("file", 14)}<b class="ellipsis">${esc(prd)}</b><button class="n3-prdx" data-act="n3PrdOff" aria-label="Remove ${esc(prd)}">${icon("x", 12)}</button></span>` : `<label class="btn n3-prdb">${icon("upload", 14)}<span>Add PRD</span><input type="file" accept=".pdf,.doc,.docx,.md,.txt" data-in="n3Prd" aria-label="Add a PRD"></label>`}</div>`;
     // Sizes: three side by side, each with what it gets, so they compare at a glance. When one fits is on the right.
     const opt = (k) => { const z = V1.req.sizeOf(k), on = sz === k;
       return `<button class="n3z ${on ? "on" : ""}" role="radio" aria-checked="${on}" data-act="v1ReqLevel" data-lv="${k}"><span class="n3z-t">${radio(on)}<b>${SIZE[k].name}</b></span><span class="n3z-l">${SIZE[k].line}</span></button>`; };
     const size = `<div class="n3z-row" role="radiogroup" aria-label="Size">${["big", "feature", "improvement"].map(opt).join("")}</div>
       <div class="n3-links"><a class="n3-link" href="#/playbook" target="_blank" rel="noopener">What each size gets, in the playbook</a></div>`;
-    // The rest of the words: the description and the button word beside the picture, in one short block.
-    const field = (k, ph, max, area) => `<span class="nl-namef ev-in ${area ? "ev-ta" : ""}">${area ? `<textarea class="nl-namei" rows="2" data-in="v1Copy" data-l="__req" data-k="${k}" maxlength="${max}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">${esc(c[k] || "")}</textarea>` : `<input class="nl-namei" data-in="v1Copy" data-l="__req" data-k="${k}" maxlength="${max}" value="${esc(c[k] || "")}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">`}</span>`;
-    const more = `<div class="n3q-more"><div class="n3q-mf">${field("desc", "Description: what it does and why it matters", 300, true)}${field("button", "Button word, e.g. Try it", 20)}</div>
-      <label class="n3-wp sm n3q-pic ${pic ? "has" : ""}">${pic ? `<img src="${pic}" alt="">` : `${icon("upload", 16)}<b>Picture</b><span>16:9</span>`}<input type="file" accept="image/*,video/*" data-in="v1Pic" data-l="__req" data-k="wide" aria-label="Main picture"></label></div>`;
     return sheet(q("n3a-name", "Name", "", name, { row: true })
-      + q("n3a-line", "What it does", "", lineIn, { count: `${line.length}/140`, row: true })
-      + q("n3a-size", "Size", "", size)
-      + q("n3a-words", "More words", "", more, { opt: true }));
+      + q("n3a-line", "Description", "", lineIn, { opt: true, count: line.length ? `${line.length}/280` : "", row: true })
+      + q("n3a-ctx", "Link or PRD", "", ctx, { opt: true, row: true })
+      + q("n3a-size", "Size", "", size)) + V1.n3Design(c);
   }
+  ICONS.file ||= '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/>';
+  /* Design: the words and pictures every touchpoint starts from. Its own card, apart from the questions, and
+     optional: a launch can be created without it and the teams write from the description. */
+  V1.n3Design = (c) => {
+    const pics = S.pics.__req || {};
+    const field = (k, label, ph, max, area) => `<label class="n3d-f"><span class="n3d-fl">${label}${max ? `<i class="tnum">${(c[k] || "").length}/${max}</i>` : ""}</span><span class="nl-namef ev-in ${area ? "ev-ta" : ""}">${area ? `<textarea class="nl-namei" rows="3" data-in="v1Copy" data-l="__req" data-k="${k}" maxlength="${max}" placeholder="${esc(ph)}" aria-label="${esc(label)}">${esc(c[k] || "")}</textarea>` : `<input class="nl-namei" data-in="${k === "head" ? "n3Head" : "v1Copy"}" data-l="__req" data-k="${k}" maxlength="${max}" value="${esc(c[k] || "")}" placeholder="${esc(ph)}" aria-label="${esc(label)}">`}</span></label>`;
+    const pic = (k, ratio, say) => `<label class="n3d-pic r${ratio.replace(":", "x")} ${pics[k] ? "has" : ""}">${pics[k] ? `<img src="${pics[k]}" alt="">` : `<span class="n3d-pe">${icon("upload", 16)}<b>${ratio}</b><span>${say}</span></span>`}<input type="file" accept="image/*,video/*" data-in="v1Pic" data-l="__req" data-k="${k}" aria-label="${ratio} image"></label>`;
+    return `<section class="nl-card n3d" id="n3a-design"><header class="n3d-h"><span class="grow"><span class="n3d-t"><h2>Design</h2><span class="n3-opt-l">Optional</span></span><span class="faint">The copy and images every touchpoint starts from. Add them now or later.</span></span></header>
+      <div class="n3d-b"><div class="n3d-fs">${field("head", "Heading", "e.g. Build apps together", 60)}${field("desc", "Description", "Two or three sentences: what it does and why it matters", 300, true)}${field("button", "CTA copy", "e.g. Try it", 20)}</div>
+        <div class="n3d-ps"><span class="n3d-fl">Images</span><div class="n3d-pr">${pic("wide", "16:9", "Cards, emails, banners")}${pic("square", "1:1", "Social posts")}</div></div></div></section>`;
+  };
+  // The heading is the touchpoints' title; left empty, they use the launch's name.
+  IN.n3Head = (el) => { const c = (S.copy.__req ||= {}); c.head = el.value; if (el.value.trim()) c.name = el.value.trim(); else delete c.name; return true; };
+  IN.n3Prd = (el) => { const f = el.files && el.files[0]; if (!f) return; (S.copy.__req ||= {}).prd = f.name; toast(`${f.name} added`); return true; };
+  ACT.n3PrdOff = () => { delete (S.copy.__req || {}).prd; };
   function railWho(r) {
     const t = r.t, a = ans(r);
     const chip = (on, kind, act, f, v, label) => `<button class="n3-chip ${on ? "on" : ""}" role="${kind === "radio" ? "radio" : "checkbox"}" aria-checked="${on}" data-act="${act}" data-f="${f}" data-v="${v}">${kind === "radio" ? radio(on) : box(on)}<span>${esc(label)}</span></button>`;
@@ -576,7 +591,7 @@
   function railCard(key, r, l, pv) {
     const sz = chosenSize(r), dayKnown = r.picked && !r.nodate, a = ans(r), line = lineOf(), at = r.rs || 0;
     const fact = (label, value, step, placeholder) => `<div class="n3c-f ${step === at ? "now" : ""}"><span class="n3c-fk">${label}</span>${value ? `<span class="n3c-fv">${value}</span>` : `<span class="n3c-fv none">${placeholder}</span>`}${value && step !== at ? `<button class="n3c-ch" data-act="n3RGo" data-s="${step}" aria-label="Change ${label.toLowerCase()}">Change</button>` : ""}</div>`;
-    const head = `<header class="n3c-h"><span class="n3c-ic">${esc(r.icon)}</span><span class="grow"><span class="n3c-nm"><b class="${r.name.trim() ? "" : "none"}">${r.name.trim() ? esc(r.name) : "Untitled launch"}</b>${sz && SIZE[sz] ? `<span class="n3c-sz">${SIZE[sz].name}</span>` : ""}</span><span class="n3c-line ${line ? "" : "none"}">${line ? esc(line) : "What it does, in one line"}</span></span></header>`;
+    const head = `<header class="n3c-h"><span class="n3c-ic">${esc(r.icon)}</span><span class="grow"><span class="n3c-nm"><b class="${r.name.trim() ? "" : "none"}">${r.name.trim() ? esc(r.name) : "Untitled launch"}</b>${sz && SIZE[sz] ? `<span class="n3c-sz">${SIZE[sz].name}</span>` : ""}</span><span class="n3c-line ${line ? "" : "none"}">${line ? esc(line) : "Description"}</span></span></header>`;
     const facts = at ? `<div class="n3c-fs">${fact("Who", whoDone(r) ? esc(whoLine(r.t)) : "", 1, "Step 2")}${fact("Day", dayKnown ? `${fmtDay(parseISO(r.date))}, ${esc(V1.launchTime(r))}` : r.nodate ? "No date yet" : "", 2, "Step 3")}</div>` : "";
     let title = "", body = "";
     if (key === "what") {
