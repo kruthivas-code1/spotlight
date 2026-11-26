@@ -1,12 +1,15 @@
 /* The playbook as one timeline: the sizes on top, then every touchpoint by its day, each a card with its picture.
-   It sits in the playbook's main column, beside the list of Launch sizes, Launch day rules and Message limits. */
+   No list on the left: the timeline has the page's whole width, and the two rule sets open as pop-ups. */
+.pbtp .pb5 { grid-template-columns: minmax(0, 1fr); }
 .pbt-szs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .pbt-szs .n3z-t { width: 100%; }
 .pbt-szn { margin-left: auto; font-size: 12px; line-height: 16px; font-weight: 450; }
-.pbt-about { margin-top: 16px; }
-.pbt-about .pb5-h { margin: 0 0 12px; }
-.pbt-about .pb5-p { margin: 0; }
-.pbt-sum { margin: 24px 0 0; font-size: 13px; line-height: 18px; }
+.pbt-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.pbt-meta .grow { flex: 1; }
+.pbt-pr { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; }
+.pbt-pr .seg button, .pbt-pc { position: relative; }
+.pbt-pc { cursor: default; }
+.pbt-sum { margin: 0; font-size: 13px; line-height: 18px; }
 .pbt { display: flex; flex-direction: column; gap: 32px; margin-top: 16px; }
 
 /* A checkpoint */
@@ -35,7 +38,11 @@
 .pbt-c .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .pbt-c b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
 .pbt-c .faint { display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; }
-.pbt-c .faint + .faint { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.pbt-c .pbt-rd { flex: none; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.pbt-c .pbt-rd2 { display: none; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.pbt-pops { display: flex; align-items: center; gap: 4px; }
+.pbt-addcp { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 1px dashed var(--border-strong); border-radius: 16px; background: none; font: inherit; font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-secondary); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.pbt-addcp:hover { background: var(--surface-hover); color: var(--content-primary); }
 .pbt-c .faint svg { flex: none; width: 12px; height: 12px; }
 .pbt-th { flex: none; width: 120px; height: 76px; padding: 0; border-radius: 8px; overflow: hidden; background: var(--surface-fill-subtle); pointer-events: none; }
 .pbt-th .pbg-in { display: block; padding: 8px; }
@@ -50,6 +57,9 @@
   .pbt-szs { grid-template-columns: minmax(0, 1fr); }
   .pbt-th { width: 80px; height: 52px; }
   .pbt-c { gap: 12px; }
+  .pbt-c .pbt-rd { display: none; }
+  .pbt-c .pbt-rd2 { display: flex; }
+  .pbt-pops { width: 100%; margin-left: -12px; }
 }
 .pbt-sec.solo .pbt-g { padding-left: 0; }
 .pbt-sec.solo .pbt-g::before { display: none; }
@@ -59,4 +69,20 @@
   .pbt-szs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 8px; }
   .pbt-szs::-webkit-scrollbar { display: none; }
   .pbt-szs .n3z { flex: 0 0 72%; scroll-snap-align: start; }
+}
+
+/* The rule sets as pop-ups: their card's own header leads, nothing boxed inside the box. */
+.pbpop .modal-body { display: flex; flex-direction: column; gap: 16px; }
+.pbpop .modal-body > .card { border: 0; box-shadow: none; background: none; padding: 0; }
+.pbpop .modal-body > .card + .card { padding-top: 16px; border-top: 1px solid var(--border-subtle); border-radius: 0; }
+/* The header: when "Kept by" and Suggest a change don't fit beside the title, they go under it. */
+.pbtp .vh { flex-wrap: wrap; row-gap: 12px; height: auto; }
+.pbtp .vh-l { flex: 1 1 360px; min-width: 0; }
+.pbtp .vh-r { flex-wrap: wrap; min-width: 0; max-width: 100%; row-gap: 8px; }
+/* On a phone the pop-ups are tighter, and a limit's numbers sit under its channel. */
+@media (max-width: 767px) {
+  .pbpop .modal-body { padding: 16px; }
+  .pbpop .pl-r { flex-wrap: wrap; padding: 16px 0; }
+  .pbpop .pl-r .grow { flex: 1 1 calc(100% - 48px); }
+  .pbpop .pl-c:first-of-type { margin-left: 40px; }
 }
