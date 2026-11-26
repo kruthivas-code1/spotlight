@@ -1,7 +1,7 @@
 /* A launch's page, three tabs instead of five (25 Nov). Each thing shows once:
    - Overview is the leadership summary on one screen: one status line with the reason, the dates, one ready
-     bar split by team, what needs action (with its buttons for whoever can act), the results headline and
-     decisions and updates. The rollout and who it's for move to the header line.
+     bar split by team, what needs action (with its buttons for whoever can act) and the results headline;
+     before launch, Results is one line saying when it starts. The rollout and who it's for move to the header line.
    - Plan is the team's work: every touchpoint once (List, or Previews as a gallery); a touchpoint's drawer has
      its preview and its own words; Words edits the launch's shared words. It takes in Content and Preview.
    - Results stays as it was.
@@ -84,15 +84,11 @@
     const results = res
       ? `<section class="card lo-box lo-res"><div class="ch"><span class="grow"><h2>Results</h2><span class="faint">Day ${res.day} · ${below ? `${below} below target` : "on target"} · example numbers</span></span><a class="btn sm ghost" href="#/l/${l.id}/results">All results</a></div>
         ${scrollBox(res.metrics.map(metric).join(""))}</section>`
-      : `<section class="card lo-box lo-res"><div class="ch"><span class="grow"><h2>Results</h2><span class="faint">${startLine}</span></span><a class="btn sm ghost" href="#/l/${l.id}/results">${viewer ? "Targets" : "Edit targets"}</a></div>
-        ${scrollBox(`${targets.map(([n, t, by]) => `<div class="lo-m"><span class="grow">${esc(n)}</span><span class="faint tnum">Target ${t}% by ${esc(by)}</span><span class="lo-mb wait"><em style="left:${Math.min(100, t)}%"></em></span></div>`).join("")}
-          <p class="lo-note">${icon("chart", 14)} ${d ? "Fills in from launch day" : "Fills in once it launches"}: who heard about it from MoEngage, who tried it and came back from PostHog.</p>
-          ${(V1.pastResults || []).length ? `<div class="lo-sub">How earlier launches did <span class="faint">· example numbers</span></div>${V1.pastResults.map((p) => `<div class="lo-past"><span class="tile sm">${p.icon}</span><span class="grow"><b>${esc(p.name)}</b><span class="faint">${esc(p.level)} · ${p.res.map(([n, v, t]) => `${v}%`).join(" · ")}</span></span>${p.res.every(([, v, t]) => v >= t) ? `<span class="good-ink lo-pt">On target</span>` : `<span class="late-ink lo-pt">Below target</span>`}</div>`).join("")}` : ""}`)}</section>`;
-    // Decisions and updates are a log: folded, opened when someone needs the history.
-    const nLog = V1.logOf ? V1.logOf(l).length : 0, open = !!(S.loHist && S.loHist[l.id]);
-    const updates = `<section class="card lo-hist ${open ? "open" : ""}"><button class="lo-hh" data-act="v1LoHist" data-id="${l.id}" aria-expanded="${open}"><span class="grow"><b>Decisions and updates</b><span class="faint">${nLog ? `${plural(nLog, "entry", "entries")}: what changed and why` : "Nothing logged yet"}</span></span>${icon("chevD", 16)}</button>
-      ${open ? `<div class="ov-feed lo-hb">${nLog ? V1.updatesHtml(l) : `<p class="lo-empty-s">Changes to the day, the size, the priority and who it's for land here, with why.</p>`}</div>` : ""}</section>`;
-    return `${status}${day}<div class="lo-two"><div class="lo-col">${action}</div><div class="lo-col">${results}</div></div>${updates}`;
+      : `<section class="card lo-pre"><span class="lo-pre-ic">${icon("chart", 16)}</span><span class="grow"><b>${esc(d && until < 0 ? startLine : `Results start ${d ? fmtDay(d) : "on launch day"}`)}</b><span class="faint">Who heard about it, tried it and came back, against its targets: ${targets.map(([, t]) => `${t}%`).join(" · ")}</span></span>${viewer ? "" : `<button class="btn sm" data-act="v1ApTgt" data-id="${l.id}">Set targets</button>`}</section>`;
+    // Before results exist, Needs action takes the full width and Results is one quiet line under it.
+    // Decisions and updates was removed (26 Nov): it was a log nobody read, fed only by Share update.
+    if (!res) return `${status}${day}${action.replace('lo-box lo-act', 'lo-box lo-act full')}${results}`;
+    return `${status}${day}<div class="lo-two"><div class="lo-col">${action}</div><div class="lo-col">${results}</div></div>`;
   }
 
   /* ── Plan: the touchpoints, as a list or as previews; Words for the shared words ── */
@@ -107,7 +103,6 @@
     return `<div class="lpg">${by.map((g) => `<div class="lpg-g"><div class="lpg-h"><b>${g.t ? fmtDay(g.t) : "No date"}</b><span class="faint">${(() => { const o = V1.cat(g.ks[0]).out; return o === 0 ? "Launch day" : `${Math.abs(o)} day${Math.abs(o) > 1 ? "s" : ""} ${o < 0 ? "before" : "after"}`; })()}</span></div>
       <div class="lpg-cs">${g.ks.map((k) => { const w = V1.WHERE[V1.cat(k).where]; return `<a class="lpg-c" href="#/l/${l.id}/plan/${k.id}"><span class="lpg-f ke-frame">${KIT.preview(l, k)}</span><span class="lpg-t"><b class="ellipsis">${esc(k.name)}</b>${V1.itemSt(k)}</span><span class="faint lpg-s">${icon(w.icon, 12)} ${esc(w.name)} · ${esc(k.owner)}</span></a>`; }).join("")}</div></div>`).join("")}</div>`;
   }
-  ACT.v1LoHist = (el) => { S.loHist ||= {}; S.loHist[el.dataset.id] = !S.loHist[el.dataset.id]; };
   // The fade at the foot of a scrolling list shows while there's more below, and goes at the end.
   AFTER.push(() => { document.querySelectorAll(".lo-scroll").forEach((el) => { const f = () => el.classList.toggle("more", el.scrollTop + el.clientHeight < el.scrollHeight - 2); f(); if (!el.dataset.lo) { el.dataset.lo = "1"; el.addEventListener("scroll", f, { passive: true }); } }); });
   ACT.v1LpView2 = (el) => { const id = el.dataset.id, v = el.dataset.v; S.lpView[id] = v === "previews" ? "previews" : "list"; S.tlMode[`plan-${id}`] = v === "timeline" ? "overview" : "list"; };

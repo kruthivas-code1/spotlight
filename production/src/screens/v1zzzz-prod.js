@@ -9,7 +9,7 @@
   S.version = "v1"; document.documentElement.dataset.version = "v1";
   // The designs chosen in the playground (24 Nov): New launch with steps on the left, the playbook's grid and list, the
   // budget by channel, a launch page in three tabs.
-  const CHOSEN = { n3Fit: "rail", tlLook: "new", pbLook: "current", nlFlow: "new", n3Bar: "tabs", whatV: "new", mbLook: "channels", lpLook: "new" };
+  const CHOSEN = { n3Fit: "rail", tlLook: "new", pbLook: "flow", nlFlow: "new", n3Bar: "tabs", whatV: "new", mbLook: "channels", lpLook: "new" };
   Object.assign(S, CHOSEN);
   const setRole = (role) => { S.pbRole = role; S.evRole = role === "member" ? "viewer" : "editor"; if (role !== "admin") S.pbMode = "view"; };
   const can = typeof claude !== "undefined" && claude && typeof claude.use === "function";

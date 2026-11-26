@@ -149,16 +149,11 @@
     </div>`;
   }
 
-  /* Beside the calendar: what needs a hand, then what's next. Second to the calendar, so it stays short. */
-  /* Beside the calendar: every issue, highest priority first, each a click from its fix. */
+  /* Beside the calendar: how launches are doing, as tall as the calendar. Needs attention was removed (26 Nov):
+     each launch's health is in the list below and on its own page, so the side card shows performance only. */
   function side(list) {
     if (V1.teamSide && S.role && S.role !== "All teams") return V1.teamSide();
-    const rows = list.map((l) => ({ l, h: V1.health(l) })).filter((x) => x.h.status === "off" || x.h.status === "risk")
-      .flatMap(({ l, h }) => h.reasons.map((r) => ({ l, h, r })));
-    return `<div class="hm-sidecol">${V1.perfCard ? V1.perfCard(list) : ""}<section class="card hm-side">
-      <div class="ch"><span class="grow hm-sh"><h2>Needs attention <span class="faint tnum">${rows.length}</span></h2><span class="faint">From Spotlight's health checks · <button class="linkish" data-act="modal" data-modal="v1HealthHow">How it's decided</button></span></span></div>
-      <div class="hs-list" data-scroll="hs">${rows.map(({ l, h, r }) => `<a class="hs-row" href="${r.href}"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(r.t)}</b><span class="faint">${esc(l.name)} · ${V1.prioOf(l)}</span></span><span class="sd sd-${h.status}"></span></a>`).join("") || `<p class="empty">${icon("check", 16)} Nothing late or at risk.</p>`}</div>
-    </section></div>`;
+    return `<div class="hm-sidecol">${V1.perfCard ? V1.perfCard(list) : ""}</div>`;
   }
 
   const origLaunches = SCREENS.launches;

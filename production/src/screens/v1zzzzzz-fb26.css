@@ -1,0 +1,179 @@
+/* Feedback round, 26 Nov: New launch's first step asks less and keeps the design apart.
+   - Link or PRD sits beside the description: a link field and an Add PRD button, one line.
+   - Design is its own card under the questions: the copy, then the two image shapes side by side at one height. */
+
+/* ── Link or PRD ── */
+.n3-ctx { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.n3-ctxl { flex: 1; min-width: 0; gap: 8px; color: var(--content-tertiary); }
+.n3-ctxl input { color: var(--content-primary); }
+.n3-prdb { position: relative; flex: none; gap: 8px; overflow: hidden; cursor: pointer; }
+.n3-prdb input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.n3-prd { flex: none; max-width: 50%; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px 0 12px; border-radius: 12px; background: var(--surface-fill-subtle); color: var(--content-secondary); min-width: 0; }
+.n3-prd b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--content-primary); min-width: 0; }
+.n3-prdx { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; color: var(--content-tertiary); }
+.n3-prdx:hover { background: var(--surface-fill-strong); color: var(--content-primary); }
+
+/* ── Design: its own card ── */
+.n3d { margin-top: 16px; padding: 0; overflow: hidden; scroll-margin-top: 104px; }
+.n3d-h { display: flex; align-items: flex-start; gap: 12px; padding: 20px 24px 16px; border-bottom: 1px solid var(--border-subtle); }
+.n3d-h .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.n3d-t { display: flex; align-items: center; gap: 8px; }
+.n3d-t h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--content-primary); }
+.n3d-h .faint { font-size: 13px; line-height: 18px; }
+.n3d-b { display: flex; flex-direction: column; gap: 20px; padding: 20px 24px 24px; }
+.n3d-fs { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.n3d-f { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.n3d-fl { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--content-primary); }
+.n3d-fl i { margin-left: auto; font-style: normal; font-size: 12px; line-height: 16px; font-weight: 450; color: var(--content-tertiary); }
+.n3d-ps { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.n3d-pr { display: grid; grid-template-columns: minmax(0, 16fr) minmax(0, 9fr); gap: 12px; align-items: start; }
+.n3d-pic { position: relative; display: grid; place-items: center; border: 1px dashed var(--border-strong); border-radius: 12px; background: var(--surface-fill-subtle); overflow: hidden; cursor: pointer; color: var(--content-tertiary); }
+.n3d-pic.r16x9 { aspect-ratio: 16 / 9; }
+.n3d-pic.r1x1 { aspect-ratio: 1 / 1; }
+.n3d-pic:hover { background: var(--surface-fill-strong); }
+.n3d-pic.has { border-style: solid; border-color: var(--border-subtle); }
+.n3d-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.n3d-pic input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.n3d-pe { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; text-align: center; }
+.n3d-pe b { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--content-secondary); }
+.n3d-pe span { font-size: 12px; line-height: 16px; }
+
+@container main (max-width: 560px) {
+  .n3d-h { padding: 16px; }
+  .n3d-b { padding: 16px; }
+  .n3-ctx { flex-wrap: wrap; }
+  .n3-ctxl { flex-basis: 100%; }
+  .n3-prd { max-width: 100%; }
+}
+
+/* ── A launch's Overview before results: Needs action at full width, Results as one quiet line ── */
+.lo-act.full { margin-bottom: 16px; }
+.lo-act.full .lo-scroll { height: auto; max-height: 400px; }
+.lo-pre { display: flex; align-items: center; gap: 12px; padding: 16px 20px; }
+.lo-pre .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lo-pre b { font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-primary); }
+.lo-pre .faint { font-size: 13px; line-height: 18px; }
+.lo-pre-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--surface-fill-subtle); color: var(--content-tertiary); }
+@container main (max-width: 560px) { .lo-pre { flex-wrap: wrap; } .lo-pre .btn { margin-left: 44px; } }
+
+/* ── Onboarding (26 Nov): a welcome first, a team that isn't listed, and How a launch works in pictures ── */
+.onb-wel { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 0 8px; }
+.onb-wel h2 { margin: 24px 0 8px; font-size: 28px; line-height: 36px; font-weight: 600; color: var(--content-primary); } /* tokens: literal — display size above 24, the welcome's one title */
+.onb-wel p { margin: 0; max-width: 440px; font-size: 16px; line-height: 24px; }
+.onb-wt { margin-top: 16px; font-size: 12px; line-height: 16px; }
+/* The welcome's picture: one launch in the middle, its touchpoints branching out to the teams that make them. */
+.onb-vis { position: relative; width: 560px; height: 208px; flex: none; }
+.onb-vl { position: absolute; inset: 0; width: 100%; height: 100%; }
+.onb-vl path { stroke: var(--border-default); stroke-width: 1.5; stroke-dasharray: 4 4; stroke-dashoffset: 0; animation: onbLine 900ms 260ms cubic-bezier(.2, .7, .2, 1) both; }
+.onb-vk { position: absolute; left: 170px; top: 54px; width: 220px; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: var(--surface-raised); box-shadow: var(--elevation-1), 0 0 0 1px var(--border-subtle); text-align: left; animation: onbCard 520ms cubic-bezier(.2, .7, .2, 1) both; }
+.onb-vkh { display: flex; align-items: center; gap: 8px; }
+.onb-vkh > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.onb-vki { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--content-primary); color: var(--surface-raised); }
+.onb-vk b, .onb-vc b { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--content-primary); white-space: nowrap; }
+.onb-vk i, .onb-vc i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); white-space: nowrap; }
+.onb-vkb { display: block; height: 4px; border-radius: 999px; background: var(--surface-fill-strong); overflow: hidden; }
+.onb-vkb i { display: block; height: 100%; border-radius: 999px; background: var(--positive); animation: onbBar 900ms 420ms cubic-bezier(.2, .7, .2, 1) both; transform-origin: left; }
+.onb-vkf { display: flex; justify-content: space-between; }
+.onb-vkf i:last-child { color: var(--positive); }
+.onb-vc { position: absolute; display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; border-radius: 12px; background: var(--surface-raised); box-shadow: 0 0 0 1px var(--border-subtle); text-align: left; animation: onbChip 560ms cubic-bezier(.2, .7, .2, 1) both; }
+.onb-vc > span:last-child { display: flex; flex-direction: column; }
+.onb-vi { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--surface-fill-subtle); color: var(--content-secondary); }
+.onb-vc.tl { right: 416px; top: 20px; --fx: 60px; --fy: 40px; animation-delay: 300ms; }
+.onb-vc.tr { left: 416px; top: 20px; --fx: -60px; --fy: 40px; animation-delay: 360ms; }
+.onb-vc.bl { right: 416px; top: 148px; --fx: 60px; --fy: -40px; animation-delay: 420ms; }
+.onb-vc.br { left: 416px; top: 148px; --fx: -60px; --fy: -40px; animation-delay: 480ms; }
+@keyframes onbCard { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes onbChip { from { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes onbLine { from { opacity: 0; stroke-dashoffset: 40; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes onbBar { from { transform: scaleX(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .onb-vk, .onb-vc, .onb-vl path, .onb-vkb i { animation: none; } }
+.onb-other { margin-top: 8px; }
+
+/* The cards of What it is and How it works: one size each, a skeleton drawing inside, the words below. */
+.onb-ks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.onb-k { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.onb-kv { display: flex; align-items: center; justify-content: center; height: 176px; margin-bottom: 16px; padding: 20px; border-radius: 16px; background: var(--surface-fill-subtle); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.onb-k > b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.onb-k > .faint { font-size: 13px; line-height: 18px; }
+.sk-b { display: block; height: 8px; border-radius: 999px; background: var(--surface-fill-strong); }
+.sk-b.inv { background: var(--surface-raised); opacity: .7; }
+.sk-rows, .sk-tl { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.sk-r { display: flex; align-items: center; gap: 8px; }
+.sk-r .sk-b { flex: 0 1 auto; min-width: 0; }
+.sk-pill { height: 28px; padding: 0 12px; border-radius: 8px; background: var(--surface-raised); }
+.sk-pill .sk-b { flex: 1; }
+.sk-pill.on { background: var(--content-primary); }
+.sk-n { flex: none; width: 16px; height: 8px; border-radius: 999px; background: var(--surface-fill-strong); }
+.sk-n.inv { background: var(--surface-raised); opacity: .7; }
+.sk-sq { flex: none; width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--border-strong); }
+.sk-sq.on { background: var(--positive); box-shadow: none; }
+.sk-av { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-fill-strong); }
+.sk-tag { flex: none; height: 12px; margin-left: auto; border-radius: 4px; background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.sk-tl { position: relative; gap: 16px; }
+.sk-tl::before { content: ""; position: absolute; left: 4px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--border-default); }
+.sk-dot { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--surface-fill-subtle); box-shadow: inset 0 0 0 2px var(--content-tertiary); }
+.sk-dot.on { background: var(--content-primary); box-shadow: none; }
+.sk-tl .sk-r { gap: 12px; }
+.sk-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; max-width: 168px; }
+.sk-cal span { aspect-ratio: 1; border-radius: 4px; background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.sk-cal .on { background: var(--content-primary); box-shadow: none; }
+.sk-cal .on2 { background: var(--surface-fill-strong); box-shadow: none; }
+.sk-wk { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; width: 100%; height: 56px; }
+.sk-wk i { flex: 1; height: 100%; border-radius: 999px; background: var(--surface-fill-strong); }
+.sk-wk i.on { background: var(--content-primary); }
+@media (max-width: 640px) {
+  .onb-vis { transform: scale(.571); margin: -44px -120px; }
+  .onb-wel h2 { font-size: 24px; line-height: 32px; }
+  /* On a phone the cards are one row you swipe, not a tall column. */
+  .onb-ks { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; scroll-padding: 0 20px; }
+  .onb-ks::-webkit-scrollbar { display: none; }
+  .onb-k { flex: 0 0 76%; scroll-snap-align: start; }
+  .onb-kv { height: 152px; }
+}
+.onb-body:has(.onb-wel) { display: flex; align-items: center; justify-content: center; }
+.onb-kv > * { max-width: 240px; }
+/* The two card screens sit in the middle of the window, so the cards don't leave a gap above the buttons. */
+.onb-body:has(.onb-ks) { display: flex; flex-direction: column; justify-content: center; }
+.onb-body:has(.onb-ks) .onb-hero p { margin-bottom: 24px; }
+.onb-body:has(.onb-ks) .onb-hero h2:last-child { margin-bottom: 24px; }
+.onb-k > b { margin-bottom: 0; }
+
+/* ── Polish pass (26 Nov): the same screens, saying less ── */
+/* Overview › Launch performance: a big % for what's out, a date block and its health for what's next. */
+.hm-perf .hp-r { gap: 12px; padding: 8px 0; }
+.hp-num { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.hp-num b { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--content-primary); }
+.hp-num i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.hp-date { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: var(--surface-fill-subtle); }
+.hp-date b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.hp-date i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.hm-perf .hp-r .st { flex: none; }
+.hm-perf .hp-gh { padding: 8px 0 4px; }
+
+/* My items: the status pill says late; the date and the Linear id stay quiet. */
+.mi-row .mi-id.chip { background: none; box-shadow: none; padding: 0; color: var(--content-tertiary); font-weight: 450; }
+.mi-row .mi-due.late-ink { color: var(--content-secondary); }
+
+/* A launch's plan and Settings › People: the row's action shows when you point at the row. Always there on touch. */
+@media (hover: hover) and (min-width: 768px) {
+  .tv-r [data-act="v1Nudge"], .ap-pr [data-act="v1ApRemove"] { opacity: 0; transition: opacity 150ms ease; }
+  .tv-side [data-act="v1Nudge"] { order: -1; } /* left of the status, so the status keeps its place */
+  .tv-r:hover [data-act="v1Nudge"], .tv-r:focus-within [data-act="v1Nudge"], .ap-pr:hover [data-act="v1ApRemove"], .ap-pr:focus-within [data-act="v1ApRemove"] { opacity: 1; }
+}
+
+/* The calendar's "events to review" is a plain button, not an accent one. */
+.ev-rev { box-shadow: var(--elevation-1), inset 0 0 0 1px var(--border-subtle); color: var(--content-primary); }
+
+/* Settings › Connections: the status sits under the name, so the description keeps its width. */
+.ap-conn { grid-template-columns: auto minmax(0, 1fr); }
+.ap-conn .ap-chip { grid-column: 2; grid-row: 2; justify-self: start; }
+.ap-conn .ap-by { grid-column: 2; grid-row: 3; }
+/* My items: every status pill starts at one line, so the column reads straight down. */
+@container main (min-width: 900px) { .mi-row .mi-id { flex: none; width: 72px; text-align: right; } .mi-row .mi-due { flex: none; width: 96px; text-align: right; } }
+/* How it works: the link sits at the foot of each card, so a row of cards lines up. */
+.hw-card { display: flex; flex-direction: column; }
+.hw-card .hw-go { margin-top: auto; }
+/* Settings › Connections: a little room above the status. */
+.ap-conn .ap-chip { margin-top: 8px; }
+/* The playbook's step header: the title and its line sit together. */
+.pbf-sh:not(:has(.grow)) { gap: 4px; }

@@ -213,26 +213,26 @@ Reply with only JSON: {"summary": "two sentences", "keep": ["up to 3 short point
     ];
     const groups = [
       ["Plan it right", [
-        ["grid", "The playbook", "Every touchpoint a launch can use, grouped by each level's checkpoints (Before launch, Launch day, After launch). The team can add touchpoints, edit any of them, and rename, reorder or add checkpoints.", "Nobody starts a plan from a blank page, and every launch follows the same proven steps.", { href: "#/playbook", label: "Open the playbook" }],
-        ["bolt", "Levels", "You pick the size: Big launch, Feature, Improvement or Festival. Each shows how many touchpoints it gets and when the first is due.", "A bug fix doesn't get a press kit, and a big launch doesn't miss one.", { act: "v1PbGo", label: "See the levels" }],
-        ["sparkle", "Suggested plan", "Say what it is, how big, who it's for and when. Spotlight suggests the plan; each touchpoint shows its day, where it appears and a preview, with a switch to keep or drop it.", "A full plan in minutes, and nothing forgotten.", { href: "#/new", label: "Start a launch" }],
-        ["calendar", "Clashes and festivals", "Two launches on one day turn red, and festivals sit on the calendar.", "You see a crowded day before you pick it, not after users get two announcements.", { href: "#/launches", label: "Open the calendar" }],
+        ["grid", "The playbook", "Every launch starts from the same proven steps.", "", { href: "#/playbook", label: "Open the playbook" }],
+        ["bolt", "Levels", "A bug fix gets less than a big launch.", "", { act: "v1PbGo", label: "See the levels" }],
+        ["sparkle", "Suggested plan", "A full plan in minutes, nothing forgotten.", "", { href: "#/new", label: "Start a launch" }],
+        ["calendar", "Clashes and festivals", "Crowded days show before you pick one.", "", { href: "#/launches", label: "Open the calendar" }],
       ]],
       ["Make it once", [
-        ["wand", "Write once, used everywhere", "The launch's name, one line, description and pictures fill every touchpoint. Change the words for one touchpoint only when it needs it.", "One edit updates the email, the card and the help article together, so they never disagree.", exLink("content", "See an example")],
-        ["link", "Each team gets its part in Linear", "Every touchpoint becomes a request for its team, with a due date. Its state flows back here: not started, in progress, in review, approved.", "Teams work where they already work; you see progress without chasing.", null],
-        ["calendar", "Timeline", "Every touchpoint on the day it reaches people, day by day as a list, or beside every other launch nearby. On a launch's Overview it shows the next seven days.", "You see what lands when, and which days are crowded, at a glance.", exLink("plan", "See an example")],
-        ["web", "Preview as a user", "Every touchpoint in the order a user meets it, drawn as the product shows it.", "You check the whole experience before it ships, not one piece at a time.", exLink("preview", "Open Preview")],
+        ["wand", "Write once", "One edit updates every touchpoint.", "", exLink("content", "See an example")],
+        ["link", "Teams work in Linear", "Requests and their status, where teams already work.", "", null],
+        ["calendar", "Timeline", "What lands when, day by day.", "", exLink("plan", "See an example")],
+        ["web", "Preview as a user", "The whole experience, in the order people meet it.", "", exLink("preview", "Open Preview")],
       ]],
       ["Keep it on track", [
-        ["check", "Health", "Each launch is on track, at risk or off track, with the reason and the fix one click away.", "Problems show up days before launch, while there's time to act.", { href: "#/launches", label: "See every launch" }],
-        ["inbox", "Your team's items", "Pick your team once. My items and Needs attention then show what's yours: late first, then due in the next 7 days.", "Each person opens Spotlight to their own to-do list, not everyone's.", { href: "#/mine", label: "Open My items" }],
-        ["chat", "Message budget", "No user gets more than one launch message a day or three a week. Extras wait in a queue or go into the weekly summary.", "Users aren't flooded when several launches land in the same week.", { href: "#/budget", label: "Open the budget" }],
-        ["arrowUp", "Launch day", "The day before and on the day, a launch opens with what goes out that day and whether each piece is ready.", "The last check is one list, not a hunt across pages.", null],
+        ["check", "Health", "On track, at risk or off track, with the fix.", "", { href: "#/launches", label: "See every launch" }],
+        ["inbox", "Your team's items", "Your own to-do list: late first, then this week.", "", { href: "#/mine", label: "Open My items" }],
+        ["chat", "Message budget", "Nobody hears from us too often.", "", { href: "#/budget", label: "Open the budget" }],
+        ["arrowUp", "Launch day", "What goes out today, and whether it's ready.", "", null],
       ]],
       ["Share and learn", [
-        ["upload", "Updates and the weekly report", "Share an update on a launch with any team, and send leadership a short weekly report.", "Everyone knows what changed without a meeting.", { act: "modal", data: "report", label: "Preview the report" }],
-        ["trophy", "Results and retro", "After launch, results come in from MoEngage campaigns, and Claude writes the retro from the facts.", "The next launch keeps what worked and fixes what didn't.", null],
+        ["upload", "The weekly report", "A short summary for leadership.", "", { act: "modal", data: "report", label: "Preview the report" }],
+        ["trophy", "Results", "How each launch did against its targets.", "", null],
       ]],
     ];
     const who = [
@@ -246,7 +246,7 @@ Reply with only JSON: {"summary": "two sentences", "keep": ["up to 3 short point
       <section class="card hwf">${steps.map(([ic, t, d]) => `<div class="hwf-step"><span class="tile">${icon(ic, 16)}</span><span class="grow"><b>${t}</b><span class="faint">${d}</span></span></div>`).join(`<span class="hwf-arrow">${icon("chevR", 16)}</span>`)}</section>
       ${groups.map(([g, items]) => `<h2 class="hw-g">${g}</h2><div class="hw-grid">${items.map(([ic, t, what, why, go]) => `<section class="card hw-card">
           <div class="hw-top"><span class="tile">${icon(ic, 16)}</span><h3>${t}</h3></div>
-          <p>${esc(what)}</p><p class="hw-why">${esc(why)}</p>${link(go)}</section>`).join("")}</div>`).join("")}
+          <p>${esc(what)}</p>${why ? `<p class="hw-why">${esc(why)}</p>` : ""}${link(go)}</section>`).join("")}</div>`).join("")}
       <h2 class="hw-g">Who uses it</h2>
       <section class="card hw-who">${who.map(([t, d]) => `<div><b>${t}</b><span class="muted">${d}</span></div>`).join("")}</section>
     </div>`;

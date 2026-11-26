@@ -17,7 +17,7 @@ ok("no Original/V1 or theme switch", await p.$$eval(".sb-sw, [data-act=version]"
 ok("no Playground tag", await p.$$eval(".sb-pg", (x) => x.every((e) => !e.offsetParent)));
 ok("V1 only", await p.evaluate(() => document.documentElement.dataset.version === "v1"));
 ok("local file = Admin", await p.evaluate(() => S.pbRole === "admin"));
-ok("layouts pinned", await p.evaluate(() => S.n3Fit === "rail" && S.tlLook === "new" && S.pbLook === "current" && S.mbLook === "channels" && S.lpLook === "new"));
+ok("layouts pinned", await p.evaluate(() => S.n3Fit === "rail" && S.tlLook === "new" && S.pbLook === "flow" && S.mbLook === "channels" && S.lpLook === "new"));
 ok("no ControlPanel kit loaded", await p.evaluate(() => typeof ControlPanel === "undefined"));
 await p.close();
 // The test build: the main flows, per role

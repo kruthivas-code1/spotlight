@@ -21,12 +21,13 @@
       ${V1.head({
         icon: l.icon, title: l.name, status: V1.healthSt(h),
         meta: `${esc(when)} · ${esc(levelName(levelOf(l)))} · ${esc(V1.prioLabel ? V1.prioLabel(l) : V1.prioOf(l))}${l.example ? " · Example" : ""}`,
-        action: `<button class="btn primary" data-act="v1Share" data-id="${l.id}">${icon("chat", 16)}<span class="lbl">Share update</span></button>`,
+        // Share update only wrote to a log nothing else read, so it's gone (26 Nov); Linear is where the requests are.
+        action: `<button class="btn" data-act="v1LinOpen" data-id="${l.id}" aria-label="Open in Linear">${icon("link", 16)}<span class="lbl">Open in Linear</span></button>`,
         menu: V1.menu("launch", [
           { label: "Change day or level", act: "planEdit", data: { id: l.id } },
           { label: "Change who it's for", act: "v1Target", data: { id: l.id } },
           ...["P0", "P1", "P2"].filter((p) => p !== V1.prioOf(l)).map((p) => ({ label: `Move to ${p}`, act: "v1SetPrio", data: { id: l.id, p } })),
-          { sep: true }, { label: "Add touchpoint", act: "v1Add", data: { id: l.id } }, { label: "Linear", act: "v1LinOpen", data: { id: l.id } },
+
         ]),
       })}
       <nav class="vt" aria-label="Sections">${TABS_V1.map(([k, name]) => `<a href="#/l/${l.id}/${k}" ${tab === k ? 'aria-current="page"' : ""}>${name}${k === "plan" ? `<span class="vt-n tnum" title="${ok} of ${kit.length} approved">${ok} of ${kit.length} approved</span>` : ""}</a>`).join("")}</nav>
