@@ -60,7 +60,7 @@
   /* ── What the sheet holds ── */
   const PAGES = [["#/launches", "Overview", "The calendar and every launch", "list"], ["#/mine", "My items", "Your team's items across launches", "check"], ["#/budget", "Message budget", "What one user gets a day", "inbox"], ["#/playbook", "The playbook", "The rules every plan is made from", "grid"], ["#/results", "Results", "How each launch did", "chart"], ["#/how", "How it works", "Spotlight on one page", "help"], ["#/settings/profile", "Settings", "Profile, people, connections", "gear"], ["#/new", "New launch", "Start a launch", "plus"]];
   const FLOWS = [
-    { id: "f-onb", name: "Onboarding", sub: "A new team's first visit", steps: [["onboarding", "Welcome", () => onb(0)], ["onb-team", "About you", () => onb(1)], ["onb-how", "How it works", () => onb(2)], ["onb-start", "Start", () => onb(3)]] },
+    { id: "f-onb", name: "Onboarding", sub: "A new team's first visit", steps: [["onboarding", "Welcome", () => onb(0)], ["onb-what", "What it is", () => onb(1)], ["onb-team", "About you", () => onb(2)], ["onb-how", "How it works", () => onb(3)]] },
     { id: "f-new", name: "New launch", sub: "From a name to a plan", steps: [["new-what", "What", () => newAt({ step: 0 })], ["new-when", "When · no day", () => newAt({ step: 1, picked: false, nodate: false, picks: null })], ["new-when-day", "When · day picked", () => newAt({ step: 1, picked: true, nodate: false, picks: null })], ["new-plan", "Plan", () => newAt({ step: 2, picked: true, picks: null })], ["new-content", "Content", () => newAt({ step: 3, picked: true })]] },
     { id: "f-run", name: "Run a launch", sub: "Social Media Agent · sample data", steps: [["sma", "Overview", needSample("sma", () => (location.hash = "#/l/sma"))], ["sma-plan", "Plan", needSample("sma-plan", () => (location.hash = "#/l/sma/plan"))], ["sma-content", "Content", needSample("sma-content", () => (location.hash = "#/l/sma/content"))], ["sma-preview", "Preview", needSample("sma-preview", () => (location.hash = "#/l/sma/preview"))], ["linear-link", "Link to Linear", needSample("linear-link", () => { location.hash = "#/l/sma/plan"; S.linUi = { id: "sma", q: "", found: null, step: "main" }; S.modal = { kind: "v1Lin" }; })], ["change-day", "Change day", needSample("change-day", () => { location.hash = "#/l/sma"; setTimeout(() => { ACT.planEdit && ACT.planEdit({ dataset: { id: "sma" } }); render(); }, 0); })]] },
     { id: "f-plan", name: "Planning across launches", sub: "Clashes, the budget, the report", steps: [["clash", "Two on one day", needSample("clash", () => (location.hash = "#/launches"))], ["move-busy", "Move onto a busy day", needSample("move-busy", () => { location.hash = "#/launches"; setTimeout(() => V1.moveLaunch("ads", "2026-11-19"), 0); })], ["budget-over", "Budget over the rule", needSample("budget-over", () => (location.hash = "#/budget"))], ["weekly", "Weekly report", () => { S.modal = "report"; }]] },
@@ -80,7 +80,7 @@
     { g: "Account", id: "slack", name: "Slack", desc: "Whether Slack is connected, for Settings › Connections and Notifications.", where: "Settings", opts: [["off", "Not connected"], ["on", "Connected"]], def: "off", get: () => (S.set && S.set.slack ? "on" : "off"), set: (v) => { S.set.slack = v === "on"; store.set("slackOn", v === "on"); } },
     { g: "Connectors", id: "linear", name: "Linear", desc: "Real reads the viewer's Linear connector. Sample is a made-up Linear (nothing leaves the page), so linked states show without one. Not connected shows what's missing.", where: "A launch's Plan tab", opts: [["real", "Real"], ["sample", "Sample"], ["off", "Not connected"]], def: "real", get: () => S.conn.linear, set: (v) => { S.conn.linear = v; store.set("connLinear", v); if (V1.lin) { Object.values(V1.lin.watching).forEach((w) => w && w.stop && w.stop()); V1.lin.watching = {}; V1.lin.live = {}; V1.lin.err = {}; } wrapMcp(); } },
     { g: "Connectors", id: "moe", name: "MoEngage", desc: "Results for a launch's campaigns come from MoEngage. Not connected shows the message that asks for it.", where: "A launch's results", opts: [["real", "Real"], ["off", "Not connected"]], def: "real", get: () => S.conn.moe, set: (v) => { S.conn.moe = v; store.set("connMoe", v); wrapMcp(); } },
-    { g: "Playbook", id: "pblook", name: "Layout", desc: "Current is the page as it was: size tabs, three-up cards with pictures, an explainer and a rules card. Simple is a size picker, one list in the order people meet them with a ruler of the days, and a panel for the one you pick; admins edit and add touchpoints in that panel.", where: "The playbook", opts: [["current", "Grid and list"], ["simple", "Simple"]], def: "current", get: () => S.pbLook || "current", set: (v) => { S.pbLook = v; store.set("pbLook", v); S.ruleEdit = null; } },
+    { g: "Playbook", id: "pblook", name: "Layout", desc: "Current is the page as it was: size tabs, three-up cards with pictures, an explainer and a rules card. Steps is New launch's flow: the size, each checkpoint in order, the launch day rules and the message limits, one at a time with a summary beside them. Simple is a size picker, one list in the order people meet them with a ruler of the days, and a panel for the one you pick; admins edit and add touchpoints in that panel.", where: "The playbook", opts: [["current", "Grid and list"], ["simple", "Simple"], ["flow", "Steps"]], def: "current", get: () => S.pbLook || "current", set: (v) => { S.pbLook = v; store.set("pbLook", v); S.ruleEdit = null; S.pbStep = "size"; } },
     { g: "Timeline", id: "tllook", name: "Layout", desc: "New is one timeline everywhere a plan shows (New launch › How, a launch's Plan tab and its Overview card): the days top to bottom with their touchpoints, or With other launches, the days left to right with a faded lane for each launch nearby. Previous keeps the two cards and the sideways strip.", where: "New launch › How · a launch's Plan · Overview", opts: [["new", "New"], ["previous", "Previous"]], def: "new", get: () => S.tlLook || "new", set: (v) => { S.tlLook = v; store.set("tlLook", v); } },
     { g: "Look", id: "brand", name: "Brand", desc: "Emergent's brand colours: Blue, the default, or Green. Every colour in the app comes from the brand's tokens, light and dark.", where: "Everywhere", opts: BRANDS.map(([k, n]) => [k, n]), def: "blue", get: brandNow, set: (v) => { store.set("brand", v); applyBrand(); } },
     { g: "Look", id: "theme", name: "Theme", desc: "Light or dark, or follow the system.", where: "Everywhere", opts: [["light", "Light"], ["dark", "Dark"], ["auto", "System"]], def: "auto", get: () => S.theme, set: (v) => { S.theme = v; store.set("theme", v); applyTheme(); } },
@@ -236,8 +236,10 @@
     if (EMPTY && !store.get("onboarded")) setTimeout(() => { onb(0); render(); }, 0);
   });
 
-  /* The onboarding: four short steps. What it is · your team · how it works · start. */
-  const STEPS = ["Welcome", "About you", "How it works", "Start"];
+  /* The onboarding: four short steps. A welcome · what it is · your name and team · how a launch works.
+     (26 Nov: a welcome comes first; What you mostly do, Your access and You're set were removed; everyone joins
+     as an Editor for now, so access isn't shown; a team can be one that isn't listed.) */
+  const STEPS = ["Welcome", "What it is", "About you", "How it works"];
   const finish = () => { store.set("onboarded", true); S.modal = null; };
   /* About you: what Spotlight needs to know before it can put your work first. Name, team and what you do here are
      required; access is not asked, it is given by the playbook admins, so it is only shown. */
@@ -245,9 +247,9 @@
   V1.DOES = DOES;
   S.me = store.get("me") && typeof store.get("me") === "object" ? store.get("me") : { name: "", does: "" };
   const saveMe = () => store.set("me", S.me);
-  const aboutMissing = () => [!S.me.name.trim() && "your name", (!store.get("role") || S.role === "All teams") && "your team", !S.me.does && "what you do"].filter(Boolean);
+  const aboutMissing = () => [!S.me.name.trim() && "your name", (!store.get("role") || !String(S.role || "").trim() || S.role === "All teams") && "your team"].filter(Boolean);
   ACT.v1OnbNext = () => {
-    if (S.onb.step === 1) { const miss = aboutMissing(); if (miss.length) { S.onb.tried = true; return; } }
+    if (S.onb.step === 2) { const miss = aboutMissing(); if (miss.length) { S.onb.tried = true; return; } }
     if (S.onb.step >= STEPS.length - 1) return finish(); S.onb.step++;
   };
   IN.v1OnbName = (el) => { S.me.name = el.value.slice(0, 40); saveMe(); return true; };
@@ -255,7 +257,10 @@
   ACT.v1OnbBack = () => { S.onb.step = Math.max(0, S.onb.step - 1); };
   ACT.v1OnbSkip = () => finish();
   ACT.v1OnbMine = () => { finish(); location.hash = "#/mine"; };
-  ACT.v1OnbTeam = (el) => { S.role = el.dataset.t; store.set("role", S.role); };
+  ACT.v1OnbTeam = (el) => { S.onbOther = false; S.role = el.dataset.t; store.set("role", S.role); };
+  // A team that isn't listed: pick Other, then type its name.
+  ACT.v1OnbOther = () => { S.onbOther = true; if (ROLES.includes(S.role)) { S.role = ""; store.set("role", ""); } setTimeout(() => document.querySelector(".onb-otheri")?.focus(), 0); };
+  IN.v1OnbOther = (el) => { S.role = el.value.slice(0, 40); store.set("role", S.role.trim()); return true; };
   ACT.v1OnbNew = () => { finish(); location.hash = "#/new"; };
   ACT.v1OnbSample = () => { finish(); dataTo(false); };
   ACT.v1OnbLook = () => { finish(); location.hash = "#/launches"; };
@@ -263,52 +268,52 @@
   const ROLES = ["ToF pod", "Feature's pod", "Marketing", "Support", "Design", "Business and product"];
   const ROLE_SAY = { "ToF pod": "Home cards, emails, SMS", "Feature's pod": "In-product tips and tours", Marketing: "Pages, posts, PR", Support: "Help articles and briefs", Design: "Art and screenshots", "Business and product": "Offers and pricing" };
   const step = (s) => {
-    if (s === 0) return `<div class="onb-hero"><span class="onb-mark">${icon("bolt", 20)}</span>
+    // A welcome first: who it's for and what's coming, with a week of launches drawn small.
+    if (s === 0) {
+      const days = [["Mon", ""], ["Tue", "bolt"], ["Wed", ""], ["Thu", "video"], ["Fri", ""], ["Sat", ""], ["Sun", "sparkle"]];
+      const first = S.me.name.trim() ? esc(S.me.name.trim().split(" ")[0]) : "";
+      return `<div class="onb-wel"><div class="onb-week" aria-hidden="true">${days.map(([d, e], i) => `<span class="onb-day ${e ? "has" : ""} ${i === 3 ? "on" : ""}"><i>${d}</i>${e ? `<b>${icon(e, 16)}</b>` : "<b></b>"}</span>`).join("")}</div>
+        <h2>${first ? `Welcome, ${first}` : "Welcome to Spotlight"}</h2>
+        <p class="muted">Where Emergent plans its launches together: one calendar, one plan each, and every team knowing its part.</p>
+        <span class="onb-wt faint">Takes about a minute</span></div>`;
+    }
+    if (s === 1) return `<div class="onb-hero"><span class="onb-mark">${icon("bolt", 20)}</span>
         <h2>Plan every launch in one place</h2>
         <p class="muted">Spotlight turns a launch into a plan: what users see, on which day, made by which team. So people hear about it once, at the right time.</p></div>
       <div class="onb-three">
         ${[["calendar", "One calendar", "Every launch and festival, so two never land on the same day"], ["list", "A plan from the playbook", "Each launch gets the touchpoints its size calls for"], ["check", "Teams get their part", "Each touchpoint is a Linear issue with its due date"]].map(([ic, t, d]) => `<div><span class="tile sm">${icon(ic, 14)}</span><b>${t}</b><span class="faint">${d}</span></div>`).join("")}
       </div>`;
-    if (s === 1) {
+    if (s === 2) {
       if (!S.me.name && V1.sync && V1.sync.me && V1.sync.me.name) S.me.name = V1.sync.me.name; // the signed-in name, when there is one, as a start
       const miss = S.onb.tried ? aboutMissing() : [];
       const bad = (k) => (miss.includes(k) ? "bad" : "");
-      const role = S.pbRole === "member" ? "viewer" : S.pbRole === "editor" ? "editor" : "admin";
-      const ACC = { admin: ["Admin", "wand", "You run the whole tool: the playbook and its rules, reviewing events, and every launch."], editor: ["Editor", "plus", "You add and run launches and add events to the calendar. The playbook is kept by the admins."], viewer: ["Viewer", "check", "You can see launches, the calendar and your team's items. Admins give more access."] };
-      return `<div class="onb-hero"><h2>About you</h2><p class="muted">So your work comes first and people know who added what. You can change it later at the bottom of the sidebar.</p></div>
+      const other = !!S.onbOther || (!!store.get("role") && !!S.role && S.role !== "All teams" && !ROLES.includes(S.role));
+      return `<div class="onb-hero"><h2>About you</h2><p class="muted">So your team's work comes first. You can change it later at the bottom of the sidebar.</p></div>
       <div class="onb-form">
         <label class="onb-f ${bad("your name")}"><span class="onb-l">Your name</span>
           <span class="nl-namef ev-in"><input class="nl-namei" data-in="v1OnbName" maxlength="40" value="${esc(S.me.name)}" placeholder="e.g. Priya Shah" autocomplete="name" aria-label="Your name"></span></label>
         <div class="onb-f ${bad("your team")}"><span class="onb-l">Your team</span>
-          <div class="onb-teams">${ROLES.map((r) => `<button class="onb-team" data-act="v1OnbTeam" data-t="${esc(r)}" aria-pressed="${!!store.get("role") && S.role === r}"><b>${esc(r)}</b><span class="faint">${ROLE_SAY[r]}</span></button>`).join("")}</div></div>
-        <div class="onb-f ${bad("what you do")}"><span class="onb-l">What you mostly do here</span>
-          <div class="onb-does" role="radiogroup" aria-label="What you mostly do here">${DOES.map(([v, name, sub]) => { const off = v === "plan" && S.pbRole === "member"; return `<button class="onb-team ${off ? "onb-off" : ""}" role="radio" aria-checked="${S.me.does === v}" aria-pressed="${S.me.does === v}" ${off ? "disabled" : `data-act="v1OnbDoes" data-v="${v}"`}><b>${name}</b><span class="faint">${off ? "Editors and admins start launches" : sub}</span></button>`; }).join("")}</div></div>
-        <div class="onb-acc"><span class="tile sm">${icon(ACC[role][1], 14)}</span><span class="grow"><b>Your access: ${ACC[role][0]}</b><span class="faint">${ACC[role][2]}</span></span></div>
+          <div class="onb-teams">${ROLES.map((r) => `<button class="onb-team" data-act="v1OnbTeam" data-t="${esc(r)}" aria-pressed="${!other && !!store.get("role") && S.role === r}"><b>${esc(r)}</b><span class="faint">${ROLE_SAY[r]}</span></button>`).join("")}<button class="onb-team" data-act="v1OnbOther" aria-pressed="${other}"><b>Other</b><span class="faint">A team that isn't listed</span></button></div>
+          ${other ? `<span class="nl-namef ev-in onb-other"><input class="nl-namei onb-otheri" data-in="v1OnbOther" maxlength="40" value="${esc(ROLES.includes(S.role) ? "" : S.role || "")}" placeholder="Your team's name, e.g. Growth" aria-label="Your team's name"></span>` : ""}</div>
       </div>`;
     }
-    if (s === 2) {
-      const lv = (k, name) => `<div class="onb-lv"><span class="row" style="gap:6px"><b>${name}</b><span class="chip tnum">${V1.prioOfLevel ? V1.prioOfLevel(k) : ""}</span></span><span class="faint tnum">${V1.req ? V1.req.sizeOf(k).n : ""} touchpoints</span></div>`;
-      return `<div class="onb-hero"><h2>How a launch works</h2><p class="muted">Three ideas, in order.</p></div>
-        <ol class="onb-how">
-          <li><span class="onb-n">1</span><div><b>The level sets the plan</b><span class="faint">Big launch, Feature or Improvement. Each has a priority and a set of touchpoints, written in the playbook.</span><div class="onb-lvs">${lv("big", "Big launch")}${lv("feature", "Feature")}${lv("improvement", "Improvement")}</div></div></li>
-          <li><span class="onb-n">2</span><div><b>Touchpoints reach users on their day</b><span class="faint">A teaser card, a launch email, a tip in the product. Each has the day it reaches users and the team that makes it.</span><div class="onb-pills"><span>Teaser card</span><span>Teaser email</span><span class="on">Announcement</span><span>Launch email</span><span>Tip</span></div></div></li>
-          <li><span class="onb-n">3</span><div><b>One message a day, three a week</b><span class="faint">The message budget keeps any one user from hearing too much; the calendar shows when two launches collide.</span></div></li>
-        </ol>`;
-    }
-    return `<div class="onb-hero"><h2>${S.me.name.trim() ? `${esc(S.me.name.trim().split(" ")[0])}, ${EMPTY ? "where do you want to start?" : "you're set"}` : EMPTY ? "Where do you want to start?" : "You're set"}</h2><p class="muted">${EMPTY ? "Plan your first launch, or look around with sample launches first." : "Everything is on the Overview. Press / to find any launch, touchpoint or page."}</p></div>
-      <div class="onb-start">
-        ${S.me.does === "make" || S.me.does === "review" ? `<button class="onb-opt" data-act="v1OnbMine"><span class="tile sm">${icon("check", 14)}</span><b>${S.me.does === "review" ? "See what needs your sign-off" : "See your team's items"}</b><span class="faint">${esc(S.role)}'s requests across launches, by due date.</span></button>` : ""}
-        <button class="onb-opt" data-act="v1OnbNew"><span class="tile sm">${icon("plus", 14)}</span><b>Plan your first launch</b><span class="faint">A name, who it's for and a day. About two minutes.</span></button>
-        ${EMPTY ? `<button class="onb-opt" data-act="v1OnbSample"><span class="tile sm">${icon("grid", 14)}</span><b>Look around with sample launches</b><span class="faint">Nine launches in different states.</span></button>`
-          : `<button class="onb-opt" data-act="v1OnbLook"><span class="tile sm">${icon("list", 14)}</span><b>Go to the Overview</b><span class="faint">The calendar and every launch.</span></button>`}
+    // How a launch works: three pictures, one line each.
+    const caps = V1.caps ? V1.caps() : null, perDay = caps && caps.home ? caps.home.day : 1, perWeek = caps && caps.home ? caps.home.week : 3, onDays = [0, 2, 4, 6, 1, 3, 5].slice(0, Math.min(7, perWeek));
+    const sz = (k, n) => `<span class="onb-sz"><b>${n}</b><span class="tnum">${V1.req ? V1.req.sizeOf(k).n : ""}</span></span>`;
+    const tp = (d, n, on) => `<span class="onb-tp ${on ? "on" : ""}"><i></i><b>${n}</b><span class="tnum">${d}</span></span>`;
+    return `<div class="onb-hero"><h2>How a launch works</h2></div>
+      <div class="onb-how2">
+        <div class="onb-hc"><div class="onb-hv">${sz("big", "Big launch")}${sz("feature", "Feature")}${sz("improvement", "Improvement")}</div><b>Its size sets the plan</b><span class="faint">From the playbook</span></div>
+        <div class="onb-hc"><div class="onb-hv onb-tps">${tp("14 days before", "Teaser card")}${tp("7 days before", "Teaser email")}${tp("Launch day", "Announcement", true)}</div><b>Each team gets its part</b><span class="faint">With a day, in Linear</span></div>
+        <div class="onb-hc"><div class="onb-hv onb-wk">${["M", "T", "W", "T", "F", "S", "S"].map((d, i) => `<span class="${onDays.includes(i) ? "on" : ""}"><i></i>${d}</span>`).join("")}</div><b>Nobody hears too much</b><span class="faint tnum">${perDay} a day, ${perWeek} a week</span></div>
       </div>`;
   };
   MODALS.v1Onb = () => {
     const s = S.onb.step, last = s === STEPS.length - 1;
     return `<div class="modal onb" role="dialog" aria-modal="true" aria-label="Welcome to Spotlight">
-      <div class="onb-top"><span class="onb-dots" aria-label="Step ${s + 1} of ${STEPS.length}">${STEPS.map((_, i) => `<i class="${i === s ? "on" : i < s ? "done" : ""}"></i>`).join("")}</span>${s >= 2 ? `<button class="btn sm ghost" data-act="v1OnbSkip">Skip</button>` : ""}</div>
+      <div class="onb-top"><span class="onb-dots" aria-label="Step ${s + 1} of ${STEPS.length}">${STEPS.map((_, i) => `<i class="${i === s ? "on" : i < s ? "done" : ""}"></i>`).join("")}</span>${s < 2 ? `<button class="btn sm ghost" data-act="v1OnbSkip">Skip</button>` : ""}</div>
       <div class="onb-body" data-step="${s}">${step(s)}</div>
-      <div class="onb-foot">${s ? `<button class="btn" data-act="v1OnbBack">Back</button>` : `<span></span>`}${s === 1 && S.onb.tried && aboutMissing().length ? `<span class="onb-miss" role="alert">Still to fill: ${aboutMissing().join(", ")}</span>` : `<span class="grow"></span>`}${last ? "" : `<button class="btn primary" data-act="v1OnbNext">Next</button>`}</div>
+      <div class="onb-foot">${s ? `<button class="btn" data-act="v1OnbBack">Back</button>` : `<span></span>`}${s === 2 && S.onb.tried && aboutMissing().length ? `<span class="onb-miss" role="alert">Still to fill: ${aboutMissing().join(", ")}</span>` : `<span class="grow"></span>`}<button class="btn primary" data-act="v1OnbNext" autofocus>${s === 0 ? "Get started" : last ? "Start planning" : "Next"}</button></div>
     </div>`;
   };
 })();

@@ -131,7 +131,8 @@
   MODALS.v1ApRemove = (m) => { const p = PEOPLE()[m.i]; return `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Remove ${esc(p.n)}"><div class="modal-head"><div><b>Remove ${esc(p.n)}?</b><span>They lose access straight away. Their launches, history and comments stay.</span></div><button class="btn sm" data-act="closeModal">Keep</button></div><div class="he-acts"><span class="grow"></span><button class="btn primary ap-danger" data-act="v1ApRemoveYes" data-i="${m.i}">Remove</button></div></div>`; };
   ACT.v1ApRemoveYes = (el) => { const ps = PEOPLE(), p = ps.splice(+el.dataset.i, 1)[0]; S.modal = null; toast(`${p.n} removed`, { act: "v1ApRemoveUndo", label: "Undo" }); S.set.undoRemove = { i: +el.dataset.i, p }; };
   ACT.v1ApRemoveUndo = () => { const u = S.set.undoRemove; if (u) { PEOPLE().splice(u.i, 0, u.p); toast(`${u.p.n} is back`); } };
-  ACT.v1ApInvite = () => { S.set.inv = { e: "", r: "member", t: "Marketing" }; S.modal = { kind: "v1ApInvite" }; };
+  ACT.v1ApInvite = () => { S.set.inv = { e: "", r: "editor", t: "Marketing" }; // everyone joins as an Editor for now (26 Nov)
+  S.modal = { kind: "v1ApInvite" }; };
   MODALS.v1ApInvite = () => { const v = S.set.inv; const bad = v.e && !/^[^@\s]+@emergent\.sh$/i.test(v.e.trim());
     return `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Invite someone"><div class="modal-head"><div><b>Invite someone</b><span>They get an email and sign in with Google.</span></div><button class="btn sm" data-act="closeModal">Cancel</button></div>
       <div class="ap-form"><label class="ev-f"><span class="ap-fl">Email</span><span class="nl-namef ev-in ap-in ${bad ? "ap-bad" : ""}"><input class="nl-namei" data-in="v1ApInvE" value="${esc(v.e)}" placeholder="name@emergent.sh" autocomplete="off"></span>${bad ? `<span class="ap-err">Use an emergent.sh address</span>` : ""}</label>

@@ -41,8 +41,8 @@
   /* ── The menu: what to do with the whole launch, at the foot ── */
   const menu0 = V1.menu;
   V1.menu = (id, items, label) => {
-    // A Viewer sees the launch, not its controls: only Linear, where their requests are.
-    if (id === "launch" && !can()) return menu0(id, items.filter((it) => it.act === "v1LinOpen"), label).replace(/<button role="menuitem" data-act="v1SaveTpl"[^>]*>[^<]*<\/button>/, "");
+    // A Viewer sees the launch, not its controls: Open in Linear is on the page, so there's no menu for them.
+    if (id === "launch" && !can()) return "";
     if (id !== "launch") return menu0(id, items, label);
     const l = launchById(parseRoute().id); if (!l) return menu0(id, items, label);
     const d = launchDate(l), extra = [{ sep: true }];

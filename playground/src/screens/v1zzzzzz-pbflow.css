@@ -1,0 +1,86 @@
+/* The playbook as steps: New launch's three columns (the steps, one step, a summary card). Below 1100 the card
+   moves under the step and the steps become one row across the top. */
+.pbf { display: grid; grid-template-columns: 200px minmax(0, 1fr) 320px; gap: 32px; align-items: start; padding-top: 8px; }
+.pbf-rail { position: sticky; top: 16px; padding-top: 8px; }
+.pbf-rail .n3r-sub li button span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pbf-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.pbf-side { position: sticky; top: 16px; min-width: 0; }
+
+/* A step's header */
+.pbf-sheet { padding: 0; overflow: hidden; }
+.pbf-sh { display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 16px; border-bottom: 1px solid var(--border-subtle); }
+.pbf-sh, .pbf-sh .grow { flex-direction: column; }
+.pbf-sh:has(.grow) { flex-direction: row; }
+.pbf-sh .grow { display: flex; gap: 4px; min-width: 0; }
+.pbf-sh h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--content-primary); }
+.pbf-sh .faint { font-size: 13px; line-height: 18px; }
+.pbf-st { display: flex; align-items: baseline; gap: 8px; }
+
+/* Size */
+.pbf-sb { display: flex; flex-direction: column; gap: 20px; padding: 20px; }
+.pbf-szs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pbf-szs .n3z-t { width: 100%; }
+.pbf-szn { margin-left: auto; font-size: 12px; line-height: 16px; font-weight: 450; }
+.pbf-sd { display: flex; flex-direction: column; gap: 16px; padding-top: 20px; border-top: 1px solid var(--border-subtle); }
+.pbf-sd .pb5-h { margin: 0; }
+.pbf-sd .pb5-p { margin: 0; }
+
+/* A checkpoint: its touchpoints day by day */
+.pbf-tl { list-style: none; margin: 0; padding: 16px 20px 8px; }
+.pbf-g { position: relative; padding: 0 0 16px 24px; }
+.pbf-g::before { content: ""; position: absolute; left: 4px; top: 12px; bottom: 0; width: 2px; border-radius: 2px; background: var(--border-subtle); }
+.pbf-g:last-child::before { bottom: 16px; }
+.pbf-gh { position: relative; display: flex; align-items: center; height: 24px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-secondary); }
+.pbf-gh i { position: absolute; left: -24px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface-raised); box-shadow: inset 0 0 0 2px var(--content-tertiary); }
+.pbf-r { display: flex; align-items: center; gap: 16px; margin-top: 8px; padding: 8px; border-radius: 12px; text-decoration: none; color: inherit; transition: background-color 150ms ease; }
+.pbf-r:hover { background: var(--surface-fill-subtle); }
+.pbf-r > svg { flex: none; color: var(--content-tertiary); }
+.pbf-r .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pbf-r b { font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-primary); }
+.pbf-r .faint { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; }
+.pbf-r .faint svg { flex: none; width: 12px; height: 12px; }
+.pbf-th { flex: none; width: 112px; height: 72px; border-radius: 8px; overflow: hidden; background: var(--surface-fill-subtle); padding: 0; pointer-events: none; }
+.pbf-th .pbg-in { display: block; padding: 8px; }
+.pbf-add { padding: 0 20px 20px 44px; }
+.pbf-add .pbg-add { width: 100%; min-height: 48px; }
+.pbf-none { margin: 0; padding: 20px; font-size: 13px; line-height: 18px; }
+
+/* The summary */
+.pbf-sum { padding: 0; overflow: hidden; }
+.pbf-sumh { display: flex; padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); }
+.pbf-sumh .grow { display: flex; flex-direction: column; gap: 2px; }
+.pbf-sumh b { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--content-primary); }
+.pbf-sumh .faint { font-size: 13px; line-height: 18px; }
+.pbf-sl { list-style: none; margin: 0; padding: 8px; }
+.pbf-sl button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; line-height: 24px; text-align: left; cursor: pointer; color: var(--content-primary); }
+.pbf-sl button:hover { background: var(--surface-fill-subtle); }
+.pbf-sf { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 20px; border-top: 1px solid var(--border-subtle); }
+.pbf-sf > span { display: flex; flex-direction: column; gap: 2px; }
+.pbf-sf b { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-secondary); }
+.pbf-sf .faint { font-size: 13px; line-height: 18px; }
+
+/* Back and Next, under the step, held at the foot of the window */
+.pbf-foot { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 16px 0; background: var(--surface-canvas); border-top: 1px solid var(--border-subtle); }
+.pbf-foot .faint { font-size: 13px; line-height: 18px; text-align: center; }
+
+@container main (max-width: 1100px) {
+  .pbf { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .pbf-side { position: static; }
+  .pbf-rail { position: static; padding-top: 0; overflow-x: auto; scrollbar-width: none; }
+  .pbf-rail::-webkit-scrollbar { display: none; }
+  .pbf-rail > ol { display: flex; gap: 16px; }
+  .pbf-rail .n3r-s { padding-bottom: 0; flex: none; }
+  .pbf-rail .n3r-s::before, .pbf-rail .n3r-sub, .pbf-rail .n3r-cap { display: none; }
+  .pbf-rail .n3r-s > button { width: auto; gap: 8px; white-space: nowrap; }
+}
+@container main (max-width: 760px) {
+  .pbf-szs { grid-template-columns: minmax(0, 1fr); }
+  .pbf-th { width: 80px; height: 52px; }
+  .pbf-sh, .pbf-sb { padding: 16px; }
+  .pbf-tl { padding: 16px 16px 8px; }
+  .pbf-add { padding: 0 16px 16px 40px; }
+  .pbf-foot .faint { display: none; }
+  .pbf-foot { justify-content: space-between; }
+}
+.pbf-add .pbg-add { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
+.pbf-own { display: flex; flex-direction: column; gap: 16px; min-width: 0; }

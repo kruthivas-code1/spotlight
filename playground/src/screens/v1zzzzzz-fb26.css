@@ -45,3 +45,62 @@
   .n3-ctxl { flex-basis: 100%; }
   .n3-prd { max-width: 100%; }
 }
+
+/* ── A launch's Overview before results: Needs action at full width, Results as one quiet line ── */
+.lo-act.full { margin-bottom: 16px; }
+.lo-act.full .lo-scroll { height: auto; max-height: 400px; }
+.lo-pre { display: flex; align-items: center; gap: 12px; padding: 16px 20px; }
+.lo-pre .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lo-pre b { font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-primary); }
+.lo-pre .faint { font-size: 13px; line-height: 18px; }
+.lo-pre-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--surface-fill-subtle); color: var(--content-tertiary); }
+@container main (max-width: 560px) { .lo-pre { flex-wrap: wrap; } .lo-pre .btn { margin-left: 44px; } }
+
+/* ── Onboarding (26 Nov): a welcome first, a team that isn't listed, and How a launch works in pictures ── */
+.onb-wel { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 0 8px; }
+.onb-wel h2 { margin: 24px 0 8px; font-size: 28px; line-height: 36px; font-weight: 600; color: var(--content-primary); } /* tokens: literal — display size above 24, the welcome's one title */
+.onb-wel p { margin: 0; max-width: 440px; font-size: 16px; line-height: 24px; }
+.onb-wt { margin-top: 16px; font-size: 12px; line-height: 16px; }
+.onb-week { display: grid; grid-template-columns: repeat(7, 56px); gap: 8px; }
+.onb-day { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0; border-radius: 16px; background: var(--surface-fill-subtle); animation: onbDay 480ms cubic-bezier(.2, .7, .2, 1) both; }
+.onb-day:nth-child(2) { animation-delay: 40ms; } .onb-day:nth-child(3) { animation-delay: 80ms; } .onb-day:nth-child(4) { animation-delay: 120ms; }
+.onb-day:nth-child(5) { animation-delay: 160ms; } .onb-day:nth-child(6) { animation-delay: 200ms; } .onb-day:nth-child(7) { animation-delay: 240ms; }
+.onb-day i { font-style: normal; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-tertiary); }
+.onb-day b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 12px; font-size: 16px; line-height: 24px; }
+.onb-day.has b { background: var(--surface-raised); box-shadow: var(--elevation-1); }
+.onb-day.on { background: var(--content-primary); }
+.onb-day.on i { color: var(--surface-raised); }
+@keyframes onbDay { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .onb-day { animation: none; } }
+.onb-other { margin-top: 8px; }
+
+.onb-how2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.onb-hc { display: flex; flex-direction: column; gap: 4px; padding: 12px 12px 16px; border-radius: 16px; background: var(--surface-fill-subtle); }
+.onb-hc > b { margin-top: 12px; font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.onb-hc > .faint { font-size: 12px; line-height: 16px; }
+.onb-hv { display: flex; flex-direction: column; justify-content: center; gap: 8px; height: 128px; padding: 12px; border-radius: 12px; background: var(--surface-raised); box-shadow: var(--elevation-1); }
+.onb-sz { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 28px; padding: 0 8px; border-radius: 8px; background: var(--surface-fill-subtle); font-size: 12px; line-height: 16px; }
+.onb-sz b { font-weight: 500; color: var(--content-primary); }
+.onb-sz span { color: var(--content-tertiary); }
+.onb-sz:first-child { background: var(--content-primary); }
+.onb-sz:first-child b, .onb-sz:first-child span { color: var(--surface-raised); }
+.onb-tps { position: relative; gap: 12px; }
+.onb-tps::before { content: ""; position: absolute; left: 16px; top: 20px; bottom: 20px; width: 2px; border-radius: 2px; background: var(--border-subtle); }
+.onb-tp { position: relative; display: grid; grid-template-columns: 10px minmax(0, 1fr); column-gap: 8px; align-items: center; }
+.onb-tp i { grid-row: span 2; width: 10px; height: 10px; border-radius: 50%; background: var(--surface-raised); box-shadow: inset 0 0 0 2px var(--content-tertiary); }
+.onb-tp.on i { background: var(--content-primary); box-shadow: none; }
+.onb-tp b { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.onb-tp span { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.onb-wk { flex-direction: row; align-items: center; justify-content: space-between; gap: 4px; }
+.onb-wk span { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.onb-wk i { width: 12px; height: 32px; border-radius: 999px; background: var(--surface-fill-strong); }
+.onb-wk .on i { background: var(--content-primary); }
+@media (max-width: 640px) {
+  .onb-week { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; }
+  .onb-day b { width: 28px; height: 28px; font-size: 14px; }
+  .onb-wel h2 { font-size: 24px; line-height: 32px; }
+  .onb-how2 { grid-template-columns: minmax(0, 1fr); }
+  .onb-hv { height: auto; min-height: 96px; }
+}
+.onb-body:has(.onb-wel) { display: flex; align-items: center; justify-content: center; }
+.onb-day.has b { color: var(--content-primary); }
