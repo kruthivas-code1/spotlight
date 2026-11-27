@@ -34,7 +34,7 @@
       ];
       const all = [...ls.map((l) => l.name), ...fs.map((f) => f.name)];
       const inner = `<span class="mg-n tnum">${d.getDate()}</span>
-        <span class="mg-items">${chips.slice(0, MAX).join("")}${chips.length > MAX ? `<span class="mg-more" title="${esc(all.slice(MAX).join(", "))}">+${chips.length - MAX} more</span>` : ""}</span>`;
+        <span class="mg-items">${chips.slice(0, MAX).join("")}${chips.length > MAX ? `<span class="mg-more" title="${esc(all.slice(MAX).join(", "))}">+${chips.length - MAX}<span class="mg-mw"> more</span></span>` : ""}</span>`;
       return pick && daysFrom(d, TODAY) <= 0
         ? `<button class="${cls}" data-act="v1PickDay" data-iso="${iso}" aria-pressed="${selected === iso}" aria-label="${fmtDay(d)}${ls.length ? `, ${ls.map((l) => l.name).join(" and ")} launch` : ""}">${inner}</button>`
         : `<div class="${cls}" data-day="${iso}">${inner}</div>`;

@@ -862,6 +862,21 @@ a.mg-chip:hover { background: var(--inverse); color: var(--on-inverse); }
 .vc-month .mg { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .vc-month .mg-grid { flex: 1; grid-auto-rows: minmax(0, 1fr); min-height: 0; }
 .vc-month .mg-day { min-height: 0; }
+/* A day in the Overview's Month is a fixed 70 tall (64 on a phone), so it holds the date and two chips and no more:
+   4 + 20 + 4 + 16 + 4 + 16 + 4. "+N more" sits beside the date instead of taking a row of its own. */
+.vc-month .mg-day { position: relative; padding: 4px 8px; gap: 4px; }
+.vc-month .mg-n { height: 20px; min-width: 20px; flex-shrink: 0; }
+.vc-month .mg-items { gap: 4px; }
+.vc-month .mg-chip { height: 16px; border-radius: 4px; flex-shrink: 0; }
+.vc-month .mg-more { position: absolute; top: 4px; left: 8px; line-height: 20px; padding: 0; }
+@media (max-width: 767px) {
+  .vc-month .mg-day { padding: 4px 3px; }
+  .vc-month .mg-chip { height: 14px; }
+  .vc-month .mg-more { left: 4px; }
+  .vc-month .mg-mw { display: none; }
+  /* The date is centred on a phone; on a day with more, it moves right so "+N" has the left. */
+  .vc-month .mg-day:has(.mg-more) .mg-n { align-self: flex-end; }
+}
 /* The legend stays one line in every view; the week's note gives way first. */
 .vc .vc-key { flex-wrap: nowrap; overflow: hidden; }
 .vc-key > span { flex: none; }
