@@ -70,6 +70,63 @@
     return `<div class="pbt-meta">${prio}<span class="pbt-sum faint tnum">${sum}</span></div>`;
   }
 
+  /* A touchpoint's drawer (27 Nov): one layout for everyone. The same rows, in the same order; an admin's rows are its
+     controls, with Save at the foot, and everyone else reads them. The picture is small: it shows where, not how. */
+  const LVN = ["Big launch", "Feature", "Improvement"];
+  const WH = [["home", "On the home"], ["inbox", "Email"], ["phone", "Phone"], ["social", "Social"], ["web", "Web page"], ["support", "For a team"]];
+  const days = (n) => (n === 0 ? "On launch day" : `${plural(n, "day")} before launch`);
+  const findK = (id) => {
+    for (const lv of ["big", "feature", "improvement", "festival"]) { const k = V1.pbLevelItems ? V1.pbLevelItems(lv).find((x) => x.id === id) : null; if (k) return k; }
+    return [...(V1.EXTRA || []), ...(V1.OPTIONAL || []), ...KIT_TEMPLATE, ...FESTIVAL_KIT, ...(S.customTps || [])].find((x) => x.id === id) || null;
+  };
+  function drawer(id) {
+    const isNew = id === "__new", can = V1.canEditRules();
+    if (can && !isNew && (!S.ruleEdit || S.ruleEdit.id !== id) && ACT.v1RuleEdit) ACT.v1RuleEdit({ dataset: { i: id } });
+    const e = can && S.ruleEdit && S.ruleEdit.id === id ? S.ruleEdit : null, d = e ? e.d : null;
+    const k = isNew ? { id, name: d ? d.name : "", owner: d ? d.owner : "" } : findK(id);
+    if (!k || (isNew && !d)) return "";
+    const c = isNew ? { where: d.where, what: d.what, out: d.out } : V1.cat(k), where = d ? d.where : c.where, W = V1.WHERE[where] || V1.WHERE.home;
+    const t = KIT_TEMPLATE.find((x) => x.id === id), fk = FESTIVAL_KIT.find((x) => x.id === id), custom = V1.isCustomTp && V1.isCustomTp(id);
+    const fest = !t && !!fk && !custom;
+    // The picture: each place it shows, small, with a switch when there's more than one.
+    const ms = isNew ? [] : V1.momentsOf(k), l = launchById("github") || { id: "sample", name: "Your feature", icon: "✨", kind: "feature", level: "feature" };
+    const m = ms.find((x) => x.id === (S.pbPv || {})[id]) || ms[0];
+    const pv = `<div class="pbtd-pv">${ms.length > 1 ? `<div class="pbv-tabs hscroll">${ms.map((x) => `<button class="chip-btn" data-act="v1PbPv" data-k="${id}" data-m="${x.id}" aria-pressed="${x.id === m.id}">${icon((V1.WHERE[x.where] || W).icon, 12)} ${esc(x.name)}</button>`).join("")}</div>` : ""}
+      <div class="pbtd-frame">${m && window.pvFrame ? window.pvFrame(l, m) : window.pvGeneric ? window.pvGeneric(l, where, { title: (d ? d.name : k.name) || "New touchpoint", body: d ? d.what : c.what }) : ""}</div></div>`;
+    const row = (label, read, edit) => `<div class="pbtd-r"><dt>${label}</dt><dd>${e ? edit : read}</dd></div>`;
+    const n = (key, val, min = 0, max = 60, lab = key) => `<input class="input re-n" type="number" min="${min}" max="${max}" value="${val}" data-in="v1RuleNum" data-k="${key}" aria-label="${lab}">`;
+    // Read: what it is, in words.
+    const out = d ? d.out : c.out, team = !!c.team || where === "support";
+    const outWords = out === 0 ? "On launch day" : `${plural(Math.abs(out), "day")} ${out < 0 ? "before" : "after"} launch`;
+    const readyLines = t ? t.before.map((b, i) => (b == null ? "" : `<span class="pbtd-l"><b>${LVN[i]}</b><span>${days(b)}</span></span>`)).join("") + (fk && (fk.custom || custom) ? `<span class="pbtd-l"><b>Festival</b><span>${days(fk.before)}</span></span>` : "")
+      : fk ? `<span class="pbtd-l"><b>Festival</b><span>${days(fk.before)}</span></span>` : `<span>${days(k.before || 0)}</span>`;
+    const optional = V1.OPTIONAL && V1.OPTIONAL.some((x) => x.id === id) ? "Optional: added by hand" : V1.EXTRA && V1.EXTRA.some((x) => x.id === id) ? "Suggested when the launch needs it" : k.optional ? "Optional" : "Suggested";
+    // Edit: the same rows as controls.
+    const outSign = d && (d.out < 0 ? "before" : d.out > 0 ? "after" : "on");
+    const readyEdit = d && (Array.isArray(d.before) ? `<div class="pbtd-lv">${LVN.map((name, i) => `<label class="pbtd-lc ${d.before[i] != null ? "on" : ""}"><span class="check"><input type="checkbox" data-in="v1RuleLv" data-k="lv${i}" ${d.before[i] != null ? "checked" : ""}><span>${name}</span></span>${d.before[i] != null ? `<span class="pbtd-n">${n(`b${i}`, d.before[i], 0, 60, `${name}: days before launch`)}<span class="faint">days before</span></span>` : `<span class="faint">Not suggested</span>`}</label>`).join("")}${custom ? `<label class="pbtd-lc ${d.fest != null ? "on" : ""}"><span class="check"><input type="checkbox" data-in="v1RuleFest" ${d.fest != null ? "checked" : ""}><span>Festival</span></span>${d.fest != null ? `<span class="pbtd-n">${n("fest", d.fest, 0, 60, "Festival: days before launch")}<span class="faint">days before</span></span>` : `<span class="faint">Not in the kit</span>`}</label>` : ""}</div>`
+      : `<span class="pbtd-n">${n("b", d.before, 0, 60, "Days before launch")}<span class="faint">days before launch</span></span>`);
+    const name = e ? `<input class="pbtd-name" value="${esc(d.name)}" data-in="v1RuleTxt" data-k="name" placeholder="Name, e.g. Webinar invite" aria-label="Name" ${isNew ? "autofocus" : ""}>` : `<b>${esc(k.name)}</b>`;
+    const hist = (S.pbLog || []).filter((x) => x.id === id).slice(-3).reverse();
+    const close = isNew ? `data-act="v1RuleCancel"` : "";
+    return `<a class="pp-scrim" href="#/playbook" ${close} aria-label="Close"></a>
+      <aside class="drawer pp pbtd ${e ? "edit" : ""}" role="dialog" aria-label="${esc(k.name || "New touchpoint")}">
+        <div class="pbtd-head"><span class="tile">${icon(W.icon, 16)}</span><div class="grow">${name}</div>${isNew ? `<button class="btn sm" data-act="v1RuleCancel">Close</button>` : `<a class="btn sm" href="#/playbook">Close</a>`}</div>
+        <div class="pbtd-body">${pv}
+          <dl class="pbtd-kv">
+            ${row("What it is", esc(c.what || "–"), `<input class="input" value="${esc(d ? d.what : "")}" data-in="v1RuleTxt" data-k="what" placeholder="One line: what people get" aria-label="What it is">`)}
+            ${row("Where", `<span class="pbtd-w">${icon(W.icon, 14)}${esc(W.name)}</span>`, `<span class="seg pbtd-seg">${WH.map(([v, tx]) => `<button data-act="v1RuleWhere" data-v="${v}" aria-pressed="${where === v}">${tx}</button>`).join("")}</span>`)}
+            ${row("Reaches people", esc(team ? `For the team, ${outWords.toLowerCase()}` : outWords), d ? `<span class="pbtd-n">${outSign === "on" ? "" : `${n("out", Math.abs(d.out), 1, 60, "Days")}<span class="faint">days</span>`}<span class="seg">${[["before", "Before"], ["on", "Launch day"], ["after", "After"]].map(([v, tx]) => `<button data-act="v1RuleOut" data-v="${v}" aria-pressed="${outSign === v}">${tx}</button>`).join("")}</span></span>` : "")}
+            ${row("Ready by", `<span class="pbtd-ls">${readyLines}</span>`, readyEdit)}
+            ${row("Made by", esc(k.owner || "–"), d ? `<label class="v1-role"><select data-in="v1RuleOwner" aria-label="Made by">${[POD, "Feature's pod", "Marketing", "Support", "Design", "Business and product"].map((x) => `<option ${x === d.owner ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 14)}</label>` : "")}
+            ${row("Stops when", esc((V1.stopsOf && V1.stopsOf(id)) || "It's shown, once"), `<input class="input" value="${esc(d ? d.stops : "")}" data-in="v1RuleTxt" data-k="stops" placeholder="It's shown, once" aria-label="Stops when">`)}
+            ${fest ? "" : row("In new plans", optional, d ? `<span class="seg"><button data-act="v1RuleOpt" data-v="0" aria-pressed="${!d.optional}">Suggested</button><button data-act="v1RuleOpt" data-v="1" aria-pressed="${!!d.optional}">Optional</button></span>` : "")}
+          </dl>
+          ${hist.length ? `<div class="pbtd-hist"><span class="faint">Changes</span>${hist.map((x) => `<span class="pbtd-hr"><b>${esc(V1.whoOf ? V1.whoOf(x) : "")}</b><span class="faint">${esc(x.what)} · ${esc(V1.whenOf ? V1.whenOf(x) : "")}</span></span>`).join("")}</div>` : ""}
+        </div>
+        ${e ? `<div class="pbtd-foot"><span class="faint">Changes apply to the whole team</span><span class="grow"></span>${isNew ? "" : custom ? `<button class="btn ghost" data-act="v1TpDelete" data-i="${id}">Delete</button>` : S.rules && S.rules[id] ? `<button class="btn ghost" data-act="v1RuleReset" data-i="${id}">Reset</button>` : ""}<button class="btn" data-act="v1RuleCancel">Cancel</button><button class="btn primary" data-act="v1RuleSave">${isNew ? "Add to the playbook" : "Save"}</button></div>` : ""}
+      </aside>`;
+  }
+
   SCREENS.playbook = (r) => {
     if (!isV1() || S.pbLook !== "flow") return prev(r);
     // An old link to the rules or the limits opens the timeline with that pop-up on it.
@@ -80,11 +137,15 @@
     if (typeof touch !== "string") return touch;
     const body = inner(touch); if (!body) return touch;
     const dw = (body.match(/<a class="pp-scrim"[\s\S]*$/) || [""])[0];
+    // The drawer is drawn here, one layout for every role; a draft nobody is looking at is let go.
+    const tp = r.sub && r.sub !== "rules" && r.sub !== "limits" ? r.sub : "";
+    if (!tp && S.ruleEdit && !S.ruleEdit.isNew) S.ruleEdit = null;
+    const mine = tp ? drawer(tp) : "";
     const secs = sections(body.replace(dw, ""));
     const main = secs.filter((s) => !s.extra), all = main.flatMap((s) => s.cards), teams = new Set(all.map((c) => c.team).filter(Boolean)), first = Math.max(0, ...all.map((c) => lead(c.ready)));
     // Admins add a checkpoint where the checkpoints end.
     const addCp = V1.canEditRules() ? `<button class="pbt-addcp" data-act="v1CpNew">${icon("plus", 14)} Add checkpoint</button>` : "";
-    const out = `${sizes()}${meta(all.length, teams.size, first)}<div class="pbt">${secs.map(checkpoint).join("")}${addCp}</div>${dw}`;
+    const out = `${sizes()}${meta(all.length, teams.size, first)}<div class="pbt">${secs.map(checkpoint).join("")}${addCp}</div>${mine || dw}`;
     return touch.replace(body, () => out).replace(/<nav class="pb5-nav"[\s\S]*?<\/nav>/, "")
       .replace("Every launch's plan starts here: its size picks the touchpoints, and each one becomes a request for its team.", "What each launch size gets, and when.")
       .replace('class="page v1p pb5p"', 'class="page v1p pb5p pbtp"');
