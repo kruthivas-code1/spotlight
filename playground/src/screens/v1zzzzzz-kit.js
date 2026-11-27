@@ -40,13 +40,19 @@
       <span class="ek-cf"><span class="ek-ci">${icon("home", 14)}</span><span class="grow"><b>${esc(s.name)}</b><span class="faint">${esc(s.say)}</span></span><span class="ek-cb">${icon("eye", 14)} View</span></span></button>`;
   };
   ACT.v1KitOpen = (el) => { let x = {}; try { x = JSON.parse(el.dataset.x || "{}"); } catch (e) { /* none */ } S.modal = { kind: "v1KitView", sid: el.dataset.ek, l: el.dataset.l, x }; setTimeout(mountAll, 0); setTimeout(mountAll, 120); };
+  /* The popup shows the component where it lives (27 Nov): on the home, in its place, at the home's scale. The What's
+     new panel opens under the inbox, the Upfront card waits bottom right, the Feature modal sits over a dimmed home,
+     and the Sidebar promo takes the sidebar's foot. */
   MODALS.v1KitView = (m) => {
     const s = V1.kitSurfaces().find((x) => x.id === m.sid), l = launchOf(m.l);
     if (!s || !l) return "";
-    return `<div class="modal ek-modal" role="dialog" aria-modal="true" aria-label="${esc(s.name)}" style="width:min(${Math.max(560, s.w + 96)}px,100%)">
+    const home = window.pvHome ? window.pvHome(l) : "";
+    return `<div class="modal ek-modal" role="dialog" aria-modal="true" aria-label="${esc(s.name)}" style="width:min(1100px,100%)">
       <div class="modal-head"><div><b>${esc(s.name)}</b><span>${esc(s.say)}. Drawn by the home's own code.</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
-      <div class="modal-body ek-mb">${V1.kitHost(m.sid, l, m.x || {}, { fit: "contain", big: true })}</div></div>`;
+      <div class="modal-body ek-mb"><div class="pv-fit home ekh ekh-${m.sid}" data-w="1180" data-h="700"><div class="pv-frame" style="width:1180px;height:700px">${home}${m.sid === "feature-modal" ? `<i class="ekh-scrim" aria-hidden="true"></i>` : ""}<div class="ekh-slot">${V1.kitHost(m.sid, l, m.x || {}, { fit: "none" })}</div></div></div>
+        <p class="faint ekh-cap">${icon("home", 12)} On the home · ${esc(s.say)}</p></div></div>`;
   };
+
   // The home's own panel listens for Esc inside the preview; the popup hears it first, so Esc always closes it.
   window.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.modal && S.modal.kind === "v1KitView") { e.stopImmediatePropagation(); S.modal = null; render(); } }, true);
   const dark = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
@@ -55,6 +61,7 @@
   const fitOne = (host) => {
     const box = host.closest(".ek-fit"), fr = host.closest(".ek-frame"); if (!box || !fr) return;
     const w = +box.dataset.w, bw = box.clientWidth, hh = host.offsetHeight;
+    if (box.dataset.fit === "none") { fr.style.transform = "none"; box.style.width = `${w}px`; box.style.height = `${hh}px`; return; }
     if (box.dataset.fit === "contain") {
       const bh = box.clientHeight || hh, sc = Math.min(1, bw / w, hh ? bh / hh : 1);
       fr.style.transform = `scale(${sc})`;
@@ -73,7 +80,7 @@
     document.querySelectorAll(".ek-host").forEach((host) => {
       const l = launchOf(host.dataset.l); if (!l) return;
       let extra = {}; try { extra = JSON.parse(host.dataset.x || "{}"); } catch (e) { /* none */ }
-      try { kit.mount(host, host.dataset.ek, dataOf(l, extra), { mode: modeFor(host.dataset.ek) }); } catch (e) { console.warn("kit", e); }
+      try { kit.mount(host, host.dataset.ek, dataOf(l, extra), { mode: host.closest(".ekh") ? "light" : modeFor(host.dataset.ek) }); } catch (e) { console.warn("kit", e); }
       if (ro && !host.dataset.obs) { ro.observe(host); host.dataset.obs = "1"; }
       requestAnimationFrame(() => fitOne(host));
       const box = host.closest(".ek-fit");

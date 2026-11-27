@@ -255,6 +255,8 @@
     return `<div class="pv-fit ${w}" data-w="${W}" data-h="${H}"><div class="pv-frame" style="width:${W}px;height:${H}px">${mock}</div></div>`;
   };
 
+  /* The home itself, with nothing on it, for a real component to be placed on (the playbook's popup). */
+  window.pvHome = (l) => homeMock(l, { id: "home", where: "home" }, "");
   /* One user moment as the product shows it, scaled to fit its box: the playbook's drawer uses it too. */
   window.pvFrame = (l, tp) => {
     const mock = { home: homeFor, inbox: inboxFor, phone: phoneFor, social: socialFor, web: webFor }[tp.where](l, tp);

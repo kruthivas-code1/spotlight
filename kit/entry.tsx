@@ -69,7 +69,8 @@ export const SURFACES = [
 function view(id: string, d: Data): ReactNode {
   const u = updateOf(d);
   switch (id) {
-    case "whats-new": return h(UpdatesPanel, { updates: [u, ...OLDER()], unread: [u.id], onOpen: noop, onClose: noop, maxHeight: 600 });
+    // On the home the panel opens in a popover: its card, its corners and its shadow come with it.
+    case "whats-new": return h("div", { className: "overflow-clip rounded-[16px] bg-[var(--surface-raised)] [box-shadow:var(--elevation-3)]", style: { width: 400 } }, h(UpdatesPanel, { updates: [u, ...OLDER()], unread: [u.id], onOpen: noop, onClose: noop, maxHeight: 600 }));
     case "upfront": return h("div", { style: { width: 400 } }, h(UpfrontCard, { update: u, unread: true, onExpand: noop, onOpen: noop, onAction: noop, onDismiss: noop }));
     case "feature-modal": return h(Cover, { u });
     // The promo's second line is short on the home ("Save up to 55%"): the launch's button copy fits it, its line doesn't.

@@ -112,7 +112,7 @@
     if (!isV1() || S.lpLook === "previous") return prev(r);
     const l = launchById(r.id); if (!l) return prev(r);
     let raw = r.tab || "overview", sub = r.sub || null;
-    if (raw === "preview") { S.lpView[l.id] = "previews"; raw = "plan"; sub = null; }
+    if (raw === "preview") { raw = "plan"; sub = null; } // the previews are in the list now (27 Nov)
     if (raw === "content") { raw = "plan"; sub = "__words"; }
     if (["kit", "assets"].includes(raw)) raw = "plan";
     const tab = raw === "results" ? "results" : raw === "plan" ? "plan" : "overview";
@@ -132,8 +132,10 @@
          The touchpoints are the cards themselves, with no box around them; a card opens its drawer, where its
          preview and words are, so there's no Preview button on each row. */
       const canEdit = !(V1.isMember && V1.isMember()), key = `plan-${l.id}`, d = launchDate(l);
-      const view = S.lpView[l.id] === "previews" ? "previews" : S.tlMode[key] === "overview" && d ? "timeline" : "list";
-      const seg = `<span class="seg" role="group" aria-label="View">${[["list", "List"], ...(d ? [["timeline", "With other launches"]] : []), ["previews", "Previews"]].map(([v, t]) => `<button data-act="v1LpView2" data-id="${l.id}" data-v="${v}" aria-pressed="${view === v}">${t}</button>`).join("")}</span>`;
+      /* 27 Nov: List and Previews are one view, as the playbook shows touchpoints: each row has its picture beside its
+         words, and opens its side panel. With other launches stays as the second view. */
+      const view = S.tlMode[key] === "overview" && d ? "timeline" : "list";
+      const seg = `<span class="seg" role="group" aria-label="View">${[["list", "List"], ...(d ? [["timeline", "With other launches"]] : [])].map(([v, t]) => `<button data-act="v1LpView2" data-id="${l.id}" data-v="${v}" aria-pressed="${view === v}">${t}</button>`).join("")}</span>`;
       const tools = `<div class="lp-bar">${seg}<span class="grow"></span>${V1.syncChip ? V1.syncChip() : ""}${canEdit ? `<a class="btn sm" href="#/l/${l.id}/content">${icon("wand", 14)} Words</a><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button>` : ""}</div>`;
       const c = conflictFor(l), decide = [];
       if (canEdit && c && !c.resolved) { const to = addDays(c.date, 1);
@@ -143,12 +145,11 @@
       if (canEdit && l.kind !== "festival" && !levelOf(l)) decide.push(`<section class="card lp-dc"><div class="lp-dch"><span class="td-dot"></span><span class="grow"><b>Size to decide</b><span>It decides which touchpoints the plan suggests.</span></span><button class="btn sm" data-act="planEdit" data-id="${l.id}">Set size</button></div></section>`);
       const dw = (body.match(/<a class="pp-scrim"[\s\S]*$/) || [""])[0];
       let main;
-      if (view === "previews") main = gallery(l);
-      else if (!kit.length) main = `<div class="lo-empty lp-none">${icon("plus", 18)}<b>No touchpoints yet</b><span>Add some, or switch them back on, to start the plan.</span>${canEdit ? `<button class="btn" data-act="v1Add" data-id="${l.id}">Add touchpoint</button>` : ""}</div>`;
+      if (!kit.length) main = `<div class="lo-empty lp-none">${icon("plus", 18)}<b>No touchpoints yet</b><span>Add some, or switch them back on, to start the plan.</span>${canEdit ? `<button class="btn" data-act="v1Add" data-id="${l.id}">Add touchpoint</button>` : ""}</div>`;
       else {
         const brief = kit.find((k) => k.id === "support-brief");
         const rows = kit.map((k) => { const cc = V1.cat(k), w = V1.WHERE[cc.where];
-          return { id: k.id, name: k.name, out: cc.out, date: V1.outDate(l, k), rel: V1.outLabel(l, k), late: !!k.late, lateNote: false, sel: sub === k.id, go: `#/l/${l.id}/plan/${k.id}`,
+          return { id: k.id, name: k.name, out: cc.out, date: V1.outDate(l, k), rel: V1.outLabel(l, k), late: !!k.late, lateNote: false, sel: sub === k.id, go: `#/l/${l.id}/plan/${k.id}`, thumb: !cc.team && !PV_SKIP.includes(k.id) ? KIT.preview(l, k) : "",
             meta: `${esc(w.name)} · ${esc(k.owner)} · ready ${k.due ? fmtDay(k.due) : `${k.before}d before`}`,
             side: `${V1.itemSt(k)}${k.late && canEdit ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}` }; });
         if (brief) rows.push({ id: "brief", name: "Brief Support and Marketing", out: -99, date: brief.due || null, rel: "Before launch", sel: sub === "brief", go: `#/l/${l.id}/plan/brief`,

@@ -37,7 +37,7 @@
     const ordered = [...groups.values()].sort((a, b) => (a.date && b.date ? a.date - b.date : 0));
     if (d && !ordered.some((g) => g.date && sameDay(g.date, d))) { ordered.push({ date: d, rows: [], ghosts: [], launchOnly: true }); ordered.sort((a, b) => (a.date && b.date ? a.date - b.date : 0)); }
     const row = (x) => `<div class="tv-r ${x.on === false ? "off" : ""} ${x.late ? "late" : ""} ${x.sel ? "sel" : ""}" ${x.go ? `data-go="${x.go}"` : ""}>
-        <span class="tv-dot" aria-hidden="true"></span>
+        <span class="tv-dot" aria-hidden="true"></span>${x.thumb ? `<span class="tv-th" aria-hidden="true"><span class="tv-thi ke-frame">${x.thumb}</span></span>` : ""}
         <span class="tv-n"><b>${esc(x.name)}</b><span>${x.meta}${x.late && x.lateNote !== false ? ` · <em>${x.lateNote || "Too late for this day"}</em>` : ""}${x.ask && V1.isMember && V1.isMember() ? ` · <em>Ask ${esc(x.ask)}</em>` : ""}</span></span>
         ${x.side ? `<span class="tv-side">${x.side}</span>` : ""}</div>`;
     const ghost = (g) => `<a class="tv-r ghost" href="#/l/${g.id}"><span class="tv-dot" aria-hidden="true"></span><span class="tv-n"><b><span class="tv-emo">${g.icon}</span>${esc(g.name)} launches</b><span>Another launch on this day · ${esc(V1.prioOf ? V1.prioOf(g) : "")}</span></span></a>`;
