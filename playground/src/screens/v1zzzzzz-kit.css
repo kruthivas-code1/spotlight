@@ -59,3 +59,10 @@
   .tv-r:has(.tv-th) .tv-n { flex: 1 1 calc(100% - 96px); min-width: 0; }
   .tv-r:has(.tv-th) .tv-side { width: 100%; justify-content: flex-start; padding-left: 92px; }
 }
+/* New launch › Design, by touchpoint (27 Nov). */
+.n3d-sec { display: flex; align-items: center; gap: 12px; padding: 16px 24px 0; flex-wrap: wrap; }
+.n3d-secs { flex: 1; min-width: 240px; }
+.n3d-secs select { width: 100%; }
+.n3d-pic.uses img { opacity: .55; }
+.n3d-use { position: absolute; left: 8px; bottom: 8px; padding: 0 8px; border-radius: 6px; background: var(--surface-raised); font-size: 12px; line-height: 20px; color: var(--content-secondary); }
+@media (max-width: 767px) { .n3d-sec { padding: 0 16px 12px; } }
