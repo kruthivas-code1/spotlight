@@ -10,7 +10,7 @@
     ads: { plans: ["pro", "teams"] },
     "black-friday": { plans: ["free"], plat: ["web", "mobile"], regions: ["US", "EU"] },
     christmas: { plat: ["web", "mobile"] },
-    connectors: { aud: "rollout", rollout: "1/16" },
+    connectors: { aud: "rollout", rollout: "1/16", plans: ["pro", "teams"] }, // the same plans the message budget uses
     flash: { aud: "rollout", rollout: "1/4", plans: ["pro", "teams"], plat: ["web", "mobile"] },
   };
   S.target ||= {};
