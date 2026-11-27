@@ -94,7 +94,7 @@
     const ms = isNew ? [] : V1.momentsOf(k), l = launchById("github") || { id: "sample", name: "Your feature", icon: "✨", kind: "feature", level: "feature" };
     const m = ms.find((x) => x.id === (S.pbPv || {})[id]) || ms[0];
     const pv = `<div class="pbtd-pv">${ms.length > 1 ? `<div class="pbv-tabs hscroll">${ms.map((x) => `<button class="chip-btn" data-act="v1PbPv" data-k="${id}" data-m="${x.id}" aria-pressed="${x.id === m.id}">${icon((V1.WHERE[x.where] || W).icon, 12)} ${esc(x.name)}</button>`).join("")}</div>` : ""}
-      <div class="pbtd-frame">${surf && V1.kitOn && V1.kitOn() ? V1.kitHost(surf, l, { title: (d ? d.name : k.name) || undefined }) : m && window.pvFrame ? window.pvFrame(l, m) : window.pvGeneric ? window.pvGeneric(l, where, { title: (d ? d.name : k.name) || "New touchpoint", body: d ? d.what : c.what }) : ""}</div></div>`;
+      <div class="pbtd-frame ${surf && V1.kitOn && V1.kitOn() ? "card" : ""}">${surf && V1.kitOn && V1.kitOn() ? V1.kitCard(surf, l, { title: (d ? d.name : k.name) || undefined }) : m && window.pvFrame ? window.pvFrame(l, m) : window.pvGeneric ? window.pvGeneric(l, where, { title: (d ? d.name : k.name) || "New touchpoint", body: d ? d.what : c.what }) : ""}</div></div>`;
     const row = (label, read, edit) => `<div class="pbtd-r"><dt>${label}</dt><dd>${e ? edit : read}</dd></div>`;
     const n = (key, val, min = 0, max = 60, lab = key) => `<input class="input re-n" type="number" min="${min}" max="${max}" value="${val}" data-in="v1RuleNum" data-k="${key}" aria-label="${lab}">`;
     // Read: what it is, in words.

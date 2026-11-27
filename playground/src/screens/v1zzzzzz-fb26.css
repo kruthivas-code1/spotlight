@@ -204,3 +204,15 @@
 .modal.onb .onb-body:not([data-step="0"]) { justify-content: flex-start; padding-top: 40px; }
 .modal.onb .onb-hero p { line-height: 24px; }
 @media (max-width: 767px) { .modal.onb .onb-body:not([data-step="0"]) { padding-top: 24px; } }
+
+/* New launch's summary card, one shape on every step (27 Nov): two facts of one line each, the counts under them,
+   then what the open step adds. Nothing above the open step's part changes height as answers come in. */
+.n3c-f { align-items: center; min-height: 40px; }
+.n3c-fv { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n3c-ch-sp { display: block; width: 0; }
+.n3c-t { padding: 4px 20px 16px; }
+.n3c-tiles-none b { color: var(--content-quaternary); }
+.n3c-reach.none b { color: var(--content-quaternary); }
+.n3c-reach.none .n3c-rl > span { color: var(--content-tertiary); }
+/* The card on the right sticks where it starts, so scrolling the step never nudges it down. */
+@media (min-width: 1100px) { .n3r-side { top: 73px; } }

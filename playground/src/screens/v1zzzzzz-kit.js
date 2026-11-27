@@ -21,21 +21,51 @@
     const c = copyOf(l), p = S.pics[l.id] || {};
     return { name: c.name, title: extra.title || c.head || c.name, line: c.desc || c.line, action: c.button, image: p.wide || "", card: p.square || "", when: extra.when };
   };
-  // A box for a surface, scaled to its column like the drawn previews, and drawn by the home's code once on the page.
-  V1.kitHost = (sid, l, extra = {}) => {
+  /* How a surface sits in its place (27 Nov):
+     - "contain": the whole component, scaled down to fit its box and centred, never cropped. Small places use it.
+     - "width": as wide as its column, as tall as it is (New launch's Design preview, the popup).
+     Outside a link, a preview opens the popup: the component at its own size, over an overlay. */
+  V1.kitHost = (sid, l, extra = {}, o = {}) => {
     const s = V1.kitSurfaces().find((x) => x.id === sid);
     if (!s || !l) return "";
-    return `<div class="ek-fit" data-w="${s.w}"><div class="ek-frame" style="width:${s.w}px"><div class="ek-host" data-ek="${sid}" data-l="${esc(l.id)}" data-x="${esc(JSON.stringify(extra))}"></div></div></div>`;
+    const fit = o.fit || "contain";
+    return `<div class="ek-fit ${fit}" data-w="${s.w}" data-fit="${fit}" data-ek="${sid}" data-l="${esc(l.id)}" data-x="${esc(JSON.stringify(extra))}"><div class="ek-frame" style="width:${s.w}px"><div class="ek-host" data-ek="${sid}" data-l="${esc(l.id)}" data-x="${esc(JSON.stringify(extra))}"></div></div></div>`;
   };
+  // A card: the component whole, its name and what it is, and View to see it clearly.
+  V1.kitCard = (sid, l, extra = {}) => {
+    const s = V1.kitSurfaces().find((x) => x.id === sid);
+    if (!s || !l) return "";
+    return `<button class="ek-card" data-act="v1KitOpen" data-ek="${sid}" data-l="${esc(l.id)}" data-x="${esc(JSON.stringify(extra))}" aria-label="View ${esc(s.name)}">
+      <span class="ek-cv">${V1.kitHost(sid, l, extra, { fit: "contain" })}</span>
+      <span class="ek-cf"><span class="ek-ci">${icon("home", 14)}</span><span class="grow"><b>${esc(s.name)}</b><span class="faint">${esc(s.say)}</span></span><span class="ek-cb">${icon("eye", 14)} View</span></span></button>`;
+  };
+  ACT.v1KitOpen = (el) => { let x = {}; try { x = JSON.parse(el.dataset.x || "{}"); } catch (e) { /* none */ } S.modal = { kind: "v1KitView", sid: el.dataset.ek, l: el.dataset.l, x }; setTimeout(mountAll, 0); setTimeout(mountAll, 120); };
+  MODALS.v1KitView = (m) => {
+    const s = V1.kitSurfaces().find((x) => x.id === m.sid), l = launchOf(m.l);
+    if (!s || !l) return "";
+    return `<div class="modal ek-modal" role="dialog" aria-modal="true" aria-label="${esc(s.name)}" style="width:min(${Math.max(560, s.w + 96)}px,100%)">
+      <div class="modal-head"><div><b>${esc(s.name)}</b><span>${esc(s.say)}. Drawn by the home's own code.</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
+      <div class="modal-body ek-mb">${V1.kitHost(m.sid, l, m.x || {}, { fit: "contain", big: true })}</div></div>`;
+  };
+  // The home's own panel listens for Esc inside the preview; the popup hears it first, so Esc always closes it.
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.modal && S.modal.kind === "v1KitView") { e.stopImmediatePropagation(); S.modal = null; render(); } }, true);
   const dark = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
   // The Feature modal is held in light on the home, as the real one is; the rest follow the scheme.
   const modeFor = (sid) => (sid === "feature-modal" ? "light" : dark() ? "dark" : "light");
   const fitOne = (host) => {
     const box = host.closest(".ek-fit"), fr = host.closest(".ek-frame"); if (!box || !fr) return;
-    const w = +box.dataset.w, s = Math.min(1, box.clientWidth / w);
-    fr.style.transform = `scale(${s})`;
-    fr.style.marginLeft = s < 1 ? "0" : `${(box.clientWidth - w) / 2}px`;
-    box.style.height = `${Math.ceil(host.offsetHeight * s)}px`;
+    const w = +box.dataset.w, bw = box.clientWidth, hh = host.offsetHeight;
+    if (box.dataset.fit === "contain") {
+      const bh = box.clientHeight || hh, sc = Math.min(1, bw / w, hh ? bh / hh : 1);
+      fr.style.transform = `scale(${sc})`;
+      fr.style.marginLeft = `${Math.max(0, (bw - w * sc) / 2)}px`;
+      fr.style.marginTop = `${Math.max(0, (bh - hh * sc) / 2)}px`;
+      return;
+    }
+    const sc = Math.min(1, bw / w);
+    fr.style.transform = `scale(${sc})`;
+    fr.style.marginLeft = sc < 1 ? "0" : `${(bw - w) / 2}px`;
+    box.style.height = `${Math.ceil(hh * sc)}px`;
   };
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver((es) => es.forEach((e) => fitOne(e.target))) : null;
   function mountAll() {
@@ -46,6 +76,8 @@
       try { kit.mount(host, host.dataset.ek, dataOf(l, extra), { mode: modeFor(host.dataset.ek) }); } catch (e) { console.warn("kit", e); }
       if (ro && !host.dataset.obs) { ro.observe(host); host.dataset.obs = "1"; }
       requestAnimationFrame(() => fitOne(host));
+      const box = host.closest(".ek-fit");
+      if (box && !box.closest("a, .ek-card, .ek-modal") && !box.dataset.act) { box.dataset.act = "v1KitOpen"; box.setAttribute("role", "button"); box.setAttribute("tabindex", "0"); box.setAttribute("aria-label", `View ${V1.surfaceName(host.dataset.ek)}`); }
     });
   }
   AFTER.push(() => mountAll());
@@ -68,7 +100,7 @@
     if (!sid) return out;
     const a = out.lastIndexOf('<div class="pv-fit '), b = out.lastIndexOf("</section>");
     if (a < 0 || b < a) return out;
-    const host = `<p class="ek-cap faint">${icon("home", 12)} ${esc(V1.surfaceName(sid))}, drawn by the home's own code</p>${V1.kitHost(sid, l, r.sub === "what-moved" ? { title: `What moved: ${copyOf(l).name}` } : {})}`;
+    const host = `<p class="ek-cap faint">${icon("home", 12)} ${esc(V1.surfaceName(sid))}, drawn by the home's own code</p>${V1.kitHost(sid, l, r.sub === "what-moved" ? { title: `What moved: ${copyOf(l).name}` } : {}, { fit: "width" })}`;
     return out.slice(0, a) + host + out.slice(out.lastIndexOf("</div></div>", b) + 12);
   };
 
@@ -82,7 +114,7 @@
     const ss = V1.kitSurfaces(), on = ss.find((s) => s.id === S.kitPv) || ss[0];
     const pv = `<div class="ek-pv"><div class="ek-pvh"><span class="n3d-fl">Preview</span><span class="seg ek-seg" role="group" aria-label="Where it shows">${ss.map((s) => `<button data-act="v1KitPv" data-v="${s.id}" aria-pressed="${s.id === on.id}">${esc(s.name)}</button>`).join("")}</span></div>
       <p class="faint ek-say">${esc(on.say)}. Drawn by the home's own code, with what you add here.</p>
-      <div class="ek-stage">${V1.kitHost(on.id, launchOf("__req"))}</div></div>`;
+      <div class="ek-stage">${V1.kitHost(on.id, launchOf("__req"), {}, { fit: "width" })}</div></div>`;
     return out.replace(/<\/div><\/section>\s*$/, `</div>${pv}</section>`);
   };
 
