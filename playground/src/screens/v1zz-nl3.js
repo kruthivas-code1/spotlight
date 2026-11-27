@@ -610,9 +610,25 @@
         + (added.length ? `<div class="n3c-g n3c-added"><span class="n3c-gh"><b>Added for who gets it</b><span class="tnum">${added.length}</span></span><ul>${added.map((k) => `<li class="new"><span class="n3c-gi">${icon(V1.WHERE[V1.cat(k).where].icon, 12)}</span><span class="grow">${esc(k.name)}</span><i>${esc(WHY_SHORT[k.why] || "added")}</i></li>`).join("")}</ul></div>` : "");
     }
     if (key === "day") {
+      /* 27 Nov: the day check says one thing and offers one thing. Its verdict in a line, and only when the day has a
+         problem, a better day to try (or, with another launch that day, keep it or move). The full reasons, the other
+         good days and the dates each phase reaches people are left out: the plan step shows the dates. */
       title = "The day check";
-      body = r.nodate ? `<p class="n3c-empty">No date yet. The plan keeps its order and gets dates when you pick one.</p>` : `<div class="n3c-day">${V1.dayVerdict ? V1.dayVerdict(r, l, V1.reqParts.dayArgs(r, l)) : ""}</div>`;
-      if (dayKnown) body += `<div class="n3c-bh sub">When it reaches people</div>${railShape(r, l).stages(true)}`;
+      if (r.nodate) body = `<p class="n3c-empty">No date yet. The plan gets its dates when you pick one.</p>`;
+      else if (!dayKnown) body = `<p class="n3c-empty">Pick a day on the calendar.</p>`;
+      else {
+        const full = V1.dayVerdict ? V1.dayVerdict(r, l, V1.reqParts.dayArgs(r, l)) : "";
+        const tone = (/class="dv-v (ok|warn|bad)"/.exec(full) || [, "ok"])[1];
+        const head = ((/<div class="dv-v [^"]*">[\s\S]*?<b>([\s\S]*?)<\/b>/.exec(full) || [, "A good day to launch"])[1]);
+        const best = (/data-act="v1PickDay" data-iso="([^"]+)">Use it/.exec(full) || [])[1];
+        // With another launch that day: two choices, keep it or move to the best free day, each a few words.
+        const optBtns = ((/<div class="dv-opts">[\s\S]*?<\/div>/.exec(full) || [""])[0].match(/<button class="dv-opt[\s\S]*?<\/button>/g) || []).slice(0, 2).map((x) => x.replace(/<span>[^<]*<\/span>(?=<\/span><\/button>)/, ""));
+        const opts = optBtns.length ? `<div class="dv-opts n3c-opts">${optBtns.join("")}</div>` : "";
+        const h = head.replace(/<[^>]+>/g, "");
+        const say = /no launches/i.test(h) ? "Nothing launches on these days." : /launches that day/.test(h) ? "Keep both, or move one to a free day." : /^Too soon/.test(h) ? "Some teams won't be ready in time." : /^Close to/.test(h) ? "A busy week for messages." : /weekend/i.test(h) ? "Fewer people are around." : "No clash, and every team has its time.";
+        body = `<div class="n3c-dv ${tone}"><span class="n3c-dvi">${icon(tone === "ok" ? "check" : tone === "bad" ? "x" : "clock", 14)}</span><span class="grow"><b>${head}</b><span>${say}</span></span></div>`
+          + (opts || (best && tone !== "ok" ? `<button class="n3c-try" data-act="v1PickDay" data-iso="${best}">Try ${fmtDay(parseISO(best))} instead ${icon("arrowR", 14)}</button>` : ""));
+      }
     }
     if (key === "plan") {
       const all = V1.allItems(l), picks = picksOf(r, l), picked = all.filter((k) => picks.has(k.id));
@@ -620,7 +636,10 @@
       const note = late ? ["bad", "clock", `${plural(late, "thing")} can't be ready by ${fmtDay(parseISO(r.date))}`, `<button class="n3-link" data-act="n3RGo" data-s="2">Change the day</button>`] : b && b.over ? ["warn", "inbox", `${b.total} messages a person that week, over 3`, ""] : ["ok", "check", dayKnown ? "Every touchpoint fits its day" : "No date yet, so nothing is late", ""];
       const sh = railShape(r, l);
       title = "The plan";
-      body = `<p class="n3c-chk ${note[0]}">${icon(note[1], 14)}<span class="grow">${note[2]}</span>${note[3]}</p>${dayKnown ? sh.stages(true) : ""}<p class="n3c-foot">${wN ? `Uses your words, ${wN} of 4 added.` : "No words yet, so placeholders show where they go."} <button class="n3-link" data-act="n3Rail" data-s="0" data-a="n3a-words">${wN ? "Edit the words" : "Add them"}</button></p>`;
+      // The same pieces as the day check: one verdict, one action at most, then the dates each phase reaches people.
+      const sub = late ? "Move the day, or they're left out." : b && b.over ? "Extras wait, or go into the weekly summary." : dayKnown ? `${plural(picked.length, "touchpoint")} from ${plural(new Set(picked.map((k) => k.owner)).size, "team")}, each ready in time.` : "It gets its dates when you pick a day.";
+      const act = late ? `<button class="n3c-try" data-act="n3RGo" data-s="2">Change the day ${icon("arrowR", 14)}</button>` : !wN ? `<button class="n3c-try" data-act="n3Rail" data-s="0" data-a="n3a-design">Add the words and pictures ${icon("arrowR", 14)}</button>` : "";
+      body = `<div class="n3c-dv ${note[0]}"><span class="n3c-dvi">${icon(note[0] === "ok" ? "check" : note[0] === "bad" ? "x" : "clock", 14)}</span><span class="grow"><b>${note[2]}</b><span>${sub}</span></span></div>${act}${dayKnown ? sh.stages(true) : ""}`;
     }
     return `<section class="nl-card n3c n3c-at-${key}" aria-label="Your launch">${head}${facts}<div class="n3c-t">${tiles}</div><div class="n3c-b">${title ? `<div class="n3c-bh">${title}</div>` : ""}${body}</div></section>`;
   }

@@ -216,3 +216,15 @@
 .n3c-reach.none .n3c-rl > span { color: var(--content-tertiary); }
 /* The card on the right sticks where it starts, so scrolling the step never nudges it down. */
 @media (min-width: 1100px) { .n3r-side { top: 73px; } }
+/* The day check, in a line: the verdict and, only when the day has a problem, one day to try instead. */
+.n3c-dv { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 12px; background: var(--surface-raised); }
+.n3c-dv .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.n3c-dv b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.n3c-dv .grow > span { font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3c-dvi { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--positive-subtle); color: var(--positive); }
+.n3c-dv.warn .n3c-dvi { background: var(--caution-subtle); color: var(--on-caution-subtle); }
+.n3c-dv.bad .n3c-dvi { background: var(--negative-subtle); color: var(--on-negative-subtle); }
+.n3c-try { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border-subtle); font: inherit; font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-primary); cursor: pointer; transition: background-color 150ms ease; }
+.n3c-try:hover { background: var(--surface-hover); }
+.n3c-opts { display: flex; flex-direction: column; gap: 8px; }
+.n3c-opts .dv-opt { align-items: center; min-height: 44px; padding: 8px 12px; }

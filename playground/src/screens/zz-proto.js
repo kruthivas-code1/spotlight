@@ -22,7 +22,9 @@
     if (rs >= 2) Object.assign((r.ans ||= {}), { aud: true, plans: true, plat: true, region: true });
     if (rs === 2 && !o.day) { r.picked = false; r.nodate = false; }
     if (rs >= 3 || o.day) {
-      const d = o.clash ? launchDate(launchById("sma")) || freeDay() : freeDay();
+      // Another launch that day: the next launch still ahead that reaches the same people, so the day can be picked.
+      const clashDay = () => { const me = { id: "__req", name: r.name }; const ls = LAUNCHES.filter((g) => !g.example && launchDate(g) && daysFrom(TODAY, launchDate(g)) >= 7 && (!V1.audClash || V1.audClash(me, g))).sort((a, b) => launchDate(a) - launchDate(b)); return ls.length ? launchDate(ls[0]) : null; };
+      const d = o.clash ? clashDay() || freeDay() : freeDay();
       Object.assign(r, { date: toISO(d), month: toISO(new Date(d.getFullYear(), d.getMonth(), 1)), nodate: false, picked: true, sameDay: !!o.keep, picks: null });
     }
     r.rs = rs; r.rsMax = Math.max(r.rsMax || 0, rs); r.whoSeen = rs > 0;
