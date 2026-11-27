@@ -14,20 +14,22 @@
   const PV_SKIP = ["support-brief", "translations", "rollout-note", "pricing"];
 
   /* What needs action: the old To do, with names instead of a pointer to the Teams card. */
+  /* Needs action, only when a person has to decide (27 Nov). New launch settles the rest before a launch exists (its
+     size, its day check, the message budget), Linear reminds the teams of their own dates, and the brief sends itself.
+     What's left is rare: a clash that appeared after planning, no day yet, launch-day work that won't be ready, a week
+     pushed over the message limit by a later change, and a rollout with results below target. Editors and admins only. */
   function todos(l) {
-    const out = [], kit = kitFor(l), c = conflictFor(l);
-    if (c && !c.resolved) out.push({ t: `${c.launches.length} launches on ${fmtDay(c.date)}`, sub: "Move one, or keep both and say who goes first", btn: `<a class="btn sm" href="#/l/${l.id}/plan">Decide</a>`, owner: true, tone: "bad" });
-    if (l.kind !== "festival" && !levelOf(l)) out.push({ t: "Size to decide", sub: "It decides which touchpoints the plan suggests", btn: `<button class="btn sm" data-act="planEdit" data-id="${l.id}">Set size</button>`, owner: true });
-    const lateBy = {}; kit.filter((k) => k.late).forEach((k) => (lateBy[k.owner] ||= []).push(k));
-    for (const [team, ks] of Object.entries(lateBy)) out.push({ t: `${plural(ks.length, "touchpoint")} late · ${team}`, sub: ks.map((k) => k.name).slice(0, 3).join(", ") + (ks.length > 3 ? ` and ${ks.length - 3} more` : ""), tone: "bad", btn: `<button class="btn sm" data-act="v1Nudge" data-team="${esc(team)}">Nudge</button>`, owner: true });
-    const brief = kit.find((k) => k.id === "support-brief");
-    if (brief && brief.due && daysFrom(brief.due, TODAY) > 0 && !S.planX.sent[l.id]) out.push({ t: "The brief to Support and Marketing hasn't gone", btn: `<a class="btn sm" href="#/l/${l.id}/plan/brief">See brief</a>`, owner: true });
-    if (!RESULTS[l.id]) belowTarget().filter((m) => m.launch.id === l.id).forEach((m) => out.push({ t: `${m.name}: ${m.value}% of ${m.target}%`, tone: "bad", btn: `<a class="btn sm" href="#/l/${l.id}/results">Results</a>`, owner: true }));
-    V1.health(l).reasons.filter((x) => x.soon).forEach((x) => out.push({ t: x.t, sub: "Not started yet", btn: `<a class="btn sm" href="${x.href}">Open</a>` }));
-    if (V1.festTodos) out.push(...V1.festTodos(l));
+    if (V1.isMember && V1.isMember()) return [];
+    const out = [], kit = kitFor(l), c = conflictFor(l), d = launchDate(l), until = d ? daysFrom(TODAY, d) : null;
+    if (!d && !l.rollout && l.kind !== "festival") out.push({ t: "No launch day yet", sub: "Teams plan their dates from it", btn: `<button class="btn sm" data-act="planEdit" data-id="${l.id}">Pick a day</button>` });
+    if (c && !c.resolved) out.push({ t: `Another launch reaches the same people on ${fmtDay(c.date)}`, sub: "Say which goes first, or move one", btn: `<a class="btn sm" href="#/l/${l.id}/plan">Decide</a>` });
+    const dayLate = d && until >= 0 && until <= 3 ? kit.filter((k) => k.late && V1.cat(k).out === 0) : []; // only what goes out on the day itself
+    if (dayLate.length) out.push({ t: `${plural(dayLate.length, "touchpoint")} won't be ready for launch day`, sub: `${dayLate.slice(0, 2).map((k) => k.name).join(", ")}${dayLate.length > 2 ? ` and ${dayLate.length - 2} more` : ""}: move the day, or launch without them`, btn: `<a class="btn sm" href="#/l/${l.id}/plan">Open the plan</a>` });
     const busy = V1.health(l).reasons.find((x) => x.href === "#/budget");
-    if (busy) out.push({ t: busy.t, btn: `<a class="btn sm" href="#/budget">Budget</a>`, owner: true });
-    return V1.isMember && V1.isMember() ? out.filter((x) => !x.owner) : out;
+    if (busy && d && until >= 0) out.push({ t: "Over the message limit that week", sub: "A later change pushed it over; move one message", btn: `<a class="btn sm" href="#/budget">See the budget</a>` });
+    const below = RESULTS[l.id] ? RESULTS[l.id].metrics.filter((m) => m.value != null && m.value < m.target) : [];
+    if (l.rollout && below.length) out.push({ t: `${plural(below.length, "result")} below target`, sub: `Keep the rollout at ${l.rollout}, or widen it anyway`, btn: `<a class="btn sm" href="#/l/${l.id}/results">See results</a>` });
+    return out;
   }
 
   /* ── Overview: the leadership summary ── */
@@ -42,9 +44,9 @@
       <div class="lo-sh">${V1.healthSt(h)}<b>${esc(head)}</b>${h.reasons.length ? `<button class="linkish" data-act="modal" data-modal="v1HealthHow">How health is decided</button>` : ""}</div>
       <div class="lo-cells">
         ${cell(l.rollout ? "Rolling out" : "Launch day", l.rollout ? `At ${esc(l.rollout)}` : d ? fmtDay(d) : "Not set", l.rollout ? "To the rest after results" : d ? esc(inDays(d)) : "")}
-        ${cell("Next to go out", next ? fmtDay(next.t) : !d && !l.rollout ? "Not yet" : "Nothing", next ? esc(next.k.name) : !d && !l.rollout ? "Touchpoints get dates with the launch day" : "Every touchpoint has gone out")}
+        ${cell("People see next", next ? esc(next.k.name) : !d && !l.rollout ? "Not yet" : "Everything's out", next ? `${fmtDay(next.t)} · ${esc(inDays(next.t))}` : !d && !l.rollout ? "Dates come with the launch day" : "")}
         ${cell("Ready", `${ok} of ${kit.length}`, "", ok === kit.length ? "good-ink" : "")}
-        ${cell("Late", late ? String(late) : "None", late ? (viewer ? "Across the teams" : "Nudge from Needs action") : "", late ? "late-ink" : "")}
+        ${cell("Late", late ? String(late) : "None", late ? "Their teams see it in Linear" : "", late ? "late-ink" : "")}
       </div>
     </section>`;
     // The day before and the day itself: what goes out, and whether it's ready.
@@ -55,9 +57,7 @@
        their card, with a fade at the foot while there's more below. Each has a state for nothing to show. */
     const list = todos(l);
     // Things that need a person but aren't problems yet: no day to plan against, a rollout waiting on its results.
-    if (!viewer && !d && !l.rollout && l.kind !== "festival") list.unshift({ t: "Pick a launch day", sub: "Teams can't plan their dates, and health can't be checked, until it has one", btn: `<button class="btn sm" data-act="planEdit" data-id="${l.id}">Pick a day</button>`, tone: "" });
-    const resBelow = RESULTS[l.id] ? RESULTS[l.id].metrics.filter((m) => m.value != null && m.value < m.target) : [];
-    if (!viewer && l.rollout && resBelow.length) list.unshift({ t: `${plural(resBelow.length, "result")} below target`, sub: `Keep the rollout at ${l.rollout} until they recover; widen it once they're on target`, btn: `<a class="btn sm" href="#/l/${l.id}/results">Results</a>`, tone: "bad" });
+    // No day and a rollout below target are cases of todos() now; nothing is added here.
     const scrollBox = (rows) => `<div class="lo-scroll" data-scroll="lo">${rows}</div>`;
     const row = (x) => `<div class="td-row"><span class="td-dot ${x.tone || ""}"></span><span class="grow"><b>${esc(x.t)}</b>${x.sub ? `<span class="faint">${esc(x.sub)}</span>` : ""}</span>${viewer ? "" : x.btn || ""}</div>`;
     /* All clear isn't an empty box: it says why it's clear, then what's coming next, so the card stays useful. */
@@ -68,12 +68,20 @@
     const clear = `<div class="lo-ok">${icon("check", 16)}<span class="grow"><b>Nothing needs action</b><span>${clearWhy}</span></span></div>${upcoming.length ? `<div class="lo-sub">Next up</div>${upcoming.map((k) => `<a class="lo-nx" href="#/l/${l.id}/plan/${k.id}"><span class="tile sm">${icon(V1.WHERE[V1.cat(k).where].icon, 13)}</span><span class="grow"><b class="ellipsis">${esc(k.name)}</b><span class="faint">${esc(k.owner)} · ready by ${fmtDay(k.due)}</span></span>${V1.itemSt(k)}</a>`).join("")}` : `<p class="lo-note">${isOut ? "Results come in daily; they're on the right." : "Every touchpoint is ready."}</p>`}`;
     // Under a short list, what's next fills the room: the next touchpoints due, so the card never ends in a blank.
     const nextUp = upcoming.length ? `<div class="lo-sub">Next up</div>${upcoming.map((k) => `<a class="lo-nx" href="#/l/${l.id}/plan/${k.id}"><span class="tile sm">${icon(V1.WHERE[V1.cat(k).where].icon, 13)}</span><span class="grow"><b class="ellipsis">${esc(k.name)}</b><span class="faint">${esc(k.owner)} · ready by ${fmtDay(k.due)}</span></span>${V1.itemSt(k)}</a>`).join("")}`
-      : !d && !l.rollout ? (() => { // No day yet: what the plan will ask of each team, so they can see it coming.
-          const by = {}; kit.forEach((k) => { const x = (by[k.owner] ||= { n: 0, lead: 0 }); x.n++; x.lead = Math.max(x.lead, k.before || 0); });
-          return `<div class="lo-sub">What the plan will ask of each team</div>${Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([t, x]) => `<div class="lo-past"><span class="grow"><b>${esc(t)}</b><span class="faint">${plural(x.n, "touchpoint")} · starts ${x.lead} days before launch</span></span></div>`).join("")}<p class="lo-note">Each gets its date once the launch has a day.</p>`; })()
+      : !d && !l.rollout ? ""
       : `<p class="lo-note">${isOut ? "Every touchpoint has gone out; results come in daily." : "Every touchpoint is ready."}</p>`;
-    const action = `<section class="card lo-box lo-act"><div class="ch"><span class="grow"><h2>Needs action</h2><span class="faint">${list.length ? (viewer ? "Your team's items" : "Act on these first") : upcoming.length ? "All clear · what's next" : "All clear"}</span></span>${list.length ? `<span class="lo-n tnum">${list.length}</span>` : ""}</div>
-      ${scrollBox(list.length ? list.map(row).join("") + (list.length < 4 ? nextUp : "") : clear)}</section>`;
+    /* The card under the status: Needs action when a person has to decide (rare, editors and admins), otherwise
+       Coming up, what people see next with its day, so the page is about the launch, not a to-do list. */
+    const soon = kit.map((k) => ({ k, t: V1.outDate(l, k) })).filter((x) => x.t && daysFrom(TODAY, x.t) >= 0 && !V1.cat(x.k).team && mineOnly(x.k)).sort((a, b) => a.t - b.t).slice(0, 5);
+    const soonRow = ({ k, t }) => `<a class="lo-nx" href="#/l/${l.id}/plan/${k.id}"><span class="tile sm">${icon(V1.WHERE[V1.cat(k).where].icon, 13)}</span><span class="grow ellipsis">${esc(k.name)}<span class="faint"> · ${esc(k.owner)}</span></span><span class="faint tnum">${fmtDay(t)}</span>${V1.itemSt(k)}</a>`;
+    const soonNone = `<p class="lo-note">${!d && !l.rollout ? "Touchpoints get their days once the launch has one." : "Every touchpoint has gone out."}</p>`;
+    const needRow = (x) => `<div class="td-row"><span class="grow"><b>${esc(x.t)}</b>${x.sub ? `<span class="faint">${esc(x.sub)}</span>` : ""}</span>${x.btn || ""}</div>`;
+    const team = viewer && S.role && S.role !== "All teams" ? S.role : "";
+    const action = list.length
+      ? `<section class="card lo-box lo-act"><div class="ch"><span class="grow"><h2>Needs action</h2><span class="faint">Only what a person has to decide</span></span></div>
+        ${list.map(needRow).join("")}${soon.length ? `<div class="lo-sub">Coming up</div>${soon.slice(0, 3).map(soonRow).join("")}` : ""}</section>`
+      : `<section class="card lo-box lo-act"><div class="ch"><span class="grow"><h2>Coming up</h2><span class="faint">${team ? `What ${esc(team)} makes next` : "What people see next"}</span></span></div>
+        ${soon.length ? soon.map(soonRow).join("") : soonNone}</section>`;
     const res = RESULTS[l.id];
     const targets = (S.tgt && S.tgt[l.id]) || [["Heard about it", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
     const metric = (m) => { if (m.value == null) return `<div class="lo-m"><span class="grow">${esc(m.name)}</span><span class="faint tnum">Collecting · at ${esc(m.at || "14 days")}</span><span class="lo-mb wait"><em style="left:${Math.min(100, m.target || 0)}%"></em></span></div>`;
