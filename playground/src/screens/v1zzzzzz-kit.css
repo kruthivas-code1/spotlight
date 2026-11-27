@@ -66,3 +66,26 @@
 .n3d-pic.uses img { opacity: .55; }
 .n3d-use { position: absolute; left: 8px; bottom: 8px; padding: 0 8px; border-radius: 6px; background: var(--surface-raised); font-size: 12px; line-height: 20px; color: var(--content-secondary); }
 @media (max-width: 767px) { .n3d-sec { padding: 0 16px 12px; } }
+/* New launch › Design, second pass (27 Nov): two optional sections that open in place. */
+.n3d2 { padding-bottom: 8px; }
+.n3d-acc { margin: 0 16px 8px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--border-subtle); background: var(--surface-raised); overflow: hidden; }
+.n3d-acc:first-of-type { margin-top: 16px; }
+.n3d-ah { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: background-color 150ms ease; }
+.n3d-ah:hover { background: var(--surface-hover); }
+.n3d-ah .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.n3d-ah b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.n3d-ah .faint { font-size: 12px; line-height: 16px; }
+.n3d-ah > svg { flex: none; color: var(--content-tertiary); transition: transform 200ms ease; }
+.n3d-acc.open .n3d-ah > svg { transform: rotate(180deg); }
+.n3d-ai { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--surface-fill-subtle); color: var(--content-secondary); }
+.n3d-an { flex: none; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--positive); }
+.n3d-ab { display: flex; flex-direction: column; gap: 24px; padding: 8px 16px 16px; border-top: 1px solid var(--border-subtle); }
+.n3d-ab .n3d-fs { padding: 0; }
+.n3d-tp { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; }
+.n3d-tp + .n3d-tp { border-top: 1px solid var(--border-subtle); }
+.n3d-tph { display: flex; flex-direction: column; gap: 2px; }
+.n3d-tph b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.n3d-tph .faint { font-size: 12px; line-height: 16px; }
+.n3d-pr.one { grid-template-columns: minmax(0, 1fr); max-width: 360px; }
+.n3d-ab .ek-pv { padding: 0; }
+@media (max-width: 767px) { .n3d-acc { margin: 0 12px 8px; } .n3d-ab { padding: 8px 12px 12px; } }

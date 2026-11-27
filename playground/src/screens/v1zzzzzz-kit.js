@@ -26,7 +26,7 @@
   const dataOf = (l, extra = {}, sid = "") => {
     const c = copyOf(l), p = S.pics[l.id] || {}, k = TPK[sid], t = (k && c.tp && c.tp[k]) || {};
     const wide = k === "modal" ? p["modal-art"] || p.wide : k === "wn" ? p["wn-wide"] || p.wide : p.wide;
-    const card = k === "wn" ? p["wn-card"] || p.square || wide : p.square;
+    const card = k === "wn" ? p["wn-card"] || wide : p.square; // the product has 16:9 only; 1:1 is social
     return { name: c.name, title: extra.title || (t.title || "").trim() || c.head || c.name, line: (t.line || "").trim() || c.desc || c.line, action: (t.action || "").trim() || c.button, image: wide || "", card: card || "", when: extra.when };
   };
   /* How a surface sits in its place (27 Nov):
@@ -119,49 +119,44 @@
     return out.slice(0, a) + host + out.slice(out.lastIndexOf("</div></div>", b) + 12);
   };
 
-  /* New launch › Design (27 Nov). One card in two parts:
-     - Every touchpoint: the shared heading, description, CTA copy and the 16:9 and 1:1 pictures.
-     - A touchpoint (the dropdown): What's new (its Upfront card and its panel share one set) or the Feature modal,
-       each with its own words and picture slots. An empty field uses the shared one, and says so.
-     Under it, the touchpoint drawn by the home's own code with what's there; What's new switches between the card
-     and the panel. */
-  S.kitDes ||= { sec: "all", wn: "upfront", all: "upfront" };
+  /* New launch › Design (27 Nov, second pass). Two optional sections that open in place, everything inside shown
+     together:
+     - Product: What's new (its Upfront card and its panel) and the Feature modal, each with its words, a 16:9
+       picture and its live preview drawn by the home's own code. What's new's words are the launch's shared words,
+       which other touchpoints start from; the modal's empty fields use them, and say so.
+     - Social media: the post's words, and 1:1 and 16:9 pictures. */
+  S.kitDes ||= {}; S.kitDes.open ||= { product: false, social: false }; S.kitDes.wn ||= "upfront";
   ACT.n3DesView = (el) => { S.kitDes[el.dataset.k] = el.dataset.v; };
-  IN.n3DesSec = (el) => { S.kitDes.sec = el.value; return true; };
+  ACT.n3DesOpen = (el) => { const k = el.dataset.k; S.kitDes.open[k] = !S.kitDes.open[k]; };
   IN.n3TpCopy = (el) => { const c = (S.copy.__req ||= {}), t = ((c.tp ||= {})[el.dataset.tp] ||= {}); t[el.dataset.k] = el.value; return false; };
-  const SECS = [["all", "Every touchpoint", "What every touchpoint starts from"], ["wn", "What's new · card and panel", "The Upfront card and the What's new panel"], ["modal", "Feature modal", "The big card that opens over the home"]];
   const des = V1.n3Design;
   if (des) V1.n3Design = (c) => {
     if (!K()) return des(c);
-    const st = S.kitDes, sec = SECS.find(([k]) => k === st.sec) ? st.sec : "all", pics = S.pics.__req || {}, t = (c.tp && c.tp[sec]) || {};
-    const field = (k, label, ph, max, area, tp) => { const v = tp ? t[k] || "" : c[k] || "", inst = tp ? `data-in="n3TpCopy" data-tp="${sec}" data-k="${k}"` : `data-in="v1Copy" data-l="__req" data-k="${k}"`;
+    const st = S.kitDes, pics = S.pics.__req || {}, tm = (c.tp && c.tp.modal) || {}, l = launchOf("__req");
+    const field = (k, label, ph, max, area, tp) => { const v = tp ? (tp === "modal" ? tm : {})[k] || "" : c[k] || "", inst = tp ? `data-in="n3TpCopy" data-tp="${tp}" data-k="${k}"` : `data-in="v1Copy" data-l="__req" data-k="${k}"`;
       return `<label class="n3d-f"><span class="n3d-fl">${label}${max ? `<i class="tnum">${v.length}/${max}</i>` : ""}</span><span class="nl-namef ev-in ${area ? "ev-ta" : ""}">${area ? `<textarea class="nl-namei" rows="2" ${inst} maxlength="${max}" placeholder="${esc(ph)}" aria-label="${esc(label)}">${esc(v)}</textarea>` : `<input class="nl-namei" ${inst} maxlength="${max}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(label)}">`}</span></label>`; };
     const pic = (k, ratio, say, fall) => { const u = pics[k], f = !u && fall ? pics[fall] : "";
-      return `<label class="n3d-pic r${ratio.replace(":", "x")} ${u ? "has" : f ? "uses" : ""}">${u ? `<img src="${u}" alt="">` : f ? `<img src="${f}" alt=""><span class="n3d-use">Uses the shared ${ratio}</span>` : `<span class="n3d-pe">${icon("upload", 16)}<b>${ratio}</b><span>${say}</span></span>`}<input type="file" accept="image/*" data-in="v1Pic" data-l="__req" data-k="${k}" aria-label="${esc(say)}, ${ratio}"></label>`; };
-    // What a touchpoint field falls back to, in its placeholder: the shared words, or what to write.
-    const same = (k, ph) => ((c[k] || "").trim() ? `Same as shared: ${c[k].trim()}` : ph);
-    let fields = "", pv = "", views = [];
-    if (sec === "all") {
-      fields = `${field("head", "Heading", "e.g. Build apps together", 60)}${field("desc", "Description", "Two or three sentences: what it does and why it matters", 300, true)}${field("button", "CTA copy", "e.g. Try it", 20)}
-        <div class="n3d-ps"><span class="n3d-fl">Pictures</span><div class="n3d-pr">${pic("wide", "16:9", "Cards, modals, emails")}${pic("square", "1:1", "Small cards, social posts")}</div></div>`;
-      views = [["upfront", "Upfront card"], ["whats-new", "What's new panel"], ["feature-modal", "Feature modal"]];
-    } else if (sec === "wn") {
-      fields = `${field("title", "Title", same("head", "e.g. Build apps together"), 60, false, true)}${field("line", "Line", same("desc", "What it does for people, in a line"), 140, true, true)}${field("action", "Button", same("button", "e.g. Try it"), 20, false, true)}
-        <div class="n3d-ps"><span class="n3d-fl">Pictures</span><div class="n3d-pr">${pic("wn-wide", "16:9", "The panel's newest update", "wide")}${pic("wn-card", "1:1", "The Upfront card and the panel's rows", "square")}</div></div>`;
-      views = [["upfront", "Upfront card"], ["whats-new", "What's new panel"]];
-    } else {
-      fields = `${field("title", "Heading", same("head", "e.g. Build apps together"), 60, false, true)}${field("line", "Subheading", same("desc", "What it does for people, in a sentence or two"), 200, true, true)}${field("action", "Button", same("button", "e.g. Try it"), 20, false, true)}
-        <div class="n3d-ps"><span class="n3d-fl">Picture</span><div class="n3d-pr">${pic("modal-art", "16:9", "The modal's art, across its top", "wide")}</div></div>`;
-      views = [["feature-modal", "Feature modal"]];
-    }
-    const vk = sec === "modal" ? "" : sec, on = views.find(([v]) => v === st[vk]) ? st[vk] : views[0][0];
-    const seg = views.length > 1 ? `<span class="seg ek-seg" role="group" aria-label="Which view">${views.map(([v, n]) => `<button data-act="n3DesView" data-k="${vk}" data-v="${v}" aria-pressed="${v === on}">${n}</button>`).join("")}</span>` : "";
-    const surf = V1.kitSurfaces().find((x) => x.id === on) || {};
-    pv = `<div class="ek-pv"><div class="ek-pvh"><span class="n3d-fl">Preview</span>${seg}</div><p class="faint ek-say">${esc(surf.say || "")}. Drawn by the home's own code, with what you add here.</p>
-      <div class="ek-stage">${V1.kitHost(on, launchOf("__req"), {}, { fit: "width" })}</div></div>`;
-    return `<section class="nl-card n3d" id="n3a-design"><header class="n3d-h"><span class="grow"><span class="n3d-t"><h2>Design</h2><span class="n3-opt-l">Optional</span></span><span class="faint">The words and pictures each touchpoint shows. Start with the shared ones; change any touchpoint on its own.</span></span></header>
-      <div class="n3d-sec"><span class="n3d-fl">Touchpoint</span><label class="v1-role n3d-secs"><select data-in="n3DesSec" aria-label="Touchpoint">${SECS.map(([k, n, say]) => `<option value="${k}" ${k === sec ? "selected" : ""} title="${esc(say)}">${esc(n)}</option>`).join("")}</select>${icon("chevD", 14)}</label></div>
-      <div class="n3d-b"><div class="n3d-fs">${fields}</div></div>${pv}</section>`;
+      return `<label class="n3d-pic r${ratio.replace(":", "x")} ${u ? "has" : f ? "uses" : ""}">${u ? `<img src="${u}" alt="">` : f ? `<img src="${f}" alt=""><span class="n3d-use">Uses What's new's picture</span>` : `<span class="n3d-pe">${icon("upload", 16)}<b>${ratio}</b><span>${say}</span></span>`}<input type="file" accept="image/*" data-in="v1Pic" data-l="__req" data-k="${k}" aria-label="${esc(say)}, ${ratio}"></label>`; };
+    const same = (k, ph) => ((c[k] || "").trim() ? `Same as What's new: ${c[k].trim()}` : ph);
+    const preview = (sid, seg) => `<div class="ek-pv"><div class="ek-pvh"><span class="n3d-fl">Preview</span>${seg || ""}</div><div class="ek-stage">${V1.kitHost(sid, l, {}, { fit: "width" })}</div></div>`;
+    const wnOn = st.wn === "whats-new" ? "whats-new" : "upfront";
+    const wnSeg = `<span class="seg ek-seg" role="group" aria-label="Which view">${[["upfront", "Upfront card"], ["whats-new", "What's new panel"]].map(([v, n]) => `<button data-act="n3DesView" data-k="wn" data-v="${v}" aria-pressed="${v === wnOn}">${n}</button>`).join("")}</span>`;
+    const filled = (ks) => ks.filter(Boolean).length;
+    const nProduct = filled([c.head, c.desc, c.button, pics.wide, tm.title, tm.line, tm.action, pics["modal-art"]]), nSocial = filled([c.social, pics.square, pics["social-wide"]]);
+    const sec = (k, ic, name, say, n, body) => `<div class="n3d-acc ${st.open[k] ? "open" : ""}">
+        <button class="n3d-ah" data-act="n3DesOpen" data-k="${k}" aria-expanded="${!!st.open[k]}"><span class="n3d-ai">${icon(ic, 16)}</span><span class="grow"><b>${name}</b><span class="faint">${say}</span></span>${n ? `<span class="n3d-an tnum">${n} added</span>` : `<span class="n3-opt-l">Optional</span>`}${icon("chevD", 16)}</button>
+        ${st.open[k] ? `<div class="n3d-ab">${body}</div>` : ""}</div>`;
+    const product = `<div class="n3d-tp"><div class="n3d-tph"><b>What's new</b><span class="faint">The Upfront card on the home, and the newest update in the What's new panel</span></div>
+        <div class="n3d-fs">${field("head", "Title", "e.g. Build apps together", 60)}${field("desc", "Description", "What it does for people, in a line or two", 300, true)}${field("button", "CTA copy", "e.g. Try it", 20)}
+          <div class="n3d-ps"><span class="n3d-fl">Picture</span><div class="n3d-pr one">${pic("wide", "16:9", "The card's and the panel's picture")}</div></div></div>${preview(wnOn, wnSeg)}</div>
+      <div class="n3d-tp"><div class="n3d-tph"><b>Feature modal</b><span class="faint">The big card that opens over the home on launch day</span></div>
+        <div class="n3d-fs">${field("title", "Heading", same("head", "e.g. Build apps together"), 60, false, "modal")}${field("line", "Subheading", same("desc", "What it does for people, in a sentence or two"), 200, true, "modal")}${field("action", "CTA copy", same("button", "e.g. Try it"), 20, false, "modal")}
+          <div class="n3d-ps"><span class="n3d-fl">Picture</span><div class="n3d-pr one">${pic("modal-art", "16:9", "The modal's art, across its top", "wide")}</div></div></div>${preview("feature-modal")}</div>`;
+    const social = `<div class="n3d-fs">${field("social", "Post", "What the post says, e.g. Build apps together, with your whole team. Try it today.", 280, true)}
+        <div class="n3d-ps"><span class="n3d-fl">Pictures</span><div class="n3d-pr">${pic("social-wide", "16:9", "Link previews, X and LinkedIn")}${pic("square", "1:1", "Instagram and feed posts")}</div></div></div>`;
+    return `<section class="nl-card n3d n3d2" id="n3a-design"><header class="n3d-h"><span class="grow"><span class="n3d-t"><h2>Design</h2><span class="n3-opt-l">Optional</span></span><span class="faint">The words and pictures people see, in the product and on social media. Add them now or later.</span></span></header>
+      ${sec("product", "home", "Product", "What's new and the Feature modal · 16:9", nProduct, product)}
+      ${sec("social", "globe", "Social media", "The post · 1:1 and 16:9", nSocial, social)}</section>`;
   };
 
   /* The playbook: a touchpoint's drawer says how it shows, and an admin picks it. */

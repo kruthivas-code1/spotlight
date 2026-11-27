@@ -152,7 +152,8 @@
   /* Beside the calendar: how launches are doing, as tall as the calendar. Needs attention was removed (26 Nov):
      each launch's health is in the list below and on its own page, so the side card shows performance only. */
   function side(list) {
-    if (V1.teamSide && S.role && S.role !== "All teams") return V1.teamSide();
+    // 27 Nov: Launch performance for everyone, whichever team is looking. A team's own work is My items (V1.teamSide
+    // is kept for it, not shown here).
     return `<div class="hm-sidecol">${V1.perfCard ? V1.perfCard(list) : ""}</div>`;
   }
 
