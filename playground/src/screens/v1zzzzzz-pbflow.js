@@ -4,7 +4,7 @@
    channel and the team that makes it, and opens its drawer as before. Everything inside is the playbook's own parts,
    so admins edit the same way.
    (26 Nov, later: less to read. No list on the left: Launch day rules and Message limits are two buttons in the
-   sizes' line that open as pop-ups. Under the sizes, one line: the priority and the counts. Checkpoints show only their
+   header that open as pop-ups (27 Nov: beside "Kept by", styled like its buttons). Under the sizes, one line: the priority and the counts. Checkpoints show only their
    name; "Pick it when" lives on the size cards and in New launch.) */
 (() => {
   if (typeof isV1 !== "function") return;
@@ -53,7 +53,7 @@
 
   const PRIO_SAY = { P0: "Goes first when launches share a day", P1: "Goes after any P0 on a shared day", P2: "Gives way to P0 and P1 launches" };
   // The two rule sets open over the page, so the playbook itself is only the sizes and their timeline.
-  const pops = () => `<span class="pbt-pops"><button class="btn sm ghost" data-act="v1PbPop" data-k="rules">${icon("calendar", 14)} Launch day rules</button><button class="btn sm ghost" data-act="v1PbPop" data-k="limits">${icon("inbox", 14)} Message limits</button></span>`;
+  const pops = () => `<button class="btn sm" data-act="v1PbPop" data-k="rules">${icon("calendar", 14)} Launch day rules</button><button class="btn sm" data-act="v1PbPop" data-k="limits">${icon("inbox", 14)} Message limits</button>`;
   ACT.v1PbPop = (el) => { S.modal = { kind: "v1PbPop", k: el.dataset.k }; };
   const defTime = () => `<section class="card pb5-dt"><span class="grow"><b>Default launch time</b><span class="faint">${esc(V1.clock ? V1.clock("10:00") : "10 am")} ${esc((S.set && S.set.tz) || "IST")}. New launches start here; each launch can change it.</span></span></section>`;
   MODALS.v1PbPop = (m) => { const rules = m.k === "rules";
@@ -67,7 +67,7 @@
     const prio = can ? `<span class="pbt-pr"><span class="faint">Priority</span><span class="seg" role="group" aria-label="Priority">${["P0", "P1", "P2"].map((x) => `<button data-act="v1PbPrio" data-p="${x}" aria-pressed="${p === x}">${x}<span class="tip" role="tooltip">${PRIO_SAY[x]}</span></button>`).join("")}</span></span>`
       : `<span class="chip pbt-pc" tabindex="0">Priority ${p}<span class="tip" role="tooltip">${PRIO_SAY[p] || ""}</span></span>`;
     const sum = `${plural(all, "touchpoint")} · ${plural(teams, "team")}${first ? ` · starts ${plural(first, "day")} before launch` : ""}`;
-    return `<div class="pbt-meta">${prio}<span class="pbt-sum faint tnum">${sum}</span><span class="grow"></span>${pops()}</div>`;
+    return `<div class="pbt-meta">${prio}<span class="pbt-sum faint tnum">${sum}</span></div>`;
   }
 
   SCREENS.playbook = (r) => {
@@ -75,8 +75,8 @@
     // An old link to the rules or the limits opens the timeline with that pop-up on it.
     if (r.sub === "rules" || r.sub === "limits") { const k = r.sub; setTimeout(() => { history.replaceState(null, "", "#/playbook"); S.modal = { kind: "v1PbPop", k }; render(); }, 0); r = { ...r, sub: undefined }; }
     // The touchpoints are read from the grid, whichever view someone last picked.
-    const view = S.pbView; S.pbView = "grid";
-    let touch; try { touch = prev(r); } finally { S.pbView = view; }
+    const view = S.pbView, mb = V1.pbModeBar; S.pbView = "grid"; V1.pbModeBar = () => `${mb ? mb() : ""}${pops()}`;
+    let touch; try { touch = prev(r); } finally { S.pbView = view; V1.pbModeBar = mb; }
     if (typeof touch !== "string") return touch;
     const body = inner(touch); if (!body) return touch;
     const dw = (body.match(/<a class="pp-scrim"[\s\S]*$/) || [""])[0];

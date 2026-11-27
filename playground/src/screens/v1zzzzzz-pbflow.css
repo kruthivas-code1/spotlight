@@ -40,7 +40,6 @@
 .pbt-c .faint { display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; }
 .pbt-c .pbt-rd { flex: none; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
 .pbt-c .pbt-rd2 { display: none; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
-.pbt-pops { display: flex; align-items: center; gap: 4px; }
 .pbt-addcp { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 1px dashed var(--border-strong); border-radius: 16px; background: none; font: inherit; font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-secondary); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .pbt-addcp:hover { background: var(--surface-hover); color: var(--content-primary); }
 .pbt-c .faint svg { flex: none; width: 12px; height: 12px; }
@@ -59,7 +58,6 @@
   .pbt-c { gap: 12px; }
   .pbt-c .pbt-rd { display: none; }
   .pbt-c .pbt-rd2 { display: flex; }
-  .pbt-pops { width: 100%; margin-left: -12px; }
 }
 .pbt-sec.solo .pbt-g { padding-left: 0; }
 .pbt-sec.solo .pbt-g::before { display: none; }
@@ -86,3 +84,4 @@
   .pbpop .pl-r .grow { flex: 1 1 calc(100% - 48px); }
   .pbpop .pl-c:first-of-type { margin-left: 40px; }
 }
+@container main (max-width: 560px) { .pbtp .vh-r { margin-bottom: 8px; } }

@@ -105,9 +105,12 @@
   const admins = () => people().filter((p) => p.r === "admin").map((p) => p.n);
   const names = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] || "the admins");
   const open = () => S.pbAsks.filter((a) => a.st === "open");
+  // Suggest a change is off for now (27 Nov: "that feature itself I don't need"); the code stays, so it can come back
+  // by turning this on.
+  V1.pbSuggestOn = false;
   V1.pbModeBar = () => {
-    if (V1.canAdminPb && V1.canAdminPb()) return open().length ? `<button class="btn sm" data-act="modal" data-modal="v1PbAsks">${icon("chat", 14)} ${plural(open().length, "suggestion")}</button>` : "";
-    return `<span class="pb-ro">${icon("lock", 14)} Kept by ${esc(names(admins()))}</span><button class="btn sm" data-act="v1PbSuggest">Suggest a change</button>`;
+    if (V1.canAdminPb && V1.canAdminPb()) return V1.pbSuggestOn && open().length ? `<button class="btn sm" data-act="modal" data-modal="v1PbAsks">${icon("chat", 14)} ${plural(open().length, "suggestion")}</button>` : "";
+    return `<span class="pb-ro">${icon("lock", 14)} Kept by ${esc(names(admins()))}</span>${V1.pbSuggestOn ? `<button class="btn sm" data-act="v1PbSuggest">Suggest a change</button>` : ""}`;
   };
   ACT.v1PbSuggest = () => { S.pbSug = { text: "", size: S.pbLevel || "" }; S.modal = { kind: "v1PbSug" }; };
   IN.v1PbSugT = (el) => { S.pbSug.text = el.value.slice(0, 400); const b = document.querySelector('[data-act="v1PbSugSend"]'); if (b) b.disabled = !S.pbSug.text.trim(); return false; };
