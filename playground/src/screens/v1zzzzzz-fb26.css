@@ -237,12 +237,16 @@
 .onb-sheet { display: flex; flex-direction: column; align-items: center; padding: 24px 24px 0; text-align: center; }
 .modal.onb.w0 .onb-wel h2 { margin: 0 0 8px; font-size: 28px; line-height: 36px; letter-spacing: -0.02em; } /* tokens: literal — display size above 24, the welcome's title */
 .modal.onb.w0 .onb-wel p { max-width: 512px; margin: 0; font-size: 16px; line-height: 24px; }
-.modal.onb.w0 .onb-foot0 { margin-top: auto; padding: 24px; }
+/* The button sits 24 under the words, as Figma spaces it; the picture area takes any spare height. */
+.modal.onb.w0 .onb-wel { flex: 1; display: flex; flex-direction: column; }
+.modal.onb.w0 .onb-art { flex: 1; aspect-ratio: auto; min-height: 200px; }
+.modal.onb.w0 .onb-foot0 { margin-top: 0; padding: 24px; }
 .modal.onb.w0 .onb-foot0 .btn { height: 48px; min-width: 156px; padding: 0 24px; border-radius: 12px; font-size: 16px; line-height: 24px; }
 @media (max-width: 767px) {
   .modal.onb.w0 .onb-wel h2 { font-size: 24px; line-height: 32px; }
   .modal.onb.w0 .onb-wel p { max-width: 300px; }
-  .modal.onb.w0 .onb-foot0 { padding: 20px; }
+  .onb-br { display: none; }
+  .modal.onb.w0 .onb-foot0 { padding: 24px 20px 20px; }
   /* On a phone the box is taller than wide: the picture area takes the spare height, the sheet sits at the foot. */
   .modal.onb.w0 .onb-wel { flex: 1; display: flex; flex-direction: column; }
   .modal.onb.w0 .onb-art { flex: 1; aspect-ratio: auto; min-height: 200px; }

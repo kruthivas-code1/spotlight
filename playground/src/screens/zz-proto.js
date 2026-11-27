@@ -300,7 +300,7 @@
           <span class="onb-vk"><span class="onb-vkh"><span class="onb-vki">${icon("bolt", 14)}</span><span><b>Team workspaces</b><i>Big launch · Thu 19 Nov</i></span></span><span class="onb-vkb"><i style="width:64%"></i></span><span class="onb-vkf"><i>12 of 19 ready</i><i>On track</i></span></span>
         </div></div>
         <div class="onb-sheet"><h2>Welcome to Spotlight</h2>
-        <p class="muted">Where Emergent plans every launch together, so each team knows its part.</p></div></div>`;
+        <p class="muted">Where Emergent plans every launch together,<br class="onb-br"> so each team knows its part.</p></div></div>`;
     }
     if (s === 1) return `<div class="onb-hero"><span class="onb-mark">${icon("bolt", 20)}</span>
         <h2>Plan every launch in one place</h2>
