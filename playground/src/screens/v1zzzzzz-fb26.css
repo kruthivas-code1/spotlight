@@ -252,3 +252,21 @@
   .modal.onb.w0 .onb-art { flex: 1; aspect-ratio: auto; min-height: 200px; }
   .modal.onb.w0 .onb-foot0 { margin-top: 0; }
 }
+
+/* The welcome's moving background (27 Nov), behind the visual: quiet, in the surface's own greys, never colour.
+   Rings ripple out from the launch card; Dots drift; Calendar lights a few days in turn. Stopped for reduced motion. */
+.onb-art { position: relative; isolation: isolate; }
+.onb-art .onb-vis { z-index: 1; }
+.onb-bg { position: absolute; inset: 0; z-index: 0; place-self: stretch; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+/* Rings */
+.onb-bg.rings i { position: absolute; left: 50%; top: 50%; width: 224px; height: 224px; margin: -112px 0 0 -112px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--border-default); opacity: 0; animation: onbRing 6s cubic-bezier(.2, .6, .3, 1) infinite; animation-delay: calc(var(--i) * 1.5s); }
+@keyframes onbRing { 0% { transform: scale(.6); opacity: 0; } 15% { opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+/* Dots */
+.onb-bg.dots { background-image: radial-gradient(var(--content-quaternary) 1.2px, transparent 1.8px); background-size: 20px 20px; opacity: .7; -webkit-mask-image: radial-gradient(ellipse at center, var(--content-primary) 30%, transparent 75%); mask-image: radial-gradient(ellipse at center, var(--content-primary) 30%, transparent 75%); animation: onbDots 18s linear infinite; }
+@keyframes onbDots { from { background-position: 0 0; } to { background-position: 40px 20px; } }
+/* Calendar */
+.onb-bg.cal { display: grid; grid-template-columns: repeat(7, 48px); grid-auto-rows: 48px; gap: 8px; place-content: center; -webkit-mask-image: radial-gradient(ellipse at center, var(--content-primary) 35%, transparent 80%); mask-image: radial-gradient(ellipse at center, var(--content-primary) 35%, transparent 80%); }
+.onb-bg.cal i { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.onb-bg.cal i.on { animation: onbDay 8s ease-in-out infinite; animation-delay: calc(var(--d) * 2s); }
+@keyframes onbDay { 0%, 30%, 100% { background: transparent; } 10%, 20% { background: var(--surface-fill-strong); box-shadow: inset 0 0 0 1px var(--border-default); } }
+@media (prefers-reduced-motion: reduce) { .onb-bg.rings i, .onb-bg.dots, .onb-bg.cal i.on { animation: none; } .onb-bg.rings i { opacity: .5; transform: scale(calc(1 + var(--i) * .6)); } }

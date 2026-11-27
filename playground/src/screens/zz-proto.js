@@ -31,6 +31,8 @@
     r.f = [0, 0, 1, 3][rs]; r.f3max = Math.max(r.f3max || 0, r.f); r.step = [0, 0, 1, 2][rs];
   };
   const onb = (step) => { S.onb = { step }; S.modal = { kind: "v1Onb" }; };
+  const WEL_BG = [["rings", "Rings"], ["dots", "Dots"], ["calendar", "Calendar"], ["none", "None"]];
+  S.welBg = store.get("welBg") || "rings";
 
   /* ── Connectors, as a viewer would have them: real (the claude.ai connector), sample (a fake Linear with
      made-up issues, nothing leaves the page) or not connected. Kept per browser. ── */
@@ -100,6 +102,7 @@
     { g: "Connectors", id: "moe", name: "MoEngage", desc: "Results for a launch's campaigns come from MoEngage. Not connected shows the message that asks for it.", where: "A launch's results", opts: [["real", "Real"], ["off", "Not connected"]], def: "real", get: () => S.conn.moe, set: (v) => { S.conn.moe = v; store.set("connMoe", v); wrapMcp(); } },
     { g: "Playbook", id: "pblook", name: "Layout", desc: "Current is the page as it was: size tabs, three-up cards with pictures, an explainer and a rules card. Timeline is one page: pick a size, then every touchpoint it gets, day by day, with its picture. Simple is a size picker, one list in the order people meet them with a ruler of the days, and a panel for the one you pick; admins edit and add touchpoints in that panel.", where: "The playbook", opts: [["flow", "Timeline"], ["current", "Grid and list"], ["simple", "Simple"]], def: "flow", get: () => S.pbLook || "flow", set: (v) => { S.pbLook = v; store.set("pbLook", v); store.set("pbLayout", v); S.ruleEdit = null; S.pbStep = "size"; } },
     { g: "Timeline", id: "tllook", name: "Layout", desc: "New is one timeline everywhere a plan shows (New launch › How, a launch's Plan tab and its Overview card): the days top to bottom with their touchpoints, or With other launches, the days left to right with a faded lane for each launch nearby. Previous keeps the two cards and the sideways strip.", where: "New launch › How · a launch's Plan · Overview", opts: [["new", "New"], ["previous", "Previous"]], def: "new", get: () => S.tlLook || "new", set: (v) => { S.tlLook = v; store.set("tlLook", v); } },
+    { g: "Look", id: "welbg", name: "Welcome background", desc: "What moves behind the welcome's picture: rings that ripple out from the launch, a faint dot grid that drifts, or a month whose launch days light up in turn. None is a plain area.", where: "Onboarding · Welcome", opts: WEL_BG, def: "rings", get: () => S.welBg, set: (v) => { S.welBg = v; store.set("welBg", v); } },
     { g: "Look", id: "brand", name: "Brand", desc: "Emergent's brand colours: Blue, the default, or Green. Every colour in the app comes from the brand's tokens, light and dark.", where: "Everywhere", opts: BRANDS.map(([k, n]) => [k, n]), def: "blue", get: brandNow, set: (v) => { store.set("brand", v); applyBrand(); } },
     { g: "Look", id: "theme", name: "Theme", desc: "Light or dark, or follow the system.", where: "Everywhere", opts: [["light", "Light"], ["dark", "Dark"], ["auto", "System"]], def: "auto", get: () => S.theme, set: (v) => { S.theme = v; store.set("theme", v); applyTheme(); } },
     { g: "Look", id: "version", name: "Version", desc: "V1 is the current design; Original is where it started.", where: "Everywhere", opts: [["v1", "V1"], ["original", "Original"]], def: "v1", get: () => S.version, set: (v) => { S.version = v; store.set("version", v); document.documentElement.dataset.version = v; } },
@@ -294,7 +297,12 @@
       const chip = (cls, ic, t, team) => `<span class="onb-vc ${cls}"><span class="onb-vi">${icon(ic, 12)}</span><span><b>${t}</b><i>${team}</i></span></span>`;
       // The modal's base layout (Figma 🚀 Modals 2716:41020): a 16:9 picture area across the top with the visual in
       // its middle, then a sheet with the title, a two-line line and one button, all centred. No close button.
-      return `<div class="onb-wel"><div class="onb-art"><div class="onb-vis" aria-hidden="true">
+      // Behind the visual, a quiet moving background (⌘K › Look › Welcome background): rings, dots or a calendar.
+      const bg = WEL_BG.some(([k]) => k === S.welBg) ? S.welBg : "rings";
+      const bgHtml = bg === "rings" ? `<span class="onb-bg rings" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i style="--i:${i}"></i>`).join("")}</span>`
+        : bg === "dots" ? `<span class="onb-bg dots" aria-hidden="true"></span>`
+        : bg === "calendar" ? `<span class="onb-bg cal" aria-hidden="true">${[...Array(42)].map((_, i) => `<i class="${[9, 17, 24, 31].includes(i) ? "on" : ""}" style="--d:${[9, 17, 24, 31].indexOf(i)}"></i>`).join("")}</span>` : "";
+      return `<div class="onb-wel"><div class="onb-art">${bgHtml}<div class="onb-vis" aria-hidden="true">
           <svg class="onb-vl" viewBox="0 0 560 208" fill="none"><path d="M280 104 C210 104 200 40 144 40"/><path d="M280 104 C350 104 360 40 416 40"/><path d="M280 104 C210 104 200 168 144 168"/><path d="M280 104 C350 104 360 168 416 168"/></svg>
           ${chip("tl", "inbox", "Teaser email", "ToF pod")}${chip("tr", "home", "Announcement", "Feature's pod")}${chip("bl", "help", "Help article", "Support")}${chip("br", "globe", "Social post", "Marketing")}
           <span class="onb-vk"><span class="onb-vkh"><span class="onb-vki">${icon("bolt", 14)}</span><span><b>Team workspaces</b><i>Big launch · Thu 19 Nov</i></span></span><span class="onb-vkb"><i style="width:64%"></i></span><span class="onb-vkf"><i>12 of 19 ready</i><i>On track</i></span></span>
