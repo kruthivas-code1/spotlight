@@ -1,0 +1,88 @@
+/* The With other launches timeline, redrawn to read at a glance (27 Nov). Ink is this launch, quiet grey other
+   launches as strong as their overlap with this audience, red is a problem, and nothing else carries colour. */
+.tlx { --lab: 216px; display: flex; flex-direction: column; gap: 16px; }
+.tlx-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tlx-facts > span { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 12px; background: var(--surface-fill-subtle); }
+.tlx-facts b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.tlx-facts span span { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.tlx-facts .bad { background: var(--negative-subtle); }
+.tlx-facts .bad b { color: var(--on-negative-subtle); }
+.tlx-sc { overflow-x: auto; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.tlx-sc:hover { scrollbar-color: var(--border-default) transparent; }
+.tlx-in { position: relative; min-width: calc(var(--lab) + var(--days) * 32px); padding-bottom: 4px; }
+.tlx-lane { position: relative; display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); align-items: center; min-height: 48px; }
+.tlx-lane.other { min-height: 64px; }
+.tlx-lab { position: sticky; left: 0; z-index: 3; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 8px 16px 8px 4px; background: var(--bg); color: inherit; text-decoration: none; }
+.tlx-lab b { font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tlx-lab > span { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); white-space: nowrap; overflow: hidden; }
+a.tlx-lab:hover b { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.tlx-track { position: relative; height: 100%; min-height: 48px; }
+.tlx-line { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--border-subtle); }
+.tlx-lane.mine { margin-bottom: 8px; border-bottom: 1px solid var(--border-subtle); min-height: 56px; }
+.tlx-lane.mine .tlx-lab b { font-weight: 600; }
+.tlx-lane.mine .tlx-line { background: var(--border-default); }
+
+/* Head: weeks as bands, each day's number, weekends quieter */
+.tlx-lane.head { min-height: 44px; align-items: stretch; }
+.tlx-lane.head .tlx-lab { background: none; }
+.tlx-wk { position: absolute; top: 0; height: 20px; display: flex; align-items: center; padding-left: 4px; border-left: 1px solid var(--border-subtle); }
+.tlx-wk b { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--content-secondary); white-space: nowrap; }
+.tlx-d { position: absolute; top: 24px; transform: translateX(-50%); font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.tlx-d.we { color: var(--content-quaternary); }
+.tlx-d.launch { padding: 0 4px; border-radius: 6px; background: var(--content-primary); color: var(--surface-raised); font-weight: 600; }
+.tlx-d.today { font-weight: 600; color: var(--content-primary); }
+
+/* Lines and tints across every lane */
+.tlx-v { position: absolute; top: 44px; bottom: 0; z-index: 1; width: 0; border-left: 1.5px solid var(--content-primary); pointer-events: none; }
+.tlx-v span { position: absolute; bottom: 100%; left: 0; transform: translate(-50%, -2px); display: none; }
+.tlx-v.today { border-left: 1.5px dashed var(--content-tertiary); }
+.tlx-past { position: absolute; top: 44px; bottom: 0; left: var(--lab); z-index: 0; background: var(--surface-fill-subtle); opacity: 0.6; pointer-events: none; }
+.tlx-same { position: absolute; top: 44px; bottom: 0; z-index: 0; width: 24px; margin-left: -12px; border-radius: 8px; background: var(--negative-subtle); pointer-events: none; }
+
+/* Dots */
+.tlx-dot { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 10px; height: 10px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--content-primary); cursor: default; }
+.tlx-dot.n { width: 22px; height: 22px; }
+.tlx-dot b { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--surface-raised); }
+.tlx-dot:hover { outline: 2px solid var(--border-strong); outline-offset: 2px; }
+.tlx-dot.late { background: var(--negative); }
+.tlx-dot.off { background: var(--surface-raised); box-shadow: inset 0 0 0 1.5px var(--border-strong); }
+.tlx-dot.launch:not(.ring) { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--content-primary); }
+.tlx-dot.ring { width: 14px; height: 14px; background: var(--bg); box-shadow: inset 0 0 0 2px var(--content-primary); }
+.tlx-lane.other .tlx-dot { background: var(--content-tertiary); }
+.tlx-lane.other .tlx-dot.ring, .tlx-lane.other .tlx-dot.launch.ring { background: var(--bg); box-shadow: inset 0 0 0 2px var(--content-tertiary); }
+.tlx-lane.other .tlx-dot.launch:not(.ring) { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--content-tertiary); }
+.tlx-lane.part .tlx-dot { opacity: 0.6; }
+.tlx-lane.apart .tlx-dot { opacity: 0.3; }
+.tlx-lane.apart .tlx-lab b { color: var(--content-tertiary); }
+.tlx-lane.other .tlx-dot:hover { opacity: 1; }
+
+/* How an other launch meets this audience */
+.tlx-rel { align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; align-items: center; height: 18px; padding: 0 8px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 500; background: var(--surface-fill-strong); color: var(--content-secondary); }
+.tlx-rel.same { background: var(--negative-subtle); color: var(--on-negative-subtle); }
+.tlx-rel.part { background: var(--caution-subtle); color: var(--on-caution-subtle); }
+.tlx-rel.apart { background: none; box-shadow: inset 0 0 0 1px var(--border-subtle); color: var(--content-tertiary); }
+
+/* What one person gets */
+.tlx-lane.load { margin-top: 8px; border-top: 1px solid var(--border-subtle); }
+.tlx-n { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 4px; transform: translate(-50%, -50%); border-radius: 8px; background: var(--surface-fill-strong); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--content-secondary); cursor: default; }
+.tlx-n.full { background: var(--caution-subtle); color: var(--on-caution-subtle); }
+.tlx-n.over { background: var(--negative); color: var(--on-negative); }
+
+.tlx-key { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.tlx-key > span { display: inline-flex; align-items: center; gap: 8px; }
+.tlx-key .k { position: static; transform: none; flex: none; }
+.tlx-key .tlx-dot.k.n { width: 18px; height: 18px; }
+.tlx-key .tlx-same.k { position: static; display: inline-block; width: 12px; height: 12px; margin: 0; border-radius: 4px; }
+
+/* The message budget: who a message reaches */
+.mb2-aud { flex: none; padding: 0 4px; border-radius: 4px; background: var(--surface-fill-strong); font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.mb2-key .mb2-aud { margin-right: 4px; }
+.mb2-reg { flex: none; }
+
+@media (max-width: 767px) {
+  .tlx { --lab: 136px; }
+  .tlx-facts { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .tlx-facts > span { flex: 0 0 72%; }
+  .tlx-in { min-width: calc(var(--lab) + var(--days) * 28px); }
+  .tlx-key .tlo-hint { display: none; }
+}

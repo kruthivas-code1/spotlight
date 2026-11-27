@@ -53,45 +53,66 @@
     }).join("")}</div>`;
   }
 
-  /* Overview: days left to right, one lane each. This launch is the highlighted lane; other launches nearby are
-     faded. A dot is a day something goes out (bigger when more do), a ring is a launch day; no numbers and no grid.
-     Hovering a dot shows a small card: the day, the launch, and what goes out. */
+  /* Overview (27 Nov, redrawn to read at a glance): days left to right in weeks, with Today and Launch as lines.
+     This launch's lane first: a dot a day something goes out, its number inside when more than one does, red when
+     too late. Then each other launch nearby, labelled by how much of this launch's audience it reaches too (the
+     same people, a share, or different people), its dots as strong as that overlap. A day where the same people get
+     both is tinted. The last row is what one person in this audience gets that day, as a number, red past the
+     playbook's daily limit. Hovering anything shows what goes out. */
   const tipAttr = (title, sub, lines) => `data-tlo="1" data-th="${esc(title)}" data-ts="${esc(sub)}" data-tl="${esc(lines.join("\n"))}"`;
   function overview({ l, d, rows, near, lo, hi }) {
-    const from = addDays(lo, -2), to = addDays(new Date(Math.max(+hi, ...near.map((g) => +launchDate(g)))), 2);
-    const days = Math.max(14, daysFrom(from, to) + 1);
+    const from = mondayOf(addDays(lo, -2)), end = new Date(Math.max(+hi, +TODAY, ...near.map((g) => +launchDate(g))));
+    const days = Math.max(21, Math.ceil((daysFrom(from, end) + 3) / 7) * 7);
     const cols = [...Array(days)].map((_, i) => addDays(from, i));
     const pos = (c) => `${(((daysFrom(from, c) + 0.5) / days) * 100).toFixed(3)}%`;
-    const lane = (name, sub, items, launchDay, cls, href) => {
-      const by = {}; items.forEach((x) => { (by[toISO(x.date)] ||= []).push(x); });
-      const marks = Object.entries(by).map(([iso, xs]) => {
-        const c = parseISO(iso), live = xs.filter((x) => x.on !== false), late = live.some((x) => x.late), n = live.length || xs.length;
-        const size = n >= 5 ? "l" : n >= 2 ? "m" : "s";
-        const isL = launchDay && sameDay(c, launchDay);
-        const lines = xs.map((x) => `${x.name}${x.on === false ? " (off)" : x.late ? " (too late)" : ""}`);
-        return `<span class="tlo-dot ${size} ${late ? "late" : ""} ${!live.length ? "off" : ""} ${isL ? "launch" : ""}" style="left:${pos(c)}" ${tipAttr(`${fmtDay(c)}${isL ? " · Launch day" : ""}`, `${name.replace(/<[^>]+>/g, "")} · ${plural(n, "touchpoint")}`, lines)}></span>`;
-      }).join("");
-      const flag = launchDay && !by[toISO(launchDay)] ? `<span class="tlo-dot ring launch" style="left:${pos(launchDay)}" ${tipAttr(`${fmtDay(launchDay)} · Launch day`, name.replace(/<[^>]+>/g, ""), ["Nothing else goes out that day"])}></span>` : "";
-      return `<div class="tlo-lane ${cls}">
-        <a class="tlo-lab" ${href ? `href="${href}"` : ""}><b>${name}</b><span>${sub}</span></a>
-        <div class="tlo-track"><i class="tlo-line"></i>${marks}${flag}</div></div>`;
-    };
-    const mine = rows.filter((x) => x.date);
-    const theirs = near.slice(0, 6).map((g) => ({ g, items: kitFor(g).map((k) => ({ name: k.name, date: V1.outDate(g, k), late: false })).filter((x) => x.date) }));
-    const head = `<div class="tlo-lane tlo-head"><span class="tlo-lab"></span><div class="tlo-track">${cols.map((c, i) => { const show = i === 0 || c.getDate() === 1 || c.getDay() === 1 || sameDay(c, d) || sameDay(c, TODAY);
-      return show ? `<span class="tlo-day ${sameDay(c, d) ? "launch" : ""} ${sameDay(c, TODAY) ? "today" : ""}" style="left:${pos(c)}"><b class="tnum">${c.getDate()}</b><span>${sameDay(c, TODAY) ? "Today" : sameDay(c, d) ? "Launch" : MON[c.getMonth()]}</span></span>` : ""; }).join("")}</div></div>`;
-    // How busy each day is across every launch here: a short bar, red past 4. The number is in the hover card.
-    const load = cols.map((c) => { const xs = [...mine.filter((x) => x.on !== false && sameDay(x.date, c)).map((x) => `${l.name}: ${x.name}`), ...theirs.flatMap((t) => t.items.filter((x) => sameDay(x.date, c)).map((x) => `${t.g.name}: ${x.name}`))]; return { c, xs }; });
-    const max = Math.max(1, ...load.map((x) => x.xs.length));
-    const loadRow = `<div class="tlo-lane tlo-load"><span class="tlo-lab"><b>Every launch</b><span>How much goes out</span></span><div class="tlo-track">${load.filter((x) => x.xs.length).map(({ c, xs }) => `<span class="tlo-bar ${xs.length >= 4 ? "busy" : ""}" style="left:${pos(c)};height:${Math.max(4, Math.round((xs.length / max) * 24))}px" ${tipAttr(fmtDay(c), `${plural(xs.length, "thing")} going out${xs.length >= 4 ? " · a busy day" : ""}`, xs.slice(0, 6).concat(xs.length > 6 ? [`and ${xs.length - 6} more`] : []))}></span>`).join("")}</div></div>`;
-    return `<div class="tlo"><div class="tlo-sc" data-scroll="tlo-${l.id}"><div class="tlo-in" style="--days:${days}">
-        ${head}
-        <i class="tlo-lday" style="left:calc(180px + (100% - 180px) * ${(((daysFrom(from, d) + 0.5) / days)).toFixed(4)})" aria-hidden="true"></i>
-        ${lane(`${l.icon || ""} ${esc(l.name)}`, `This launch · ${mine.filter((x) => x.on !== false).length} touchpoints`, mine, d, "mine")}
-        ${theirs.map((t) => lane(`${t.g.icon} ${esc(t.g.name)}`, `Launches ${fmtDay(launchDate(t.g))}`, t.items, launchDate(t.g), "ghost", `#/l/${t.g.id}`)).join("")}
-        ${theirs.length ? loadRow : ""}
+    const at = (c) => `calc(var(--lab) + (100% - var(--lab)) * ${(((daysFrom(from, c) + 0.5) / days)).toFixed(4)})`;
+    const mine = rows.filter((x) => x.date), live = mine.filter((x) => x.on !== false);
+    const REL = { full: ["same", "Same people"], part: ["part", ""], none: ["apart", "Different people"] };
+    const theirs = near.slice(0, 6).map((g) => { const o = V1.audOverlap ? V1.audOverlap(l, g) : { kind: "full", why: "" };
+      return { g, o, items: kitFor(g).map((k) => ({ id: k.id, name: k.name, date: V1.outDate(g, k) })).filter((x) => x.date) }; });
+    // A message is what the budget counts: in the product (one per launch a day, however many cards), an email, a push.
+    const whereOf = (x) => (V1.cat({ id: x.id }) || {}).where;
+    const msgs = (name, xs, c) => { const on = xs.filter((x) => sameDay(x.date, c)), home = on.filter((x) => whereOf(x) === "home"), rest = on.filter((x) => ["inbox", "phone"].includes(whereOf(x)));
+      return [...(home.length ? [`${name}: in the product (${home.map((x) => x.name).join(", ")})`] : []), ...rest.map((x) => `${name}: ${x.name}`)]; };
+    const byDay = (xs) => { const m = {}; xs.forEach((x) => { (m[toISO(x.date)] ||= []).push(x); }); return m; };
+    const mineBy = byDay(live), allMine = byDay(mine);
+    // Days the same people get this launch and another one: tinted across the chart.
+    const sameDays = (load) => load.filter(({ c, xs }) => xs.length > cap && msgs("", live, c).length && theirs.some((t) => t.o.kind === "full" && msgs("", t.items, c).length)).map((x) => x.c);
+    const mark = (c, xs, cls, title, sub, isL) => { const n = xs.length;
+      return `<span class="tlx-dot ${cls} ${n >= 2 ? "n" : ""} ${isL ? "launch" : ""}" style="left:${pos(c)}" ${tipAttr(title, sub, xs.map((x) => x.label || x.name))}>${n >= 2 ? `<b class="tnum">${n}</b>` : ""}</span>`; };
+    const mineLane = `<div class="tlx-lane mine"><span class="tlx-lab"><b>${l.icon || ""} ${esc(l.name)}</b><span>This launch · ${plural(live.length, "touchpoint")}</span></span>
+      <div class="tlx-track"><i class="tlx-line"></i>${Object.entries(allMine).map(([iso, xs]) => { const c = parseISO(iso), on = xs.filter((x) => x.on !== false), late = on.some((x) => x.late), isL = sameDay(c, d);
+        return mark(c, (on.length ? on : xs).map((x) => ({ name: x.name, label: `${x.name}${x.on === false ? " (off)" : x.late ? " (too late)" : ""}` })), `${late ? "late" : ""} ${on.length ? "" : "off"}`, `${fmtDay(c)}${isL ? " · Launch day" : ""}`, `${l.name} · ${plural(on.length, "touchpoint")}`, isL); }).join("")}
+        ${allMine[toISO(d)] ? "" : `<span class="tlx-dot ring launch" style="left:${pos(d)}" ${tipAttr(`${fmtDay(d)} · Launch day`, l.name, ["Nothing else goes out that day"])}></span>`}</div></div>`;
+    const otherLane = (t) => { const [cls, word] = REL[t.o.kind], by = byDay(t.items), gd = launchDate(t.g);
+      const chip = `<span class="tlx-rel ${cls}">${esc(t.o.kind === "full" && t.o.who ? `${t.o.who} get both` : word || `At most ${V1.audPc ? V1.audPc(t.o.share) : `${Math.round(t.o.share * 100)}%`} get both`)}</span>`;
+      return `<div class="tlx-lane other ${cls}"><a class="tlx-lab" href="#/l/${t.g.id}"><b>${t.g.icon} ${esc(t.g.name)}</b><span>Launches ${fmtDay(gd)}</span>${chip}</a>
+        <div class="tlx-track"><i class="tlx-line"></i>${Object.entries(by).map(([iso, xs]) => { const c = parseISO(iso); return mark(c, xs, "", fmtDay(c), `${t.g.name} · ${t.o.why}`, sameDay(c, gd)); }).join("")}
+        ${by[toISO(gd)] ? "" : `<span class="tlx-dot ring launch" style="left:${pos(gd)}" ${tipAttr(`${fmtDay(gd)} · ${t.g.name} launches`, t.o.why, [])}></span>`}</div></div>`; };
+    // What one person in this audience gets each day: this launch, plus the launches that reach them too.
+    const cap = V1.caps ? V1.caps().all.day : 2;
+    const meet = theirs.filter((t) => t.o.kind !== "none");
+    const load = cols.map((c) => ({ c, xs: [...msgs(l.name, live, c), ...meet.flatMap((t) => msgs(t.g.name, t.items, c).map((x) => `${x}${t.o.kind === "part" ? " (some people)" : ""}`))] }));
+    const same = sameDays(load);
+    const loadRow = `<div class="tlx-lane load"><span class="tlx-lab"><b>One person gets</b><span>Messages, in this audience</span></span><div class="tlx-track">${load.filter((x) => x.xs.length).map(({ c, xs }) => `<span class="tlx-n tnum ${xs.length > cap ? "over" : xs.length === cap ? "full" : ""}" style="left:${pos(c)}" ${tipAttr(fmtDay(c), `${plural(xs.length, "message")} for one person${xs.length > cap ? `, over the limit of ${cap}` : ""}`, xs)}>${xs.length}</span>`).join("")}</div></div>`;
+    const wk = [...Array(days / 7)].map((_, w) => addDays(from, w * 7));
+    const head = `<div class="tlx-lane head"><span class="tlx-lab"></span><div class="tlx-track">
+        ${wk.map((m, w) => `<span class="tlx-wk ${w % 2 ? "alt" : ""}" style="left:${((w * 7) / days * 100).toFixed(3)}%;width:${(7 / days * 100).toFixed(3)}%"><b>${w === 0 || m.getDate() <= 7 ? `${MON[m.getMonth()]} ` : ""}${m.getDate()}</b></span>`).join("")}
+        ${cols.map((c) => `<span class="tlx-d tnum ${sameDay(c, d) ? "launch" : ""} ${sameDay(c, TODAY) ? "today" : ""} ${c.getDay() % 6 === 0 ? "we" : ""}" style="left:${pos(c)}">${c.getDate()}</span>`).join("")}</div></div>`;
+    const inRange = (c) => daysFrom(from, c) >= 0 && daysFrom(c, addDays(from, days - 1)) >= 0;
+    const past = "";
+    const lines = `${past}${same.map((c) => `<i class="tlx-same" style="left:${at(c)}" aria-hidden="true"></i>`).join("")}
+      <i class="tlx-v launch" style="left:${at(d)}"><span>Launch</span></i>${inRange(TODAY) && !sameDay(TODAY, d) ? `<i class="tlx-v today" style="left:${at(TODAY)}"><span>Today</span></i>` : ""}`;
+    const sameN = theirs.filter((t) => t.o.kind === "full").length;
+    const busiest = load.reduce((a, x) => (x.xs.length > a.xs.length ? x : a), { xs: [] });
+    const facts = `<div class="tlx-facts">
+      <span><b class="tnum">${plural(live.length, "touchpoint")}</b><span>from ${mine.length ? fmtDay(new Date(Math.min(...mine.map((x) => +x.date)))) : "–"} to ${mine.length ? fmtDay(new Date(Math.max(...mine.map((x) => +x.date)))) : "–"}</span></span>
+      <span class="${sameN ? "bad" : ""}"><b>${theirs.length ? (sameN ? `${plural(sameN, "launch", "launches")} reach the same people` : "No launch reaches the same people") : "No other launches nearby"}</b><span>${theirs.length ? `${plural(theirs.length, "other launch", "other launches")} in these weeks` : "These weeks are yours"}</span></span>
+      <span class="${busiest.xs.length > cap ? "bad" : ""}"><b class="tnum">${busiest.xs.length ? `${busiest.xs.length} on ${fmtDay(busiest.c)}` : "Nothing"}</b><span>The most messages one person gets in a day; the limit is ${cap}</span></span></div>`;
+    return `<div class="tlx">${facts}<div class="tlx-sc" data-scroll="tlo-${l.id}"><div class="tlx-in" style="--days:${days}">
+        ${head}${lines}${mineLane}${theirs.map(otherLane).join("")}${loadRow}
       </div></div>
-      <div class="tlo-key"><span><i class="tlo-dot s k"></i>Something goes out (bigger, more)</span><span><i class="tlo-dot ring k"></i>Launch day</span><span><i class="tlo-dot s k faded"></i>Another launch</span><span><i class="tlo-dot s late k"></i>Too late</span>${theirs.length ? `<span><i class="tlo-bar k busy"></i>A busy day, 4 or more</span>` : `<span>No other launches in these weeks</span>`}<span class="tlo-hint">Point at a dot for what goes out</span></div>
+      <div class="tlx-key"><span><i class="tlx-dot k"></i>Goes out</span><span><i class="tlx-dot k n"><b>3</b></i>Three that day</span><span><i class="tlx-dot k late"></i>Too late</span><span><i class="tlx-dot k ring"></i>Launch day</span><span><i class="tlx-same k"></i>Same people, over the day's limit</span><span class="tlo-hint">Point at anything for what goes out</span></div>
     </div>`;
   }
   // One hover card for every dot and bar, placed by the pointer so the scrolling chart never clips it.

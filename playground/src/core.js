@@ -187,7 +187,9 @@ const datedLaunches = () => LAUNCHES.filter((l) => launchDate(l) && !l.example);
 const conflicts = () => {
   const by = {};
   for (const l of LAUNCHES.filter((l) => launchDate(l))) (by[toISO(launchDate(l))] ||= []).push(l);
-  return Object.entries(by).filter(([, ls]) => ls.length > 1).map(([iso, ls]) => {
+  // Only launches that reach the same people clash; other plans, platforms, regions or a first rollout can share a day.
+  const meets = (ls) => (typeof V1 !== "undefined" && V1.audClash ? ls.filter((a) => ls.some((b) => b !== a && V1.audClash(a, b))) : ls);
+  return Object.entries(by).map(([iso, ls]) => [iso, meets(ls)]).filter(([, ls]) => ls.length > 1).map(([iso, ls]) => {
     const first = S.resolved[iso];
     const ordered = first ? [launchById(first), ...ls.filter((l) => l.id !== first)] : ls;
     return { iso, date: parseISO(iso), launches: ordered, resolved: !!first };

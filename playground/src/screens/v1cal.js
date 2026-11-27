@@ -6,6 +6,8 @@
   const onDay = (d, exclude) => LAUNCHES.filter((l) => !l.example && l.id !== exclude && launchDate(l) && sameDay(launchDate(l), d));
   const festOn = (d) => [...FESTIVALS.filter((f) => f.date === toISO(d)), ...(V1.eventsOn ? V1.eventsOn(d) : [])]; // festivals, then our own events
   V1.onDay = onDay;
+  // A day's launches clash only when two of them reach the same people (v1zzzzzz-aud.js says who meets whom).
+  V1.dayClash = (ls) => ls.length > 1 && (!V1.audClash || ls.some((a, i) => ls.some((b, j) => j > i && V1.audClash(a, b))));
   V1.festOn = festOn;
 
   /* A month. pick: days are buttons that choose a launch day. */
@@ -20,7 +22,7 @@
     const cells = [...Array(42)].map((_, i) => {
       const d = addDays(start, i), iso = toISO(d);
       const ls = onDay(d, exclude), fs = festOn(d);
-      const clash = ls.length > 1;
+      const clash = V1.dayClash(ls);
       const cls = ["mg-day", d.getMonth() !== month.getMonth() ? "out" : "", sameDay(d, TODAY) ? "today" : "", selected && iso === selected ? "sel" : "", clash ? "clash" : "", daysFrom(d, TODAY) > 0 ? "past" : ""].join(" ");
       const chips = [
         ...ls.map((l) => pick
@@ -59,7 +61,7 @@
     const head = days.map((d) => `<button class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""}" ${one ? "disabled" : `data-act="v1CalDay" data-day="${toISO(d)}" aria-label="Open ${fmtDay(d)}"`}><span>${one ? DOW_LONG[d.getDay()] : DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b></button>`).join("");
     const allDay = days.map((d) => {
       const ls = onDay(d), fs = festOn(d);
-      return `<div class="wt-ad ${ls.length > 1 ? "clash" : ""}" data-day="${toISO(d)}">${ls.map((l) => `<a class="mg-chip l" href="#/l/${l.id}" draggable="true" data-drag="${l.id}" title="${esc(l.name)} · drag to move"><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`).join("")}${fs.map((f) => V1.datedChip(f)).join("")}</div>`;
+      return `<div class="wt-ad ${V1.dayClash(ls) ? "clash" : ""}" data-day="${toISO(d)}">${ls.map((l) => `<a class="mg-chip l" href="#/l/${l.id}" draggable="true" data-drag="${l.id}" title="${esc(l.name)} · drag to move"><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`).join("")}${fs.map((f) => V1.datedChip(f)).join("")}</div>`;
     }).join("");
     const hours = [...Array(H1 - H0)].map((_, i) => `<div class="wt-h" style="top:${i * ROW}px"><span>${i ? hourLabel(H0 + i) : ""}</span></div>`).join("");
     const cols = days.map((d, di) => {
@@ -98,7 +100,7 @@
       const cells = [...Array(42)].map((_, i) => {
         const d = addDays(s0, i), out = d.getMonth() !== m.getMonth();
         const ls = out ? [] : onDay(d), fs = out ? [] : festOn(d);
-        const cls = ["qm-d", out ? "out" : "", sameDay(d, TODAY) ? "today" : "", ls.length ? "has" : "", ls.length > 1 ? "clash" : ""].join(" ");
+        const cls = ["qm-d", out ? "out" : "", sameDay(d, TODAY) ? "today" : "", ls.length ? "has" : "", V1.dayClash(ls) ? "clash" : ""].join(" ");
         const tip = [...ls.map((l) => l.name), ...fs.map((f) => f.name)].join(", ");
         return out ? `<span class="${cls}">${d.getDate()}</span>` : `<button class="${cls}" data-act="v1CalWeek" data-week="${toISO(mondayOf(d))}" ${tip ? `title="${esc(tip)}"` : ""} aria-label="${fmtDay(d)}${tip ? `: ${esc(tip)}` : ""}"><span class="tnum">${d.getDate()}</span>${fs.length ? "<i></i>" : ""}</button>`;
       }).join("");
