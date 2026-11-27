@@ -1,7 +1,7 @@
 /* The scrolling Week (v1zzzzzz-week.js): the same week, laid end to end. One scroller for both directions, so the
    day heads stay on top and the hours stay on the left whichever way it moves. Seven days fill the card on a
    computer, three on a phone; the rest is a swipe away. */
-.vc .vc-body.vc-week { height: calc(var(--vc-h) + 64px); }
+/* The same height as Month, Day and 4 months (--vc-h), so switching views never moves the page. */
 .wx { --wt-g: 72px; --wx-bg: var(--surface-raised); container-type: inline-size; }
 .wx .wx-row { display: grid; grid-template-columns: var(--wt-g) repeat(var(--n), calc((100cqw - var(--wt-g)) / 7)); width: max-content; min-width: 100%; }
 .wx-sc { flex: 1; min-height: 0; overflow: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: transparent transparent; }

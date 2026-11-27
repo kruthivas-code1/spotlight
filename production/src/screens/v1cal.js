@@ -1,7 +1,7 @@
 /* V1 calendar: one widget for the home (Week · Month · Quarter) and for picking a launch day.
    Each day shows our launches (icons) and festivals (a dot and a name). Two launches on a day are tinted, so a clash is seen before it's made. */
 (() => {
-  S.vcal ||= { mode: "month", day: toISO(TODAY), month: toISO(new Date(TODAY.getFullYear(), TODAY.getMonth(), 1)), week: toISO(mondayOf(TODAY)) };
+  S.vcal ||= { mode: "week", day: toISO(TODAY), month: toISO(new Date(TODAY.getFullYear(), TODAY.getMonth(), 1)), week: toISO(mondayOf(TODAY)) };
   const MONTHS = MON_LONG;
   const onDay = (d, exclude) => LAUNCHES.filter((l) => !l.example && l.id !== exclude && launchDate(l) && sameDay(launchDate(l), d));
   const festOn = (d) => [...FESTIVALS.filter((f) => f.date === toISO(d)), ...(V1.eventsOn ? V1.eventsOn(d) : [])]; // festivals, then our own events
@@ -44,6 +44,8 @@
   const H0 = 6, H1 = 22, ROW = 44;
   const hourLabel = (h) => (h === 12 ? "Midday" : `${h % 12 || 12}<small>${h < 12 ? "AM" : "PM"}</small>`);
   function weekView(mon) { return timeGrid([...Array(7)].map((_, i) => addDays(mon, i))); }
+  // The scrolling week (v1zzzzzz-week.js) draws with the same parts.
+  V1.calParts = { SEND_AT, H0, H1, ROW, hourLabel, onDay, festOn };
   function dayView(d) { return timeGrid([d]); }
   function timeGrid(days) {
     const mon = days[0], one = days.length === 1;
@@ -115,7 +117,7 @@
     const nav = `<div class="vc-nav"><button data-act="v1CalShift" data-by="-1" aria-label="Previous">${icon("chevL", 16)}</button><button data-act="v1CalToday">Today</button><button data-act="v1CalShift" data-by="1" aria-label="Next">${icon("chevR", 16)}</button></div>`;
     return `<section class="card vc">
       <div class="vc-head2"><h2 class="vc-title">${title}</h2><div class="row vc-ctl">${V1.evHead && V1.evHead() ? `<div class="ev-head">${V1.evHead()}</div>` : ""}${seg}${nav}</div></div>
-      <div class="vc-body vc-${c.mode}">${c.mode === "month" ? V1.monthGrid(month) : c.mode === "week" ? weekView(mon) : c.mode === "day" ? dayView(day) : quarterView(month)}</div>
+      <div class="vc-body vc-${c.mode}">${c.mode === "month" ? V1.monthGrid(month) : c.mode === "week" ? (V1.weekStrip && S.wkLook !== "fixed" ? V1.weekStrip(mon) : weekView(mon)) : c.mode === "day" ? dayView(day) : quarterView(month)}</div>
       <div class="vc-key"><span><span class="tile sm">📣</span>Launch</span><span><i class="kf"></i>Festival</span><span><i class="ke"></i>Our event</span><span><i class="kq"></i>Quiet day</span><span><i class="kc"></i>Two launches, one day</span>${c.mode === "week" || c.mode === "day" ? `<span class="vc-note">Times are each channel's usual send time</span>` : ""}${V1.evSuggest ? V1.evSuggest() : ""}</div>
     </section>`;
   };

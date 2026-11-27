@@ -26,7 +26,7 @@
     V1.health(l).reasons.filter((x) => x.soon).forEach((x) => out.push({ t: x.t, sub: "Not started yet", btn: `<a class="btn sm" href="${x.href}">Open</a>` }));
     if (V1.festTodos) out.push(...V1.festTodos(l));
     const busy = V1.health(l).reasons.find((x) => x.href === "#/budget");
-    if (busy) out.push({ t: busy.t, btn: `<a class="btn sm" href="#/budget">Budget</a>`, owner: true });
+    if (busy) out.push({ t: busy.t, btn: S.mbPage === "page" ? `<a class="btn sm" href="#/budget">Budget</a>` : `<button class="btn sm" data-act="v1GoWeek" ${launchDate(l) ? `data-week="${toISO(mondayOf(launchDate(l)))}"` : ""}>See that week</button>`, owner: true });
     return V1.isMember && V1.isMember() ? out.filter((x) => !x.owner) : out;
   }
 

@@ -9,7 +9,13 @@
    Every block, chip and count says more on hover. ⌘K › Calendar › Week brings back the fixed seven-day week. */
 (() => {
   if (typeof V1 === "undefined") return;
-  S.wkLook = store.get("wkLook") === "fixed" ? "fixed" : "scroll";
+  S.wkLook ||= store.get("wkLook") === "fixed" ? "fixed" : "scroll"; // production pins it first (v1zzzz-prod.js)
+  // Production has no audience model yet: there every launch reaches everyone, as its clash rule already says.
+  const EVERYONE = { aud: "all", plans: ["free", "pro", "teams"], plat: ["web", "mobile"], regions: ["Global"] };
+  const audOf = (l) => (V1.audOf ? V1.audOf(l) : EVERYONE);
+  const dayClash = (ls) => (V1.dayClash ? V1.dayClash(ls) : ls.length > 1);
+  const overlapWhy = (a, b) => (V1.audOverlap ? V1.audOverlap(a, b).why : "Both reach everyone");
+  const audWords = (l) => (V1.audWords ? V1.audWords(l) : "Everyone");
   const BACK = 2, AHEAD = 8;
   const CH = [["home", "In the product", "home"], ["inbox", "Email", "inbox"], ["phone", "Push and SMS", "phone"]];
   const WHERE = { home: "In the product", web: "On the website", inbox: "Email", phone: "Push and SMS", social: "Social media" };
@@ -22,7 +28,7 @@
   function unitsIn(from, n) {
     const end = addDays(from, n - 1), out = [], seen = new Map();
     for (const l of LAUNCHES.filter((x) => !x.example && (launchDate(x) || x.rollout))) {
-      const t = V1.audOf(l);
+      const t = audOf(l);
       for (const k of kitFor(l)) {
         const c = V1.cat(k); if (c.team || !CH.some(([w]) => w === c.where)) continue;
         const d = V1.outDate(l, k); if (!d || daysFrom(from, d) < 0 || daysFrom(d, end) < 0) continue;
@@ -39,7 +45,7 @@
   // Everyone a launch can reach, one kind of person at a time. Early birds and first rollouts are assumed in.
   const people = () => Object.keys(V1.PLANS).flatMap((plan) => Object.keys(V1.PLATFORMS).flatMap((plat) => V1.REGIONS.filter((g) => g !== "Global").map((region) => ({ plan, plat, region }))));
   const reaches = (u, p) => u.plans.includes(p.plan) && u.t.plat.includes(p.plat) && (u.t.regions.includes("Global") || u.t.regions.includes(p.region));
-  const whoWords = (p) => `${V1.PLANS[p.plan]} · ${V1.PLATFORMS[p.plat]} · ${p.region}`;
+  const whoWords = (p) => (V1.audOf ? `${V1.PLANS[p.plan]} · ${V1.PLATFORMS[p.plat]} · ${p.region}` : "everyone"); // without the audience model everyone gets the same
   const unitWords = (u) => `${u.l.name}: ${u.ch === "home" ? `in the product (${u.items.join(", ")})` : u.items.join(", ")}${u.early ? " · early birds" : ""}${u.t.aud === "rollout" ? ` · ${u.t.rollout} first` : ""}`;
   // For each day and each week: the most one person gets, by channel and in all, and who that is.
   V1.msgLoad = (from, n) => {
@@ -96,7 +102,7 @@
       const m = addDays(from, i * 7), e = addDays(m, 6);
       const span = `${m.getDate()}${m.getMonth() !== e.getMonth() ? ` ${MON[m.getMonth()]}` : ""} – ${e.getDate()} ${MON[e.getMonth()]}`;
       const lines = w.got.length ? w.got.map((u) => `${DOW[u.d.getDay()]} ${u.d.getDate()} · ${unitWords(u)}`) : ["Nothing goes out to anyone this week"];
-      return `<div class="wx-wk ${w.st} ${sameDay(m, mondayOf(TODAY)) ? "now" : ""}" style="grid-column:span 7" ${tip(`Week of ${fmtDM(m)}`, w.total ? `Up to ${plural(w.total, "message")} for one person; the limit is ${cap.all.week} a week${w.who ? ` · most for ${whoWords(w.who)}` : ""}` : "No messages this week", lines)}>
+      return `<div class="wx-wk ${w.st} ${sameDay(m, mondayOf(TODAY)) ? "now" : ""}" style="grid-column:span 7" ${tip(`Week of ${fmtDM(m)}`, w.total ? `Up to ${plural(w.total, "message")} for one person; the limit is ${cap.all.week} a week${w.who && V1.audOf ? ` · most for ${whoWords(w.who)}` : ""}` : "No messages this week", lines)}>
         <span class="wx-wl"><b>${span}</b><span class="tnum">${w.total} of ${cap.all.week} this week</span></span></div>`;
     }).join("");
     const head = days.map((d) => `<button class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""}" data-act="v1CalDay" data-day="${toISO(d)}" aria-label="Open ${fmtDay(d)}"><span>${DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b></button>`).join("");
@@ -104,16 +110,16 @@
       const d = days[di];
       if (!x.any) return `<div class="wx-m none" aria-hidden="true"></div>`;
       const pills = CH.filter(([c]) => x.ch[c]).map(([c, name, ic]) => `<span class="wx-mc ${x.st(c) === "over" ? "over" : ""}" aria-label="${esc(name)}: ${x.ch[c]}">${icon(ic, 12)}<b class="tnum">${x.ch[c]}</b></span>`).join("");
-      const sub = `Up to ${plural(x.total, "message")} for one person; the limit is ${cap.all.day} a day${x.who ? ` · most for ${whoWords(x.who)}` : ""}`;
+      const sub = `Up to ${plural(x.total, "message")} for one person; the limit is ${cap.all.day} a day${x.who && V1.audOf ? ` · most for ${whoWords(x.who)}` : ""}`;
       const lines = [...CH.filter(([c]) => x.ch[c]).map(([c, name]) => `${name}: ${x.ch[c]} of ${cap[c].day}${x.st(c) === "over" ? ", over the limit" : x.st(c) === "full" ? ", at the limit" : ""}`), ...x.got.map(unitWords)];
       return `<button class="wx-m ${x.worst}" data-act="v1CalDay" data-day="${toISO(d)}" ${tip(fmtDay(d), sub, lines)} aria-label="${fmtDay(d)}: up to ${plural(x.total, "message")} for one person">${pills}</button>`;
     }).join("");
     const allDay = days.map((d) => {
       const ls = onDay(d), fs = festOn(d);
-      return `<div class="wt-ad ${V1.dayClash(ls) ? "clash" : ""}" data-day="${toISO(d)}">${ls.map((l) => {
-        const others = ls.filter((o) => o !== l).map((o) => `With ${o.name}: ${V1.audOverlap(l, o).why}`);
+      return `<div class="wt-ad ${dayClash(ls) ? "clash" : ""}" data-day="${toISO(d)}">${ls.map((l) => {
+        const others = ls.filter((o) => o !== l).map((o) => `With ${o.name}: ${overlapWhy(l, o)}`);
         const out = kitFor(l).filter((k) => { const od = V1.outDate(l, k); return od && sameDay(od, d) && !V1.cat(k).team; }).length;
-        return `<a class="mg-chip l" href="#/l/${l.id}" draggable="true" data-drag="${l.id}" aria-label="${esc(l.name)}" ${tip(l.name, `Launch day · ${V1.audWords ? V1.audWords(l) : ""}`, [out ? `${plural(out, "touchpoint")} go out that day` : "", ...others, V1.canPlan && V1.canPlan() ? "Drag to another day to move it" : ""])}><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`;
+        return `<a class="mg-chip l" href="#/l/${l.id}" draggable="true" data-drag="${l.id}" aria-label="${esc(l.name)}" ${tip(l.name, `Launch day · ${audWords(l)}`, [out ? `${plural(out, "touchpoint")} go out that day` : "", ...others, V1.canPlan && V1.canPlan() ? "Drag to another day to move it" : ""])}><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`;
       }).join("")}${fs.map((f) => V1.datedChip(f)).join("")}</div>`;
     }).join("");
     const lines = [...Array(H1 - H0)].map((_, i) => `<div class="wt-h" style="top:${i * ROW}px"></div>`).join("");
@@ -121,7 +127,7 @@
     const cols = days.map((d, di) => {
       const blocks = Object.entries(sends[di]).map(([h, xs]) => {
         const first = xs[0], more = xs.length - 1, where = [...new Set(xs.map((x) => WHERE[x.where] || "Out"))].join(", ");
-        return `<a class="wt-ev" style="top:${(h - H0) * ROW + 2}px;height:${ROW - 4}px" href="#/l/${first.l.id}/plan/${first.k.id}" ${tip(`${fmtDay(d)} · ${hh(+h)}`, `${where} · ${plural(xs.length, "touchpoint")}`, xs.map((x) => `${x.k.name} · ${x.l.name}${V1.audWords ? ` · ${V1.audWords(x.l)}` : ""}`))}>
+        return `<a class="wt-ev" style="top:${(h - H0) * ROW + 2}px;height:${ROW - 4}px" href="#/l/${first.l.id}/plan/${first.k.id}" ${tip(`${fmtDay(d)} · ${hh(+h)}`, `${where} · ${plural(xs.length, "touchpoint")}`, xs.map((x) => `${x.k.name} · ${x.l.name} · ${audWords(x.l)}`))}>
           <b class="ellipsis">${first.l.icon} ${esc(first.k.name)}</b><span class="ellipsis">${more ? `+${more} more · ` : ""}${String(h).padStart(2, "0")}:00</span></a>`;
       }).join("");
       const nowLine = sameDay(d, TODAY) && nowH >= H0 && nowH < H1 ? `<i class="wt-now" style="top:${(nowH - H0) * ROW}px"></i>` : "";
@@ -188,7 +194,7 @@
   };
 
   /* ── The Message budget page, retired: its links land on the Overview's week; ⌘K › Calendar can show it again ── */
-  S.mbPage = store.get("mbPage") === "page" ? "page" : "week";
+  S.mbPage ||= store.get("mbPage") === "page" ? "page" : "week";
   const prevBudget = SCREENS.budget;
   SCREENS.budget = (r) => {
     if (!isV1() || S.mbPage === "page") return prevBudget(r);
