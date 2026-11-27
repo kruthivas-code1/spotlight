@@ -89,3 +89,30 @@
 .n3d-pr.one { grid-template-columns: minmax(0, 1fr); max-width: 360px; }
 .n3d-ab .ek-pv { padding: 0; }
 @media (max-width: 767px) { .n3d-acc { margin: 0 12px 8px; } .n3d-ab { padding: 8px 12px 12px; } }
+/* Design, third pass (27 Nov): no previews in the card; each touchpoint is compact, words left and picture right. */
+.n3d-ab { gap: 0; }
+.n3d-tp { gap: 12px; padding: 16px 0; }
+.n3d-tp:first-child { padding-top: 8px; }
+.n3d-tph { flex-direction: row; align-items: flex-start; gap: 12px; }
+.n3d-tph .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.n3d-why { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--surface-fill-subtle); font: inherit; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-secondary); text-decoration: none; cursor: pointer; transition: background-color 150ms ease; }
+.n3d-why:hover { background: var(--surface-hover); color: var(--content-primary); }
+.n3d-tpb { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 16px; align-items: start; }
+.n3d-tpf { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.n3d-row2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; }
+.n3d-tpp { display: flex; flex-direction: column; gap: 12px; }
+.n3d-tpp .n3d-pic { width: 100%; }
+.n3d-tpp.two { padding-top: 24px; }
+.n3d-pf { padding: 4px 12px; }
+.n3d-tpp.two .n3d-pic.r1x1 { width: 112px; }
+.n3d-pfs { display: flex; flex-wrap: wrap; gap: 8px; }
+.n3d-pf { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--surface-fill-subtle); font-size: 12px; line-height: 16px; }
+.n3d-pf b { font-weight: 600; color: var(--content-primary); }
+.n3d-pf svg { color: var(--content-tertiary); }
+.ekh-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 767px) {
+  .n3d-tpb { grid-template-columns: minmax(0, 1fr); }
+  .n3d-row2 { grid-template-columns: minmax(0, 1fr); }
+  .n3d-tpp { padding-top: 0; }
+  .n3d-tpp .n3d-pic { max-width: 240px; }
+}

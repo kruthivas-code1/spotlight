@@ -1,0 +1,15 @@
+/* The launch-created moment. */
+.modal.cr { width: min(480px, 100%); }
+.cr-b { display: flex; flex-direction: column; align-items: center; padding: 32px 32px 16px; text-align: center; }
+.cr-ok { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px; border-radius: 50%; background: var(--positive-subtle); color: var(--positive); }
+.cr-b h2 { margin: 0 0 8px; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--content-primary); }
+.cr-b > p { margin: 0 0 24px; font-size: 14px; line-height: 24px; }
+.cr-l { display: flex; flex-direction: column; gap: 4px; width: 100%; margin: 0; padding: 0; list-style: none; text-align: left; }
+.cr-l li { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--surface-fill-subtle); }
+.cr-l .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cr-l b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.cr-l .faint { font-size: 12px; line-height: 16px; }
+.cr-i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-raised); color: var(--content-secondary); }
+.cr-f { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 32px 24px; }
+.cr-cf { position: fixed; inset: 0; z-index: 9999; width: 100vw; height: 100vh; pointer-events: none; }
+@media (max-width: 767px) { .cr-b { padding: 24px 20px 12px; } .cr-f { padding: 12px 20px 20px; flex-direction: column-reverse; } .cr-f .btn { width: 100%; } }

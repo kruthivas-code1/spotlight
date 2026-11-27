@@ -47,7 +47,7 @@
       <span class="ek-cv">${V1.kitHost(sid, l, extra, { fit: "contain" })}</span>
       <span class="ek-cf"><span class="ek-ci">${icon("home", 14)}</span><span class="grow"><b>${esc(s.name)}</b><span class="faint">${esc(s.say)}</span></span><span class="ek-cb">${icon("eye", 14)} View</span></span></button>`;
   };
-  ACT.v1KitOpen = (el) => { let x = {}; try { x = JSON.parse(el.dataset.x || "{}"); } catch (e) { /* none */ } S.modal = { kind: "v1KitView", sid: el.dataset.ek, l: el.dataset.l, x }; setTimeout(mountAll, 0); setTimeout(mountAll, 120); };
+  ACT.v1KitOpen = (el) => { let x = {}; try { x = JSON.parse(el.dataset.x || "{}"); } catch (e) { /* none */ } S.modal = { kind: "v1KitView", sid: el.dataset.ek, l: el.dataset.l, x, pb: el.dataset.pb || "", title: el.dataset.title || "", say: el.dataset.say || "" }; setTimeout(mountAll, 0); setTimeout(mountAll, 120); };
   /* The popup shows the component where it lives (27 Nov): on the home, in its place, at the home's scale. The What's
      new panel opens under the inbox, the Upfront card waits bottom right, the Feature modal sits over a dimmed home,
      and the Sidebar promo takes the sidebar's foot. */
@@ -55,10 +55,12 @@
     const s = V1.kitSurfaces().find((x) => x.id === m.sid), l = launchOf(m.l);
     if (!s || !l) return "";
     const home = window.pvHome ? window.pvHome(l) : "";
+    // From New launch's "What's this?": an example (a stand-in feature, not what's being added) and the playbook's page for it.
+    const ex = m.l === "sample", pb = m.pb ? `<a class="btn sm" href="#/playbook/${esc(m.pb)}">See it in the playbook ${icon("arrowR", 14)}</a>` : "";
     return `<div class="modal ek-modal" role="dialog" aria-modal="true" aria-label="${esc(s.name)}" style="width:min(1100px,100%)">
-      <div class="modal-head"><div><b>${esc(s.name)}</b><span>${esc(s.say)}. Drawn by the home's own code.</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
+      <div class="modal-head"><div><b>${esc(m.title || s.name)}${ex ? " · an example" : ""}</b><span>${esc(m.say || `${s.say}. Drawn by the home's own code.`)}</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
       <div class="modal-body ek-mb"><div class="pv-fit home ekh ekh-${m.sid}" data-w="1180" data-h="700"><div class="pv-frame" style="width:1180px;height:700px">${home}${m.sid === "feature-modal" ? `<i class="ekh-scrim" aria-hidden="true"></i>` : ""}<div class="ekh-slot">${V1.kitHost(m.sid, l, m.x || {}, { fit: "none" })}</div></div></div>
-        <p class="faint ekh-cap">${icon("home", 12)} On the home · ${esc(s.say)}</p></div></div>`;
+        <div class="ekh-foot"><p class="faint ekh-cap">${icon("home", 12)} On the home · ${esc(s.say)}${ex ? ". Shown with a stand-in feature." : ""}</p>${pb}</div></div></div>`;
   };
 
   // The home's own panel listens for Esc inside the preview; the popup hears it first, so Esc always closes it.
@@ -138,22 +140,26 @@
     const pic = (k, ratio, say, fall) => { const u = pics[k], f = !u && fall ? pics[fall] : "";
       return `<label class="n3d-pic r${ratio.replace(":", "x")} ${u ? "has" : f ? "uses" : ""}">${u ? `<img src="${u}" alt="">` : f ? `<img src="${f}" alt=""><span class="n3d-use">Uses What's new's picture</span>` : `<span class="n3d-pe">${icon("upload", 16)}<b>${ratio}</b><span>${say}</span></span>`}<input type="file" accept="image/*" data-in="v1Pic" data-l="__req" data-k="${k}" aria-label="${esc(say)}, ${ratio}"></label>`; };
     const same = (k, ph) => ((c[k] || "").trim() ? `Same as What's new: ${c[k].trim()}` : ph);
-    const preview = (sid, seg) => `<div class="ek-pv"><div class="ek-pvh"><span class="n3d-fl">Preview</span>${seg || ""}</div><div class="ek-stage">${V1.kitHost(sid, l, {}, { fit: "width" })}</div></div>`;
-    const wnOn = st.wn === "whats-new" ? "whats-new" : "upfront";
-    const wnSeg = `<span class="seg ek-seg" role="group" aria-label="Which view">${[["upfront", "Upfront card"], ["whats-new", "What's new panel"]].map(([v, n]) => `<button data-act="n3DesView" data-k="wn" data-v="${v}" aria-pressed="${v === wnOn}">${n}</button>`).join("")}</span>`;
+    // "What's this?": where the touchpoint shows, as an example on the home, with a link to its page in the playbook.
+    const help = (sid, pb, title, say) => `<button class="n3d-why" data-act="v1KitOpen" data-ek="${sid}" data-l="sample" data-x="{}" data-pb="${pb}" data-title="${esc(title)}" data-say="${esc(say)}">${icon("help", 14)} What's this?</button>`;
     const filled = (ks) => ks.filter(Boolean).length;
-    const nProduct = filled([c.head, c.desc, c.button, pics.wide, tm.title, tm.line, tm.action, pics["modal-art"]]), nSocial = filled([c.social, pics.square, pics["social-wide"]]);
+    const nProduct = filled([c.head, c.desc, c.button, pics.wide, tm.title, tm.line, tm.action, pics["modal-art"]]), nSocial = filled([c.stitle, c.social, pics.square, pics["social-wide"]]);
     const sec = (k, ic, name, say, n, body) => `<div class="n3d-acc ${st.open[k] ? "open" : ""}">
         <button class="n3d-ah" data-act="n3DesOpen" data-k="${k}" aria-expanded="${!!st.open[k]}"><span class="n3d-ai">${icon(ic, 16)}</span><span class="grow"><b>${name}</b><span class="faint">${say}</span></span>${n ? `<span class="n3d-an tnum">${n} added</span>` : `<span class="n3-opt-l">Optional</span>`}${icon("chevD", 16)}</button>
         ${st.open[k] ? `<div class="n3d-ab">${body}</div>` : ""}</div>`;
-    const product = `<div class="n3d-tp"><div class="n3d-tph"><b>What's new</b><span class="faint">The Upfront card on the home, and the newest update in the What's new panel</span></div>
-        <div class="n3d-fs">${field("head", "Title", "e.g. Build apps together", 60)}${field("desc", "Description", "What it does for people, in a line or two", 300, true)}${field("button", "CTA copy", "e.g. Try it", 20)}
-          <div class="n3d-ps"><span class="n3d-fl">Picture</span><div class="n3d-pr one">${pic("wide", "16:9", "The card's and the panel's picture")}</div></div></div>${preview(wnOn, wnSeg)}</div>
-      <div class="n3d-tp"><div class="n3d-tph"><b>Feature modal</b><span class="faint">The big card that opens over the home on launch day</span></div>
-        <div class="n3d-fs">${field("title", "Heading", same("head", "e.g. Build apps together"), 60, false, "modal")}${field("line", "Subheading", same("desc", "What it does for people, in a sentence or two"), 200, true, "modal")}${field("action", "CTA copy", same("button", "e.g. Try it"), 20, false, "modal")}
-          <div class="n3d-ps"><span class="n3d-fl">Picture</span><div class="n3d-pr one">${pic("modal-art", "16:9", "The modal's art, across its top", "wide")}</div></div></div>${preview("feature-modal")}</div>`;
-    const social = `<div class="n3d-fs">${field("social", "Post", "What the post says, e.g. Build apps together, with your whole team. Try it today.", 280, true)}
-        <div class="n3d-ps"><span class="n3d-fl">Pictures</span><div class="n3d-pr">${pic("social-wide", "16:9", "Link previews, X and LinkedIn")}${pic("square", "1:1", "Instagram and feed posts")}</div></div></div>`;
+    // Compact: each touchpoint is its words on the left (title and button on one row) and its picture on the right.
+    const tp = (name, say, helpBtn, f1, f2, f3, picHtml) => `<div class="n3d-tp"><div class="n3d-tph"><span class="grow"><b>${name}</b><span class="faint">${say}</span></span>${helpBtn}</div>
+        <div class="n3d-tpb"><div class="n3d-tpf">${f1}${f2}</div><div class="n3d-tpp">${f3}${picHtml}</div></div></div>`;
+    const product = tp("What's new", "The Upfront card on the home, and the newest update in its panel", help("whats-new", "teaser-card", "What's new", "The newest update leads the panel, and waits on the home as the Upfront card."),
+        field("head", "Title", "e.g. Build apps together", 60), field("desc", "Description", "What it does for people, in a line or two", 300, true), field("button", "CTA copy", "e.g. Try it", 20), pic("wide", "16:9", "Picture"))
+      + tp("Feature modal", "The big card that opens over the home on launch day", help("feature-modal", "announcement", "Feature modal", "The big card that opens over the home on launch day."),
+        field("title", "Heading", same("head", "e.g. Build apps together"), 60, false, "modal"), field("line", "Subheading", same("desc", "What it does, in a sentence or two"), 200, true, "modal"), field("action", "CTA copy", same("button", "e.g. Try it"), 20, false, "modal"), pic("modal-art", "16:9", "Picture", "wide"));
+    // Social: which platforms it goes to, the title (a link preview's headline) and the description (the post's text).
+    const plat = (ic, n, use) => `<span class="n3d-pf">${icon(ic, 14)}<b>${n}</b><span class="faint">${use}</span></span>`;
+    const social = `<div class="n3d-tp"><div class="n3d-tph"><span class="grow"><b>Goes to</b><span class="faint">One post, sized for each platform</span></span><a class="n3d-why" href="#/playbook/social">${icon("help", 14)} In the playbook</a></div>
+        <div class="n3d-pfs">${plat("globe", "X", "16:9")}${plat("globe", "LinkedIn", "16:9 or 1:1")}${plat("image", "Instagram", "1:1")}</div>
+        <div class="n3d-tpb"><div class="n3d-tpf">${field("stitle", "Title", "The link preview's headline, e.g. Build apps together", 70)}${field("social", "Description", "The post's text, e.g. Your whole team, in one workspace. Try it today.", 280, true)}</div>
+          <div class="n3d-tpp two">${pic("social-wide", "16:9", "X and LinkedIn")}${pic("square", "1:1", "Instagram and feeds")}</div></div></div>`;
     return `<section class="nl-card n3d n3d2" id="n3a-design"><header class="n3d-h"><span class="grow"><span class="n3d-t"><h2>Design</h2><span class="n3-opt-l">Optional</span></span><span class="faint">The words and pictures people see, in the product and on social media. Add them now or later.</span></span></header>
       ${sec("product", "home", "Product", "What's new and the Feature modal · 16:9", nProduct, product)}
       ${sec("social", "globe", "Social media", "The post · 1:1 and 16:9", nSocial, social)}</section>`;
