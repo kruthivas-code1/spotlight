@@ -410,14 +410,14 @@
     const admin = V1.canAdminPb && V1.canAdminPb();
     const checks = admin ? `<div class="fr2-chk"><span class="fr2-l">First, check what the playbook gives it</span>
         <div class="fr2-cs"><a class="fr2-c" href="#/playbook">Launch sizes</a><a class="fr2-c" href="#/playbook/rules">Launch day rules</a><a class="fr2-c" href="#/playbook/limits">Message limits</a></div></div>` : "";
-    return `<section class="card fr fr2">
+    // Editors and admins plan launches and know the steps (27 Nov): the button, and for an admin the playbook to check.
+    void steps;
+    return `<section class="card fr fr2 fr-known">
       <div class="fr-body">
-        <h2>Plan your first launch</h2>
-        <p class="muted">Four short steps, then it's on the calendar and each team has its part.</p>
+        <span class="tile">${icon("bolt", 16)}</span>
+        <h2>No launches yet</h2>
         ${V1.newBtn()}
       </div>
-      <ol class="fr-steps fr-4">${steps.map(([t, d], i) => `<li class="fr-step"><span class="fr-n tnum">${i + 1}</span><span class="grow"><b>${esc(t)}</b><span class="faint">${esc(d)}</span></span></li>`).join("")}</ol>
-      <p class="fr2-then">${icon("check", 14)}<span>Then each launch has an <b>Overview</b>, a <b>Plan</b> and its <b>Results</b>.</span></p>
       ${checks}
     </section>`;
   };

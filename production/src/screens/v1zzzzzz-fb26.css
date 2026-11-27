@@ -177,3 +177,7 @@
 .ap-conn .ap-chip { margin-top: 8px; }
 /* The playbook's step header: the title and its line sit together. */
 .pbf-sh:not(:has(.grow)) { gap: 4px; }
+/* The first run for editors and admins: no steps to read, just an empty state with its button, in the middle. */
+.fr-known { justify-content: center; }
+.fr-known .fr-body { align-items: center; text-align: center; gap: 12px; border-bottom: 0; padding: 32px 24px; }
+.fr-known .fr2-chk { border-top: 1px solid var(--border-subtle); }

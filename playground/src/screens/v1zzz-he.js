@@ -52,9 +52,10 @@
     e.preventDefault(); (S.req.f === 3 ? ACT.v1ReqCreate : ACT.n3Next)(); render();
   });
 
-  /* 17 · One "How this works" link in each page header. */
+  /* 17 · One "How this works" link in each page header, for viewers only (27 Nov): editors and admins plan launches
+     and already know how it works; How it works stays in the sidebar for them. */
   const head = V1.head;
-  V1.head = (o = {}) => head(o.title && isV1() && /^#\/(launches|mine|budget|playbook)(\/rules)?$/.test(location.hash || "#/launches") ? { ...o, meta: `${o.meta || ""}${o.meta ? " · " : ""}<a class="hd-help" href="#/how">How this works</a>` } : o);
+  V1.head = (o = {}) => head(o.title && isV1() && !(V1.canPlan && V1.canPlan()) && /^#\/(launches|mine|budget|playbook)(\/rules)?$/.test(location.hash || "#/launches") ? { ...o, meta: `${o.meta || ""}${o.meta ? " · " : ""}<a class="hd-help" href="#/how">How this works</a>` } : o);
 
   /* 7, 8 · Say what codes and counts mean, where they're shown. */
   const PRIO = { P0: "P0: goes first when launches share a day", P1: "P1: goes after any P0 on a shared day", P2: "P2: gives way to P0 and P1" };
