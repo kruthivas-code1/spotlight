@@ -181,3 +181,26 @@
 .fr-known { justify-content: center; }
 .fr-known .fr-body { align-items: center; text-align: center; gap: 12px; border-bottom: 0; padding: 32px 24px; }
 .fr-known .fr2-chk { border-top: 1px solid var(--border-subtle); }
+
+/* Onboarding, one size (27 Nov): every screen is the same box; the welcome has its button in the middle and no
+   progress; the three after it show where you are bottom left, with Back and Next together on the right. */
+.modal.onb { height: min(600px, 92vh); min-height: 0; }
+.modal.onb .onb-body { display: flex; flex-direction: column; justify-content: center; min-height: 0; overflow-y: auto; padding: 32px 32px 8px; scrollbar-width: thin; }
+.modal.onb:has(.onb-form) .onb-body { justify-content: flex-start; }
+.onb-hero h2 { margin: 0 0 8px; }
+.onb-hero p { margin: 0 0 24px; }
+.onb-wel p { max-width: 440px; }
+.onb-foot { gap: 16px; padding: 16px 32px 24px; }
+.onb-foot0 { justify-content: center; }
+.onb-nav { display: flex; align-items: center; gap: 8px; }
+.onb-foot .onb-miss { margin: 0; }
+@media (max-width: 767px) {
+  .modal.onb { height: min(640px, 92vh); }
+  .modal.onb .onb-body { padding: 24px 20px 8px; }
+  .onb-foot { padding: 12px 20px 20px; }
+  .onb-wel p { max-width: 320px; }
+}
+/* The three steps start at the same height, so their titles never jump; only the welcome sits in the middle. */
+.modal.onb .onb-body:not([data-step="0"]) { justify-content: flex-start; padding-top: 40px; }
+.modal.onb .onb-hero p { line-height: 24px; }
+@media (max-width: 767px) { .modal.onb .onb-body:not([data-step="0"]) { padding-top: 24px; } }

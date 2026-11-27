@@ -60,7 +60,7 @@
   /* ── What the sheet holds ── */
   const PAGES = [["#/launches", "Overview", "The calendar and every launch", "list"], ["#/mine", "My items", "Your team's items across launches", "check"], ["#/budget", "Message budget", "What one user gets a day", "inbox"], ["#/playbook", "The playbook", "The rules every plan is made from", "grid"], ["#/results", "Results", "How each launch did", "chart"], ["#/how", "How it works", "Spotlight on one page", "help"], ["#/settings/profile", "Settings", "Profile, people, connections", "gear"], ["#/new", "New launch", "Start a launch", "plus"]];
   const FLOWS = [
-    { id: "f-onb", name: "Onboarding", sub: "A new team's first visit", steps: [["onboarding", "Welcome", () => onb(0)], ["onb-what", "What it is", () => onb(1)], ["onb-team", "About you", () => onb(2)], ["onb-how", "How it works", () => onb(3)]] },
+    { id: "f-onb", name: "Onboarding", sub: "A new team's first visit", steps: [["onboarding", "Welcome", () => onb(0)], ["onb-what", "What it is", () => onb(1)], ["onb-how", "How Spotlight works", () => onb(2)], ["onb-team", "About you", () => onb(3)]] },
     { id: "f-new", name: "New launch", sub: "From a name to a plan", steps: [["new-what", "What", () => newAt({ step: 0 })], ["new-when", "When · no day", () => newAt({ step: 1, picked: false, nodate: false, picks: null })], ["new-when-day", "When · day picked", () => newAt({ step: 1, picked: true, nodate: false, picks: null })], ["new-plan", "Plan", () => newAt({ step: 2, picked: true, picks: null })], ["new-content", "Content", () => newAt({ step: 3, picked: true })]] },
     { id: "f-run", name: "Run a launch", sub: "Social Media Agent · sample data", steps: [["sma", "Overview", needSample("sma", () => (location.hash = "#/l/sma"))], ["sma-plan", "Plan", needSample("sma-plan", () => (location.hash = "#/l/sma/plan"))], ["sma-content", "Content", needSample("sma-content", () => (location.hash = "#/l/sma/content"))], ["sma-preview", "Preview", needSample("sma-preview", () => (location.hash = "#/l/sma/preview"))], ["linear-link", "Link to Linear", needSample("linear-link", () => { location.hash = "#/l/sma/plan"; S.linUi = { id: "sma", q: "", found: null, step: "main" }; S.modal = { kind: "v1Lin" }; })], ["change-day", "Change day", needSample("change-day", () => { location.hash = "#/l/sma"; setTimeout(() => { ACT.planEdit && ACT.planEdit({ dataset: { id: "sma" } }); render(); }, 0); })]] },
     { id: "f-plan", name: "Planning across launches", sub: "Clashes, the budget, the report", steps: [["clash", "Two on one day", needSample("clash", () => (location.hash = "#/launches"))], ["move-busy", "Move onto a busy day", needSample("move-busy", () => { location.hash = "#/launches"; setTimeout(() => V1.moveLaunch("ads", "2026-11-19"), 0); })], ["budget-over", "Budget over the rule", needSample("budget-over", () => (location.hash = "#/budget"))], ["weekly", "Weekly report", () => { S.modal = "report"; }]] },
@@ -236,10 +236,11 @@
     if (EMPTY && !store.get("onboarded")) setTimeout(() => { onb(0); render(); }, 0);
   });
 
-  /* The onboarding: four short steps. A welcome · what it is · your name and team · how a launch works.
+  /* The onboarding: a welcome, then three short steps: what it is · how Spotlight works · your name and team (27 Nov:
+     About you comes last; no Skip; the welcome has no progress, its button in the middle).
      (26 Nov: a welcome comes first; What you mostly do, Your access and You're set were removed; everyone joins
      as an Editor for now, so access isn't shown; a team can be one that isn't listed.) */
-  const STEPS = ["Welcome", "What it is", "About you", "How it works"];
+  const STEPS = ["Welcome", "What it is", "How it works", "About you"];
   const finish = () => { store.set("onboarded", true); S.modal = null; };
   /* About you: what Spotlight needs to know before it can put your work first. Name, team and what you do here are
      required; access is not asked, it is given by the playbook admins, so it is only shown. */
@@ -249,7 +250,7 @@
   const saveMe = () => store.set("me", S.me);
   const aboutMissing = () => [!S.me.name.trim() && "your name", (!store.get("role") || !String(S.role || "").trim() || S.role === "All teams") && "your team"].filter(Boolean);
   ACT.v1OnbNext = () => {
-    if (S.onb.step === 2) { const miss = aboutMissing(); if (miss.length) { S.onb.tried = true; return; } }
+    if (S.onb.step === 3) { const miss = aboutMissing(); if (miss.length) { S.onb.tried = true; return; } }
     if (S.onb.step >= STEPS.length - 1) return finish(); S.onb.step++;
   };
   IN.v1OnbName = (el) => { S.me.name = el.value.slice(0, 40); saveMe(); return true; };
@@ -277,19 +278,18 @@
           <span class="onb-vk"><span class="onb-vkh"><span class="onb-vki">${icon("bolt", 14)}</span><span><b>Team workspaces</b><i>Big launch · Thu 19 Nov</i></span></span><span class="onb-vkb"><i style="width:64%"></i></span><span class="onb-vkf"><i>12 of 19 ready</i><i>On track</i></span></span>
         </div>
         <h2>Welcome to Spotlight</h2>
-        <p class="muted">Where Emergent plans its launches together: one calendar, one plan each, and every team knowing its part.</p>
-        <span class="onb-wt faint">Takes about a minute</span></div>`;
+        <p class="muted">Where Emergent plans every launch together, so each team knows its part.</p></div>`;
     }
-    if (s === 1) return `<div class="onb-hero"><span class="onb-mark">${icon("bolt", 20)}</span>
+    if (s === 1) return `<div class="onb-hero">
         <h2>Plan every launch in one place</h2>
         <p class="muted">What people see, on which day, made by which team.</p></div>
       <div class="onb-ks">${kcard(skCal(), "One calendar", "No two launches on a day")}${kcard(skList(), "A plan from the playbook", "Touchpoints by size")}${kcard(skTeams(), "Teams get their part", "As Linear issues")}</div>`;
-    if (s === 2) {
+    if (s === 3) {
       if (!S.me.name && V1.sync && V1.sync.me && V1.sync.me.name) S.me.name = V1.sync.me.name; // the signed-in name, when there is one, as a start
       const miss = S.onb.tried ? aboutMissing() : [];
       const bad = (k) => (miss.includes(k) ? "bad" : "");
       const other = !!S.onbOther || (!!store.get("role") && !!S.role && S.role !== "All teams" && !ROLES.includes(S.role));
-      return `<div class="onb-hero"><h2>About you</h2><p class="muted">So your team's work comes first. You can change it later at the bottom of the sidebar.</p></div>
+      return `<div class="onb-hero"><h2>About you</h2><p class="muted">So your team's work comes first. You can change it later.</p></div>
       <div class="onb-form">
         <label class="onb-f ${bad("your name")}"><span class="onb-l">Your name</span>
           <span class="nl-namef ev-in"><input class="nl-namei" data-in="v1OnbName" maxlength="40" value="${esc(S.me.name)}" placeholder="e.g. Priya Shah" autocomplete="name" aria-label="Your name"></span></label>
@@ -300,7 +300,7 @@
     }
     // How a launch works: three skeleton drawings, the words under them.
     const caps = V1.caps ? V1.caps() : null, perDay = caps && caps.home ? caps.home.day : 1, perWeek = caps && caps.home ? caps.home.week : 4;
-    return `<div class="onb-hero"><h2>How a launch works</h2></div>
+    return `<div class="onb-hero"><h2>How Spotlight works</h2><p class="muted">From a launch's size to its plan, without anyone hearing too much.</p></div>
       <div class="onb-ks">${kcard(skSizes(), "Pick a size", "Big, Feature or Improvement")}${kcard(skLine(), "Touchpoints get days", "Counted back from launch")}${kcard(skWeek(perWeek), "No one hears too much", `${perDay} a day, ${perWeek} a week`)}</div>`;
   };
   /* The cards both screens share: one size, a skeleton drawing inside, the words outside. Drawn in grey bars, so
@@ -316,9 +316,12 @@
   MODALS.v1Onb = () => {
     const s = S.onb.step, last = s === STEPS.length - 1;
     return `<div class="modal onb" role="dialog" aria-modal="true" aria-label="Welcome to Spotlight">
-      <div class="onb-top"><span class="onb-dots" aria-label="Step ${s + 1} of ${STEPS.length}">${STEPS.map((_, i) => `<i class="${i === s ? "on" : i < s ? "done" : ""}"></i>`).join("")}</span>${s < 2 ? `<button class="btn sm ghost" data-act="v1OnbSkip">Skip</button>` : ""}</div>
       <div class="onb-body" data-step="${s}">${step(s)}</div>
-      <div class="onb-foot">${s ? `<button class="btn" data-act="v1OnbBack">Back</button>` : `<span></span>`}${s === 2 && S.onb.tried && aboutMissing().length ? `<span class="onb-miss" role="alert">Still to fill: ${aboutMissing().join(", ")}</span>` : `<span class="grow"></span>`}<button class="btn primary" data-act="v1OnbNext" autofocus>${s === 0 ? "Get started" : last ? "Start planning" : "Next"}</button></div>
+      ${s === 0
+        // The welcome: its one button, in the middle; no progress yet.
+        ? `<div class="onb-foot onb-foot0"><button class="btn primary" data-act="v1OnbNext" autofocus>Get started</button></div>`
+        // The three steps after it: where you are, bottom left; Back and Next together on the right.
+        : `<div class="onb-foot"><span class="onb-dots" aria-label="Step ${s} of ${STEPS.length - 1}">${STEPS.slice(1).map((_, i) => `<i class="${i + 1 === s ? "on" : i + 1 < s ? "done" : ""}"></i>`).join("")}</span>${s === 3 && S.onb.tried && aboutMissing().length ? `<span class="onb-miss" role="alert">Still to fill: ${aboutMissing().join(", ")}</span>` : `<span class="grow"></span>`}<span class="onb-nav"><button class="btn" data-act="v1OnbBack">Back</button><button class="btn primary" data-act="v1OnbNext" autofocus>${last ? "Start planning" : "Next"}</button></span></div>`}
     </div>`;
   };
 })();
