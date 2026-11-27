@@ -86,3 +86,18 @@ a.tlx-lab:hover b { text-decoration: underline; text-decoration-color: var(--bor
   .tlx-in { min-width: calc(var(--lab) + var(--days) * 28px); }
   .tlx-key .tlo-hint { display: none; }
 }
+
+/* The message budget on the launch timeline (27 Nov). */
+.mb3p .tlx-facts { margin-bottom: 16px; }
+.mb3-card { padding: 16px 20px; }
+.mb3-bar { margin-bottom: 16px; }
+.mb3-lane .tlx-lab b { display: flex; align-items: center; gap: 8px; }
+.mb3-lane .tlx-dot { background: var(--content-primary); opacity: 1; }
+.mb3-lane .tlx-dot.late { background: var(--negative); }
+.mb3 .tlx-wk { gap: 8px; }
+.mb3-wn { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.mb3-wn.over { color: var(--negative); font-weight: 600; }
+.mb3 .tlx-in { position: relative; }
+.mb3-none { position: absolute; left: var(--lab); right: 0; top: 50%; transform: translateY(-20%); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; pointer-events: none; }
+.mb3-none b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.mb3-none span { font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
