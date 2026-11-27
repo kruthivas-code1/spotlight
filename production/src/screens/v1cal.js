@@ -8,6 +8,8 @@
   V1.onDay = onDay;
   // A day's launches clash only when two of them reach the same people (v1zzzzzz-aud.js says who meets whom).
   V1.dayClash = (ls) => ls.length > 1 && (!V1.audClash || ls.some((a, i) => ls.some((b, j) => j > i && V1.audClash(a, b))));
+  // One launch on a clashing day: red only when it meets another launch there, not because the day is busy.
+  V1.inClash = (l, ls) => ls.some((o) => o !== l && (!V1.audClash || V1.audClash(l, o)));
   V1.festOn = festOn;
 
   /* A month. pick: days are buttons that choose a launch day. */
@@ -26,8 +28,8 @@
       const cls = ["mg-day", d.getMonth() !== month.getMonth() ? "out" : "", sameDay(d, TODAY) ? "today" : "", selected && iso === selected ? "sel" : "", clash ? "clash" : "", daysFrom(d, TODAY) > 0 ? "past" : ""].join(" ");
       const chips = [
         ...ls.map((l) => pick
-          ? `<span class="mg-chip l" title="${esc(l.name)}"><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></span>`
-          : `<a class="mg-chip l" href="#/l/${l.id}" title="${esc(l.name)} · drag to move" draggable="true" data-drag="${l.id}"><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`),
+          ? `<span class="mg-chip l${V1.inClash(l, ls) ? " clashes" : ""}" title="${esc(l.name)}"><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></span>`
+          : `<a class="mg-chip l${V1.inClash(l, ls) ? " clashes" : ""}" href="#/l/${l.id}" title="${esc(l.name)} · drag to move" draggable="true" data-drag="${l.id}"><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`),
         ...fs.map((f) => V1.datedChip(f, pick)),
       ];
       const all = [...ls.map((l) => l.name), ...fs.map((f) => f.name)];
@@ -63,7 +65,7 @@
     const head = days.map((d) => `<button class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""}" ${one ? "disabled" : `data-act="v1CalDay" data-day="${toISO(d)}" aria-label="Open ${fmtDay(d)}"`}><span>${one ? DOW_LONG[d.getDay()] : DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b></button>`).join("");
     const allDay = days.map((d) => {
       const ls = onDay(d), fs = festOn(d);
-      return `<div class="wt-ad ${V1.dayClash(ls) ? "clash" : ""}" data-day="${toISO(d)}">${ls.map((l) => `<a class="mg-chip l" href="#/l/${l.id}" draggable="true" data-drag="${l.id}" title="${esc(l.name)} · drag to move"><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`).join("")}${fs.map((f) => V1.datedChip(f)).join("")}</div>`;
+      return `<div class="wt-ad ${V1.dayClash(ls) ? "clash" : ""}" data-day="${toISO(d)}">${ls.map((l) => `<a class="mg-chip l${V1.inClash(l, ls) ? " clashes" : ""}" href="#/l/${l.id}" draggable="true" data-drag="${l.id}" title="${esc(l.name)} · drag to move"><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`).join("")}${fs.map((f) => V1.datedChip(f)).join("")}</div>`;
     }).join("");
     const hours = [...Array(H1 - H0)].map((_, i) => `<div class="wt-h" style="top:${i * ROW}px"><span>${i ? hourLabel(H0 + i) : ""}</span></div>`).join("");
     const cols = days.map((d, di) => {

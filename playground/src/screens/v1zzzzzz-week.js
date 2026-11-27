@@ -119,7 +119,7 @@
       return `<div class="wt-ad ${dayClash(ls) ? "clash" : ""}" data-day="${toISO(d)}">${ls.map((l) => {
         const others = ls.filter((o) => o !== l).map((o) => `With ${o.name}: ${overlapWhy(l, o)}`);
         const out = kitFor(l).filter((k) => { const od = V1.outDate(l, k); return od && sameDay(od, d) && !V1.cat(k).team; }).length;
-        return `<a class="mg-chip l" href="#/l/${l.id}" draggable="true" data-drag="${l.id}" aria-label="${esc(l.name)}" ${tip(l.name, `Launch day · ${audWords(l)}`, [out ? `${plural(out, "touchpoint")} go out that day` : "", ...others, V1.canPlan && V1.canPlan() ? "Drag to another day to move it" : ""])}><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`;
+        return `<a class="mg-chip l${V1.inClash && V1.inClash(l, ls) ? " clashes" : ""}" href="#/l/${l.id}" draggable="true" data-drag="${l.id}" aria-label="${esc(l.name)}" ${tip(l.name, `Launch day · ${audWords(l)}`, [out ? `${plural(out, "touchpoint")} go out that day` : "", ...others, V1.canPlan && V1.canPlan() ? "Drag to another day to move it" : ""])}><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`;
       }).join("")}${fs.map((f) => V1.datedChip(f)).join("")}</div>`;
     }).join("");
     const lines = [...Array(H1 - H0)].map((_, i) => `<div class="wt-h" style="top:${i * ROW}px"></div>`).join("");

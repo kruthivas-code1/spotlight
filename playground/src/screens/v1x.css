@@ -702,7 +702,8 @@ button.mg-day:hover { background: var(--fill); }
 .mg-items { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .mg-chip { display: flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; line-height: 16px; background: var(--fill-strong); color: var(--ink); text-decoration: none; min-width: 0; }
 a.mg-chip:hover { background: var(--inverse); color: var(--on-inverse); }
-.mg-day.clash .mg-chip.l { background: color-mix(in srgb, var(--late) 16%, var(--panel)); color: var(--late); }
+/* Only the launches that meet another that day are red; the day itself keeps its tint. */
+.mg-chip.l.clashes { background: color-mix(in srgb, var(--late) 16%, var(--panel)); color: var(--late); }
 .mg-chip.f { background: var(--warn-bg); color: var(--festival); }
 .mg-chip.f i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 .mg-ic { font-size: 11px; flex-shrink: 0; }
@@ -879,7 +880,6 @@ a.mg-chip:hover { background: var(--inverse); color: var(--on-inverse); }
 .wt-adl { display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 12px; color: var(--muted); }
 .wt-ad { min-height: 34px; padding: 4px 4px; display: flex; flex-direction: column; gap: 3px; border-left: 1px solid var(--line); min-width: 0; }
 .wt-ad.clash { background: var(--late-bg); }
-.wt-ad.clash .mg-chip.l { background: color-mix(in srgb, var(--late) 16%, var(--panel)); color: var(--late); }
 .wt-ad .mg-chip { text-decoration: none; }
 /* No scrollbar here: a classic one takes ~15px from the hours only, and every column drifts from its day above. */
 .wt-scroll { flex: 1; overflow-y: auto; min-height: 0; scrollbar-width: none; }
