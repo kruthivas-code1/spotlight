@@ -144,6 +144,7 @@
   const mine0 = SCREENS.mine;
   SCREENS.mine = (r) => {
     const out = mine0(r);
+    return out; // 27 Nov: a Viewer gets the same team tabs as everyone, not a separate question card
     if (!isV1() || !member() || typeof out !== "string" || (S.role && S.role !== "All teams")) return out;
     const ask = `<section class="card wk-team"><span class="grow"><b>Which team are you on?</b><span>My items shows your team's touchpoints, and lets you act on them. You can change it in Settings › Profile.</span></span>
       <span class="wk-chips">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<button class="n3-chip" data-act="v1RolePick" data-role="${esc(x)}">${esc(x)}</button>`).join("")}</span></section>`;

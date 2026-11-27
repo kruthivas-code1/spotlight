@@ -147,10 +147,9 @@
       return `<a class="hp-r" href="#/l/${l.id}/results"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${esc(m.name)}</span></span><span class="hp-num"><b class="tnum ${m.value == null ? "" : ok ? "good-ink" : "late-ink"}">${m.value == null ? "–" : `${m.value}%`}</b><i class="tnum">of ${m.target}%</i></span></a>`; };
     const nextRow = (l) => { const h = V1.health(l), d = launchDate(l), n = daysFrom(TODAY, d);
       return `<a class="hp-r" href="#/l/${l.id}"><span class="hp-date"><b class="tnum">${d.getDate()}</b><i>${MON[d.getMonth()]}</i></span><span class="grow"><b>${esc(l.name)}</b><span class="faint tnum">${n === 1 ? "Tomorrow" : `In ${n} days`} · ${h.ready} of ${h.total} ready</span></span>${V1.healthSt(h)}</a>`; };
-    const body = live.length || next.length
-      ? `${live.length ? `<div class="hp-g"><span class="hp-gh">Out now</span>${live.map(liveRow).join("")}</div>` : ""}
-        ${next.length ? `<div class="hp-g"><span class="hp-gh">Coming up</span>${next.map(nextRow).join("")}</div>` : ""}`
-      : `<p class="hp-none faint">Nothing out or coming up yet. Launches show here from their day.</p>`;
+    // The same two groups with or without launches (27 Nov): each says when it has nothing, rather than the card changing.
+    const body = `<div class="hp-g"><span class="hp-gh">Out now</span>${live.length ? live.map(liveRow).join("") : `<p class="hp-none faint">Nothing is out yet. Launches show here from their day, with their results.</p>`}</div>
+        <div class="hp-g"><span class="hp-gh">Coming up</span>${next.length ? next.map(nextRow).join("") : `<p class="hp-none faint">Nothing planned yet. New launches show here with their health.</p>`}</div>`;
     return `<section class="card hm-perf"><div class="ch"><h2>Launch performance</h2><a class="btn sm ghost" href="#/results">All results</a></div>
       <div class="hp-body" data-scroll="hp">${body}</div></section>`;
   };

@@ -220,7 +220,7 @@ a.mb-u:hover { background: var(--surface-hover); }
 /* ── Member view: the owner's controls are not shown (see v1zzz-member.js) ── */
 .is-member [data-act="v1Share"], .is-member [data-act="v1Menu"], .is-member [data-act="v1Nudge"], .is-member [data-act="v1Target"],
 .is-member [data-act="v1Add"], .is-member [data-act="v1Queue"], .is-member [data-act="planMove"], .is-member [data-act="planFirst"],
-.is-member .mi-roles, .is-member .page .menu-wrap:has([data-act="v1Menu"]) { display: none !important; }
+.is-member .page .menu-wrap:has([data-act="v1Menu"]) { display: none !important; }
 .is-member .tm-row .btn, .is-member .tm-row [data-act] { display: none !important; }
 .no-plan a[href="#/new"], .no-plan .sb-add { display: none !important; }
 .no-budget a[href="#/budget"], .no-budget [data-act="v1MenuGo"][data-h="#/budget"] { display: none !important; }

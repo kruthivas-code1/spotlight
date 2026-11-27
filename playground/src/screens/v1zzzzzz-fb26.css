@@ -270,3 +270,12 @@
 .onb-bg.cal i.on { animation: onbDay 8s ease-in-out infinite; animation-delay: calc(var(--d) * 2s); }
 @keyframes onbDay { 0%, 30%, 100% { background: transparent; } 10%, 20% { background: var(--surface-fill-strong); box-shadow: inset 0 0 0 1px var(--border-default); } }
 @media (prefers-reduced-motion: reduce) { .onb-bg.rings i, .onb-bg.dots, .onb-bg.cal i.on { animation: none; } .onb-bg.rings i { opacity: .5; transform: scale(calc(1 + var(--i) * .6)); } }
+/* Empty states inside the same layout as the data (27 Nov). */
+.ap-rnone { display: flex; flex-direction: column; gap: 4px; padding: 20px; }
+.ap-rnone b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.ap-rnone span { font-size: 13px; line-height: 18px; color: var(--content-tertiary); max-width: 560px; }
+.ap-tiles span i { display: block; font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.ap-rnone { grid-column: 1 / -1; border-radius: 16px; background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.ap-card2 .ap-tlist { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 20px; }
+.ap-card2 .ap-tlist span { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 16px; }
+.hp-g .hp-none { margin: 4px 0 8px; }
