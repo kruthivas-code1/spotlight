@@ -116,3 +116,15 @@
   .n3d-tpp { padding-top: 0; }
   .n3d-tpp .n3d-pic { max-width: 240px; }
 }
+/* Social media's pictures: one row, the same height, each named by its platforms. */
+.n3d-sps { display: flex; gap: 12px; flex-wrap: wrap; }
+.n3d-sp { display: flex; flex-direction: column; gap: 8px; }
+.n3d-spf { height: 120px; }
+.n3d-spf.r16x9 { width: 213px; }
+.n3d-spf.r1x1 { width: 120px; }
+.n3d-spf .n3d-pic { width: 100%; height: 100%; aspect-ratio: auto; }
+.n3d-spl { display: flex; flex-direction: column; gap: 2px; max-width: 213px; }
+.n3d-spl b { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.n3d-spl .faint { font-size: 12px; line-height: 16px; }
+.n3d-sp:has(.r1x1) .n3d-spl { max-width: 120px; }
+@media (max-width: 767px) { .n3d-sps { flex-wrap: nowrap; } .n3d-spf { height: 90px; } .n3d-spf.r16x9 { width: 160px; } .n3d-spf.r1x1 { width: 90px; } .n3d-spl, .n3d-sp:has(.r1x1) .n3d-spl { max-width: 160px; } }

@@ -156,10 +156,12 @@
         field("title", "Heading", same("head", "e.g. Build apps together"), 60, false, "modal"), field("line", "Subheading", same("desc", "What it does, in a sentence or two"), 200, true, "modal"), field("action", "CTA copy", same("button", "e.g. Try it"), 20, false, "modal"), pic("modal-art", "16:9", "Picture", "wide"));
     // Social: which platforms it goes to, the title (a link preview's headline) and the description (the post's text).
     const plat = (ic, n, use) => `<span class="n3d-pf">${icon(ic, 14)}<b>${n}</b><span class="faint">${use}</span></span>`;
-    const social = `<div class="n3d-tp"><div class="n3d-tph"><span class="grow"><b>Goes to</b><span class="faint">One post, sized for each platform</span></span><a class="n3d-why" href="#/playbook/social">${icon("help", 14)} In the playbook</a></div>
-        <div class="n3d-pfs">${plat("globe", "X", "16:9")}${plat("globe", "LinkedIn", "16:9 or 1:1")}${plat("image", "Instagram", "1:1")}</div>
-        <div class="n3d-tpb"><div class="n3d-tpf">${field("stitle", "Title", "The link preview's headline, e.g. Build apps together", 70)}${field("social", "Description", "The post's text, e.g. Your whole team, in one workspace. Try it today.", 280, true)}</div>
-          <div class="n3d-tpp two">${pic("social-wide", "16:9", "X and LinkedIn")}${pic("square", "1:1", "Instagram and feeds")}</div></div></div>`;
+    // Social: the words first (a title, the post's text), then one row of pictures, each the same height and named
+    // by the platforms it goes to.
+    const spic = (k, ratio, plats) => `<div class="n3d-sp"><div class="n3d-spf r${ratio.replace(":", "x")}">${pic(k, ratio, ratio === "1:1" ? "Square" : "Wide")}</div><span class="n3d-spl"><b>${ratio}</b><span class="faint">${plats}</span></span></div>`;
+    const social = `<div class="n3d-tp"><div class="n3d-tph"><span class="grow"><b>The post</b><span class="faint">One post for X, LinkedIn and Instagram, with a picture sized for each</span></span><a class="n3d-why" href="#/playbook/social">${icon("help", 14)} In the playbook</a></div>
+        <div class="n3d-tpf">${field("stitle", "Title", "The link preview's headline on X and LinkedIn", 70)}${field("social", "Description", "The post's text on every platform, e.g. Your whole team, in one workspace. Try it today.", 280, true)}</div>
+        <div class="n3d-ps"><span class="n3d-fl">Pictures</span><div class="n3d-sps">${spic("social-wide", "16:9", "X and LinkedIn link previews")}${spic("square", "1:1", "Instagram, and LinkedIn's feed")}</div></div></div>`;
     return `<section class="nl-card n3d n3d2" id="n3a-design"><header class="n3d-h"><span class="grow"><span class="n3d-t"><h2>Design</h2><span class="n3-opt-l">Optional</span></span><span class="faint">The words and pictures people see, in the product and on social media. Add them now or later.</span></span></header>
       ${sec("product", "home", "Product", "What's new and the Feature modal · 16:9", nProduct, product)}
       ${sec("social", "globe", "Social media", "The post · 1:1 and 16:9", nSocial, social)}</section>`;

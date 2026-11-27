@@ -1660,6 +1660,10 @@ a.tl3-bar:hover { filter: brightness(1.15); }
 .ctl-steps { display:flex; flex-wrap:wrap; gap:6px; padding:0 8px 6px; }
 .ctl-step { display:flex; align-items:center; gap:6px; height:32px; padding:0 12px 0 6px; border:1px solid #e3e2dc; border-radius:10px; background:#fff; font:inherit; font-size:13px; color:#1d1d1b; cursor:pointer; }
 .ctl-step:hover { background:#efeee9; }
+/* A flow step says where it is under its name (27 Nov). */
+.ctl-step:has(.ctl-st i) { height:auto; min-height:32px; padding:6px 12px 6px 6px; align-items:flex-start; text-align:left; }
+.ctl-st { display:flex; flex-direction:column; gap:2px; }
+.ctl-st i { font-style:normal; font-size:12px; line-height:16px; color:#8a8986; }
 .ctl-sn { width:20px; height:20px; border-radius:6px; background:#efeee9; display:grid; place-items:center; font-size:11px; color:#77756f; }
 .ctl-split { display:grid; grid-template-columns:260px minmax(0, 1fr); min-height:0; }
 .ctl-list { border-right:1px solid #e8e7e1; padding:8px; overflow:auto; }

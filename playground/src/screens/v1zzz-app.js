@@ -272,8 +272,9 @@
   ACT.v1ApTg = (el) => { const r = S.tgt[el.dataset.id][+el.dataset.i]; r[1] = Math.max(5, Math.min(100, r[1] + +el.dataset.by)); toast("Target saved"); };
 
   /* ── States real data brings: offline, a change by someone else, loading, a page that isn't there, no permission ── */
-  S.net = store.get("net") === "off" ? "off" : "on";
-  V1.banner = () => (S.net === "off" ? `<div class="ap-banner">${icon("wifi", 16)}<span><b>You're offline.</b> Changes are kept on this device and sync when you're back.</span></div>` : "") + (S.peer ? `<div class="ap-banner peer"><span class="ap-av sm">AM</span><span><b>Arjun Mehta</b> moved ${esc(S.peer)} to Fri 20 Nov a moment ago. You're seeing the new day.</span><button class="btn sm ghost" data-act="v1ApPeerOk">OK</button></div>` : "");
+  // Offline is a state to look at, not a setting (27 Nov): it lasts until a reload, and never shows on sample data.
+  S.net = "on"; store.set("net", null);
+  V1.banner = () => (S.net === "off" && EMPTY ? `<div class="ap-banner">${icon("wifi", 16)}<span><b>You're offline.</b> Changes are kept on this device and sync when you're back.</span></div>` : "") + (S.peer ? `<div class="ap-banner peer"><span class="ap-av sm">AM</span><span><b>Arjun Mehta</b> moved ${esc(S.peer)} to Fri 20 Nov a moment ago. You're seeing the new day.</span><button class="btn sm ghost" data-act="v1ApPeerOk">OK</button></div>` : "");
   ACT.v1ApPeerOk = () => { S.peer = null; };
   SCREENS.notfound = () => `<div class="page v1p">${V1.head({ title: "Page not found" })}<section class="nl-card ap-empty"><span class="ap-ic">${icon("search", 18)}</span><b>This page isn't here</b><p>The link may be old, or the launch was removed. Removed launches can be restored by an admin for 30 days.</p><a class="btn" href="#/launches">Go to the Overview</a></section></div>`;
   V1.noPermission = (what) => `<div class="page v1p">${V1.head({ title: what })}<section class="nl-card ap-empty"><span class="ap-ic">${icon("lock", 18)}</span><b>Only Editors and Admins can ${what === "New launch" ? "start a launch" : "open this"}</b><p>You're a Viewer. Ask an admin if you need to plan launches.</p><a class="btn" href="#/launches">Go to the Overview</a></section></div>`;
