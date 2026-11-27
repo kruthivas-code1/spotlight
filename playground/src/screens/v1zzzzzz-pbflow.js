@@ -40,8 +40,8 @@
       return `<a class="pbt-c ${esc(c.cls)}" href="${esc(c.href)}"><span class="pbt-th pbg-pv">${c.pv}</span><span class="grow"><b>${esc(c.name)}</b><span class="faint">${c.icon}${esc([where, c.team].filter(Boolean).join(" · "))}</span><span class="faint pbt-rd2 tnum">${esc(c.ready)}</span></span><span class="pbt-rd faint tnum">${esc(c.ready)}</span>${icon("chevR", 16)}</a>`; };
     // A checkpoint whose touchpoints all share its own name as their day ("Launch day") needs no day line.
     const solo = by.length === 1 && by[0].when === s.title;
-    return `<section class="pbt-sec ${solo ? "solo" : ""}"><div class="pbt-sh"><span class="grow"><span class="pbt-st"><h2>${esc(s.title)}</h2><span class="tnum faint">${s.cards.length}</span></span></span>${s.edit}</div>
-      ${s.cards.length ? `<ol class="pbt-tl">${by.map((g) => `<li class="pbt-g">${solo ? "" : `<span class="pbt-gh"><i aria-hidden="true"></i><b>${esc(g.when)}</b><span class="tnum faint">${g.cs.length}</span></span>`}<div class="pbt-cs">${g.cs.map(card).join("")}</div></li>`).join("")}</ol>` : `<p class="pbt-none faint">No touchpoints here yet.</p>`}
+    return `<section class="pbt-sec ${solo ? "solo" : ""}"><div class="pbt-sh"><span class="grow"><span class="pbt-st"><h2>${esc(s.title)}</h2></span></span>${s.edit}</div>
+      ${s.cards.length ? `<ol class="pbt-tl">${by.map((g) => `<li class="pbt-g">${solo ? "" : `<span class="pbt-gh"><i aria-hidden="true"></i><b>${esc(g.when)}</b></span>`}<div class="pbt-cs">${g.cs.map(card).join("")}</div></li>`).join("")}</ol>` : `<p class="pbt-none faint">No touchpoints here yet.</p>`}
       ${s.add ? `<div class="pbt-add">${s.add}</div>` : ""}</section>`;
   }
 
