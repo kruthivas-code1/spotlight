@@ -80,7 +80,7 @@
   const FLOWS = [
     { id: "f-onb", name: "Onboarding", sub: "A new team's first visit", steps: [["onboarding", "Welcome", () => onb(0)], ["onb-what", "What it is", () => onb(1)], ["onb-how", "How Spotlight works", () => onb(2)], ["onb-team", "About you", () => onb(3)]] },
     { id: "f-new", name: "New launch", sub: "From a name to a plan", steps: [["new-what", "What you're launching", () => newStep(0)], ["new-who", "Who gets it", () => newStep(1)], ["new-when", "Launch day · not picked", () => newStep(2)], ["new-when-day", "Launch day · picked", () => newStep(2, { day: true })], ["new-when-clash", "Launch day · another launch that day", needSample("new-when-clash", () => newStep(2, { day: true, clash: true }))], ["new-plan", "Plan and create", () => newStep(3)]] },
-    { id: "f-run", name: "Run a launch", sub: "Social Media Agent · sample data", steps: [["sma", "Overview", needSample("sma", () => (location.hash = "#/l/sma"))], ["sma-plan", "Plan", needSample("sma-plan", () => (location.hash = "#/l/sma/plan"))], ["sma-content", "Content", needSample("sma-content", () => (location.hash = "#/l/sma/content"))], ["sma-preview", "Preview", needSample("sma-preview", () => (location.hash = "#/l/sma/preview"))], ["linear-link", "Link to Linear", needSample("linear-link", () => { location.hash = "#/l/sma/plan"; S.linUi = { id: "sma", q: "", found: null, step: "main" }; S.modal = { kind: "v1Lin" }; })], ["change-day", "Change day", needSample("change-day", () => { location.hash = "#/l/sma"; setTimeout(() => { ACT.planEdit && ACT.planEdit({ dataset: { id: "sma" } }); render(); }, 0); })]] },
+    { id: "f-run", name: "Run a launch", sub: "Social Media Agent · sample data", steps: [["sma", "Overview", needSample("sma", () => (location.hash = "#/l/sma"))], ["sma-plan", "Plan", needSample("sma-plan", () => (location.hash = "#/l/sma/plan"))], ["sma-content", "Words", needSample("sma-content", () => (location.hash = "#/l/sma/content"))], ["sma-preview", "Previews", needSample("sma-preview", () => (location.hash = "#/l/sma/preview"))], ["linear-link", "Link to Linear", needSample("linear-link", () => { location.hash = "#/l/sma/plan"; setTimeout(() => { S.linUi = { id: "sma", q: "", found: null, step: "main" }; S.modal = { kind: "v1Lin" }; render(); }, 0); })], ["change-day", "Change day", needSample("change-day", () => { location.hash = "#/l/sma"; setTimeout(() => { ACT.planEdit && ACT.planEdit({ dataset: { id: "sma" } }); render(); }, 0); })]] },
     { id: "f-plan", name: "Planning across launches", sub: "Clashes, the budget, the report", steps: [["clash", "Two on one day", needSample("clash", () => (location.hash = "#/launches"))], ["move-busy", "Move onto a busy day", needSample("move-busy", () => { location.hash = "#/launches"; setTimeout(() => V1.moveLaunch("ads", "2026-11-19"), 0); })], ["budget-over", "Budget over the rule", needSample("budget-over", () => (location.hash = "#/budget"))], ["weekly", "Weekly report", () => { S.modal = "report"; }]] },
     { id: "f-pb", name: "The playbook", sub: "One level at a time", steps: [["pb-big", "Big launch", () => { S.pbLevel = "big"; location.hash = "#/playbook"; }], ["pb-feature", "Feature", () => { S.pbLevel = "feature"; location.hash = "#/playbook"; }], ["pb-improvement", "Improvement", () => { S.pbLevel = "improvement"; location.hash = "#/playbook"; }], ["pb-festival", "Festival", () => { S.pbLevel = "festival"; location.hash = "#/playbook"; }]] },
     { id: "f-acct", name: "Account and settings", sub: "From signing in to signing out", steps: [["acct-signin", "Sign in", () => V1.setAuth("out")], ["acct-busy", "Signing in", () => V1.setAuth("busy")], ["acct-denied", "No access", () => V1.setAuth("denied")], ["acct-sent", "Access requested", () => V1.setAuth("sent")], ["acct-menu", "Account menu", () => { V1.setAuth("in"); location.hash = "#/launches"; S.acct = true; }], ["set-profile", "Profile", () => (location.hash = "#/settings/profile")], ["set-notif", "Notifications", () => (location.hash = "#/settings/notifications")], ["set-people", "People and roles", () => (location.hash = "#/settings/people")], ["set-invite", "Invite someone", () => { location.hash = "#/settings/people"; setTimeout(() => { ACT.v1ApInvite(); render(); }, 0); }], ["set-conn", "Connections", () => (location.hash = "#/settings/connections")], ["set-linear", "Linear", () => (location.hash = "#/settings/linear")], ["set-slack", "Slack", () => (location.hash = "#/settings/slack")], ["set-posthog", "PostHog", () => (location.hash = "#/settings/posthog")], ["set-moe", "MoEngage", () => (location.hash = "#/settings/moengage")], ["set-claude", "Claude (MCP)", () => (location.hash = "#/settings/claude")], ["set-general", "General", () => (location.hash = "#/settings/general")]] },
@@ -285,20 +285,24 @@
   ACT.v1OnbLook = () => { finish(); location.hash = "#/launches"; };
 
   const ROLES = ["ToF pod", "Feature's pod", "Marketing", "Support", "Design", "Business and product"];
+  // About you leaves out the two pods (27 Nov); they're still teams elsewhere, and Other covers anyone not listed.
+  const ONB_HIDE = ["ToF pod", "Feature's pod"];
   const ROLE_SAY = { "ToF pod": "Home cards, emails, SMS", "Feature's pod": "In-product tips and tours", Marketing: "Pages, posts, PR", Support: "Help articles and briefs", Design: "Art and screenshots", "Business and product": "Offers and pricing" };
   const step = (s) => {
     // A welcome to the tool first (no name yet): one launch, and the touchpoints it hands to each team.
     if (s === 0) {
       const chip = (cls, ic, t, team) => `<span class="onb-vc ${cls}"><span class="onb-vi">${icon(ic, 12)}</span><span><b>${t}</b><i>${team}</i></span></span>`;
-      return `<div class="onb-wel"><div class="onb-vis" aria-hidden="true">
+      // The modal's base layout (Figma 🚀 Modals 2716:41020): a 16:9 picture area across the top with the visual in
+      // its middle, then a sheet with the title, a two-line line and one button, all centred. No close button.
+      return `<div class="onb-wel"><div class="onb-art"><div class="onb-vis" aria-hidden="true">
           <svg class="onb-vl" viewBox="0 0 560 208" fill="none"><path d="M280 104 C210 104 200 40 144 40"/><path d="M280 104 C350 104 360 40 416 40"/><path d="M280 104 C210 104 200 168 144 168"/><path d="M280 104 C350 104 360 168 416 168"/></svg>
           ${chip("tl", "inbox", "Teaser email", "ToF pod")}${chip("tr", "home", "Announcement", "Feature's pod")}${chip("bl", "help", "Help article", "Support")}${chip("br", "globe", "Social post", "Marketing")}
           <span class="onb-vk"><span class="onb-vkh"><span class="onb-vki">${icon("bolt", 14)}</span><span><b>Team workspaces</b><i>Big launch · Thu 19 Nov</i></span></span><span class="onb-vkb"><i style="width:64%"></i></span><span class="onb-vkf"><i>12 of 19 ready</i><i>On track</i></span></span>
-        </div>
-        <h2>Welcome to Spotlight</h2>
-        <p class="muted">Where Emergent plans every launch together, so each team knows its part.</p></div>`;
+        </div></div>
+        <div class="onb-sheet"><h2>Welcome to Spotlight</h2>
+        <p class="muted">Where Emergent plans every launch together, so each team knows its part.</p></div></div>`;
     }
-    if (s === 1) return `<div class="onb-hero">
+    if (s === 1) return `<div class="onb-hero"><span class="onb-mark">${icon("bolt", 20)}</span>
         <h2>Plan every launch in one place</h2>
         <p class="muted">What people see, on which day, made by which team.</p></div>
       <div class="onb-ks">${kcard(skCal(), "One calendar", "No two launches on a day")}${kcard(skList(), "A plan from the playbook", "Touchpoints by size")}${kcard(skTeams(), "Teams get their part", "As Linear issues")}</div>`;
@@ -312,13 +316,13 @@
         <label class="onb-f ${bad("your name")}"><span class="onb-l">Your name</span>
           <span class="nl-namef ev-in"><input class="nl-namei" data-in="v1OnbName" maxlength="40" value="${esc(S.me.name)}" placeholder="e.g. Priya Shah" autocomplete="name" aria-label="Your name"></span></label>
         <div class="onb-f ${bad("your team")}"><span class="onb-l">Your team</span>
-          <div class="onb-teams">${ROLES.map((r) => `<button class="onb-team" data-act="v1OnbTeam" data-t="${esc(r)}" aria-pressed="${!other && !!store.get("role") && S.role === r}"><b>${esc(r)}</b><span class="faint">${ROLE_SAY[r]}</span></button>`).join("")}<button class="onb-team" data-act="v1OnbOther" aria-pressed="${other}"><b>Other</b><span class="faint">A team that isn't listed</span></button></div>
+          <div class="onb-teams">${ROLES.filter((r) => !ONB_HIDE.includes(r)).map((r) => `<button class="onb-team" data-act="v1OnbTeam" data-t="${esc(r)}" aria-pressed="${!other && !!store.get("role") && S.role === r}"><b>${esc(r)}</b><span class="faint">${ROLE_SAY[r]}</span></button>`).join("")}<button class="onb-team" data-act="v1OnbOther" aria-pressed="${other}"><b>Other</b><span class="faint">A team that isn't listed</span></button></div>
           ${other ? `<span class="nl-namef ev-in onb-other"><input class="nl-namei onb-otheri" data-in="v1OnbOther" maxlength="40" value="${esc(ROLES.includes(S.role) ? "" : S.role || "")}" placeholder="Your team's name, e.g. Growth" aria-label="Your team's name"></span>` : ""}</div>
       </div>`;
     }
     // How a launch works: three skeleton drawings, the words under them.
     const caps = V1.caps ? V1.caps() : null, perDay = caps && caps.home ? caps.home.day : 1, perWeek = caps && caps.home ? caps.home.week : 4;
-    return `<div class="onb-hero"><h2>How Spotlight works</h2><p class="muted">From a launch's size to its plan, without anyone hearing too much.</p></div>
+    return `<div class="onb-hero"><span class="onb-mark">${icon("sparkle", 20)}</span><h2>How Spotlight works</h2><p class="muted">From a launch's size to its plan, without anyone hearing too much.</p></div>
       <div class="onb-ks">${kcard(skSizes(), "Pick a size", "Big, Feature or Improvement")}${kcard(skLine(), "Touchpoints get days", "Counted back from launch")}${kcard(skWeek(perWeek), "No one hears too much", `${perDay} a day, ${perWeek} a week`)}</div>`;
   };
   /* The cards both screens share: one size, a skeleton drawing inside, the words outside. Drawn in grey bars, so
@@ -333,7 +337,7 @@
   const skWeek = (n) => { const on = [0, 2, 4, 6, 1, 3, 5].slice(0, Math.min(7, n)); return `<div class="sk-wk">${[...Array(7)].map((_, i) => `<i class="${on.includes(i) ? "on" : ""}"></i>`).join("")}</div>`; };
   MODALS.v1Onb = () => {
     const s = S.onb.step, last = s === STEPS.length - 1;
-    return `<div class="modal onb" role="dialog" aria-modal="true" aria-label="Welcome to Spotlight">
+    return `<div class="modal onb ${s === 0 ? "w0" : ""}" role="dialog" aria-modal="true" aria-label="Welcome to Spotlight">
       <div class="onb-body" data-step="${s}">${step(s)}</div>
       ${s === 0
         // The welcome: its one button, in the middle; no progress yet.

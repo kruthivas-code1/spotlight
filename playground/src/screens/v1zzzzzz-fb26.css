@@ -228,3 +228,23 @@
 .n3c-try:hover { background: var(--surface-hover); }
 .n3c-opts { display: flex; flex-direction: column; gap: 8px; }
 .n3c-opts .dv-opt { align-items: center; min-height: 44px; padding: 8px 12px; }
+
+/* The welcome on the modal's base layout (Figma 🚀 Modals 2716:41020, 27 Nov): a 16:9 picture area across the top,
+   the visual in its middle; under it a sheet, everything centred: title, a two-line line, one 48-tall button. */
+.modal.onb.w0 .onb-body { padding: 0; justify-content: flex-start; overflow: hidden; }
+.modal.onb.w0 .onb-wel { padding: 0; width: 100%; }
+.onb-art { flex: none; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-raised); }
+.onb-sheet { display: flex; flex-direction: column; align-items: center; padding: 24px 24px 0; text-align: center; }
+.modal.onb.w0 .onb-wel h2 { margin: 0 0 8px; font-size: 28px; line-height: 36px; letter-spacing: -0.02em; } /* tokens: literal — display size above 24, the welcome's title */
+.modal.onb.w0 .onb-wel p { max-width: 512px; margin: 0; font-size: 16px; line-height: 24px; }
+.modal.onb.w0 .onb-foot0 { margin-top: auto; padding: 24px; }
+.modal.onb.w0 .onb-foot0 .btn { height: 48px; min-width: 156px; padding: 0 24px; border-radius: 12px; font-size: 16px; line-height: 24px; }
+@media (max-width: 767px) {
+  .modal.onb.w0 .onb-wel h2 { font-size: 24px; line-height: 32px; }
+  .modal.onb.w0 .onb-wel p { max-width: 300px; }
+  .modal.onb.w0 .onb-foot0 { padding: 20px; }
+  /* On a phone the box is taller than wide: the picture area takes the spare height, the sheet sits at the foot. */
+  .modal.onb.w0 .onb-wel { flex: 1; display: flex; flex-direction: column; }
+  .modal.onb.w0 .onb-art { flex: 1; aspect-ratio: auto; min-height: 200px; }
+  .modal.onb.w0 .onb-foot0 { margin-top: 0; }
+}
