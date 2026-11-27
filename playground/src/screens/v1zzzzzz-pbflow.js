@@ -89,10 +89,12 @@
     const t = KIT_TEMPLATE.find((x) => x.id === id), fk = FESTIVAL_KIT.find((x) => x.id === id), custom = V1.isCustomTp && V1.isCustomTp(id);
     const fest = !t && !!fk && !custom;
     // The picture: each place it shows, small, with a switch when there's more than one.
+    // Shows as: which of the home's own surfaces draws it (the home's code, via the kit), for one that shows on the home.
+    const surf = where === "home" && V1.surfaceOf ? (d && d.surface !== undefined ? d.surface : V1.surfaceOf(id)) : "";
     const ms = isNew ? [] : V1.momentsOf(k), l = launchById("github") || { id: "sample", name: "Your feature", icon: "✨", kind: "feature", level: "feature" };
     const m = ms.find((x) => x.id === (S.pbPv || {})[id]) || ms[0];
     const pv = `<div class="pbtd-pv">${ms.length > 1 ? `<div class="pbv-tabs hscroll">${ms.map((x) => `<button class="chip-btn" data-act="v1PbPv" data-k="${id}" data-m="${x.id}" aria-pressed="${x.id === m.id}">${icon((V1.WHERE[x.where] || W).icon, 12)} ${esc(x.name)}</button>`).join("")}</div>` : ""}
-      <div class="pbtd-frame">${m && window.pvFrame ? window.pvFrame(l, m) : window.pvGeneric ? window.pvGeneric(l, where, { title: (d ? d.name : k.name) || "New touchpoint", body: d ? d.what : c.what }) : ""}</div></div>`;
+      <div class="pbtd-frame">${surf && V1.kitOn && V1.kitOn() ? V1.kitHost(surf, l, { title: (d ? d.name : k.name) || undefined }) : m && window.pvFrame ? window.pvFrame(l, m) : window.pvGeneric ? window.pvGeneric(l, where, { title: (d ? d.name : k.name) || "New touchpoint", body: d ? d.what : c.what }) : ""}</div></div>`;
     const row = (label, read, edit) => `<div class="pbtd-r"><dt>${label}</dt><dd>${e ? edit : read}</dd></div>`;
     const n = (key, val, min = 0, max = 60, lab = key) => `<input class="input re-n" type="number" min="${min}" max="${max}" value="${val}" data-in="v1RuleNum" data-k="${key}" aria-label="${lab}">`;
     // Read: what it is, in words.
@@ -115,6 +117,7 @@
           <dl class="pbtd-kv">
             ${row("What it is", esc(c.what || "–"), `<input class="input" value="${esc(d ? d.what : "")}" data-in="v1RuleTxt" data-k="what" placeholder="One line: what people get" aria-label="What it is">`)}
             ${row("Where", `<span class="pbtd-w">${icon(W.icon, 14)}${esc(W.name)}</span>`, `<span class="seg pbtd-seg">${WH.map(([v, tx]) => `<button data-act="v1RuleWhere" data-v="${v}" aria-pressed="${where === v}">${tx}</button>`).join("")}</span>`)}
+            ${where === "home" && V1.kitOn && V1.kitOn() ? row("Shows as", esc(V1.surfaceName(surf) || "Its own drawn preview"), `<label class="v1-role"><select data-in="v1TpSurface" aria-label="Shows as"><option value="" ${surf ? "" : "selected"}>Its own drawn preview</option>${V1.kitSurfaces().map((x) => `<option value="${x.id}" ${x.id === surf ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>${icon("chevD", 14)}</label>`) : ""}
             ${row("Reaches people", esc(team ? `For the team, ${outWords.toLowerCase()}` : outWords), d ? `<span class="pbtd-n">${outSign === "on" ? "" : `${n("out", Math.abs(d.out), 1, 60, "Days")}<span class="faint">days</span>`}<span class="seg">${[["before", "Before"], ["on", "Launch day"], ["after", "After"]].map(([v, tx]) => `<button data-act="v1RuleOut" data-v="${v}" aria-pressed="${outSign === v}">${tx}</button>`).join("")}</span></span>` : "")}
             ${row("Ready by", `<span class="pbtd-ls">${readyLines}</span>`, readyEdit)}
             ${row("Made by", esc(k.owner || "–"), d ? `<label class="v1-role"><select data-in="v1RuleOwner" aria-label="Made by">${[POD, "Feature's pod", "Marketing", "Support", "Design", "Business and product"].map((x) => `<option ${x === d.owner ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 14)}</label>` : "")}

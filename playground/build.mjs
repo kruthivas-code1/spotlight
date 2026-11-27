@@ -47,6 +47,12 @@ const css = scope(origcss, "original") + "\n" + scope(v1css, "v1");
 const defaults = `const DEFAULT_EMPTY = ${process.env.SPOTLIGHT_SAMPLE ? "false" : "true"};`;
 const js = [defaults, read(join(src, "data.js")), read(join(src, "core.js")), ...readdirSync(screens).filter((f) => f.endsWith(".js")).sort().map((f) => read(join(screens, f)))].join("\n;\n");
 
+// The home's own touchpoints, built from ~/Emergent-Dc by `node kit/pull.mjs` (kit/entry.tsx). Spotlight works without it:
+// previews fall back to their drawn mock-ups.
+import { existsSync } from "node:fs";
+const kitFile = join(here, "vendor", "emergent-kit.js");
+const kit = existsSync(kitFile) && !process.env.SPOTLIGHT_NO_KIT ? read(kitFile).replace(/<\/script/gi, "<\\/script") : "";
+
 const mime = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml" };
 const imgDir = join(here, "img");
 const IMG = Object.fromEntries(readdirSync(imgDir).filter((f) => mime[extname(f)]).map((f) => [
@@ -69,7 +75,7 @@ ${css}
 </head>
 <body>
 <div id="root"></div>
-<script>
+${kit ? `<script>\n${kit}\n</script>\n` : ""}<script>
 const IMG = ${JSON.stringify(IMG)};
 ${js}
 ;boot();
