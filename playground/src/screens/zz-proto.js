@@ -11,7 +11,23 @@
   // A flow that needs sample launches switches to them first, then opens on reload.
   const needSample = (id, fn) => () => { if (EMPTY) return dataTo(false, id); fn(); };
   const needEmpty = (id, fn) => () => { if (!EMPTY) return dataTo(true, id); fn(); };
-  const newAt = (patch) => { location.hash = "#/new"; Object.assign(S.req, { name: S.req.name || "Team workspaces" }, patch); };
+  /* New launch, at any step (27 Nov): a step that needs earlier answers gets them filled in first (a name and a size,
+     then who gets it, then a day), so the flow opens where you asked instead of stopping at what's missing. */
+  const freeDay = () => { for (let i = 14; i < 90; i++) { const d = addDays(TODAY, i); if (d.getDay() % 6 && !(V1.onDay && V1.onDay(d, "__req").length)) return d; } return addDays(TODAY, 21); };
+  const newStep = (rs, o = {}) => {
+    location.hash = "#/new";
+    const r = S.req;
+    r.name = r.name && r.name.trim() ? r.name : "Team workspaces";
+    if (rs >= 1 || o.size) { r.manual = true; if (r.kind === "festival") r.kind = "feature"; r.level = r.level || "feature"; }
+    if (rs >= 2) Object.assign((r.ans ||= {}), { aud: true, plans: true, plat: true, region: true });
+    if (rs === 2 && !o.day) { r.picked = false; r.nodate = false; }
+    if (rs >= 3 || o.day) {
+      const d = o.clash ? launchDate(launchById("sma")) || freeDay() : freeDay();
+      Object.assign(r, { date: toISO(d), month: toISO(new Date(d.getFullYear(), d.getMonth(), 1)), nodate: false, picked: true, sameDay: !!o.keep, picks: null });
+    }
+    r.rs = rs; r.rsMax = Math.max(r.rsMax || 0, rs); r.whoSeen = rs > 0;
+    r.f = [0, 0, 1, 3][rs]; r.f3max = Math.max(r.f3max || 0, r.f); r.step = [0, 0, 1, 2][rs];
+  };
   const onb = (step) => { S.onb = { step }; S.modal = { kind: "v1Onb" }; };
 
   /* ── Connectors, as a viewer would have them: real (the claude.ai connector), sample (a fake Linear with
@@ -61,7 +77,7 @@
   const PAGES = [["#/launches", "Overview", "The calendar and every launch", "list"], ["#/mine", "My items", "Your team's items across launches", "check"], ["#/budget", "Message budget", "What one user gets a day", "inbox"], ["#/playbook", "The playbook", "The rules every plan is made from", "grid"], ["#/results", "Results", "How each launch did", "chart"], ["#/how", "How it works", "Spotlight on one page", "help"], ["#/settings/profile", "Settings", "Profile, people, connections", "gear"], ["#/new", "New launch", "Start a launch", "plus"]];
   const FLOWS = [
     { id: "f-onb", name: "Onboarding", sub: "A new team's first visit", steps: [["onboarding", "Welcome", () => onb(0)], ["onb-what", "What it is", () => onb(1)], ["onb-how", "How Spotlight works", () => onb(2)], ["onb-team", "About you", () => onb(3)]] },
-    { id: "f-new", name: "New launch", sub: "From a name to a plan", steps: [["new-what", "What", () => newAt({ step: 0 })], ["new-when", "When · no day", () => newAt({ step: 1, picked: false, nodate: false, picks: null })], ["new-when-day", "When · day picked", () => newAt({ step: 1, picked: true, nodate: false, picks: null })], ["new-plan", "Plan", () => newAt({ step: 2, picked: true, picks: null })], ["new-content", "Content", () => newAt({ step: 3, picked: true })]] },
+    { id: "f-new", name: "New launch", sub: "From a name to a plan", steps: [["new-what", "What you're launching", () => newStep(0)], ["new-who", "Who gets it", () => newStep(1)], ["new-when", "Launch day · not picked", () => newStep(2)], ["new-when-day", "Launch day · picked", () => newStep(2, { day: true })], ["new-when-clash", "Launch day · another launch that day", needSample("new-when-clash", () => newStep(2, { day: true, clash: true }))], ["new-plan", "Plan and create", () => newStep(3)]] },
     { id: "f-run", name: "Run a launch", sub: "Social Media Agent · sample data", steps: [["sma", "Overview", needSample("sma", () => (location.hash = "#/l/sma"))], ["sma-plan", "Plan", needSample("sma-plan", () => (location.hash = "#/l/sma/plan"))], ["sma-content", "Content", needSample("sma-content", () => (location.hash = "#/l/sma/content"))], ["sma-preview", "Preview", needSample("sma-preview", () => (location.hash = "#/l/sma/preview"))], ["linear-link", "Link to Linear", needSample("linear-link", () => { location.hash = "#/l/sma/plan"; S.linUi = { id: "sma", q: "", found: null, step: "main" }; S.modal = { kind: "v1Lin" }; })], ["change-day", "Change day", needSample("change-day", () => { location.hash = "#/l/sma"; setTimeout(() => { ACT.planEdit && ACT.planEdit({ dataset: { id: "sma" } }); render(); }, 0); })]] },
     { id: "f-plan", name: "Planning across launches", sub: "Clashes, the budget, the report", steps: [["clash", "Two on one day", needSample("clash", () => (location.hash = "#/launches"))], ["move-busy", "Move onto a busy day", needSample("move-busy", () => { location.hash = "#/launches"; setTimeout(() => V1.moveLaunch("ads", "2026-11-19"), 0); })], ["budget-over", "Budget over the rule", needSample("budget-over", () => (location.hash = "#/budget"))], ["weekly", "Weekly report", () => { S.modal = "report"; }]] },
     { id: "f-pb", name: "The playbook", sub: "One level at a time", steps: [["pb-big", "Big launch", () => { S.pbLevel = "big"; location.hash = "#/playbook"; }], ["pb-feature", "Feature", () => { S.pbLevel = "feature"; location.hash = "#/playbook"; }], ["pb-improvement", "Improvement", () => { S.pbLevel = "improvement"; location.hash = "#/playbook"; }], ["pb-festival", "Festival", () => { S.pbLevel = "festival"; location.hash = "#/playbook"; }]] },
