@@ -361,7 +361,7 @@
       </nav>
       <nav class="sb-group sb3-g" aria-label="Plan and measure"><span class="sb3-gh">Plan and measure</span>
         ${link("#/playbook", "The playbook", at("playbook"), icon("grid", 16))}
-        ${link("#/budget", "Message budget", at("budget"), icon("inbox", 16))}
+        ${S.mbPage === "page" ? link("#/budget", "Message budget", at("budget"), icon("inbox", 16)) : ""}
         ${link("#/results", "Results", at("results"), icon("chart", 16))}
       </nav>`;
     // One list: dated launches soonest first, then rolling out, then no date, examples last.

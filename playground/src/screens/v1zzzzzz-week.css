@@ -1,0 +1,50 @@
+/* The scrolling Week (v1zzzzzz-week.js): the same week, laid end to end. One scroller for both directions, so the
+   day heads stay on top and the hours stay on the left whichever way it moves. Seven days fill the card on a
+   computer, three on a phone; the rest is a swipe away. */
+.vc .vc-body.vc-week { height: calc(var(--vc-h) + 64px); }
+.wx { --wt-g: 72px; --wx-bg: var(--surface-raised); container-type: inline-size; }
+.wx .wx-row { display: grid; grid-template-columns: var(--wt-g) repeat(var(--n), calc((100cqw - var(--wt-g)) / 7)); width: max-content; min-width: 100%; }
+.wx-sc { flex: 1; min-height: 0; overflow: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.wx-sc:hover { scrollbar-color: var(--line-strong) transparent; }
+.wx-hd { position: sticky; top: 0; z-index: 3; background: var(--wx-bg); width: max-content; min-width: 100%; }
+.wx .wt-g { position: sticky; left: 0; z-index: 2; background: var(--wx-bg); box-shadow: inset -1px 0 0 var(--line); }
+.wx-hd .wt-g { z-index: 4; }
+
+/* Weeks: the dates, and how much of the week's limit the most-messaged person gets. */
+.wx-wkr > * { border-bottom: 1px solid var(--line); }
+.wx-wk { display: flex; align-items: center; min-width: 0; padding: 4px 8px; border-left: 1px solid var(--line-strong); }
+.wx-wl { position: sticky; left: calc(var(--wt-g) + 8px); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.wx-wl b { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink); }
+.wx-wl span { font-size: 12px; line-height: 16px; color: var(--muted); padding: 0 8px; border-radius: 999px; }
+.wx-wk.full .wx-wl span { background: var(--warn-bg); color: var(--warn-ink); }
+.wx-wk.over .wx-wl span { background: var(--late-bg); color: var(--late); }
+
+/* Messages: a count by channel under each day; the day is tinted at the limit (amber) or over it (red). */
+.wx-mr > * { border-bottom: 1px solid var(--line); }
+.wx-gl { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding-right: 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.wx-gl svg { display: none; }
+.wx-m { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 8px; min-height: 30px; min-width: 0; padding: 4px; border: 0; border-left: 1px solid var(--line); background: none; font: inherit; color: var(--muted); cursor: pointer; }
+.wx-m.none { cursor: default; }
+.wx-m:hover { background: var(--fill); }
+.wx-m.full { background: var(--warn-bg); }
+.wx-m.over { background: var(--late-bg); }
+.wx-mc { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.wx-mc b { font-weight: 500; color: var(--ink); }
+.wx-mc.full, .wx-mc.full b { color: var(--warn-ink); }
+.wx-mc.over, .wx-mc.over b { color: var(--late); font-weight: 600; }
+
+/* A week starts on a slightly stronger line, so weeks read as weeks while scrolling. */
+.wx .wt-col.wk0, .wx .wt-top .wt-dh:nth-child(7n + 2), .wx .wx-mr .wx-m:nth-child(7n + 2), .wx .wt-adrow .wt-ad:nth-child(7n + 2) { border-left-color: var(--line-strong); }
+.wx-gut span { position: absolute; right: 8px; font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; }
+.wx-gut span small { font-size: 12px; margin-left: 2px; }
+
+@media (max-width: 767px) {
+  .wx { --wt-g: 52px; }
+  .wx .wt-adl { white-space: nowrap; padding-right: 4px; }
+  .wx .wx-row { grid-template-columns: var(--wt-g) repeat(var(--n), calc((100cqw - var(--wt-g)) / 3)); }
+  .wx-gl span { display: none; }
+  .wx-gl svg { display: block; }
+  .wx-gl { justify-content: center; padding: 0; }
+  .wx-gut span { right: 4px; }
+  .wx-wl { left: calc(var(--wt-g) + 4px); }
+}
