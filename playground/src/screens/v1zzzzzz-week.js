@@ -124,7 +124,7 @@
       const team = one ? one.rows.filter((x) => x.date && sameDay(x.date, d) && (x.id === "brief" || V1.cat({ id: x.id }).team)) : [];
       const teamChip = team.length ? `<a class="mg-chip lc-team" href="${team[0].go}" ${tip(fmtDay(d), "For your teams, no user sees these", team.map((x) => `${x.name}${x.late ? " (too late)" : ""}`))}><span class="mg-t">${esc(team.length === 1 ? team[0].name : `${team.length} for your teams`)}</span></a>` : "";
       return `<div class="wt-ad ${(one ? ls.some((l) => l.id === me.id) && V1.inClash && V1.inClash(me, ls) : dayClash(ls)) ? "clash" : ""}" ${one ? "" : `data-day="${toISO(d)}"`}>${ls.map((l) => {
-        const others = ls.filter((o) => o !== l).map((o) => `With ${o.name}: ${overlapWhy(l, o)}`);
+        const others = one ? (l.id === me.id ? ls.filter((o) => o !== l) : [me]).map((o) => `With ${o.name}: ${l.id === me.id ? overlapWhy(me, o) : overlapWhy(me, l)}`) : ls.filter((o) => o !== l).map((o) => `With ${o.name}: ${overlapWhy(l, o)}`);
         const out = kitFor(l).filter((k) => { const od = V1.outDate(l, k); return od && sameDay(od, d) && !V1.cat(k).team; }).length;
         const when = V1.tz.launchWords(l);
         return `<a class="mg-chip l${V1.inClash && V1.inClash(l, ls) ? " clashes" : ""}${one ? (l.id === me.id ? " me" : apart(l) ? " apart" : "") : ""}" href="#/l/${l.id}" ${one ? `draggable="false"` : `draggable="true" data-drag="${l.id}"`} aria-label="${esc(l.name)}" ${tip(l.name, `Launch day${when ? `, ${when}` : ""} · ${audWords(l)}`, [out ? `${plural(out, "touchpoint")} go out that day` : "", ...others, !one && V1.canPlan && V1.canPlan() ? "Drag to another day to move it" : ""])}><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`;

@@ -1,10 +1,11 @@
 /* A launch's Plan › Calendar (30 Nov): the Overview's scrolling Week, for this launch. It opens on the launch week.
    This launch's blocks are ink, other launches' are quiet, and the ones that share none of its people are fainter.
    Team work, which no user sees, is in the all-day row. The Messages row and the week band count what one person
-   this launch reaches gets from everything, so they follow the same rule as the Overview. List and With other
-   launches stay as they were; this is a third way to look. */
+   this launch reaches gets from everything, so they follow the same rule as the Overview. It replaced With other
+   launches as the Plan's second view; S.lpCal (⌘K) is cal, timeline or both. */
 (() => {
   if (typeof V1 === "undefined" || !V1.calParts) return;
+  S.lpCal ||= ["timeline", "both"].includes(store.get("lpCal")) ? store.get("lpCal") : "cal";
   S.lc ||= { week: null, go: null, key: null, home: null };
   const span = (l, rows) => {
     const d = launchDate(l), all = [d, ...rows.filter((x) => x.date).map((x) => x.date)];

@@ -46,7 +46,7 @@ for (const mode of ["week", "day"]) {
 const week0 = await p.evaluate(() => S.vcal.week);
 await p.evaluate(() => { location.hash = "#/l/ist/plan"; }); await p.waitForTimeout(600);
 const tabs = await p.evaluate(() => [...document.querySelectorAll(".lp-bar .seg button")].map((x) => `${x.textContent}:${x.getAttribute("aria-pressed")}`));
-ok("List is still the default, Calendar is third", tabs.join() === "List:true,With other launches:false,Calendar:false", tabs);
+ok("List first, Calendar instead of With other launches", tabs.join() === "List:true,Calendar:false", tabs);
 await p.locator(".lp-bar .seg button", { hasText: "Calendar" }).click(); await p.waitForTimeout(600);
 const c = await p.evaluate(() => { const sc = document.querySelector(".wx-sc"), r = sc.getBoundingClientRect(), seg = document.querySelector(".lp-bar .seg").getBoundingClientRect();
   const dh = document.querySelector(".wx-one .wt-dh.launch"), dr = dh.getBoundingClientRect();
@@ -75,7 +75,17 @@ await p.evaluate(() => document.querySelector(".wx-one .wt-ev.me").click()); awa
 ok("a block opens its drawer on the calendar", await p.evaluate(() => /#\/l\/ist\/plan\/./.test(location.hash) && !!document.querySelector(".wx-one")), await p.evaluate(() => location.hash));
 // The other two views, and launches that have no day or a far one
 await p.evaluate(() => { location.hash = "#/l/ist/plan"; }); await p.waitForTimeout(300);
-await p.locator(".lp-bar .seg button", { hasText: "With other" }).click(); await p.waitForTimeout(400);
+ok("a saved With other launches opens Calendar", await p.evaluate(() => { S.tlMode["plan-ist"] = "overview"; render(); return !!document.querySelector(".wx-one") && !document.querySelector(".tlx"); }));
+const segOf = (v) => p.evaluate((v) => { S.lpCal = v; store.set("lpCal", v); render(); return [...document.querySelectorAll(".lp-bar .seg button")].map((x) => x.textContent).join(); }, v);
+ok("Both", (await segOf("both")) === "List,With other launches,Calendar"); ok("timeline only", (await segOf("timeline")) === "List,With other launches");
+ok("a saved Calendar opens the timeline when that's the choice", await p.evaluate(() => { S.tlMode["plan-ist"] = "cal"; render(); return !!document.querySelector(".tlx"); }));
+await p.reload(); await p.waitForTimeout(700); ok("the choice survives a reload", (await p.evaluate(() => S.lpCal)) === "timeline");
+await p.evaluate(() => { store.set("lpCal", null); }); await p.reload(); await p.waitForTimeout(700); ok("Calendar is the default", (await p.evaluate(() => S.lpCal)) === "cal");
+await p.evaluate(([v]) => { if (v) S.pbRole = "member"; const add = (id, name, date, time, tz, plans) => { const l = { id, name, icon: "📣", kind: "feature", level: "big", date, time, tz, planned: { sprint: 27, on: "30/11" }, custom: true }; if (launchById(id)) return; LAUNCHES.push(l); S.target[id] = { aud: "all", rollout: "1/16", plans, plat: ["web"], regions: ["Global"] }; S.pick[id] = new Set(kitFor(l).map((k) => k.id)); S.prio.p[id] = "P0"; S.prio.order.push(id); };
+  add("ist", "tesing", "2026-12-17", "10:00", "IST", ["free"]); add("pt", "Pacific one", "2026-12-09", "20:00", "PT", ["teams"]); location.hash = "#/l/ist/plan"; S.tlMode["plan-ist"] = "cal"; render(); }, [viewer]); await p.waitForTimeout(500);
+const laps = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll(".wx-one .mg-chip.l")].map((x) => [x.dataset.th, x.dataset.tl])));
+ok("a launch on another day says whether it reaches the same people", /With tesing: Free .*get both/.test(laps["Christmas on Emergent"] || "") && /With tesing: Different plans: Pacific one/.test(laps["Pacific one"] || ""), laps);
+await p.evaluate(() => { S.lpCal = "both"; render(); }); await p.locator(".lp-bar .seg button", { hasText: "With other" }).click(); await p.waitForTimeout(400);
 const tl = await p.evaluate(() => ({ lanes: document.querySelectorAll(".tlx-lane").length, brief: [...document.querySelectorAll(".tlx-n")].some((x) => /Brief Support/.test(x.dataset.tl)), facts: document.querySelector(".tlx-facts").innerText.replace(/\s+/g, " ") }));
 ok("timeline still there, no internal brief as a message", tl.lanes > 2 && !tl.brief, tl); ok("grammar", !/1 launch reach the/.test(tl.facts), tl.facts);
 await p.evaluate(() => { location.hash = "#/l/pt/plan"; S.tlMode["plan-pt"] = "cal"; render(); }); await p.waitForTimeout(500);

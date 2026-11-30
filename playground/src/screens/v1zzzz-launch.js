@@ -141,9 +141,11 @@
          preview and words are, so there's no Preview button on each row. */
       const canEdit = !(V1.isMember && V1.isMember()), key = `plan-${l.id}`, d = launchDate(l);
       /* 27 Nov: List and Previews are one view, as the playbook shows touchpoints: each row has its picture beside its
-         words, and opens its side panel. With other launches stays as the second view. */
-      const view = S.tlMode[key] === "overview" && d ? "timeline" : S.tlMode[key] === "cal" && d && V1.launchCal ? "cal" : "list";
-      const seg = `<span class="seg" role="group" aria-label="View">${[["list", "List"], ...(d ? [["timeline", "With other launches"]] : []), ...(d && V1.launchCal ? [["cal", "Calendar"]] : [])].map(([v, t]) => `<button data-act="v1LpView2" data-id="${l.id}" data-v="${v}" aria-pressed="${view === v}">${t}</button>`).join("")}</span>`;
+         words, and opens its side panel. 30 Nov: Calendar is the second view; With other launches (the dots on a
+         line) is off, and ⌘K › This launch › Plan's second view brings it back, alone or beside it. */
+      const hasCal = d && V1.launchCal && S.lpCal !== "timeline", hasTl = d && (!hasCal || S.lpCal === "both");
+      const view = !d || !["overview", "cal"].includes(S.tlMode[key]) ? "list" : S.tlMode[key] === "overview" ? (hasTl ? "timeline" : "cal") : hasCal ? "cal" : "timeline";
+      const seg = `<span class="seg" role="group" aria-label="View">${[["list", "List"], ...(hasTl ? [["timeline", "With other launches"]] : []), ...(hasCal ? [["cal", "Calendar"]] : [])].map(([v, t]) => `<button data-act="v1LpView2" data-id="${l.id}" data-v="${v}" aria-pressed="${view === v}">${t}</button>`).join("")}</span>`;
       const tools = `<div class="lp-bar">${seg}<span class="grow"></span>${V1.syncChip ? V1.syncChip() : ""}${canEdit ? `<a class="btn sm" href="#/l/${l.id}/content">${icon("wand", 14)} Words</a><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button>` : ""}</div>`;
       const c = conflictFor(l), decide = [];
       if (canEdit && c && !c.resolved) { const to = addDays(c.date, 1);
