@@ -1,0 +1,41 @@
+/* The calendar's zone, in the corner where the hours and the days meet (every view with hours). */
+.wt-tz { display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-secondary); }
+
+/* A launch's Plan › Calendar: ink is this launch, quiet grey the others, red a problem. */
+.lc { padding: 0; overflow: hidden; }
+.lc-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 12px 16px 12px 20px; border-bottom: 1px solid var(--line); }
+.lc-title { margin: 0; font-size: 18px; line-height: 28px; font-weight: 600; color: var(--content-primary); }
+.lc-when { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.lc-body { height: 520px; display: flex; flex-direction: column; overflow: hidden; }
+.lc-title b { font-weight: 600; }
+.lc .lc-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 20px; }
+.lc .lc-key > span { display: inline-flex; align-items: center; gap: 8px; margin-top: 0; margin-bottom: 0; line-height: 16px; }
+.wx-one .wt-dh { cursor: default; }
+.wx-one .wt-dh.launch:not(.today) b { box-shadow: inset 0 0 0 1px var(--content-primary); font-weight: 600; }
+.wx-one .wx-m { cursor: default; }
+.wx-one .mg-chip.l { background: var(--surface-fill-strong); color: var(--content-secondary); }
+.wx-one .mg-chip.l.me { background: var(--content-primary); color: var(--surface-raised); }
+.wx-one .mg-chip.l.clashes:not(.me) { background: var(--negative-subtle); color: var(--on-negative-subtle); }
+.wx-one .mg-chip.l.apart { opacity: 0.6; }
+.wx-one .mg-chip.lc-team { background: transparent; color: var(--content-tertiary); box-shadow: inset 0 0 0 1px var(--border-default); }
+.wx-one a.mg-chip.lc-team:hover { background: var(--surface-fill); color: var(--content-primary); }
+.wx-one .wt-ev.me { background: var(--content-primary); border-left-color: var(--content-primary); color: var(--surface-raised); }
+.wx-one .wt-ev.me span { color: var(--surface-raised); opacity: 0.7; }
+.wx-one .wt-ev.me:hover { opacity: 0.9; }
+.wx-one .wt-ev.me.late { background: var(--negative); border-left-color: var(--negative); color: var(--on-negative); }
+.wx-one .wt-ev.me.late span { color: var(--on-negative); }
+.wx-one .wt-ev.oth { background: var(--surface-fill-strong); border-left-color: var(--content-tertiary); color: var(--content-secondary); }
+.wx-one .wt-ev.oth.apart { opacity: 0.6; }
+.wx-one .wt-ev.half { padding-top: 0; padding-bottom: 0; border-radius: 4px; }
+.lc-key .lc-k { display: inline-block; width: 12px; height: 12px; border-radius: 4px; }
+.lc-key .lc-k.me { background: var(--content-primary); }
+.lc-key .lc-k.oth { background: var(--surface-fill-strong); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.lc-key .lc-k.apart { background: var(--surface-fill-strong); opacity: 0.6; }
+.lc-key .lc-k.team-k { box-shadow: inset 0 0 0 1px var(--border-default); }
+@media (max-width: 767px) {
+  .wt-tz { padding-right: 4px; }
+  .lc-head { padding: 12px 16px; }
+  .lc-body { height: 420px; }
+  .wx-one .wt-ad .mg-chip { height: 20px; padding: 0 4px; justify-content: flex-start; }
+  .wx-one .wt-ad .mg-chip .mg-t { display: block; }
+}

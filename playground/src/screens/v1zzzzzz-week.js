@@ -22,7 +22,6 @@
   const EARLY_ONLY = new Set(["teaser-card", "teaser-email", "early-bird-sms", "ready-sms", "launch-sms", "sms"]);
   const FREE_ONLY = new Set(["upsell", "special-offer"]);
   const tip = (title, sub, lines = []) => `data-tlo="1" data-th="${esc(title)}" data-ts="${esc(sub)}" data-tl="${esc(lines.filter(Boolean).join("\n"))}"`;
-  const hh = (h) => `${h % 12 || 12}${h < 12 ? " AM" : h === 12 ? "" : " PM"}`.replace(/^12$/, "Midday");
 
   /* ── Who gets what: one unit per email or push, one a day per launch in the product ── */
   function unitsIn(from, n) {
@@ -48,8 +47,9 @@
   const whoWords = (p) => (V1.audOf ? `${V1.PLANS[p.plan]} · ${V1.PLATFORMS[p.plat]} · ${p.region}` : "everyone"); // without the audience model everyone gets the same
   const unitWords = (u) => `${u.l.name}: ${u.ch === "home" ? `in the product (${u.items.join(", ")})` : u.items.join(", ")}${u.early ? " · early birds" : ""}${u.t.aud === "rollout" ? ` · ${u.t.rollout} first` : ""}`;
   // For each day and each week: the most one person gets, by channel and in all, and who that is.
-  V1.msgLoad = (from, n) => {
-    const us = unitsIn(from, n), ps = people(), cap = V1.caps();
+  V1.msgLoad = (from, n, l = null) => { // with a launch: only the people it reaches
+    const t0 = l && audOf(l), us = unitsIn(from, n), cap = V1.caps();
+    const ps = people().filter((p) => !t0 || (t0.plans.includes(p.plan) && t0.plat.includes(p.plat) && (t0.regions.includes("Global") || t0.regions.includes(p.region))));
     const days = [...Array(n)].map((_, di) => {
       const mine = us.filter((u) => u.di === di);
       const ch = {}; CH.forEach(([c]) => { ch[c] = Math.max(0, ...ps.map((p) => mine.filter((u) => u.ch === c && reaches(u, p)).length)); });
@@ -84,19 +84,23 @@
     if (daysFrom(addDays(mon, 7), to) < 0) to = addDays(mon, 7);
     return { from, n: daysFrom(from, to) };
   };
-  V1.weekStrip = (mon) => {
-    const { SEND_AT, H0, H1, ROW, hourLabel, onDay, festOn } = V1.calParts;
-    const { from, n } = range(mon), days = [...Array(n)].map((_, i) => addDays(from, i));
-    const L = V1.msgLoad(from, n), cap = L.cap;
+  /* one: a launch's own calendar (v1zzzzzz-lcal.js): { l, from, n, rows }. Its blocks lead, other launches' are
+     quiet, its team work sits in the all-day row, and the counts are for the people it reaches. */
+  V1.weekStrip = (mon, one = null) => {
+    const { ROW, hourLabel, onDay, festOn } = V1.calParts, me = one && one.l;
+    const { from, n } = one || range(mon), days = [...Array(n)].map((_, i) => addDays(from, i));
+    const L = V1.msgLoad(from, n, me), cap = L.cap;
+    const apart = (g) => !!me && g.id !== me.id && !!V1.audOverlap && V1.audOverlap(me, g).kind === "none";
     const sends = days.map(() => ({}));
     LAUNCHES.filter((l) => !l.example && launchDate(l)).forEach((l) => kitFor(l).forEach((k) => {
       const c = V1.cat(k); if (c.team) return;
-      const d = V1.outDate(l, k), di = d ? daysFrom(from, d) : -1;
-      if (di < 0 || di >= n) return;
-      const h = SEND_AT[c.where] ?? 10;
-      (sends[di][h] ||= []).push({ l, k, where: c.where });
+      if (!V1.outDate(l, k)) return;
+      const at = V1.sendAt(l, k, c.where), ai = daysFrom(from, parseISO(at.iso));
+      if (ai < 0 || ai >= n) return;
+      (sends[ai][Math.floor(at.min / 60)] ||= []).push({ l, k, where: c.where, at });
     }));
-    const now = new Date(), nowH = now.getHours() + now.getMinutes() / 60;
+    const { H0, H1 } = V1.calHours(sends.flatMap((x) => Object.keys(x).map(Number)));
+    const now = V1.tz.now(), nowH = now.min / 60;
 
     const wkRow = L.weeks.map((w, i) => {
       const m = addDays(from, i * 7), e = addDays(m, 6);
@@ -105,39 +109,53 @@
       return `<div class="wx-wk ${w.st} ${sameDay(m, mondayOf(TODAY)) ? "now" : ""}" style="grid-column:span 7" ${tip(`Week of ${fmtDM(m)}`, w.total ? `Up to ${plural(w.total, "message")} for one person; the limit is ${cap.all.week} a week${w.who && V1.audOf ? ` · most for ${whoWords(w.who)}` : ""}` : "No messages this week", lines)}>
         <span class="wx-wl"><b>${span}</b><span class="tnum">${w.total} of ${cap.all.week} this week</span></span></div>`;
     }).join("");
-    const head = days.map((d) => `<button class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""}" data-act="v1CalDay" data-day="${toISO(d)}" aria-label="Open ${fmtDay(d)}"><span>${DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b></button>`).join("");
+    const head = days.map((d) => one ? `<div class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""} ${sameDay(d, launchDate(me)) ? "launch" : ""}"><span>${DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b></div>` : `<button class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""}" data-act="v1CalDay" data-day="${toISO(d)}" aria-label="Open ${fmtDay(d)}"><span>${DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b></button>`).join("");
     const msgs = L.days.map((x, di) => {
       const d = days[di];
-      if (!x.any) return `<div class="wx-m none" aria-hidden="true"></div>`;
+      if (one ? !x.total : !x.any) return `<div class="wx-m none" aria-hidden="true"></div>`;
       const pills = CH.filter(([c]) => x.ch[c]).map(([c, name, ic]) => `<span class="wx-mc ${x.st(c) === "over" ? "over" : ""}" aria-label="${esc(name)}: ${x.ch[c]}">${icon(ic, 12)}<b class="tnum">${x.ch[c]}</b></span>`).join("");
       const sub = `Up to ${plural(x.total, "message")} for one person; the limit is ${cap.all.day} a day${x.who && V1.audOf ? ` · most for ${whoWords(x.who)}` : ""}`;
       const lines = [...CH.filter(([c]) => x.ch[c]).map(([c, name]) => `${name}: ${x.ch[c]} of ${cap[c].day}${x.st(c) === "over" ? ", over the limit" : x.st(c) === "full" ? ", at the limit" : ""}`), ...x.got.map(unitWords)];
-      return `<button class="wx-m ${x.worst}" data-act="v1CalDay" data-day="${toISO(d)}" ${tip(fmtDay(d), sub, lines)} aria-label="${fmtDay(d)}: up to ${plural(x.total, "message")} for one person">${pills}</button>`;
+      const say = `aria-label="${fmtDay(d)}: up to ${plural(x.total, "message")} for one person"`;
+      return one ? `<div class="wx-m ${x.worst}" role="img" ${tip(fmtDay(d), sub, lines)} ${say}>${pills}</div>` : `<button class="wx-m ${x.worst}" data-act="v1CalDay" data-day="${toISO(d)}" ${tip(fmtDay(d), sub, lines)} ${say}>${pills}</button>`;
     }).join("");
     const allDay = days.map((d) => {
       const ls = onDay(d), fs = festOn(d);
-      return `<div class="wt-ad ${dayClash(ls) ? "clash" : ""}" data-day="${toISO(d)}">${ls.map((l) => {
+      const team = one ? one.rows.filter((x) => x.date && sameDay(x.date, d) && (x.id === "brief" || V1.cat({ id: x.id }).team)) : [];
+      const teamChip = team.length ? `<a class="mg-chip lc-team" href="${team[0].go}" ${tip(fmtDay(d), "For your teams, no user sees these", team.map((x) => `${x.name}${x.late ? " (too late)" : ""}`))}><span class="mg-t">${esc(team.length === 1 ? team[0].name : `${team.length} for your teams`)}</span></a>` : "";
+      return `<div class="wt-ad ${(one ? ls.some((l) => l.id === me.id) && V1.inClash && V1.inClash(me, ls) : dayClash(ls)) ? "clash" : ""}" ${one ? "" : `data-day="${toISO(d)}"`}>${ls.map((l) => {
         const others = ls.filter((o) => o !== l).map((o) => `With ${o.name}: ${overlapWhy(l, o)}`);
         const out = kitFor(l).filter((k) => { const od = V1.outDate(l, k); return od && sameDay(od, d) && !V1.cat(k).team; }).length;
-        return `<a class="mg-chip l${V1.inClash && V1.inClash(l, ls) ? " clashes" : ""}" href="#/l/${l.id}" draggable="true" data-drag="${l.id}" aria-label="${esc(l.name)}" ${tip(l.name, `Launch day · ${audWords(l)}`, [out ? `${plural(out, "touchpoint")} go out that day` : "", ...others, V1.canPlan && V1.canPlan() ? "Drag to another day to move it" : ""])}><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`;
-      }).join("")}${fs.map((f) => V1.datedChip(f)).join("")}</div>`;
+        const when = V1.tz.launchWords(l);
+        return `<a class="mg-chip l${V1.inClash && V1.inClash(l, ls) ? " clashes" : ""}${one ? (l.id === me.id ? " me" : apart(l) ? " apart" : "") : ""}" href="#/l/${l.id}" ${one ? `draggable="false"` : `draggable="true" data-drag="${l.id}"`} aria-label="${esc(l.name)}" ${tip(l.name, `Launch day${when ? `, ${when}` : ""} · ${audWords(l)}`, [out ? `${plural(out, "touchpoint")} go out that day` : "", ...others, !one && V1.canPlan && V1.canPlan() ? "Drag to another day to move it" : ""])}><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`;
+      }).join("")}${fs.map((f) => V1.datedChip(f)).join("")}${teamChip}</div>`;
     }).join("");
     const lines = [...Array(H1 - H0)].map((_, i) => `<div class="wt-h" style="top:${i * ROW}px"></div>`).join("");
     const labels = [...Array(H1 - H0)].map((_, i) => (i ? `<span style="top:${i * ROW - 8}px">${hourLabel(H0 + i)}</span>` : "")).join("");
     const cols = days.map((d, di) => {
       const blocks = Object.entries(sends[di]).map(([h, xs]) => {
-        const first = xs[0], more = xs.length - 1, where = [...new Set(xs.map((x) => WHERE[x.where] || "Out"))].join(", ");
-        return `<a class="wt-ev" style="top:${(h - H0) * ROW + 2}px;height:${ROW - 4}px" href="#/l/${first.l.id}/plan/${first.k.id}" ${tip(`${fmtDay(d)} · ${hh(+h)}`, `${where} · ${plural(xs.length, "touchpoint")}`, xs.map((x) => `${x.k.name} · ${x.l.name} · ${audWords(x.l)}`))}>
-          <b class="ellipsis">${first.l.icon} ${esc(first.k.name)}</b><span class="ellipsis">${more ? `+${more} more · ` : ""}${String(h).padStart(2, "0")}:00</span></a>`;
+        const block = (bs, cls = "", half = 0) => {
+          const first = bs[0], more = bs.length - 1, where = [...new Set(bs.map((x) => WHERE[x.where] || "Out"))].join(", ");
+          const mins = [...new Set(bs.map((x) => x.at.min))].sort((a, b) => a - b), at = mins.map((m) => V1.tz.clock(m)).join(", "), mine = V1.tz.mine(toISO(d), mins[0]);
+          const late = one && bs.some((x) => x.l.id === me.id && x.k.late);
+          const top = (h - H0) * ROW + (half === 2 ? ROW / 2 + 1 : 2), ht = half ? ROW / 2 - 3 : ROW - 4;
+          const why = bs.some((x) => x.at.from === "launch") ? "from the launch time" : "the usual hour";
+          return `<a class="wt-ev ${cls} ${late ? "late" : ""} ${half ? "half" : ""}" style="top:${top}px;height:${ht}px" href="#/l/${first.l.id}/plan/${first.k.id}" ${tip(`${fmtDay(d)} · ${at} ${V1.tz.code()}`, [mine, why, where, plural(bs.length, "touchpoint")].filter(Boolean).join(" · "), bs.map((x) => `${x.k.name}${one && x.l.id === me.id ? `${x.k.late ? " (too late)" : ""}` : ` · ${x.l.name} · ${audWords(x.l)}`}`))}>
+          <b class="ellipsis">${first.l.icon} ${half ? `${at} · ` : ""}${esc(first.k.name)}${half && more ? ` +${more}` : ""}</b>${half ? "" : `<span class="ellipsis">${at}${more ? ` · +${more} more` : ""}</span>`}</a>`;
+        };
+        if (!one) return block(xs);
+        // This launch on top, the others under it; a launch that shares none of its people is fainter still.
+        const own = xs.filter((x) => x.l.id === me.id), rest = xs.filter((x) => x.l.id !== me.id).sort((a, b) => apart(a.l) - apart(b.l)), faint = rest.length && rest.every((x) => apart(x.l));
+        return `${own.length ? block(own, "me", rest.length ? 1 : 0) : ""}${rest.length ? block(rest, `oth ${faint ? "apart" : ""}`, own.length ? 2 : 0) : ""}`;
       }).join("");
-      const nowLine = sameDay(d, TODAY) && nowH >= H0 && nowH < H1 ? `<i class="wt-now" style="top:${(nowH - H0) * ROW}px"></i>` : "";
+      const nowLine = sameDay(d, now.d) && nowH >= H0 && nowH < H1 ? `<i class="wt-now" style="top:${(nowH - H0) * ROW}px"></i>` : "";
       return `<div class="wt-col ${sameDay(d, TODAY) ? "today" : ""} ${d.getDay() === 1 ? "wk0" : ""}">${blocks}${nowLine}</div>`;
     }).join("");
-    return `<div class="wt wx" style="--n:${n}" data-from="${toISO(from)}">
-      <div class="wx-sc" data-scroll="wx:${toISO(from)}:${n}">
+    return `<div class="wt wx${one ? " wx-one" : ""}" style="--n:${n}" data-from="${toISO(from)}" data-h0="${H0}" ${one ? `data-own="${me.id}"` : ""}>
+      <div class="wx-sc" data-scroll="wx:${one ? `${me.id}:` : ""}${toISO(from)}:${n}" ${one ? `tabindex="0" role="region" aria-label="${esc(me.name)} and other launches, week by week"` : ""}>
         <div class="wx-hd">
           <div class="wx-row wx-wkr"><div class="wt-g wx-gl"></div>${wkRow}</div>
-          <div class="wx-row wt-top"><div class="wt-g"></div>${head}</div>
+          <div class="wx-row wt-top">${V1.tzCell(toISO(one ? launchDate(me) : TODAY))}${head}</div>
           <div class="wx-row wx-mr"><div class="wt-g wx-gl" title="What the most-messaged person gets that day">${icon("inbox", 14)}<span>Messages</span></div>${msgs}</div>
           <div class="wx-row wt-adrow"><div class="wt-g wt-adl">all-day</div>${allDay}</div>
         </div>
@@ -160,17 +178,25 @@
     const wx = sc.closest(".wx"), from = parseISO(wx.dataset.from), w = colW(sc);
     if (w < 2) return;
     const first = addDays(from, Math.round(sc.scrollLeft / w)), mid = addDays(first, Math.floor(sc.clientWidth / w / 2));
+    if (wx.dataset.own) { S.lc.week = toISO(mondayOf(first)); const t = document.querySelector(".lc-title"); if (t) t.innerHTML = titleFor(mid); return; }
     S.vcal.week = toISO(mondayOf(first));
     const t = document.querySelector(".vc .vc-title"); if (t) t.innerHTML = titleFor(mid);
   };
   AFTER.push(() => {
     const sc = document.querySelector(".wx-sc"); if (!sc) return;
-    const key = sc.dataset.scroll;
-    if (S.vcal.wxKey !== key) { S.vcal.wxKey = key; S.vcal.wxGo = S.vcal.wxGo || S.vcal.week; sc.scrollTop = (8 - V1.calParts.H0) * V1.calParts.ROW - 12; }
+    const key = sc.dataset.scroll, h0 = Number(sc.closest(".wx").dataset.h0);
+    if (sc.closest(".wx").dataset.own) { // a launch's own calendar keeps its own place; the Overview's stays where it was
+      if (S.lc.key !== key) { S.lc.key = key; S.lc.go = S.lc.go || S.lc.home; sc.scrollTop = (8 - h0) * V1.calParts.ROW - 12; }
+      if (S.lc.go && goTo(S.lc.go, false)) S.lc.go = null;
+      if (!sc.dataset.on) { sc.dataset.on = "1"; let raf = 0; sc.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => follow(sc)); }, { passive: true }); }
+      return follow(sc);
+    }
+    if (S.vcal.wxKey !== key) { S.vcal.wxKey = key; S.vcal.wxGo = S.vcal.wxGo || S.vcal.week; sc.scrollTop = (8 - h0) * V1.calParts.ROW - 12; }
     if (S.vcal.wxGo && goTo(S.vcal.wxGo, false)) S.vcal.wxGo = null;
     if (!sc.dataset.on) { sc.dataset.on = "1"; let raf = 0; sc.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => follow(sc)); }, { passive: true }); }
     follow(sc);
   });
+  V1.wxGoTo = goTo;
   const scrolling = () => S.vcal.mode === "week" && S.wkLook !== "fixed" && document.querySelector(".wx-sc");
   const prevShift = ACT.v1CalShift;
   ACT.v1CalShift = (el) => {

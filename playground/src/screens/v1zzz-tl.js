@@ -71,7 +71,8 @@
     const theirs = near.slice(0, 6).map((g) => { const o = V1.audOverlap ? V1.audOverlap(l, g) : { kind: "full", why: "" };
       return { g, o, items: kitFor(g).map((k) => ({ id: k.id, name: k.name, date: V1.outDate(g, k) })).filter((x) => x.date) }; });
     // A message is what the budget counts: in the product (one per launch a day, however many cards), an email, a push.
-    const whereOf = (x) => (V1.cat({ id: x.id }) || {}).where;
+    // Team work (the brief, a support note) reaches no user, so it is never a message.
+    const whereOf = (x) => { const c = x.id === "brief" ? null : V1.cat({ id: x.id }); return c && !c.team ? c.where : null; };
     const msgs = (name, xs, c) => { const on = xs.filter((x) => sameDay(x.date, c)), home = on.filter((x) => whereOf(x) === "home"), rest = on.filter((x) => ["inbox", "phone"].includes(whereOf(x)));
       return [...(home.length ? [`${name}: in the product (${home.map((x) => x.name).join(", ")})`] : []), ...rest.map((x) => `${name}: ${x.name}`)]; };
     const byDay = (xs) => { const m = {}; xs.forEach((x) => { (m[toISO(x.date)] ||= []).push(x); }); return m; };
@@ -107,7 +108,7 @@
     const busiest = load.reduce((a, x) => (x.xs.length > a.xs.length ? x : a), { xs: [] });
     const facts = `<div class="tlx-facts">
       <span><b class="tnum">${plural(live.length, "touchpoint")}</b><span>from ${mine.length ? fmtDay(new Date(Math.min(...mine.map((x) => +x.date)))) : "–"} to ${mine.length ? fmtDay(new Date(Math.max(...mine.map((x) => +x.date)))) : "–"}</span></span>
-      <span class="${sameN ? "bad" : ""}"><b>${theirs.length ? (sameN ? `${plural(sameN, "launch", "launches")} reach the same people` : "No launch reaches the same people") : "No other launches nearby"}</b><span>${theirs.length ? `${plural(theirs.length, "other launch", "other launches")} in these weeks` : "These weeks are yours"}</span></span>
+      <span class="${sameN ? "bad" : ""}"><b>${theirs.length ? (sameN ? `${plural(sameN, "launch", "launches")} ${sameN === 1 ? "reaches" : "reach"} the same people` : "No launch reaches the same people") : "No other launches nearby"}</b><span>${theirs.length ? `${plural(theirs.length, "other launch", "other launches")} in these weeks` : "These weeks are yours"}</span></span>
       <span class="${busiest.xs.length > cap ? "bad" : ""}"><b class="tnum">${busiest.xs.length ? `${busiest.xs.length} on ${fmtDay(busiest.c)}` : "Nothing"}</b><span>The most messages one person gets in a day; the limit is ${cap}</span></span></div>`;
     return `<div class="tlx">${facts}<div class="tlx-sc" data-scroll="tlo-${l.id}"><div class="tlx-in" style="--days:${days}">
         ${head}${lines}${mineLane}${theirs.map(otherLane).join("")}${loadRow}

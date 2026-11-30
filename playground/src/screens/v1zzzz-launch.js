@@ -142,8 +142,8 @@
       const canEdit = !(V1.isMember && V1.isMember()), key = `plan-${l.id}`, d = launchDate(l);
       /* 27 Nov: List and Previews are one view, as the playbook shows touchpoints: each row has its picture beside its
          words, and opens its side panel. With other launches stays as the second view. */
-      const view = S.tlMode[key] === "overview" && d ? "timeline" : "list";
-      const seg = `<span class="seg" role="group" aria-label="View">${[["list", "List"], ...(d ? [["timeline", "With other launches"]] : [])].map(([v, t]) => `<button data-act="v1LpView2" data-id="${l.id}" data-v="${v}" aria-pressed="${view === v}">${t}</button>`).join("")}</span>`;
+      const view = S.tlMode[key] === "overview" && d ? "timeline" : S.tlMode[key] === "cal" && d && V1.launchCal ? "cal" : "list";
+      const seg = `<span class="seg" role="group" aria-label="View">${[["list", "List"], ...(d ? [["timeline", "With other launches"]] : []), ...(d && V1.launchCal ? [["cal", "Calendar"]] : [])].map(([v, t]) => `<button data-act="v1LpView2" data-id="${l.id}" data-v="${v}" aria-pressed="${view === v}">${t}</button>`).join("")}</span>`;
       const tools = `<div class="lp-bar">${seg}<span class="grow"></span>${V1.syncChip ? V1.syncChip() : ""}${canEdit ? `<a class="btn sm" href="#/l/${l.id}/content">${icon("wand", 14)} Words</a><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button>` : ""}</div>`;
       const c = conflictFor(l), decide = [];
       if (canEdit && c && !c.resolved) { const to = addDays(c.date, 1);
@@ -162,7 +162,7 @@
             side: `${V1.itemSt(k)}${k.late && canEdit ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}` }; });
         if (brief) rows.push({ id: "brief", name: "Brief Support and Marketing", out: -99, date: brief.due || null, rel: "Before launch", sel: sub === "brief", go: `#/l/${l.id}/plan/brief`,
           meta: `Email · ${esc(POD)} · what's coming and what they do`, side: S.planX.sent[l.id] ? V1.st("Sent", "good") : brief.late ? V1.st("Late", "bad") : V1.st("Not sent", "quiet") });
-        main = V1.tlView({ key, l, d, time: l.time && V1.clock ? `${V1.clock(l.time)} ${l.tz || "IST"}` : "", rows, mode: view === "timeline" ? "overview" : "list" });
+        main = view === "cal" ? V1.launchCal(l, rows) : V1.tlView({ key, l, d, time: l.time && V1.clock ? `${V1.clock(l.time)} ${l.tz || "IST"}` : "", rows, mode: view === "timeline" ? "overview" : "list" });
       }
       body = `${decide.join("")}${tools}<div class="lp-main">${main}</div>${dw}`;
       if (sub === "__words" && canEdit) body += drawer(l, "Words for every touchpoint", V1.contentEditor(l, { noPreview: true }));

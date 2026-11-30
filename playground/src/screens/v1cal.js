@@ -46,7 +46,7 @@
      the hour it reaches users. Times are each channel's usual send time until the touchpoint has its own. */
   const SEND_AT = { home: 9, web: 9, inbox: 10, phone: 11, social: 12 };
   const H0 = 6, H1 = 22, ROW = 44;
-  const hourLabel = (h) => (h === 12 ? "Midday" : `${h % 12 || 12}<small>${h < 12 ? "AM" : "PM"}</small>`);
+  const hourLabel = (h) => (h === 12 ? "Midday" : `${h % 12 || 12}<small>${h < 12 ? "am" : "pm"}</small>`);
   function weekView(mon) { return timeGrid([...Array(7)].map((_, i) => addDays(mon, i))); }
   // The scrolling week (v1zzzzzz-week.js) draws with the same parts; ⌘K › Calendar › Week can bring this fixed one back.
   V1.calParts = { SEND_AT, H0, H1, ROW, hourLabel, onDay, festOn };
@@ -56,12 +56,14 @@
     const sends = days.map(() => ({}));
     LAUNCHES.filter((l) => !l.example && launchDate(l)).forEach((l) => kitFor(l).forEach((k) => {
       const c = V1.cat(k); if (c.team) return;
-      const d = V1.outDate(l, k), di = d ? daysFrom(mon, d) : -1;
-      if (di < 0 || di >= days.length) return;
-      const h = SEND_AT[c.where] ?? 10;
-      (sends[di][h] ||= []).push({ l, k });
+      if (!V1.outDate(l, k)) return;
+      const at = V1.sendAt(l, k, c.where), ai = daysFrom(mon, parseISO(at.iso));
+      if (ai < 0 || ai >= days.length) return;
+      (sends[ai][Math.floor(at.min / 60)] ||= []).push({ l, k, at });
     }));
-    const now = new Date(), nowH = now.getHours() + now.getMinutes() / 60;
+    const { H0, H1 } = V1.calHours(sends.flatMap((x) => Object.keys(x).map(Number)));
+    const tzOf = (xs) => [...new Set(xs.map((x) => x.at.min))].sort((a, b) => a - b).map((m) => V1.tz.clock(m)).join(", ");
+    const now = V1.tz.now(), nowH = now.min / 60;
     const head = days.map((d) => `<button class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""}" ${one ? "disabled" : `data-act="v1CalDay" data-day="${toISO(d)}" aria-label="Open ${fmtDay(d)}"`}><span>${one ? DOW_LONG[d.getDay()] : DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b></button>`).join("");
     const allDay = days.map((d) => {
       const ls = onDay(d), fs = festOn(d);
@@ -75,25 +77,25 @@
           // A day: one block per launch at each hour; a launch with one touchpoint then shows it by name.
           const byL = [...new Set(xs.map((x) => x.l))].map((l) => ({ l, ks: xs.filter((x) => x.l === l).map((x) => x.k) }));
           return byL.map(({ l, ks }, j) => `<a class="wt-ev" style="top:${(h - H0) * ROW + 2}px;height:${ROW - 4}px;left:calc(${(j / byL.length) * 100}% + 3px);right:auto;width:calc(${100 / byL.length}% - 6px)" href="#/l/${l.id}/plan${ks.length === 1 ? `/${ks[0].id}` : ""}" title="${esc(ks.map((k) => k.name).join("\n"))}">
-            <b class="ellipsis">${l.icon} ${ks.length === 1 ? esc(ks[0].name) : `${esc(l.name)} · ${ks.length} touchpoints`}</b><span class="ellipsis">${ks.length === 1 ? esc(l.name) : esc(ks.map((k) => k.name).join(", "))} · ${String(h).padStart(2, "0")}:00</span></a>`).join("");
+            <b class="ellipsis">${l.icon} ${ks.length === 1 ? esc(ks[0].name) : `${esc(l.name)} · ${ks.length} touchpoints`}</b><span class="ellipsis">${tzOf(xs.filter((x) => x.l === l))} ${V1.tz.code()} · ${ks.length === 1 ? esc(l.name) : esc(ks.map((k) => k.name).join(", "))}</span></a>`).join("");
         }
         const first = xs[0], more = xs.length - 1;
         return `<a class="wt-ev" style="top:${(h - H0) * ROW + 2}px;height:${ROW - 4}px" href="#/l/${first.l.id}/plan/${first.k.id}" title="${esc(xs.map((x) => `${x.k.name} · ${x.l.name}`).join("\n"))}">
-          <b class="ellipsis">${first.l.icon} ${esc(first.k.name)}</b><span class="ellipsis">${more ? `+${more} more · ` : ""}${String(h).padStart(2, "0")}:00</span></a>`;
+          <b class="ellipsis">${first.l.icon} ${esc(first.k.name)}</b><span class="ellipsis">${tzOf(xs)}${more ? ` · +${more} more` : ""}</span></a>`;
       }).join("");
-      const nowLine = sameDay(d, TODAY) && nowH >= H0 && nowH < H1 ? `<i class="wt-now" style="top:${(nowH - H0) * ROW}px"></i>` : "";
+      const nowLine = sameDay(d, now.d) && nowH >= H0 && nowH < H1 ? `<i class="wt-now" style="top:${(nowH - H0) * ROW}px"></i>` : "";
       return `<div class="wt-col ${sameDay(d, TODAY) ? "today" : ""}">${blocks}${nowLine}</div>`;
     }).join("");
     return `<div class="wt ${one ? "wt-one" : ""}">
-      <div class="wt-top"><div class="wt-g"></div>${head}</div>
+      <div class="wt-top">${V1.tzCell(toISO(mon))}${head}</div>
       <div class="wt-top wt-adrow"><div class="wt-g wt-adl">all-day</div>${allDay}</div>
-      <div class="wt-scroll" data-scroll="wt:${one ? "d" : "w"}${toISO(mon)}"><div class="wt-body" style="height:${(H1 - H0) * ROW}px">${hours}<div class="wt-g"></div>${cols}</div></div>
+      <div class="wt-scroll" data-h0="${H0}" data-scroll="wt:${one ? "d" : "w"}${toISO(mon)}"><div class="wt-body" style="height:${(H1 - H0) * ROW}px">${hours}<div class="wt-g"></div>${cols}</div></div>
     </div>`;
   }
   // Open the week at 8 AM the first time, not at the top of the day.
   AFTER.push(() => {
     const sc = document.querySelector(".wt-scroll");
-    if (sc && S.vcal.tInit !== sc.dataset.scroll) { S.vcal.tInit = sc.dataset.scroll; sc.scrollTop = (8 - H0) * ROW - 12; }
+    if (sc && S.vcal.tInit !== sc.dataset.scroll) { S.vcal.tInit = sc.dataset.scroll; sc.scrollTop = (8 - Number(sc.dataset.h0 || H0)) * ROW - 12; }
   });
 
   /* Four months, two by two: the next stretch at a glance. A launch day is a filled number, a festival a dot
@@ -122,7 +124,7 @@
     return `<section class="card vc">
       <div class="vc-head2"><h2 class="vc-title">${title}</h2><div class="row vc-ctl">${V1.evHead && V1.evHead() ? `<div class="ev-head">${V1.evHead()}</div>` : ""}${seg}${nav}</div></div>
       <div class="vc-body vc-${c.mode}">${c.mode === "month" ? V1.monthGrid(month) : c.mode === "week" ? (V1.weekStrip && S.wkLook !== "fixed" ? V1.weekStrip(mon) : weekView(mon)) : c.mode === "day" ? dayView(day) : quarterView(month)}</div>
-      <div class="vc-key"><span><span class="tile sm">📣</span>Launch</span><span><i class="kf"></i>Festival</span><span><i class="ke"></i>Our event</span><span><i class="kq"></i>Quiet day</span><span><i class="kc"></i>Two launches, one day</span>${c.mode === "week" || c.mode === "day" ? `<span class="vc-note">Times are each channel's usual send time</span>` : ""}${V1.evSuggest ? V1.evSuggest() : ""}</div>
+      <div class="vc-key"><span><span class="tile sm">📣</span>Launch</span><span><i class="kf"></i>Festival</span><span><i class="ke"></i>Our event</span><span><i class="kq"></i>Quiet day</span><span><i class="kc"></i>Two launches, one day</span>${c.mode === "week" || c.mode === "day" ? `<span class="vc-note">All times ${V1.tz.code()}</span>` : ""}${V1.evSuggest ? V1.evSuggest() : ""}</div>
     </section>`;
   };
   ACT.v1CalMode = (el) => { S.vcal.mode = el.dataset.m; };
