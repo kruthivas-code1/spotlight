@@ -132,18 +132,21 @@
 
   /* ── Needs action: asks for time and missed touchpoints, for whoever runs the launch ── */
   const fest0 = V1.festTodos;
-  V1.festTodos = (l) => {
-    const out = fest0 ? fest0(l) : [], kit = kitFor(l);
+  // Its own list too (30 Nov): a launch's Needs action shows only what a person has to decide, and these are.
+  V1.workTodos = (l) => {
+    const out = [], kit = kitFor(l);
     for (const k of kit) { const a = S.askX[keyOf(l, k)]; if (a && a.st === "asked") out.push({ t: `${k.owner} asks for more time · ${k.name}`, sub: `Ready by ${fmtDay(parseISO(a.to))} instead of ${k.due ? fmtDay(k.due) : "its day"}${a.why ? ` · ${a.why}` : ""}`, btn: `<button class="btn sm" data-act="v1AskOk" data-key="${keyOf(l, k)}">Give it</button>`, owner: true, tone: "" }); }
     const miss = kit.filter((k) => missed(l, k));
     if (miss.length) out.unshift({ t: `${plural(miss.length, "touchpoint")} missed`, sub: `Meant to reach users already: ${miss.slice(0, 3).map((k) => k.name).join(", ")}${miss.length > 3 ? ` and ${miss.length - 3} more` : ""}. Skip, move or send late.`, btn: `<a class="btn sm" href="#/l/${l.id}/plan/${miss[0].id}">Decide</a>`, owner: true, tone: "bad" });
     return out;
   };
+  V1.festTodos = (l) => [...V1.workTodos(l), ...(fest0 ? fest0(l) : [])];
 
   /* ── My items: a Viewer who hasn't said their team is asked, instead of seeing every team's items ── */
   const mine0 = SCREENS.mine;
   SCREENS.mine = (r) => {
     const out = mine0(r);
+    return out; // 27 Nov: a Viewer gets the same team tabs as everyone, not a separate question card
     if (!isV1() || !member() || typeof out !== "string" || (S.role && S.role !== "All teams")) return out;
     const ask = `<section class="card wk-team"><span class="grow"><b>Which team are you on?</b><span>My items shows your team's touchpoints, and lets you act on them. You can change it in Settings › Profile.</span></span>
       <span class="wk-chips">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<button class="n3-chip" data-act="v1RolePick" data-role="${esc(x)}">${esc(x)}</button>`).join("")}</span></section>`;

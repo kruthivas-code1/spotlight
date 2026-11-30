@@ -73,13 +73,27 @@ if (!phone) { const tip = async (sel) => { const e = p.locator(sel).first(); awa
 // A block opens its touchpoint and the calendar stays
 await p.evaluate(() => document.querySelector(".wx-one .wt-ev.me").click()); await p.waitForTimeout(500);
 ok("a block opens its drawer on the calendar", await p.evaluate(() => /#\/l\/ist\/plan\/./.test(location.hash) && !!document.querySelector(".wx-one")), await p.evaluate(() => location.hash));
+// Leaving a calendar and coming back keeps its week
+const lcShown = () => p.evaluate(() => { const s = document.querySelector(".wx-sc").getBoundingClientRect(); return [...document.querySelectorAll(".wx-one .wt-dh")].filter((x) => { const r = x.getBoundingClientRect(); return r.left >= s.left + 40 && r.right <= s.right + 1; }).map((x) => x.innerText.replace(/\s+/g, " ")).join(); });
+await p.evaluate(() => { location.hash = "#/l/ist/plan"; }); await p.waitForTimeout(500); // close the drawer
+for (const how of ["home", "next"]) {
+  await p.locator("[data-act=v1LcHome]").click(); await p.waitForTimeout(800); if (how === "next") { await p.locator("[data-act=v1LcShift][data-by='1']").click(); await p.waitForTimeout(800); }
+  const wk = await p.evaluate(() => S.lc.week); await p.evaluate(() => { location.hash = "#/playbook"; }); await p.waitForTimeout(300); await p.evaluate(() => { location.hash = "#/l/ist/plan"; }); await p.waitForTimeout(500);
+  const now = await p.evaluate(() => S.lc.week), shown = await lcShown(); ok(`the launch calendar comes back to its week (${how})`, wk === now && (how === "home" ? /Thu 17/.test(shown) && wk === "2026-12-14" : /Mon 21/.test(shown) && wk === "2026-12-21"), { wk, now, shown });
+}
+await p.evaluate(() => { location.hash = "#/launches"; S.phCal = true; S.vcal.mode = "week"; S.vcal.week = "2026-12-14"; S.vcal.wxGo = "2026-12-14"; render(); }); await p.waitForTimeout(500);
+const weekShown = () => p.evaluate(() => { const s = document.querySelector(".wx-sc"), r = s.getBoundingClientRect(), c = [...s.querySelectorAll(".wt-dh")].find((x) => x.getBoundingClientRect().left >= r.left + 40); return `${c.innerText.replace(/\s+/g, " ")} / ${S.vcal.week}`; });
+const w1 = await weekShown(); await p.evaluate(() => { location.hash = "#/playbook"; }); await p.waitForTimeout(300); await p.evaluate(() => { location.hash = "#/launches"; }); await p.waitForTimeout(500); const w2 = await weekShown();
+await p.evaluate(() => document.querySelector("[data-act=v1CalMode][data-m=month]").click()); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector("[data-act=v1CalMode][data-m=week]").click()); await p.waitForTimeout(500); const w3 = await weekShown();
+ok("the Overview's week survives leaving, and Month and back", w1 === w2 && w1 === w3 && /2026-12-14/.test(w1), [w1, w2, w3]);
+await p.evaluate(() => { location.hash = "#/l/ist/plan"; }); await p.waitForTimeout(400);
 // The other two views, and launches that have no day or a far one
 await p.evaluate(() => { location.hash = "#/l/ist/plan"; }); await p.waitForTimeout(300);
 ok("a saved With other launches opens Calendar", await p.evaluate(() => { S.tlMode["plan-ist"] = "overview"; render(); return !!document.querySelector(".wx-one") && !document.querySelector(".tlx"); }));
 const segOf = (v) => p.evaluate((v) => { S.lpCal = v; store.set("lpCal", v); render(); return [...document.querySelectorAll(".lp-bar .seg button")].map((x) => x.textContent).join(); }, v);
 ok("Both", (await segOf("both")) === "List,With other launches,Calendar"); ok("timeline only", (await segOf("timeline")) === "List,With other launches");
 ok("a saved Calendar opens the timeline when that's the choice", await p.evaluate(() => { S.tlMode["plan-ist"] = "cal"; render(); return !!document.querySelector(".tlx"); }));
-await p.reload(); await p.waitForTimeout(700); ok("the choice survives a reload", (await p.evaluate(() => S.lpCal)) === "timeline");
+await p.reload(); await p.waitForTimeout(700); const pinned = await p.evaluate(() => typeof TEST_BUILD !== "undefined"); ok(pinned ? "production keeps Calendar whatever was stored" : "the choice survives a reload", (await p.evaluate(() => S.lpCal)) === (pinned ? "cal" : "timeline"));
 await p.evaluate(() => { store.set("lpCal", null); }); await p.reload(); await p.waitForTimeout(700); ok("Calendar is the default", (await p.evaluate(() => S.lpCal)) === "cal");
 await p.evaluate(([v]) => { if (v) S.pbRole = "member"; const add = (id, name, date, time, tz, plans) => { const l = { id, name, icon: "📣", kind: "feature", level: "big", date, time, tz, planned: { sprint: 27, on: "30/11" }, custom: true }; if (launchById(id)) return; LAUNCHES.push(l); S.target[id] = { aud: "all", rollout: "1/16", plans, plat: ["web"], regions: ["Global"] }; S.pick[id] = new Set(kitFor(l).map((k) => k.id)); S.prio.p[id] = "P0"; S.prio.order.push(id); };
   add("ist", "tesing", "2026-12-17", "10:00", "IST", ["free"]); add("pt", "Pacific one", "2026-12-09", "20:00", "PT", ["teams"]); location.hash = "#/l/ist/plan"; S.tlMode["plan-ist"] = "cal"; render(); }, [viewer]); await p.waitForTimeout(500);

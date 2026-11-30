@@ -10,10 +10,11 @@
   AFTER.push(() => { if (done) return; done = true; if (!store.get("onboarded") && (!TEST_BUILD || /[?&]onboarding\b/.test(location.search))) setTimeout(() => { onb(0); render(); }, 0); });
   if (TEST_BUILD) V1.testOnb = onb;
 
-  /* The onboarding: four short steps. A welcome · what it is · your name and team · how a launch works.
+  /* The onboarding: a welcome, then three short steps: what it is · how Spotlight works · your name and team (27 Nov:
+     About you comes last; no Skip; the welcome has no progress, its button in the middle).
      (26 Nov: a welcome comes first; What you mostly do, Your access and You're set were removed; everyone joins
      as an Editor for now, so access isn't shown; a team can be one that isn't listed.) */
-  const STEPS = ["Welcome", "What it is", "About you", "How it works"];
+  const STEPS = ["Welcome", "What it is", "How it works", "About you"];
   const finish = () => { store.set("onboarded", true); S.modal = null; };
   /* About you: what Spotlight needs to know before it can put your work first. Name, team and what you do here are
      required; access is not asked, it is given by the playbook admins, so it is only shown. */
@@ -23,7 +24,7 @@
   const saveMe = () => store.set("me", S.me);
   const aboutMissing = () => [!S.me.name.trim() && "your name", (!store.get("role") || !String(S.role || "").trim() || S.role === "All teams") && "your team"].filter(Boolean);
   ACT.v1OnbNext = () => {
-    if (S.onb.step === 2) { const miss = aboutMissing(); if (miss.length) { S.onb.tried = true; return; } }
+    if (S.onb.step === 3) { const miss = aboutMissing(); if (miss.length) { S.onb.tried = true; return; } }
     if (S.onb.step >= STEPS.length - 1) return finish(); S.onb.step++;
   };
   IN.v1OnbName = (el) => { S.me.name = el.value.slice(0, 40); saveMe(); return true; };
@@ -39,41 +40,46 @@
   ACT.v1OnbLook = () => { finish(); location.hash = "#/launches"; };
 
   const ROLES = ["ToF pod", "Feature's pod", "Marketing", "Support", "Design", "Business and product"];
+  // About you leaves out the two pods (27 Nov); they're still teams elsewhere, and Other covers anyone not listed.
+  const ONB_HIDE = ["ToF pod", "Feature's pod"];
   const ROLE_SAY = { "ToF pod": "Home cards, emails, SMS", "Feature's pod": "In-product tips and tours", Marketing: "Pages, posts, PR", Support: "Help articles and briefs", Design: "Art and screenshots", "Business and product": "Offers and pricing" };
   const step = (s) => {
     // A welcome to the tool first (no name yet): one launch, and the touchpoints it hands to each team.
     if (s === 0) {
       const chip = (cls, ic, t, team) => `<span class="onb-vc ${cls}"><span class="onb-vi">${icon(ic, 12)}</span><span><b>${t}</b><i>${team}</i></span></span>`;
-      return `<div class="onb-wel"><div class="onb-vis" aria-hidden="true">
+      // The modal's base layout (Figma 🚀 Modals 2716:41020): a 16:9 picture area across the top with the visual in
+      // its middle, then a sheet with the title, a two-line line and one button, all centred. No close button.
+      // Behind the visual, a quiet moving background: a month whose launch days light up in turn.
+      const bgHtml = `<span class="onb-bg cal" aria-hidden="true">${[...Array(42)].map((_, i) => `<i class="${[9, 17, 24, 31].includes(i) ? "on" : ""}" style="--d:${[9, 17, 24, 31].indexOf(i)}"></i>`).join("")}</span>`;
+      return `<div class="onb-wel"><div class="onb-art">${bgHtml}<div class="onb-vis" aria-hidden="true">
           <svg class="onb-vl" viewBox="0 0 560 208" fill="none"><path d="M280 104 C210 104 200 40 144 40"/><path d="M280 104 C350 104 360 40 416 40"/><path d="M280 104 C210 104 200 168 144 168"/><path d="M280 104 C350 104 360 168 416 168"/></svg>
           ${chip("tl", "inbox", "Teaser email", "ToF pod")}${chip("tr", "home", "Announcement", "Feature's pod")}${chip("bl", "help", "Help article", "Support")}${chip("br", "globe", "Social post", "Marketing")}
           <span class="onb-vk"><span class="onb-vkh"><span class="onb-vki">${icon("bolt", 14)}</span><span><b>Team workspaces</b><i>Big launch · Thu 19 Nov</i></span></span><span class="onb-vkb"><i style="width:64%"></i></span><span class="onb-vkf"><i>12 of 19 ready</i><i>On track</i></span></span>
-        </div>
-        <h2>Welcome to Spotlight</h2>
-        <p class="muted">Where Emergent plans its launches together: one calendar, one plan each, and every team knowing its part.</p>
-        <span class="onb-wt faint">Takes about a minute</span></div>`;
+        </div></div>
+        <div class="onb-sheet"><h2>Welcome to Spotlight</h2>
+        <p class="muted">Where Emergent plans every launch together,<br class="onb-br"> so each team knows its part.</p></div></div>`;
     }
     if (s === 1) return `<div class="onb-hero"><span class="onb-mark">${icon("bolt", 20)}</span>
         <h2>Plan every launch in one place</h2>
         <p class="muted">What people see, on which day, made by which team.</p></div>
       <div class="onb-ks">${kcard(skCal(), "One calendar", "No two launches on a day")}${kcard(skList(), "A plan from the playbook", "Touchpoints by size")}${kcard(skTeams(), "Teams get their part", "As Linear issues")}</div>`;
-    if (s === 2) {
+    if (s === 3) {
       if (!S.me.name && V1.sync && V1.sync.me && V1.sync.me.name) S.me.name = V1.sync.me.name; // the signed-in name, when there is one, as a start
       const miss = S.onb.tried ? aboutMissing() : [];
       const bad = (k) => (miss.includes(k) ? "bad" : "");
       const other = !!S.onbOther || (!!store.get("role") && !!S.role && S.role !== "All teams" && !ROLES.includes(S.role));
-      return `<div class="onb-hero"><h2>About you</h2><p class="muted">So your team's work comes first. You can change it later at the bottom of the sidebar.</p></div>
+      return `<div class="onb-hero"><h2>About you</h2><p class="muted">So your team's work comes first. You can change it later.</p></div>
       <div class="onb-form">
         <label class="onb-f ${bad("your name")}"><span class="onb-l">Your name</span>
           <span class="nl-namef ev-in"><input class="nl-namei" data-in="v1OnbName" maxlength="40" value="${esc(S.me.name)}" placeholder="e.g. Priya Shah" autocomplete="name" aria-label="Your name"></span></label>
         <div class="onb-f ${bad("your team")}"><span class="onb-l">Your team</span>
-          <div class="onb-teams">${ROLES.map((r) => `<button class="onb-team" data-act="v1OnbTeam" data-t="${esc(r)}" aria-pressed="${!other && !!store.get("role") && S.role === r}"><b>${esc(r)}</b><span class="faint">${ROLE_SAY[r]}</span></button>`).join("")}<button class="onb-team" data-act="v1OnbOther" aria-pressed="${other}"><b>Other</b><span class="faint">A team that isn't listed</span></button></div>
+          <div class="onb-teams">${ROLES.filter((r) => !ONB_HIDE.includes(r)).map((r) => `<button class="onb-team" data-act="v1OnbTeam" data-t="${esc(r)}" aria-pressed="${!other && !!store.get("role") && S.role === r}"><b>${esc(r)}</b><span class="faint">${ROLE_SAY[r]}</span></button>`).join("")}<button class="onb-team" data-act="v1OnbOther" aria-pressed="${other}"><b>Other</b><span class="faint">A team that isn't listed</span></button></div>
           ${other ? `<span class="nl-namef ev-in onb-other"><input class="nl-namei onb-otheri" data-in="v1OnbOther" maxlength="40" value="${esc(ROLES.includes(S.role) ? "" : S.role || "")}" placeholder="Your team's name, e.g. Growth" aria-label="Your team's name"></span>` : ""}</div>
       </div>`;
     }
     // How a launch works: three skeleton drawings, the words under them.
     const caps = V1.caps ? V1.caps() : null, perDay = caps && caps.home ? caps.home.day : 1, perWeek = caps && caps.home ? caps.home.week : 4;
-    return `<div class="onb-hero"><h2>How a launch works</h2></div>
+    return `<div class="onb-hero"><span class="onb-mark">${icon("sparkle", 20)}</span><h2>How Spotlight works</h2><p class="muted">From a launch's size to its plan, without anyone hearing too much.</p></div>
       <div class="onb-ks">${kcard(skSizes(), "Pick a size", "Big, Feature or Improvement")}${kcard(skLine(), "Touchpoints get days", "Counted back from launch")}${kcard(skWeek(perWeek), "No one hears too much", `${perDay} a day, ${perWeek} a week`)}</div>`;
   };
   /* The cards both screens share: one size, a skeleton drawing inside, the words outside. Drawn in grey bars, so
@@ -88,10 +94,13 @@
   const skWeek = (n) => { const on = [0, 2, 4, 6, 1, 3, 5].slice(0, Math.min(7, n)); return `<div class="sk-wk">${[...Array(7)].map((_, i) => `<i class="${on.includes(i) ? "on" : ""}"></i>`).join("")}</div>`; };
   MODALS.v1Onb = () => {
     const s = S.onb.step, last = s === STEPS.length - 1;
-    return `<div class="modal onb" role="dialog" aria-modal="true" aria-label="Welcome to Spotlight">
-      <div class="onb-top"><span class="onb-dots" aria-label="Step ${s + 1} of ${STEPS.length}">${STEPS.map((_, i) => `<i class="${i === s ? "on" : i < s ? "done" : ""}"></i>`).join("")}</span>${s < 2 ? `<button class="btn sm ghost" data-act="v1OnbSkip">Skip</button>` : ""}</div>
+    return `<div class="modal onb ${s === 0 ? "w0" : ""}" role="dialog" aria-modal="true" aria-label="Welcome to Spotlight">
       <div class="onb-body" data-step="${s}">${step(s)}</div>
-      <div class="onb-foot">${s ? `<button class="btn" data-act="v1OnbBack">Back</button>` : `<span></span>`}${s === 2 && S.onb.tried && aboutMissing().length ? `<span class="onb-miss" role="alert">Still to fill: ${aboutMissing().join(", ")}</span>` : `<span class="grow"></span>`}<button class="btn primary" data-act="v1OnbNext" autofocus>${s === 0 ? "Get started" : last ? "Start planning" : "Next"}</button></div>
+      ${s === 0
+        // The welcome: its one button, in the middle; no progress yet.
+        ? `<div class="onb-foot onb-foot0"><button class="btn primary" data-act="v1OnbNext" autofocus>Get started</button></div>`
+        // The three steps after it: where you are, bottom left; Back and Next together on the right.
+        : `<div class="onb-foot"><span class="onb-dots" aria-label="Step ${s} of ${STEPS.length - 1}">${STEPS.slice(1).map((_, i) => `<i class="${i + 1 === s ? "on" : i + 1 < s ? "done" : ""}"></i>`).join("")}</span>${s === 3 && S.onb.tried && aboutMissing().length ? `<span class="onb-miss" role="alert">Still to fill: ${aboutMissing().join(", ")}</span>` : `<span class="grow"></span>`}<span class="onb-nav"><button class="btn" data-act="v1OnbBack">Back</button><button class="btn primary" data-act="v1OnbNext" autofocus>${last ? "Start planning" : "Next"}</button></span></div>`}
     </div>`;
   };
 })();

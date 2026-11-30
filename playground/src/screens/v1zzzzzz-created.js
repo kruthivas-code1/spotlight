@@ -9,6 +9,8 @@
     const before = LAUNCHES.length, out = create(el, e);
     if (LAUNCHES.length > before) {
       const l = LAUNCHES[LAUNCHES.length - 1];
+      // The calendar behind shows it: the launch's week, month and day.
+      const cd = launchDate(l); if (cd) Object.assign(S.vcal, { week: toISO(mondayOf(cd)), wxGo: toISO(mondayOf(cd)), month: toISO(new Date(cd.getFullYear(), cd.getMonth(), 1)), day: toISO(cd) });
       setTimeout(() => { location.hash = "#/launches"; }, 0);
       setTimeout(() => { S.modal = { kind: "v1Created", id: l.id }; render(); document.querySelectorAll(".toast").forEach((t) => t.remove()); confetti(); }, 160); // the modal says it; no toast as well
     }
@@ -17,12 +19,14 @@
   MODALS.v1Created = (m) => {
     const l = launchById(m.id); if (!l) return "";
     const kit = kitFor(l), teams = new Set(kit.map((k) => k.owner)).size, d = launchDate(l);
+    // Creating a launch sends nothing to Linear by itself: its issues are made from the Plan, after a confirm.
+    const sent = (S.conn && S.conn.linear === "sample") || !!(S.lin && S.lin.links && S.lin.links[l.id]);
     const row = (ic, b, say) => `<li><span class="cr-i">${icon(ic, 14)}</span><span class="grow"><b>${b}</b><span class="faint">${say}</span></span></li>`;
     return `<div class="modal cr" role="dialog" aria-modal="true" aria-label="${esc(l.name)} is planned">
       <div class="cr-b"><span class="cr-ok">${icon("check", 22)}</span>
         <h2>${esc(l.icon || "")} ${esc(l.name)} is planned</h2>
         <p class="muted">Here's what happened, and where to find it.</p>
-        <ul class="cr-l">${row("calendar", d ? `On the calendar for ${fmtDay(d)}` : "On the calendar, with no day yet", d ? "On the Overview, behind this" : "Pick a day from its Overview")}${row("list", `${plural(kit.length, "touchpoint")} in its plan`, "Each with its day and the team that makes it")}${row("check", `${plural(teams, "team")} got their requests`, "As Linear issues, with their ready-by dates")}</ul></div>
+        <ul class="cr-l">${row("calendar", d ? `On the calendar for ${fmtDay(d)}` : "On the calendar, with no day yet", d ? "On the Overview, behind this" : "Pick a day from its Overview")}${row("list", `${plural(kit.length, "touchpoint")} in its plan`, "Each with its day and the team that makes it")}${sent ? row("check", `${plural(teams, "team")} got their requests`, "As Linear issues, with their ready-by dates") : row("check", `${plural(teams, "team")} ${teams === 1 ? "has" : "have"} a part in it`, "Create their Linear issues from its Plan, when you're ready")}</ul></div>
       <div class="cr-f"><button class="btn" data-act="closeModal">Stay on the calendar</button><a class="btn primary" href="#/l/${esc(l.id)}">Open the launch ${icon("arrowR", 14)}</a></div></div>`;
   };
   // A short burst of confetti in the brand's own colours, drawn on one canvas and gone in about two seconds.

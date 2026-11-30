@@ -102,10 +102,10 @@ var V1 = {};
       <span class="tnum mi-due ${k.late ? "late-ink" : "muted"}">${k.due ? fmtDay(k.due) : `${k.before}d before`}</span></a>`;
     return `<div class="page v1p">
       ${V1.head({ title: "My items", meta: S.role === "All teams" ? "Every team's requests and messages, from Linear" : `${esc(S.role)}'s requests and messages, from Linear` })}
-      ${!all.length ? `<section class="card">${V1.blank({ ic: "inbox", title: "Nothing assigned yet", text: "When a launch is made, each team's requests and messages land here and in Linear, with their due dates.", action: V1.newBtn() })}</section>` : `
+      ${`
       <div class="seg hscroll mi-roles" role="group" aria-label="Team">${ROLES.map((r) => `<button data-act="v1RolePick" data-role="${r}" aria-pressed="${r === S.role}">${r}</button>`).join("")}</div>
       <div class="pills mi-sum"><span class="pill">Late <b>${open.filter((k) => k.late).length}</b></span><span class="pill">Due this week <b>${open.filter((k) => !k.late && k.due && k.due <= soon).length}</b></span><span class="pill">Done <b>${items.length - open.length}</b></span></div>
-      <section class="card mi-card">${groups.map(([name, ks]) => `<h4 class="mi-group">${name} <span>${ks.length}</span></h4>${ks.map(row).join("")}`).join("") || V1.blank({ ic: "check", title: `Nothing for ${S.role}`, text: "Every request for this team is done or not due yet. Their items show here when they are." })}</section>`}
+      <section class="card mi-card">${groups.map(([name, ks]) => `<h4 class="mi-group">${name} <span>${ks.length}</span></h4>${ks.map(row).join("")}`).join("") || (!all.length ? V1.blank({ ic: "inbox", title: "Nothing assigned yet", text: "When a launch is made, each team's requests and messages land here and in Linear, with their due dates." }) : "") || V1.blank({ ic: "check", title: `Nothing for ${S.role}`, text: "Every request for this team is done or not due yet. Their items show here when they are." })}</section>`}
     </div>`;
   };
 

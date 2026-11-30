@@ -183,10 +183,15 @@
     const t = document.querySelector(".vc .vc-title"); if (t) t.innerHTML = titleFor(mid);
   };
   AFTER.push(() => {
-    const sc = document.querySelector(".wx-sc"); if (!sc) return;
+    const sc = document.querySelector(".wx-sc");
+    // A calendar that isn't on the page forgets it was placed, so coming back to it goes to its week again (30 Nov:
+    // it came back at the strip's start, two weeks ago).
+    if (!sc || sc.closest(".wx").dataset.own) S.vcal.wxKey = null;
+    if (!sc || !sc.closest(".wx").dataset.own) S.lc && (S.lc.key = null);
+    if (!sc) return;
     const key = sc.dataset.scroll, h0 = Number(sc.closest(".wx").dataset.h0);
     if (sc.closest(".wx").dataset.own) { // a launch's own calendar keeps its own place; the Overview's stays where it was
-      if (S.lc.key !== key) { S.lc.key = key; S.lc.go = S.lc.go || S.lc.home; sc.scrollTop = (8 - h0) * V1.calParts.ROW - 12; }
+      if (S.lc.key !== key) { S.lc.key = key; S.lc.go = S.lc.go || (S.lc.week === S.lc.home ? S.lc.open : S.lc.week); sc.scrollTop = (8 - h0) * V1.calParts.ROW - 12; }
       if (S.lc.go && goTo(S.lc.go, false)) S.lc.go = null;
       if (!sc.dataset.on) { sc.dataset.on = "1"; let raf = 0; sc.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => follow(sc)); }, { passive: true }); }
       return follow(sc);

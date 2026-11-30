@@ -181,3 +181,101 @@
 .fr-known { justify-content: center; }
 .fr-known .fr-body { align-items: center; text-align: center; gap: 12px; border-bottom: 0; padding: 32px 24px; }
 .fr-known .fr2-chk { border-top: 1px solid var(--border-subtle); }
+
+/* Onboarding, one size (27 Nov): every screen is the same box; the welcome has its button in the middle and no
+   progress; the three after it show where you are bottom left, with Back and Next together on the right. */
+.modal.onb { height: min(600px, 92vh); min-height: 0; }
+.modal.onb .onb-body { display: flex; flex-direction: column; justify-content: center; min-height: 0; overflow-y: auto; padding: 32px 32px 8px; scrollbar-width: thin; }
+.modal.onb:has(.onb-form) .onb-body { justify-content: flex-start; }
+.onb-hero h2 { margin: 0 0 8px; }
+.onb-hero p { margin: 0 0 24px; }
+.onb-wel p { max-width: 440px; }
+.onb-foot { gap: 16px; padding: 16px 32px 24px; }
+.onb-foot0 { justify-content: center; }
+.onb-nav { display: flex; align-items: center; gap: 8px; }
+.onb-foot .onb-miss { margin: 0; }
+@media (max-width: 767px) {
+  .modal.onb { height: min(640px, 92vh); }
+  .modal.onb .onb-body { padding: 24px 20px 8px; }
+  .onb-foot { padding: 12px 20px 20px; }
+  .onb-wel p { max-width: 320px; }
+}
+/* The three steps start at the same height, so their titles never jump; only the welcome sits in the middle. */
+.modal.onb .onb-body:not([data-step="0"]) { justify-content: flex-start; padding-top: 40px; }
+.modal.onb .onb-hero p { line-height: 24px; }
+@media (max-width: 767px) { .modal.onb .onb-body:not([data-step="0"]) { padding-top: 24px; } }
+
+/* New launch's summary card, one shape on every step (27 Nov): two facts of one line each, the counts under them,
+   then what the open step adds. Nothing above the open step's part changes height as answers come in. */
+.n3c-f { align-items: center; min-height: 40px; }
+.n3c-fv { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n3c-ch-sp { display: block; width: 0; }
+.n3c-t { padding: 4px 20px 16px; }
+.n3c-tiles-none b { color: var(--content-quaternary); }
+.n3c-reach.none b { color: var(--content-quaternary); }
+.n3c-reach.none .n3c-rl > span { color: var(--content-tertiary); }
+/* The card on the right sticks where it starts, so scrolling the step never nudges it down. */
+@media (min-width: 1100px) { .n3r-side { top: 73px; } }
+/* The day check, in a line: the verdict and, only when the day has a problem, one day to try instead. */
+.n3c-dv { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 12px; background: var(--surface-raised); }
+.n3c-dv .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.n3c-dv b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.n3c-dv .grow > span { font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.n3c-dvi { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--positive-subtle); color: var(--positive); }
+.n3c-dv.warn .n3c-dvi { background: var(--caution-subtle); color: var(--on-caution-subtle); }
+.n3c-dv.bad .n3c-dvi { background: var(--negative-subtle); color: var(--on-negative-subtle); }
+.n3c-try { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border-subtle); font: inherit; font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-primary); cursor: pointer; transition: background-color 150ms ease; }
+.n3c-try:hover { background: var(--surface-hover); }
+.n3c-opts { display: flex; flex-direction: column; gap: 8px; }
+.n3c-opts .dv-opt { align-items: center; min-height: 44px; padding: 8px 12px; }
+
+/* The welcome on the modal's base layout (Figma 🚀 Modals 2716:41020, 27 Nov): a 16:9 picture area across the top,
+   the visual in its middle; under it a sheet, everything centred: title, a two-line line, one 48-tall button. */
+.modal.onb.w0 .onb-body { padding: 0; justify-content: flex-start; overflow: hidden; }
+.modal.onb.w0 .onb-wel { padding: 0; width: 100%; }
+.onb-art { flex: none; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-raised); }
+.onb-sheet { display: flex; flex-direction: column; align-items: center; padding: 24px 24px 0; text-align: center; }
+.modal.onb.w0 .onb-wel h2 { margin: 0 0 8px; font-size: 28px; line-height: 36px; letter-spacing: -0.02em; } /* tokens: literal — display size above 24, the welcome's title */
+.modal.onb.w0 .onb-wel p { max-width: 512px; margin: 0; font-size: 16px; line-height: 24px; }
+/* The button sits 24 under the words, as Figma spaces it; the picture area takes any spare height. */
+.modal.onb.w0 .onb-wel { flex: 1; display: flex; flex-direction: column; }
+.modal.onb.w0 .onb-art { flex: 1; aspect-ratio: auto; min-height: 200px; }
+.modal.onb.w0 .onb-foot0 { margin-top: 0; padding: 24px; }
+.modal.onb.w0 .onb-foot0 .btn { height: 48px; min-width: 156px; padding: 0 24px; border-radius: 12px; font-size: 16px; line-height: 24px; }
+@media (max-width: 767px) {
+  .modal.onb.w0 .onb-wel h2 { font-size: 24px; line-height: 32px; }
+  .modal.onb.w0 .onb-wel p { max-width: 300px; }
+  .onb-br { display: none; }
+  .modal.onb.w0 .onb-foot0 { padding: 24px 20px 20px; }
+  /* On a phone the box is taller than wide: the picture area takes the spare height, the sheet sits at the foot. */
+  .modal.onb.w0 .onb-wel { flex: 1; display: flex; flex-direction: column; }
+  .modal.onb.w0 .onb-art { flex: 1; aspect-ratio: auto; min-height: 200px; }
+  .modal.onb.w0 .onb-foot0 { margin-top: 0; }
+}
+
+/* The welcome's moving background (27 Nov), behind the visual: quiet, in the surface's own greys, never colour.
+   Rings ripple out from the launch card; Dots drift; Calendar lights a few days in turn. Stopped for reduced motion. */
+.onb-art { position: relative; isolation: isolate; }
+.onb-art .onb-vis { z-index: 1; }
+.onb-bg { position: absolute; inset: 0; z-index: 0; place-self: stretch; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+/* Rings */
+.onb-bg.rings i { position: absolute; left: 50%; top: 50%; width: 224px; height: 224px; margin: -112px 0 0 -112px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--border-default); opacity: 0; animation: onbRing 6s cubic-bezier(.2, .6, .3, 1) infinite; animation-delay: calc(var(--i) * 1.5s); }
+@keyframes onbRing { 0% { transform: scale(.6); opacity: 0; } 15% { opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+/* Dots */
+.onb-bg.dots { background-image: radial-gradient(var(--content-quaternary) 1.2px, transparent 1.8px); background-size: 20px 20px; opacity: .7; -webkit-mask-image: radial-gradient(ellipse at center, var(--content-primary) 30%, transparent 75%); mask-image: radial-gradient(ellipse at center, var(--content-primary) 30%, transparent 75%); animation: onbDots 18s linear infinite; }
+@keyframes onbDots { from { background-position: 0 0; } to { background-position: 40px 20px; } }
+/* Calendar */
+.onb-bg.cal { display: grid; grid-template-columns: repeat(7, 48px); grid-auto-rows: 48px; gap: 8px; place-content: center; -webkit-mask-image: radial-gradient(ellipse at center, var(--content-primary) 35%, transparent 80%); mask-image: radial-gradient(ellipse at center, var(--content-primary) 35%, transparent 80%); }
+.onb-bg.cal i { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.onb-bg.cal i.on { animation: onbDay 8s ease-in-out infinite; animation-delay: calc(var(--d) * 2s); }
+@keyframes onbDay { 0%, 30%, 100% { background: transparent; } 10%, 20% { background: var(--surface-fill-strong); box-shadow: inset 0 0 0 1px var(--border-default); } }
+@media (prefers-reduced-motion: reduce) { .onb-bg.rings i, .onb-bg.dots, .onb-bg.cal i.on { animation: none; } .onb-bg.rings i { opacity: .5; transform: scale(calc(1 + var(--i) * .6)); } }
+/* Empty states inside the same layout as the data (27 Nov). */
+.ap-rnone { display: flex; flex-direction: column; gap: 4px; padding: 20px; }
+.ap-rnone b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.ap-rnone span { font-size: 13px; line-height: 18px; color: var(--content-tertiary); max-width: 560px; }
+.ap-tiles span i { display: block; font-style: normal; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.ap-rnone { grid-column: 1 / -1; border-radius: 16px; background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.ap-card2 .ap-tlist { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 20px; }
+.ap-card2 .ap-tlist span { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 16px; }
+.hp-g .hp-none { margin: 4px 0 8px; }

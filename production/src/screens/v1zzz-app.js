@@ -234,8 +234,8 @@
     const ls = launched(), rows = [...ls.map((l) => ({ l, ms: RESULTS[l.id].metrics, day: RESULTS[l.id].day, href: `#/l/${l.id}/results` })), ...(EMPTY ? [] : PAST.map((p) => ({ l: p, ms: p.res.map(([name, value, target]) => ({ name, value, target })), day: p.day, past: true })))];
     const st = rows.map((x) => statusOf(x.ms)[0]);
     return `<div class="page v1p">${V1.head({ title: "Results", meta: `How each launch did against its targets · ${EMPTY ? "nothing launched yet" : "example numbers"} · MoEngage and PostHog` })}
-      ${rows.length ? `<div class="ap-tiles"><span><b class="tnum">${rows.length}</b>Launched</span><span><b class="tnum">${st.filter((s) => s === "On target").length}</b>On target</span><span><b class="tnum ${st.includes("Below target") ? "late-ink" : ""}">${st.filter((s) => s === "Below target").length}</b>Below target</span><span><b class="tnum">${st.filter((s) => s === "Collecting").length}</b>Still collecting</span></div>
-      <section class="nl-card ap-res">${rows.map((x) => { const [s, tone] = statusOf(x.ms); return `<${x.href ? `a href="${x.href}"` : "div"} class="ap-rr"><span class="tile sm">${x.l.icon}</span><span class="ap-rn"><b>${esc(x.l.name)}</b><span>Day ${x.day} since launch${x.past ? " · example" : ""}</span></span>
+      ${rows.length || true ? `<div class="ap-tiles"><span><b class="tnum">${rows.length}</b>Launched</span><span><b class="tnum">${st.filter((s) => s === "On target").length}</b>On target</span><span><b class="tnum ${st.includes("Below target") ? "late-ink" : ""}">${st.filter((s) => s === "Below target").length}</b>Below target</span><span><b class="tnum">${st.filter((s) => s === "Collecting").length}</b>Still collecting</span></div>
+      <section class="nl-card ap-res">${rows.length ? "" : `<div class="ap-rnone"><b>No launch is out yet</b><span>A launch's results start on its launch day: who heard about it, who tried it and who came back, against its targets.</span></div>`}${rows.map((x) => { const [s, tone] = statusOf(x.ms); return `<${x.href ? `a href="${x.href}"` : "div"} class="ap-rr"><span class="tile sm">${x.l.icon}</span><span class="ap-rn"><b>${esc(x.l.name)}</b><span>Day ${x.day} since launch${x.past ? " · example" : ""}</span></span>
           <span class="ap-rms">${x.ms.slice(0, 3).map((m) => `<span class="ap-rm"><span>${esc(m.name)}</span><span class="ap-rmv">${bar(m.value, m.target)}<b class="tnum">${m.value == null ? "–" : m.value + "%"}</b></span></span>`).join("")}</span>${chip(s, tone)}</${x.href ? "a" : "div"}>`; }).join("")}</section>`
       : `<section class="nl-card ap-empty"><span class="ap-ic">${icon("chart", 18)}</span><b>No results yet</b><p>A launch's results start on its launch day: who heard about it, who tried it and who came back, against its targets.</p></section>`}
     </div>`;
@@ -243,8 +243,16 @@
   V1.resultsTab = (l) => {
     const d = launchDate(l), res = RESULTS[l.id], can = !isViewer();
     const targets = (S.tgt && S.tgt[l.id]) || [["Heard about it", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
-    if (!res) return `<section class="nl-card ap-empty"><span class="ap-ic">${icon("chart", 18)}</span><b>Results start ${d ? `on ${fmtDay(d)}` : "on launch day"}</b><p>Spotlight will measure these against their targets, from MoEngage (who heard about it) and PostHog (who tried it and came back).</p>
-        <div class="ap-tlist">${targets.map(([n, t, by]) => `<span><b>${esc(n)}</b>${t}% by ${by}</span>`).join("")}</div>${can ? `<button class="btn" data-act="v1ApTgt" data-id="${l.id}">Edit targets</button>` : ""}</section>`;
+    // Before launch (27 Nov): the same tiles and cards it will fill, each empty with its target, so nothing moves on day one.
+    if (!res) { const when = d ? fmtDay(d) : "launch day", t = (n) => (targets.find(([x]) => x === n) || [])[1];
+      return `<p class="ap-note">${chip("Not started")} Numbers start ${d ? `on ${when}` : "on launch day"}: reach from MoEngage, trying and coming back from PostHog.</p>
+      <div class="ap-tiles">${[["People reached", "", ""], ["Opened", "", ""], ["Tried it in 7 days", "", `target ${t("Tried it in 7 days") ?? 40}%`], ["Came back in 14 days", "", `target ${t("Came back in 14 days") ?? 50}%`]].map(([n, , sub]) => `<span><b class="tnum faint">–</b>${n}${sub ? `<i>${sub}</i>` : ""}</span>`).join("")}</div>
+      <div class="ap-two">
+        <section class="nl-card ap-card2"><div class="ap-th"><span class="grow"><b>From hearing to using</b><span>Of everyone it was for</span></span></div>
+          <div class="ap-funnel">${["Reached", "Opened", "Clicked", "Tried it", "Came back"].map((n) => `<div class="ap-fr"><span>${n}</span><span class="ap-fb"><i style="width:0"></i></span><b class="tnum faint">–</b></div>`).join("")}</div></section>
+        <section class="nl-card ap-card2"><div class="ap-th"><span class="grow"><b>Its targets</b><span>From the playbook for its size${can ? "; change them for this launch" : ""}</span></span>${can ? `<button class="btn sm ghost" data-act="v1ApTgt" data-id="${l.id}">Edit targets</button>` : ""}</div>
+          <div class="ap-tlist">${targets.map(([n, tv, by]) => `<span><b>${esc(n)}</b>${tv}% by ${by}</span>`).join("")}</div></section>
+      </div>`; }
     const r = seed(l.id), kit = kitFor(l).filter((k) => !V1.cat(k).team);
     const reached = 48200, open = 52, click = 14, tried = res.metrics.find((m) => /7 days/.test(m.name)), kept = res.metrics.find((m) => /Came back/.test(m.name));
     const trend = [...Array(res.day)].map((_, i) => Math.round((tried.value || 0) * (1 - Math.exp(-(i + 1) / 3)) * (0.9 + r() * 0.2)));
@@ -272,8 +280,9 @@
   ACT.v1ApTg = (el) => { const r = S.tgt[el.dataset.id][+el.dataset.i]; r[1] = Math.max(5, Math.min(100, r[1] + +el.dataset.by)); toast("Target saved"); };
 
   /* ── States real data brings: offline, a change by someone else, loading, a page that isn't there, no permission ── */
-  S.net = store.get("net") === "off" ? "off" : "on";
-  V1.banner = () => (S.net === "off" ? `<div class="ap-banner">${icon("wifi", 16)}<span><b>You're offline.</b> Changes are kept on this device and sync when you're back.</span></div>` : "") + (S.peer ? `<div class="ap-banner peer"><span class="ap-av sm">AM</span><span><b>Arjun Mehta</b> moved ${esc(S.peer)} to Fri 20 Nov a moment ago. You're seeing the new day.</span><button class="btn sm ghost" data-act="v1ApPeerOk">OK</button></div>` : "");
+  // Offline is a state to look at, not a setting (27 Nov): it lasts until a reload, and never shows on sample data.
+  S.net = "on"; store.set("net", null);
+  V1.banner = () => (S.net === "off" && EMPTY ? `<div class="ap-banner">${icon("wifi", 16)}<span><b>You're offline.</b> Changes are kept on this device and sync when you're back.</span></div>` : "") + (S.peer ? `<div class="ap-banner peer"><span class="ap-av sm">AM</span><span><b>Arjun Mehta</b> moved ${esc(S.peer)} to Fri 20 Nov a moment ago. You're seeing the new day.</span><button class="btn sm ghost" data-act="v1ApPeerOk">OK</button></div>` : "");
   ACT.v1ApPeerOk = () => { S.peer = null; };
   SCREENS.notfound = () => `<div class="page v1p">${V1.head({ title: "Page not found" })}<section class="nl-card ap-empty"><span class="ap-ic">${icon("search", 18)}</span><b>This page isn't here</b><p>The link may be old, or the launch was removed. Removed launches can be restored by an admin for 30 days.</p><a class="btn" href="#/launches">Go to the Overview</a></section></div>`;
   V1.noPermission = (what) => `<div class="page v1p">${V1.head({ title: what })}<section class="nl-card ap-empty"><span class="ap-ic">${icon("lock", 18)}</span><b>Only Editors and Admins can ${what === "New launch" ? "start a launch" : "open this"}</b><p>You're a Viewer. Ask an admin if you need to plan launches.</p><a class="btn" href="#/launches">Go to the Overview</a></section></div>`;

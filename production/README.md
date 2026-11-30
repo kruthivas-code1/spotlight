@@ -12,6 +12,8 @@ The tool people use. Only the chosen designs, no playground controls:
 - `SPOTLIGHT_TEST=1 node build.mjs dist/test.html` → the copy tests use (sample launches, `?today=`, a role set by the test)
 - `node tests/prod.mjs dist/spotlight.html dist/test.html <screenshots dir>`
 
+- `node tests/upgrade.mjs <abs old spotlight.html> <abs new spotlight.html> <dir>`: before publishing, proves what the build in use saved reads the same in the new one, per role
+
 ## How changes get here
 New ideas are designed in `../playground` first. Once chosen, only those changes are brought here, reviewed,
 and tested. Nothing goes live from the playground directly.

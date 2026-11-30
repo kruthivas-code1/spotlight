@@ -17,7 +17,8 @@
   /* Needs action, only when a person has to decide (27 Nov). New launch settles the rest before a launch exists (its
      size, its day check, the message budget), Linear reminds the teams of their own dates, and the brief sends itself.
      What's left is rare: a clash that appeared after planning, no day yet, launch-day work that won't be ready, a week
-     pushed over the message limit by a later change, and a rollout with results below target. Editors and admins only. */
+     pushed over the message limit by a later change, a rollout with results below target, a team's request for more
+     time, and a touchpoint that missed its day. Editors and admins only. */
   function todos(l) {
     if (V1.isMember && V1.isMember()) return [];
     const out = [], kit = kitFor(l), c = conflictFor(l), d = launchDate(l), until = d ? daysFrom(TODAY, d) : null;
@@ -25,6 +26,7 @@
     if (c && !c.resolved) out.push({ t: `Another launch reaches the same people on ${fmtDay(c.date)}`, sub: "Say which goes first, or move one", btn: `<a class="btn sm" href="#/l/${l.id}/plan">Decide</a>` });
     const dayLate = d && until >= 0 && until <= 3 ? kit.filter((k) => k.late && V1.cat(k).out === 0) : []; // only what goes out on the day itself
     if (dayLate.length) out.push({ t: `${plural(dayLate.length, "touchpoint")} won't be ready for launch day`, sub: `${dayLate.slice(0, 2).map((k) => k.name).join(", ")}${dayLate.length > 2 ? ` and ${dayLate.length - 2} more` : ""}: move the day, or launch without them`, btn: `<a class="btn sm" href="#/l/${l.id}/plan">Open the plan</a>` });
+    if (V1.workTodos) out.push(...V1.workTodos(l)); // a team asks for more time, or something meant to be out isn't: only a person can answer
     const busy = V1.health(l).reasons.find((x) => x.href === "#/budget");
     if (busy && d && until >= 0) out.push({ t: "Over the message limit that week", sub: "A later change pushed it over; move one message", btn: S.mbPage === "page" ? `<a class="btn sm" href="#/budget">See the budget</a>` : `<button class="btn sm" data-act="v1GoWeek" data-week="${toISO(mondayOf(d))}">See that week</button>` });
     const below = RESULTS[l.id] ? RESULTS[l.id].metrics.filter((m) => m.value != null && m.value < m.target) : [];

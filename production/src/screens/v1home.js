@@ -152,7 +152,8 @@
   /* Beside the calendar: how launches are doing, as tall as the calendar. Needs attention was removed (26 Nov):
      each launch's health is in the list below and on its own page, so the side card shows performance only. */
   function side(list) {
-    if (V1.teamSide && S.role && S.role !== "All teams") return V1.teamSide();
+    // 27 Nov: Launch performance for everyone, whichever team is looking. A team's own work is My items (V1.teamSide
+    // is kept for it, not shown here).
     return `<div class="hm-sidecol">${V1.perfCard ? V1.perfCard(list) : ""}</div>`;
   }
 
@@ -173,10 +174,10 @@
       })}
       ${!V1.none() && store.get("role") == null ? `<div class="team-ask"><span class="grow"><b>Which team are you on?</b><span class="faint">Your items come first. Change it any time in the sidebar.</span></span>
         <span class="team-ask-opts">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<button class="tchip" data-act="v1RolePick" data-role="${esc(x)}">${esc(x)}</button>`).join("")}<button class="tchip" data-act="v1RolePick" data-role="All teams">Everyone</button></span></div>` : ""}
-      <div class="hm-top">${V1.calCard()}${V1.none() ? V1.firstRun() : side(list)}</div>
-      ${V1.none() ? "" : `<section class="card hl">${V1.filterBar ? V1.filterBar(shown.length, list.length) : ""}
+      <div class="hm-top">${V1.calCard()}${side(list)}</div>
+      ${`<section class="card hl">${V1.filterBar ? V1.filterBar(shown.length, list.length) : ""}
         <div class="hl-head"><span>Launch</span><span>Health</span><span>Ready</span><span></span></div>
-        ${groups.length ? "" : `<p class="empty">No launches with this health. <button class="linkish" data-act="v1Hf" data-f="all">Show all</button></p>`}${groups.map(([p, ls]) => `<div class="hl-group"><span class="pchip p-${p}">${p}</span><span class="faint">${ls.length}</span></div>${ls.map((l) => row(l, list)).join("")}`).join("")}
+        ${groups.length ? "" : V1.none() ? `<p class="empty">No launches yet. Each one shows here with its health and how much is ready.</p>` : `<p class="empty">No launches with this health. <button class="linkish" data-act="v1Hf" data-f="all">Show all</button></p>`}${groups.map(([p, ls]) => `<div class="hl-group"><span class="pchip p-${p}">${p}</span><span class="faint">${ls.length}</span></div>${ls.map((l) => row(l, list)).join("")}`).join("")}
       </section>`}
     </div>`;
   };

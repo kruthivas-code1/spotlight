@@ -12,10 +12,9 @@ const act = async (p, sel) => { await p.evaluate((sel) => { const el = document.
 const txt = (p, sel) => p.evaluate((sel) => { const e = document.querySelector(sel); return e ? e.innerText.replace(/\s+/g, " ").trim() : null; }, sel);
 const vis = (p, sel) => p.evaluate((sel) => { const e = document.querySelector(sel); return !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== "none"; }, sel);
 
-// Viewer with no team: asked in My items
-let p = await page("member", "All teams"); await go(p, "#/mine");
-console.log("team ask:", await txt(p, ".wk-team")); await p.screenshot({ path: `${out}/work-teamask.png` });
-await act(p, '.wk-team [data-role="ToF pod"]'); console.log("after pick:", await txt(p, ".vh-meta"), "| ask gone:", !(await p.$(".wk-team")));
+// A Viewer gets the same team tabs as everyone in My items (27 Nov), not a question card
+let p = await page("member", "All teams"); await go(p, "#/mine"); console.log("viewer's team tabs:", await vis(p, ".mi-roles"), "| question card:", !!(await p.$(".wk-team")));
+await p.evaluate(() => { S.role = "ToF pod"; store.set("role", "ToF pod"); render(); });
 // Viewer on ToF pod opens their touchpoint (Teaser card on sma)
 await go(p, "#/l/sma/plan/teaser-card"); console.log("drawer (viewer):", await txt(p, ".wk-sec"));
 console.log("viewer sees state btn:", await vis(p, '[data-act="v1WorkState"]'), "| need more time:", await vis(p, '[data-act="v1AskOpen"]'), "| input editable:", await p.evaluate(() => { const i = document.querySelector('[data-in="v1WorkUrl"]'); return i ? !i.readOnly : null; }));
