@@ -153,7 +153,7 @@
     S.resolved[el.dataset.iso] = el.dataset.id; toast(`${l.name} goes first`);
     for (const x of LAUNCHES.filter((x) => launchDate(x) && toISO(launchDate(x)) === el.dataset.iso)) hook("log", x.id, "clash", `Kept both on ${fmtDay(parseISO(el.dataset.iso))}; ${l.name} goes first`, "");
   };
-  ACT.planBrief = (el) => { S.planX.sent[el.dataset.id] = true; toast("Brief sent to Support and Marketing"); hook("log", el.dataset.id, "brief", "Sent the brief to Support and Marketing", ""); };
+  ACT.planBrief = (el) => { S.planX.sent[el.dataset.id] = true; toast("Brief marked as sent"); hook("log", el.dataset.id, "brief", "Marked the brief to Support and Marketing as sent", ""); };
   ACT.planEdit = (el) => {
     const l = launchById(el.dataset.id);
     const d = launchDate(l);

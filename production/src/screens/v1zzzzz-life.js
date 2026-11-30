@@ -64,15 +64,15 @@
     const kit = kitFor(l), started = kit.filter((k) => k.lstate && !["Todo", "Backlog"].includes(k.lstate)).length, d = launchDate(l);
     const T = {
       postpone: [`Postpone ${l.name}?`, "It goes back to No date. Pick a new day when you know it.",
-        [`The touchpoints stay, without dates; nothing is late while it has no day`, `Teams are told it's postponed${d ? ` from ${fmtDay(d)}` : ""}`, `Its place on the calendar and in the message budget frees up`], "Postpone", ""],
+        [`The touchpoints stay, without dates; nothing is late while it has no day`, `Spotlight doesn't message the teams. Tell them${d ? ` it's moving from ${fmtDay(d)}` : ""}`, `Its place on the calendar and in the message budget frees up`], "Postpone", ""],
       cancel: [`Cancel ${l.name}?`, "It isn't happening. It's kept as a record and can be restored any time.",
-        [`${plural(kit.length, "touchpoint")} ${kit.length === 1 ? "stops" : "stop"}${started ? `; ${started} already started` : ""}. Linear isn't changed`, "Teams are told it's cancelled", "It leaves the calendar, the budget and every list"], "Cancel launch", "ap-danger"],
+        [`${plural(kit.length, "touchpoint")} ${kit.length === 1 ? "stops" : "stop"}${started ? `; ${started} already started` : ""}. Linear isn't changed`, "Spotlight doesn't message the teams. Tell them it's off", "It leaves the calendar, the budget and every list"], "Cancel launch", "ap-danger"],
       remove: [`Remove ${l.name}?`, `For a launch made by mistake. An admin can restore it for ${KEEP_DAYS} days, until ${fmtDay(addDays(TODAY, KEEP_DAYS))}.`,
         ["It and its plan leave every list", started ? `${plural(started, "touchpoint")} already started. Linear isn't changed` : "Linear isn't changed", "After 30 days it's gone for good"], "Remove", "ap-danger"],
     }[a.k];
     return `<div class="modal he-m lf-m" role="dialog" aria-modal="true" aria-label="${esc(T[0])}"><div class="modal-head"><div><b>${esc(T[0])}</b><span>${esc(T[1])}</span></div><button class="btn sm" data-act="closeModal">Keep it</button></div>
       <ul class="lf-what">${T[2].map((x) => `<li><i class="lf-b" aria-hidden="true"></i><span>${esc(x)}</span></li>`).join("")}</ul>
-      <label class="lf-why"><span class="ap-fl">Why <span class="faint">· goes in its history${a.k === "remove" ? "" : " and to the teams"}</span></span><span class="nl-namef ev-in ap-in"><input class="nl-namei" data-in="v1LifeWhy" value="${esc(a.why)}" placeholder="${a.k === "postpone" ? "e.g. waiting on the pricing decision" : a.k === "cancel" ? "e.g. folded into the January release" : "e.g. made twice by mistake"}" aria-label="Why"></span></label>
+      <label class="lf-why"><span class="ap-fl">Why <span class="faint">· goes in its history</span></span><span class="nl-namef ev-in ap-in"><input class="nl-namei" data-in="v1LifeWhy" value="${esc(a.why)}" placeholder="${a.k === "postpone" ? "e.g. waiting on the pricing decision" : a.k === "cancel" ? "e.g. folded into the January release" : "e.g. made twice by mistake"}" aria-label="Why"></span></label>
       <div class="he-acts"><span class="grow"></span><button class="btn primary ${T[4]}" data-act="v1LifeDo">${esc(T[3])}</button></div></div>`;
   };
   ACT.v1LifeDo = () => {

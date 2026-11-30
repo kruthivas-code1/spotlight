@@ -71,7 +71,7 @@
     // Under a short list, what's next fills the room: the next touchpoints due, so the card never ends in a blank.
     const nextUp = upcoming.length ? `<div class="lo-sub">Next up</div>${upcoming.map((k) => `<a class="lo-nx" href="#/l/${l.id}/plan/${k.id}"><span class="tile sm">${icon(V1.WHERE[V1.cat(k).where].icon, 13)}</span><span class="grow"><b class="ellipsis">${esc(k.name)}</b><span class="faint">${esc(k.owner)} · ready by ${fmtDay(k.due)}</span></span>${V1.itemSt(k)}</a>`).join("")}`
       : !d && !l.rollout ? ""
-      : `<p class="lo-note">${isOut ? "Every touchpoint has gone out; results come in daily." : "Every touchpoint is ready."}</p>`;
+      : `<p class="lo-note">${isOut ? "Every touchpoint has gone out." : "Every touchpoint is ready."}</p>`;
     /* The card under the status: Needs action when a person has to decide (rare, editors and admins), otherwise
        Coming up, what people see next with its day, so the page is about the launch, not a to-do list. */
     const soon = kit.map((k) => ({ k, t: V1.outDate(l, k) })).filter((x) => x.t && daysFrom(TODAY, x.t) >= 0 && !V1.cat(x.k).team && mineOnly(x.k)).sort((a, b) => a.t - b.t).slice(0, 5);
@@ -90,11 +90,11 @@
       const good = m.value >= m.target; return `<div class="lo-m"><span class="grow">${esc(m.name)}</span><b class="tnum ${good ? "good-ink" : "late-ink"}">${m.value}%</b><span class="faint tnum">of ${m.target}%</span><span class="lo-mb"><i class="${good ? "good" : "bad"}" style="width:${Math.min(100, m.value)}%"></i><em style="left:${Math.min(100, m.target)}%"></em></span></div>`; };
     const below = res ? res.metrics.filter((m) => m.value != null && m.value < m.target).length : 0;
     // Before launch the card has the same rows it will fill: each target on an empty bar, and when it starts.
-    const startLine = d ? (until < 0 ? (V1.lifeLaunched && V1.lifeLaunched(l) ? `Out since ${fmtDay(d)} · collecting` : "Starts once it's confirmed out") : `Starts ${fmtDay(d)}${until > 0 ? ` · in ${plural(until, "day")}` : ""}`) : "Starts on launch day";
+    const startLine = EMPTY ? "Results aren't measured yet" : d ? (until < 0 ? (V1.lifeLaunched && V1.lifeLaunched(l) ? `Out since ${fmtDay(d)} · collecting` : "Starts once it's confirmed out") : `Starts ${fmtDay(d)}${until > 0 ? ` · in ${plural(until, "day")}` : ""}`) : "Starts on launch day";
     const results = res
       ? `<section class="card lo-box lo-res"><div class="ch"><span class="grow"><h2>Results</h2><span class="faint">Day ${res.day} · ${below ? `${below} below target` : "on target"} · example numbers</span></span><a class="btn sm ghost" href="#/l/${l.id}/results">All results</a></div>
         ${scrollBox(res.metrics.map(metric).join(""))}</section>`
-      : `<section class="card lo-pre"><span class="lo-pre-ic">${icon("chart", 16)}</span><span class="grow"><b>${esc(d && until < 0 ? startLine : `Results start ${d ? fmtDay(d) : "on launch day"}`)}</b><span class="faint">Who heard about it, tried it and came back, against its targets: ${targets.map(([, t]) => `${t}%`).join(" · ")}</span></span>${viewer ? "" : `<button class="btn sm" data-act="v1ApTgt" data-id="${l.id}">Set targets</button>`}</section>`;
+      : `<section class="card lo-pre"><span class="lo-pre-ic">${icon("chart", 16)}</span><span class="grow"><b>${esc(d && until < 0 ? startLine : EMPTY ? startLine : `Results start ${d ? fmtDay(d) : "on launch day"}`)}</b><span class="faint">${EMPTY ? "Its targets, for who heard about it, tried it and came back:" : "Who heard about it, tried it and came back, against its targets:"} ${targets.map(([, t]) => `${t}%`).join(" · ")}</span></span>${viewer ? "" : `<button class="btn sm" data-act="v1ApTgt" data-id="${l.id}">Set targets</button>`}</section>`;
     // Before results exist, Needs action takes the full width and Results is one quiet line under it.
     // Decisions and updates was removed (26 Nov): it was a log nobody read, fed only by Share update.
     if (!res) return `${status}${day}${action.replace('lo-box lo-act', 'lo-box lo-act full')}${results}`;

@@ -21,32 +21,14 @@
   // Signed in through claude.ai, you're you; on its own, the example person. One name everywhere.
   const me = () => { const sy = (V1.sync && V1.sync.me) || {}, own = S.me && S.me.name && S.me.name.trim(), real = sy.name && sy.name.trim();
     // The example person only when sample data is on; otherwise "You" until the account says who.
-    return { name: own || real || (EMPTY ? "You" : "Priya Shah"), email: sy.email || (real && !own ? "Signed in with claude.ai" : EMPTY ? "" : "priya.shah@emergent.sh") }; };
+    return { name: own || real || (EMPTY ? "You" : "Priya Shah"), email: sy.email || (EMPTY ? (real ? "Signed in with claude.ai" : "") : "priya.shah@emergent.sh") }; };
   V1.me = me;
   const ROLE_NAME = { admin: "Admin", editor: "Editor", member: "Viewer" };
   const EX = (x) => (EMPTY ? "" : x); // a made-up detail (who connected a tool, when) shows only with sample data on
   const chip = (label, tone = "") => `<span class="ap-chip ${tone}">${esc(label)}</span>`;
 
-  /* ── Signing in (before the app) ── */
-  S.auth = ["in", "out", "denied", "busy", "sent"].includes(store.get("auth")) ? store.get("auth") : "in";
-  V1.setAuth = (v) => { S.auth = v; store.set("auth", v); S.modal = v === "in" ? null : { kind: "v1Auth" }; };
-  ACT.v1SignIn = () => { V1.setAuth("busy"); setTimeout(() => { V1.setAuth("in"); toast(`Signed in as ${me().email}`); render(); }, 900); };
-  ACT.v1SignOut = () => { S.acct = false; V1.setAuth("out"); };
-  ACT.v1AskAccess = () => { V1.setAuth("sent"); };
-  MODALS.v1Auth = () => {
-    const a = S.auth;
-    const google = `<button class="btn ap-google" data-act="v1SignIn" ${a === "busy" ? "disabled" : ""}><span class="ap-g" aria-hidden="true">G</span>${a === "busy" ? "Signing in…" : "Sign in with Google"}</button>`;
-    const body = a === "denied" ? `<span class="ap-ic bad">${icon("lock", 20)}</span><h1>You don't have access yet</h1><p>Spotlight is for Emergent's launch teams. You're signed in as <b>someone@gmail.com</b>, which isn't an emergent.sh account, or an admin hasn't added you.</p>
-        <div class="ap-col"><button class="btn primary" data-act="v1AskAccess">Ask an admin for access</button><button class="btn ghost" data-act="v1SignIn">Use another account</button></div>`
-      : a === "sent" ? `<span class="ap-ic">${icon("check", 20)}</span><h1>Request sent</h1><p>The Spotlight admins have your request. You'll get an email when you're added, usually the same day.</p><div class="ap-col"><button class="btn ghost" data-act="v1SignIn">Back to sign in</button></div>`
-      : `<span class="ap-mark">${LOGO(28)}</span><h1>${a === "out" ? "You're signed out" : "Sign in to Spotlight"}</h1><p>Plan launches, see what's due and how each one did. Use your emergent.sh Google account.</p><div class="ap-col">${google}</div>
-        <p class="ap-fine">Only emergent.sh accounts. Your role (Admin, Editor or Viewer) is set by the admins.</p>`;
-    return `<div class="ap-auth" role="dialog" aria-modal="true" aria-label="Sign in"><div class="ap-card">${body}</div><p class="ap-foot">Spotlight · Emergent</p></div>`;
-  };
-  AFTER.push(() => { if (!isV1()) return; if (S.auth !== "in" && (!S.modal || S.modal.kind !== "v1Auth")) { S.modal = { kind: "v1Auth" }; setTimeout(render, 0); } });
-  const closeModal = ACT.closeModal;
-  if (closeModal) ACT.closeModal = (el, e) => (S.modal && S.modal.kind === "v1Auth" ? false : closeModal(el, e));
-
+  /* Signing in is claude.ai's (30 Nov): Spotlight has no sign-in, sign-out or request-access of its own, so none is
+     drawn. An older copy may have left this device "signed out"; that no longer covers the page. */
   /* ── The account menu: who you are, settings, theme, sign out ── */
   S.acct = false;
   ACT.v1Acct = () => { S.acct = !S.acct; };
@@ -66,7 +48,6 @@
         ${isAdmin() ? `<a class="ap-mi" href="#/settings/people" role="menuitem">${icon("users", 16)}People and roles</a><a class="ap-mi" href="#/settings/connections" role="menuitem">${icon("plug", 16)}Connections</a>` : ""}
         <div class="ap-mrow"><span>Theme</span><span class="seg ap-seg">${[["light", "Light"], ["dark", "Dark"]].map(([t, n]) => `<button data-act="v1Theme" data-t="${t}" aria-pressed="${themeNow() === t}">${n}</button>`).join("")}</span></div>
         <a class="ap-mi" href="#/how" role="menuitem">${icon("help", 16)}How it works</a>
-        <button class="ap-mi" data-act="v1SignOut" role="menuitem">${icon("logout", 16)}Sign out</button>
       </div>` : ""}
       <button class="ap-acct" data-act="v1Acct" aria-expanded="${S.acct}" aria-haspopup="menu"><span class="ap-av">${initials(m.name)}</span><span class="grow"><b class="ellipsis">${esc(m.name)}</b><span class="ellipsis">${esc(S.role && S.role !== "All teams" ? S.role : "No team")} · ${role}</span></span>${icon("chevD", 14)}</button>
     </div>`;
@@ -75,7 +56,7 @@
   /* ── Settings ── */
   const TABS = [["profile", "Profile", "user"], ["notifications", "Notifications", "bell"], ["people", "People and roles", "users", true], ["connections", "Connections", "plug", true], ["general", "General", "gear", true]];
   const CONN = ["linear", "slack", "posthog", "moengage", "claude"];
-  S.set ||= { notif: {}, slack: store.get("slackOn") === true, invites: [], people: null, limits: { day: 1, week: 3 }, tz: "IST", map: {} };
+  S.set ||= { people: null, tz: "IST", roster: [] };
   SCREENS.settings = (r) => {
     const sub = r.sub || "profile", tab = CONN.includes(sub) ? "connections" : sub;
     const tabs = `<nav class="vt" aria-label="Settings">${TABS.filter((t) => !t[3] || isAdmin()).map(([k, n]) => `<a href="#/settings/${k}" ${tab === k ? 'aria-current="page"' : ""}>${n}</a>`).join("")}</nav>`;
@@ -86,73 +67,71 @@
   const row = (label, inner, hint = "") => `<div class="ap-row"><div class="ap-rl"><b>${label}</b>${hint ? `<span>${hint}</span>` : ""}</div><div class="ap-rc">${inner}</div></div>`;
   const sw = (on, act, data = "", label = "") => `<label class="sw"><input type="checkbox" role="switch" data-in="${act}" ${data} ${on ? "checked" : ""} aria-label="${esc(label)}"><i></i></label>`;
   const PAGES = {};
-  PAGES.profile = () => {
-    const m = me();
-    return `<section class="nl-card ap-card2">
-      <div class="ap-prof"><span class="ap-av xl">${initials(m.name)}</span><span class="grow"><b>${esc(m.name)}</b><span>${esc(m.email)} · from your Google account</span></span><button class="btn" data-act="v1SignOut">${icon("logout", 16)} Sign out</button></div>
-      ${row("Name", `<span class="nl-namef ev-in ap-in"><input class="nl-namei" data-in="v1ApName" value="${esc(S.me ? S.me.name : "")}" placeholder="${esc(m.name)}"></span>`, "How people see you on launches and events")}
-      ${row("Team", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1Team">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<option ${x === S.role ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span>`, "My items shows this team's work first")}
-      ${row("What you mostly do", `<div class="ap-chips">${(V1.DOES || []).map(([v, n]) => `<button class="n3-chip ${S.me && S.me.does === v ? "on" : ""}" data-act="v1OnbDoes" data-v="${v}" ${v === "plan" && isViewer() ? "disabled" : ""}>${n}</button>`).join("")}</div>`, "Decides what you see first")}
-      ${row("Role", `${chip(ROLE_NAME[S.pbRole] || "Admin")}<span class="ap-hint">${isAdmin() ? "You can change roles in People and roles." : "Set by the admins. Ask one to change it."}</span>`)}
-    </section>`;
-  };
+  PAGES.profile = () => ""; // drawn in v1zzzz-fb.js, with the rest of Settings
   IN.v1ApName = (el) => { S.me.name = el.value.slice(0, 40); store.set("me", S.me); return true; };
-  const NOTIF = [["due", "A touchpoint of yours is due in 2 days", true, false], ["late", "Something of yours is late", true, true], ["review", "Someone asks you to review", true, true], ["day", "Launch day for a launch you're on", false, true], ["weekly", "The weekly report, on Mondays", true, false], ["event", "An event is suggested", false, false, true]];
-  PAGES.notifications = () => `<section class="nl-card ap-card2"><div class="ap-th"><span class="grow"><b>What you hear about</b><span>Pick where each one reaches you.</span></span><span class="ap-colh">Email</span><span class="ap-colh">Slack</span></div>
-      ${NOTIF.filter((n) => !n[4] || isAdmin()).map(([k, t, e, s]) => { const v = S.set.notif[k] || { e, s }; return `<div class="ap-nr"><span class="grow">${esc(t)}</span><span class="ap-colc">${sw(v.e, "v1ApNotif", `data-k="${k}" data-c="e"`, `${t} by email`)}</span><span class="ap-colc">${S.set.slack ? sw(v.s, "v1ApNotif", `data-k="${k}" data-c="s"`, `${t} in Slack`) : `<span class="ap-hint">Not connected</span>`}</span></div>`; }).join("")}
-    </section>`;
-  IN.v1ApNotif = (el) => { const k = el.dataset.k, d = NOTIF.find((n) => n[0] === k); const v = (S.set.notif[k] ||= { e: d[2], s: d[3] }); v[el.dataset.c] = el.checked; toast("Saved"); return true; };
+  PAGES.notifications = () => `<section class="nl-card ap-card2"><div class="ap-th"><span class="grow"><b>What you hear about</b><span>Spotlight doesn't send emails or Slack messages yet. What's late and due is in My items and on the Overview.</span></span></div></section>`;
   const SAMPLE_PEOPLE = () => [
     ["Priya Shah", "priya.shah", "Marketing", "admin", "Now"], ["Arjun Mehta", "arjun.mehta", "ToF pod", "editor", "2 hours ago"], ["Sara Kim", "sara.kim", "Feature's pod", "editor", "Yesterday"],
     ["Dev Patel", "dev.patel", "Support", "member", "Today"], ["Lena Fischer", "lena.fischer", "Design", "member", "3 days ago"], ["Omar Haddad", "omar.haddad", "Business and product", "admin", "Today"],
     ["Mei Lin", "mei.lin", "Marketing", "editor", "Last week"], ["Tom Becker", "tom.becker", "ToF pod", "member", "Never signed in"],
   ].map(([n, e, t, r, a]) => ({ n, e: `${e}@emergent.sh`, t, r, a }));
-  // An empty workspace starts with only you in it; the example team is for sample data.
-  const PEOPLE = () => (S.set.people ||= EMPTY ? [{ n: me().name, e: me().email, t: S.role && S.role !== "All teams" ? S.role : "Marketing", r: S.pbRole || "admin", a: "Now" }] : SAMPLE_PEOPLE());
+  /* Who Spotlight knows (30 Nov): you, the people an admin added here so they can be picked to lead a launch, and
+     whoever has changed something (their names come from their accounts). Access isn't given here: it is the page's
+     sharing in claude.ai, which is also what decides the role (v1zzzz-prod.js). */
+  S.set.roster ||= [];
+  const PEOPLE = () => {
+    if (!EMPTY) return (S.set.people ||= SAMPLE_PEOPLE());
+    const you = { n: me().name, e: me().email, t: S.role && S.role !== "All teams" ? S.role : "No team yet", r: S.pbRole || "admin", you: true };
+    const seen = new Set([you.n.trim().toLowerCase()]), out = [you], add = (p) => { const k = (p.n || "").trim().toLowerCase(); if (k && !seen.has(k)) { seen.add(k); out.push(p); } };
+    S.set.roster.forEach((p) => add({ ...p, r: "" }));
+    const mine = V1.sync && V1.sync.me && V1.sync.me.id;
+    for (const [id, n] of Object.entries((V1.sync && V1.sync.names) || {})) if (id !== mine) add({ n, t: "", r: "", log: true });
+    return out;
+  };
   V1.people = PEOPLE; // who can lead a launch, who keeps the playbook
+  const ACCESS = [["Admin", "The page's owner. Runs the whole tool: playbook, rules, events, connections"], ["Editor", "Anyone who can edit the page in claude.ai. Adds and runs launches"], ["Viewer", "Everyone else it's shared with. Sees everything, and works on their team's touchpoints if they can save"]];
   PAGES.people = () => {
-    const ps = PEOPLE(), q = (S.set.pq || "").toLowerCase(), list = ps.filter((p) => !q || p.n.toLowerCase().includes(q) || p.t.toLowerCase().includes(q));
-    const count = (r) => ps.filter((p) => p.r === r).length;
+    const ps = PEOPLE(), q = (S.set.pq || "").toLowerCase(), list = ps.filter((p) => !q || p.n.toLowerCase().includes(q) || (p.t || "").toLowerCase().includes(q));
+    const what = (p) => [p.you ? p.t : p.log ? "Has changed something here" : p.t, p.you && p.e].filter(Boolean).join(" · ");
     return `<section class="nl-card ap-card2">
-      <div class="ap-th"><span class="grow"><b>${plural(ps.length, "person", "people")}</b><span>${plural(count("admin"), "admin")} · ${plural(count("editor"), "editor")} · ${plural(count("member"), "viewer")}</span></span>
-        <span class="nl-namef ev-in ap-search">${icon("search", 14)}<input class="nl-namei" data-in="v1ApPq" value="${esc(S.set.pq || "")}" placeholder="Find someone"></span>
-        <button class="btn primary" data-act="v1ApInvite">${icon("plus", 15)} Invite</button></div>
-      <div class="ap-roles">${[["Admin", "Runs the whole tool: playbook, rules, people, connections"], ["Editor", "Adds and runs launches, adds events"], ["Viewer", "Sees launches, the calendar and their team's items"]].map(([a, b]) => `<span><b>${a}</b>${b}</span>`).join("")}</div>
-      ${list.map((p, i) => `<div class="ap-pr"><span class="ap-av">${initials(p.n)}</span><span class="grow"><b>${esc(p.n)}${p.e === me().email ? ` <span class="ap-you">You</span>` : ""}</b><span>${esc(p.e)} · ${esc(p.t)}</span></span><span class="ap-last">${esc(p.a)}</span>
-        <span class="nl-namef ev-in ap-sel ap-rsel"><select class="nl-namei" data-in="v1ApRole" data-i="${ps.indexOf(p)}" ${p.e === me().email ? "disabled" : ""} aria-label="Role for ${esc(p.n)}">${["admin", "editor", "member"].map((r) => `<option value="${r}" ${p.r === r ? "selected" : ""}>${ROLE_NAME[r]}</option>`).join("")}</select>${icon("chevD", 13)}</span>
-        <button class="btn sm ghost" data-act="v1ApRemove" data-i="${ps.indexOf(p)}" ${p.e === me().email ? "disabled" : ""} aria-label="Remove ${esc(p.n)}">Remove</button></div>`).join("") || `<p class="ap-hint ap-pad">Nobody matches “${esc(S.set.pq)}”.</p>`}
-      ${S.set.invites.length ? `<div class="ap-sub">Invited, not signed in yet</div>${S.set.invites.map((v, i) => `<div class="ap-pr"><span class="ap-av ghost">${icon("inbox", 14)}</span><span class="grow"><b>${esc(v.e)}</b><span>${ROLE_NAME[v.r]} · ${esc(v.t)} · invited today</span></span><button class="btn sm ghost" data-act="v1ApUninvite" data-i="${i}">Cancel invite</button></div>`).join("")}` : ""}
+      <div class="ap-th"><span class="grow"><b>Who has access</b><span>Set in claude.ai: open the page's Share menu and add the person. Their role follows from what they can do there.</span></span><button class="btn" data-act="v1ApLink">${icon("link", 15)} Copy link</button></div>
+      <div class="ap-roles">${ACCESS.map(([a, b]) => `<span><b>${a}</b>${b}</span>`).join("")}</div>
+    </section>
+    <section class="nl-card ap-card2">
+      <div class="ap-th"><span class="grow"><b>${plural(ps.length, "person", "people")}</b><span>Who can be picked to lead a launch. Being on this list gives no access.</span></span>
+        <span class="nl-namef ev-in ap-search">${icon("search", 14)}<input class="nl-namei" data-in="v1ApPq" value="${esc(S.set.pq || "")}" placeholder="Find someone" aria-label="Find someone"></span>
+        <button class="btn primary" data-act="v1ApInvite">${icon("plus", 15)} Add person</button></div>
+      ${list.map((p) => `<div class="ap-pr"><span class="ap-av">${initials(p.n)}</span><span class="grow"><b>${esc(p.n)}${p.you ? ` <span class="ap-you">You</span>` : ""}</b><span>${esc(what(p) || "No team yet")}</span></span>${p.you ? `<span class="chip">${ROLE_NAME[S.pbRole] || "Admin"}</span>` : p.id ? `<button class="btn sm ghost" data-act="v1ApRemove" data-i="${esc(p.id)}" aria-label="Remove ${esc(p.n)}">Remove</button>` : ""}</div>`).join("") || `<p class="ap-hint ap-pad">Nobody matches “${esc(S.set.pq)}”.</p>`}
     </section>`;
   };
+  ACT.v1ApLink = () => {
+    // In claude.ai the page runs in a frame, so its own location isn't the link to share; hosted elsewhere, it is.
+    const url = typeof claude !== "undefined" && claude && claude.use ? "https://claude.ai/artifact/HcU9ZQv6vkAgzWnEHx7Fdc" : location.href.split("#")[0], done = () => toast("Link copied"), no = () => toast("Couldn't copy here. Use claude.ai's Share menu");
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, no); else no();
+    return false;
+  };
   IN.v1ApPq = (el) => { S.set.pq = el.value; return true; };
-  IN.v1ApRole = (el) => { const p = PEOPLE()[+el.dataset.i]; const was = p.r; p.r = el.value; toast(`${p.n} is now ${ROLE_NAME[p.r]} (was ${ROLE_NAME[was]})`, { act: "v1ApRoleUndo", label: "Undo" }); S.set.undoRole = { i: +el.dataset.i, r: was }; return true; };
-  ACT.v1ApRoleUndo = () => { const u = S.set.undoRole; if (u) { PEOPLE()[u.i].r = u.r; toast("Role change undone"); } };
-  ACT.v1ApRemove = (el) => { S.modal = { kind: "v1ApRemove", i: +el.dataset.i }; };
-  MODALS.v1ApRemove = (m) => { const p = PEOPLE()[m.i]; return `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Remove ${esc(p.n)}"><div class="modal-head"><div><b>Remove ${esc(p.n)}?</b><span>They lose access straight away. Their launches, history and comments stay.</span></div><button class="btn sm" data-act="closeModal">Keep</button></div><div class="he-acts"><span class="grow"></span><button class="btn primary ap-danger" data-act="v1ApRemoveYes" data-i="${m.i}">Remove</button></div></div>`; };
-  ACT.v1ApRemoveYes = (el) => { const ps = PEOPLE(), p = ps.splice(+el.dataset.i, 1)[0]; S.modal = null; toast(`${p.n} removed`, { act: "v1ApRemoveUndo", label: "Undo" }); S.set.undoRemove = { i: +el.dataset.i, p }; };
-  ACT.v1ApRemoveUndo = () => { const u = S.set.undoRemove; if (u) { PEOPLE().splice(u.i, 0, u.p); toast(`${u.p.n} is back`); } };
-  ACT.v1ApInvite = () => { S.set.inv = { e: "", r: "editor", t: "Marketing" }; // everyone joins as an Editor for now (26 Nov)
-  S.modal = { kind: "v1ApInvite" }; };
-  MODALS.v1ApInvite = () => { const v = S.set.inv; const bad = v.e && !/^[^@\s]+@emergent\.sh$/i.test(v.e.trim());
-    return `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Invite someone"><div class="modal-head"><div><b>Invite someone</b><span>They get an email and sign in with Google.</span></div><button class="btn sm" data-act="closeModal">Cancel</button></div>
-      <div class="ap-form"><label class="ev-f"><span class="ap-fl">Email</span><span class="nl-namef ev-in ap-in ${bad ? "ap-bad" : ""}"><input class="nl-namei" data-in="v1ApInvE" value="${esc(v.e)}" placeholder="name@emergent.sh" autocomplete="off"></span>${bad ? `<span class="ap-err">Use an emergent.sh address</span>` : ""}</label>
-        <div class="ev-f"><span class="ap-fl">Role</span><div class="ap-chips">${["member", "editor", "admin"].map((r) => `<button class="n3-chip ${v.r === r ? "on" : ""}" data-act="v1ApInvR" data-v="${r}">${ROLE_NAME[r]}</button>`).join("")}</div></div>
+  // Removing someone from the list asks nothing: it's one press to undo, and it doesn't touch their access.
+  ACT.v1ApRemove = (el) => { const i = S.set.roster.findIndex((p) => p.id === el.dataset.i); if (i < 0) return false; const p = S.set.roster.splice(i, 1)[0]; S.set.undoRemove = { i, p }; toast(`${p.n} is off the list. Their access hasn't changed`, { act: "v1ApRemoveUndo", label: "Undo" }); };
+  ACT.v1ApRemoveUndo = () => { const u = S.set.undoRemove; if (u) { S.set.roster.splice(u.i, 0, u.p); S.set.undoRemove = null; toast(`${u.p.n} is back on the list`); } };
+  ACT.v1ApInvite = () => { S.set.inv = { n: "", t: "Marketing" }; S.modal = { kind: "v1ApInvite" }; };
+  MODALS.v1ApInvite = () => { const v = S.set.inv, dup = PEOPLE().some((p) => p.n.trim().toLowerCase() === v.n.trim().toLowerCase());
+    return `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Add a person"><div class="modal-head"><div><b>Add a person</b><span>They can be picked to lead a launch. To let them in, share the page with them in claude.ai.</span></div><button class="btn sm" data-act="closeModal">Cancel</button></div>
+      <div class="ap-form"><label class="ev-f"><span class="ap-fl">Name</span><span class="nl-namef ev-in ap-in ${dup ? "ap-bad" : ""}"><input class="nl-namei" data-in="v1ApInvN" value="${esc(v.n)}" maxlength="40" placeholder="Their full name" autocomplete="off"></span>${dup ? `<span class="ap-err">They're already on the list</span>` : ""}</label>
         <label class="ev-f"><span class="ap-fl">Team</span><span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1ApInvT">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<option ${x === v.t ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span></label></div>
-      <div class="he-acts"><span class="grow"></span><button class="btn primary" data-act="v1ApInvSend" ${!v.e || bad ? "disabled" : ""}>Send invite</button></div></div>`; };
-  IN.v1ApInvE = (el) => { S.set.inv.e = el.value; return true; };
+      <div class="he-acts"><span class="grow"></span><button class="btn primary" data-act="v1ApInvSend" ${!v.n.trim() || dup ? "disabled" : ""}>Add</button></div></div>`; };
+  IN.v1ApInvN = (el) => { S.set.inv.n = el.value; return true; };
   IN.v1ApInvT = (el) => { S.set.inv.t = el.value; };
-  ACT.v1ApInvR = (el) => { S.set.inv.r = el.dataset.v; };
-  ACT.v1ApInvSend = () => { const v = S.set.inv; S.set.invites.push({ ...v, e: v.e.trim() }); S.modal = null; toast(`Invite sent to ${v.e.trim()}`); };
-  ACT.v1ApUninvite = (el) => { const v = S.set.invites.splice(+el.dataset.i, 1)[0]; toast(`Invite to ${v.e} cancelled`); };
+  ACT.v1ApInvSend = () => { const v = S.set.inv, n = v.n.trim(); if (!n) return false; S.set.roster.push({ id: `p${Date.now().toString(36)}`, n, t: v.t }); S.modal = null; toast(`${n} added`); };
 
   /* Connections: one card each, its state in words, and a page of its own. */
   const linLinks = () => Object.keys((S.lin && S.lin.links) || {}).map((id) => ({ l: launchById(id), x: S.lin.links[id] })).filter((y) => y.l);
   const CONNS = () => ({
     linear: { name: "Linear", ic: "link", what: "Link a launch to its Linear project, or create its issues from its Plan.", st: linLinks().length ? [`${plural(linLinks().length, "launch", "launches")} linked`, "good"] : ["No launch linked", ""], by: "" },
-    slack: { name: "Slack", ic: "chat", what: "Launch day posts, nudges, the weekly report.", st: S.set.slack ? ["Connected", "good"] : ["Not connected", ""], by: S.set.slack ? `${me().name} · today` : "" },
-    posthog: { name: "PostHog", ic: "chart", what: "Who tried the feature and who kept using it.", st: S.set.ph === "off" ? ["Not connected", ""] : ["Connected", "good"], by: EX("Omar Haddad · 10 Nov") },
-    moengage: { name: "MoEngage", ic: "inbox", what: "Sent, opened and clicked, for each touchpoint.", st: S.conn && S.conn.moe === "off" ? ["Not connected", ""] : ["Needs reconnecting", "warn"], by: EX("Arjun Mehta · 2 Oct") },
-    claude: { name: "Claude", ic: "sparkle", what: "Ask Claude about launches, what's due and results.", st: ["On for everyone", "good"], by: EX("4 people connected") },
+    moengage: { name: "MoEngage", ic: "inbox", what: "Sent, delivered, opened and clicked, for a launch's campaigns.", st: ["Not on a page yet", ""], by: "" },
+    claude: { name: "Claude", ic: "sparkle", what: "Rewrites a touchpoint's words and sums up the weekly report.", st: V1.sync && V1.sync.ai ? ["Available", "good"] : ["Not available here", ""], by: "" },
+    slack: { name: "Slack", ic: "chat", what: "Launch day posts and the weekly report.", st: ["Not built yet", ""], by: "" },
+    posthog: { name: "PostHog", ic: "chart", what: "Who tried a feature and who came back.", st: ["Not built yet", ""], by: "" },
   });
   PAGES.connections = () => `<div class="ap-grid">${Object.entries(CONNS()).map(([k, c]) => `<a class="nl-card ap-conn" href="#/settings/${k}"><span class="ap-cic">${icon(c.ic, 18)}</span><span class="grow"><b>${c.name}</b><span>${esc(c.what)}</span></span>${chip(c.st[0], c.st[1])}${c.by ? `<span class="ap-by">${esc(c.by)}</span>` : ""}</a>`).join("")}</div>`;
   const connHead = (k, extra = "") => { const c = CONNS()[k]; return `<a class="ap-back" href="#/settings/connections">${icon("chevL", 14)} Connections</a><section class="nl-card ap-card2"><div class="ap-prof"><span class="ap-cic lg">${icon(c.ic, 20)}</span><span class="grow"><b>${c.name}</b><span>${esc(c.what)}</span></span>${chip(c.st[0], c.st[1])}${extra}</div>`; };
@@ -162,45 +141,20 @@
       ${row("Team map", `<button class="btn sm" data-act="v1LinMapOpen">Edit the team map</button>`, "Which Linear team gets each team's issues when you create them")}
       <div class="ap-sub">What Spotlight does with Linear</div>
       <ul class="ap-list"><li><b>Link a project</b> → its issues' status and due dates show on the launch, read every two minutes</li><li><b>Create from a launch</b> → one project and an issue per touchpoint, after you confirm</li><li><b>Move a status, or nudge</b> → changes the issue or comments on it, after you confirm</li><li><b>Create a launch, move its day, remove a touchpoint</b> → nothing changes in Linear</li></ul></section>`;
-  ACT.v1ApDisc = (el) => { S.modal = { kind: "v1ApDisc", k: el.dataset.k }; };
-  MODALS.v1ApDisc = (m) => m.k === "linear" ? "" : `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Disconnect"><div class="modal-head"><div><b>Disconnect ${CONNS()[m.k].name}?</b><span>Spotlight stops reading and writing to it for everyone. You can connect it again any time.</span></div><button class="btn sm" data-act="closeModal">Keep it</button></div><div class="he-acts"><span class="grow"></span><button class="btn primary ap-danger" data-act="v1ApDiscYes" data-k="${m.k}">Disconnect</button></div></div>`;
-  ACT.v1ApDiscYes = (el) => { const k = el.dataset.k; if (k === "slack") { S.set.slack = false; store.set("slackOn", false); } if (k === "linear") S.conn.linear = "off"; if (k === "moengage") S.conn.moe = "off"; if (k === "posthog") S.set.ph = "off"; S.modal = null; toast(`${CONNS()[k].name} disconnected`); };
-  const SLACK_MSGS = [["launchday", "Launch day post", "#launches", "Today: Team workspaces goes out at 10 am. 9 touchpoints, 8 ready. Launch email still in review (ToF pod)."], ["nudge", "Nudges", "Each team's channel", "@ToF pod: Teaser card for Social Media Agent is 2 days late. Open in Spotlight."], ["weekly", "Weekly report", "#launches", "This week: 3 launches. 2 late items. Connectors is below target on Tried it in 7 days (31% of 40%)."], ["asks", "Asks for admins", "Direct message", "Arjun suggested an event: Partner webinar, 9 Dec. Approve or turn down."]];
-  PAGES.slack = () => connHead("slack", S.set.slack ? "" : `<button class="btn primary" data-act="v1ApSlackOn">Connect Slack</button>`) + (S.set.slack ? `
-      ${row("Workspace", "emergent.slack.com · connected today")}
-      <div class="ap-sub">Messages</div>
-      ${SLACK_MSGS.map(([k, n, ch, txt]) => `<div class="ap-slack"><div class="ap-sl-h"><span class="grow"><b>${n}</b><span>${ch}</span></span>${sw(S.set["sl_" + k] !== false, "v1ApSl", `data-k="${k}"`, n)}</div><div class="ap-bubble"><span class="ap-bot">${LOGO(14)}</span><span><b>Spotlight</b> <i>app</i><br>${esc(txt)}</span></div></div>`).join("")}
-      <div class="ap-danger-row"><span class="grow"><b>Disconnect Slack</b><span>No more messages from Spotlight.</span></span><button class="btn ap-danger-ghost" data-act="v1ApDisc" data-k="slack">Disconnect</button></div>` : `<div class="ap-empty in"><p>Connect Slack to get launch day posts, nudges in each team's channel and the weekly report. You choose which ones after connecting. A Slack admin may need to approve the app.</p></div>`) + `</section>`;
-  ACT.v1ApSlackOn = () => { S.set.slack = true; store.set("slackOn", true); toast("Slack connected"); };
-  IN.v1ApSl = (el) => { S.set["sl_" + el.dataset.k] = el.checked; toast("Saved"); return true; };
+  // Slack and PostHog aren't built. Their pages say so, and what to use meanwhile.
+  PAGES.slack = () => connHead("slack") + `
+      ${row("Today", `<span class="ap-hint">Spotlight doesn't post to Slack. Open the weekly report from the Overview and press Copy for Slack.</span>`)}
+      ${row("When it's built", `<span class="ap-hint">Launch day posts, and the weekly report in a channel you pick.</span>`)}</section>`;
   PAGES.posthog = () => connHead("posthog") + `
-      ${row("Project", "Emergent production · events from the app")}
-      ${row("How a launch is measured", "Each launch names its feature's event (for example <code>workspace_created</code>). Spotlight counts the people who did it after launch day.")}
-      ${row("What Spotlight shows", "Tried it in 7 and 28 days · came back in week 1 to 4 · which touchpoint led to trying it")}
-      ${row("Refreshes", "Every hour; Results say when they were last updated")}
-      <div class="ap-danger-row"><span class="grow"><b>Disconnect PostHog</b><span>Results stop updating; what's there stays.</span></span><button class="btn ap-danger-ghost" data-act="v1ApDisc" data-k="posthog">Disconnect</button></div></section>`;
-  PAGES.moengage = () => connHead("moengage", `<button class="btn primary" data-act="v1ApMoeFix">Reconnect</button>`) + `
-      <div class="ap-warn">${icon("clock", 16)}<span><b>The MoEngage key expired on 18 Nov.</b> Results since then show the last numbers we had. Reconnect to bring them up to date.</span></div>
-      ${row("Matching campaigns", "Campaigns tagged <code>spotlight:&lt;launch&gt;</code> count toward that launch. 12 campaigns matched this month.")}
-      ${row("What Spotlight shows", "Sent, delivered, opened and clicked, for each touchpoint; messages per person per week")}
-      <div class="ap-danger-row"><span class="grow"><b>Disconnect MoEngage</b><span>Reach stops updating.</span></span><button class="btn ap-danger-ghost" data-act="v1ApDisc" data-k="moengage">Disconnect</button></div></section>`;
-  ACT.v1ApMoeFix = () => { toast("MoEngage reconnected"); S.conn.moe = "real"; };
+      ${row("Today", `<span class="ap-hint">Spotlight doesn't read PostHog. A launch's targets can be set, but who tried it and who came back aren't measured yet.</span>`)}
+      ${row("When it's built", `<span class="ap-hint">Who tried it in 7 days and who came back in 14, from the feature's own event.</span>`)}</section>`;
+  PAGES.moengage = () => connHead("moengage") + `
+      ${row("Today", `<span class="ap-hint">No page links a launch to its MoEngage campaigns, so no numbers from MoEngage show. The message budget is worked out from the plans, not from what MoEngage sent.</span>`)}
+      ${row("When it's on a launch's page", `<span class="ap-hint">Sent, delivered, opened and clicked for each linked campaign, through your own MoEngage connector, only to read.</span>`)}</section>`;
   PAGES.claude = () => connHead("claude") + `
-      <div class="ap-sub">Use Spotlight from Claude</div>
-      <ol class="ap-steps"><li>In Claude, open <b>Settings › Connectors › Add</b>.</li><li>Paste the Spotlight address: <span class="ap-code">https://spotlight.emergent.sh/mcp</span> <button class="btn sm ghost" data-act="v1ApCopy">Copy</button></li><li>Sign in with your emergent.sh Google account. Claude sees only what your role can see.</li></ol>
-      <div class="ap-sub">Try asking</div>
-      <div class="ap-chips ap-ask">${["What's launching this week?", "What's late for Marketing?", "How did Connectors do against its targets?", "Is 25 Nov a good day for a feature launch?", "Draft a launch for Team workspaces on 15 Dec"].map((q) => `<span class="ap-q">${esc(q)}</span>`).join("")}</div>
-      <p class="ap-hint ap-pad">Reading works for everyone. Drafting a launch needs Editor or Admin, and still waits for you to review it in Spotlight.</p>
-      ${isAdmin() ? `<div class="ap-sub">Connected</div>${[["Priya Shah", "Today"], ["Arjun Mehta", "Yesterday"], ["Sara Kim", "18 Nov"], ["Omar Haddad", "15 Nov"]].map(([n, w]) => `<div class="ap-pr"><span class="ap-av">${initials(n)}</span><span class="grow"><b>${n}</b><span>Last used ${w}</span></span><button class="btn sm ghost" data-act="v1ApRevoke">Revoke</button></div>`).join("")}` : ""}</section>`;
-  ACT.v1ApCopy = () => { try { navigator.clipboard.writeText("https://spotlight.emergent.sh/mcp"); } catch {} toast("Address copied"); };
-  ACT.v1ApRevoke = () => { toast("Access revoked; they can connect again"); };
-  PAGES.general = () => `<section class="nl-card ap-card2">
-      ${row("Workspace", "Emergent", "Shown on sign in and in emails")}
-      ${row("Messages per person", `<span class="ap-inline">${[["day", "a day"], ["week", "a week"]].map(([k, n]) => `<span class="dr-step"><button class="btn sm icon" data-act="v1ApLim" data-k="${k}" data-by="-1" aria-label="Fewer">${icon("minus", 14)}</button><b class="tnum">${S.set.limits[k]}</b><button class="btn sm icon" data-act="v1ApLim" data-k="${k}" data-by="1" aria-label="More">${icon("plus", 14)}</button></span><span class="ap-hint">${n}</span>`).join("")}</span>`, "The message budget and the launch day check use these")}
-      ${row("Default launch time", `<span class="ap-hint">10 am, ${esc(S.set.tz)}. Each launch can change it.</span>`)}
-      ${row("Data", `<span class="ap-hint">Spotlight keeps every launch's history. Removed launches can be restored for 30 days.</span>`)}
-    </section>`;
-  ACT.v1ApLim = (el) => { const k = el.dataset.k; S.set.limits[k] = Math.max(1, Math.min(k === "day" ? 3 : 7, S.set.limits[k] + +el.dataset.by)); toast("Saved"); };
+      ${row("Your connection", `<span class="ap-hint">${V1.sync && V1.sync.ai ? "Spotlight asks Claude as you, with your own claude.ai account. claude.ai asks you the first time." : "Not available in this view. Open Spotlight in claude.ai, signed in."}</span>`)}
+      ${row("What it does here", `<span class="ap-hint">Rewrites one touchpoint's words, from its panel, and sums up the weekly report. You check each one before it's used.</span>`)}</section>`;
+  PAGES.general = () => "";
 
   /* ── Linear, from a launch's Plan ── what its link is doing; it opens the launch's Linear dialog (v1linear.js). */
   V1.syncChip = (l) => {
@@ -226,9 +180,9 @@
     if (!isV1()) return SCREENS.launches({ name: "launches" });
     const ls = launched(), rows = [...ls.map((l) => ({ l, ms: RESULTS[l.id].metrics, day: RESULTS[l.id].day, href: `#/l/${l.id}/results` })), ...(EMPTY ? [] : PAST.map((p) => ({ l: p, ms: p.res.map(([name, value, target]) => ({ name, value, target })), day: p.day, past: true })))];
     const st = rows.map((x) => statusOf(x.ms)[0]);
-    return `<div class="page v1p">${V1.head({ title: "Results", meta: `How each launch did against its targets · ${EMPTY ? "nothing launched yet" : "example numbers"} · MoEngage and PostHog` })}
-      ${rows.length || true ? `<div class="ap-tiles"><span><b class="tnum">${rows.length}</b>Launched</span><span><b class="tnum">${st.filter((s) => s === "On target").length}</b>On target</span><span><b class="tnum ${st.includes("Below target") ? "late-ink" : ""}">${st.filter((s) => s === "Below target").length}</b>Below target</span><span><b class="tnum">${st.filter((s) => s === "Collecting").length}</b>Still collecting</span></div>
-      <section class="nl-card ap-res">${rows.length ? "" : `<div class="ap-rnone"><b>No launch is out yet</b><span>A launch's results start on its launch day: who heard about it, who tried it and who came back, against its targets.</span></div>`}${rows.map((x) => { const [s, tone] = statusOf(x.ms); return `<${x.href ? `a href="${x.href}"` : "div"} class="ap-rr"><span class="tile sm">${x.l.icon}</span><span class="ap-rn"><b>${esc(x.l.name)}</b><span>Day ${x.day} since launch${x.past ? " · example" : ""}</span></span>
+    return `<div class="page v1p">${V1.head({ title: "Results", meta: `How each launch did against its targets · ${EMPTY ? "targets are set; what people did isn't measured yet" : "example numbers"}` })}
+      ${rows.length || true ? `<div class="ap-tiles"><span><b class="tnum">${rows.length}</b>${EMPTY ? "Measured" : "Launched"}</span><span><b class="tnum">${st.filter((s) => s === "On target").length}</b>On target</span><span><b class="tnum ${st.includes("Below target") ? "late-ink" : ""}">${st.filter((s) => s === "Below target").length}</b>Below target</span><span><b class="tnum">${st.filter((s) => s === "Collecting").length}</b>Still collecting</span></div>
+      <section class="nl-card ap-res">${rows.length ? "" : `<div class="ap-rnone"><b>No results yet</b><span>How many people opened, tried or came back to a launch isn't measured yet: neither MoEngage nor PostHog feeds this page.</span></div>`}${rows.map((x) => { const [s, tone] = statusOf(x.ms); return `<${x.href ? `a href="${x.href}"` : "div"} class="ap-rr"><span class="tile sm">${x.l.icon}</span><span class="ap-rn"><b>${esc(x.l.name)}</b><span>Day ${x.day} since launch${x.past ? " · example" : ""}</span></span>
           <span class="ap-rms">${x.ms.slice(0, 3).map((m) => `<span class="ap-rm"><span>${esc(m.name)}</span><span class="ap-rmv">${bar(m.value, m.target)}<b class="tnum">${m.value == null ? "–" : m.value + "%"}</b></span></span>`).join("")}</span>${chip(s, tone)}</${x.href ? "a" : "div"}>`; }).join("")}</section>`
       : `<section class="nl-card ap-empty"><span class="ap-ic">${icon("chart", 18)}</span><b>No results yet</b><p>A launch's results start on its launch day: who heard about it, who tried it and who came back, against its targets.</p></section>`}
     </div>`;
@@ -238,7 +192,7 @@
     const targets = (S.tgt && S.tgt[l.id]) || [["Heard about it", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
     // Before launch (27 Nov): the same tiles and cards it will fill, each empty with its target, so nothing moves on day one.
     if (!res) { const when = d ? fmtDay(d) : "launch day", t = (n) => (targets.find(([x]) => x === n) || [])[1];
-      return `<p class="ap-note">${chip("Not started")} Numbers start ${d ? `on ${when}` : "on launch day"}: reach from MoEngage, trying and coming back from PostHog.</p>
+      return `<p class="ap-note">${chip("Not measured yet")} Neither MoEngage nor PostHog feeds this page yet. The targets are kept for when they do.</p>
       <div class="ap-tiles">${[["People reached", "", ""], ["Opened", "", ""], ["Tried it in 7 days", "", `target ${t("Tried it in 7 days") ?? 40}%`], ["Came back in 14 days", "", `target ${t("Came back in 14 days") ?? 50}%`]].map(([n, , sub]) => `<span><b class="tnum faint">–</b>${n}${sub ? `<i>${sub}</i>` : ""}</span>`).join("")}</div>
       <div class="ap-two">
         <section class="nl-card ap-card2"><div class="ap-th"><span class="grow"><b>From hearing to using</b><span>Of everyone it was for</span></span></div>
@@ -267,6 +221,7 @@
   // PostHog. With real campaigns tagged to the launch these open them; the playground's numbers are examples.
   ACT.v1ApOpen = (el) => { toast(`Opens ${el.dataset.what} in ${el.dataset.tool}. These are example numbers, so there's nothing to open yet.`); };
   S.tgt ||= {};
+  V1.tgtDef = () => [["Heard about it", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
   ACT.v1ApTgt = (el) => { const id = el.dataset.id; S.tgt[id] ||= [["Heard about it", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]]; S.modal = { kind: "v1ApTgt", id }; };
   MODALS.v1ApTgt = (m) => `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Targets"><div class="modal-head"><div><b>Targets for ${esc(launchById(m.id).name)}</b><span>They start from the playbook's defaults for this size. Changing them here changes only this launch.</span></div><button class="btn sm" data-act="closeModal">Done</button></div>
       <div class="ap-form">${S.tgt[m.id].map(([n, t, by], i) => `<div class="ap-tg"><span class="grow"><b>${esc(n)}</b><span>by ${by}</span></span><span class="dr-step"><button class="btn sm icon" data-act="v1ApTg" data-id="${m.id}" data-i="${i}" data-by="-5" aria-label="Lower">${icon("minus", 14)}</button><b class="tnum">${t}%</b><button class="btn sm icon" data-act="v1ApTg" data-id="${m.id}" data-i="${i}" data-by="5" aria-label="Higher">${icon("plus", 14)}</button></span></div>`).join("")}</div></div>`;

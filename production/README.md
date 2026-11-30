@@ -16,6 +16,16 @@ The tool people use. Only the chosen designs, no playground controls:
 
 - `node tests/linear.mjs <abs spotlight.html> <dir>`: every sentence about Linear, as each role and with Linear absent, unlinked, linked and failing, is backed by the code. Production shows no made-up Linear; the playground keeps its own to design with, so a sync must not bring it back
 
+- `node tests/golive.mjs <abs spotlight.html> <dir> [abs older spotlight.html]`: what the team sets is saved for everyone, an account
+  that can't save never looks like it did, a new touchpoint isn't started, and no page promises what nothing does
+
+## What is shared, and where it's kept
+- `spotlight/board` and `launches/<id>`: launches and their plans, the playbook's touchpoints, priorities, the Linear map
+- `spotlight/team` (since v11): message limits, launch day rules, calendar events, launch targets, the list of people. A document of
+  its own, so a v10 tab can't drop it. Only what differs from the defaults is kept
+- On the device only: your name, team, theme and an unfinished New launch
+- Not on any page, though the code is here: linking MoEngage campaigns (`V1.campCard`), the retro, Claude's draft of all the words
+
 ## How changes get here
 New ideas are designed in `../playground` first. Once chosen, only those changes are brought here, reviewed,
 and tested. Nothing goes live from the playground directly.

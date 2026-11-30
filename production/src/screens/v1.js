@@ -14,7 +14,6 @@ var V1 = {};
   S.v1why = null;
   S.budget = { cohort: "early", day: null, queued: false };
 
-  const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   const you = () => (S.role === "All teams" ? "You" : `You · ${S.role}`);
   /* Who did it: the viewer's id when there is one (names are resolved when shown, never stored), else "You". */
   V1.actor = () => { const id = V1.sync && V1.sync.me && V1.sync.me.id; return id ? { uid: id, at: toISO(TODAY) } : { who: you(), at: toISO(TODAY) }; };
@@ -26,10 +25,7 @@ var V1 = {};
     const key = `${item.launch.id}:${item.id}`;
     if ((S.kit[key] || {}).status === "approved") return "Done";
     if (item.launch.rollout) return "Done"; // it's out: its requests were delivered
-    const h = hash(key);
-    if (item.due && daysFrom(item.due, TODAY) > 0) return ["Todo", "In progress", "In progress"][h % 3];
-    if (item.due && daysFrom(TODAY, item.due) <= 7) return ["Todo", "In progress", "In review"][h % 3];
-    return ["Backlog", "Todo", "Todo"][h % 3];
+    return "Todo"; // until someone says otherwise here, or its Linear issue does (v1linear.js). It was made up from the name (30 Nov).
   }
   HOOKS.item = (item) => {
     const key = `${item.launch.id}:${item.id}`;

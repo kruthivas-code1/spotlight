@@ -155,7 +155,7 @@ const copyOf = (l) => {
     line: `${l.name}: what it does for you, in one line.`,
     desc: `${l.name}, in two or three sentences: what it does and why it matters.`,
     button: "Try it",
-    who: "Users in the rollout; everyone at General Access.",
+    who: typeof V1 !== "undefined" && V1.targetLine && !l.kind?.startsWith("festival") ? V1.targetLine(V1.target(l)) : "Everyone", // who this launch is really for, until someone writes it
   };
   return { ...base, ...(S.copy[l.id] || {}) };
 };

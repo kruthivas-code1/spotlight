@@ -15,6 +15,7 @@
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const load = () => { const s = store.get("dayRules") || {}; const out = clone(DEF); for (const k of Object.keys(DEF)) if (s[k]) Object.assign(out[k], s[k]); return out; };
   S.dayRules = load();
+  V1.dayRulesDef = () => clone(DEF);
   const save = () => store.set("dayRules", S.dayRules);
   V1.dayRule = (k) => S.dayRules[k] || DEF[k];
   const edited = (k) => JSON.stringify(S.dayRules[k]) !== JSON.stringify(DEF[k]);

@@ -86,7 +86,7 @@
     { t: "Message budget", sub: "What one user gets a day", href: "#/budget", ic: "inbox" },
     { t: "The playbook", sub: "Every touchpoint", href: "#/playbook", ic: "grid" },
     { t: "How it works", sub: "Spotlight on one page", href: "#/how", ic: "help" },
-    { t: "Weekly report", sub: "What goes out on Monday", act: "report", ic: "calendar" },
+    { t: "Weekly report", sub: "To copy and send", act: "report", ic: "calendar" },
   ];
   function results() {
     const q = S.cmd.q.trim().toLowerCase();

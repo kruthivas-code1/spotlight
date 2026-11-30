@@ -266,17 +266,24 @@
   /* The brief panel shows exactly what goes out before it's sent. */
   V1.briefPanel = (l) => {
     const kit = kitFor(l), c = sharedCopy(l), d = launchDate(l);
+    const said = S.copy[l.id] || {}; // only words someone wrote: the brief leaves Spotlight, so no placeholder goes in it
     const brief = kit.find((k) => k.id === "support-brief");
     const sent = S.planX.sent[l.id];
     const team = (name) => kit.filter((k) => k.team === name || k.owner === name);
     const list = (name) => { const ks = team(name); return ks.length ? `<p><b>${name}</b></p><ul>${ks.map((k) => `<li>${esc(k.name)}, ready by ${k.due ? fmtDay(k.due) : `${k.before} days before`}</li>`).join("")}</ul>` : ""; };
     return panel(l, icon("inbox", 18), "Brief Support and Marketing", sent ? V1.st("Sent", "good") : brief && brief.late ? V1.st("Late", "bad") : V1.st("Not sent", "quiet"), `
-      <p class="pp-what">An email to Support and Marketing, so they hear about it before users do. This is what they get:</p>
+      <p class="pp-what">For Support and Marketing, so they hear about it before users do. Spotlight doesn't send it: copy it, send it, then mark it as sent.</p>
       <div class="bp">
         <dl class="kv bp-kv"><dt>To</dt><dd>Support, Marketing, the product manager</dd><dt>Subject</dt><dd>Coming ${d ? fmtDay(d) : "soon"}: ${esc(c.name || l.name)}</dd></dl>
-        <div class="bp-body"><p>${esc(c.desc || "")}</p><p><b>Who has it:</b> ${esc(c.who || V1.targetLine(V1.target(l)))}</p><p><b>Launch day:</b> ${d ? fmtDay(d) : "not set yet"}</p>${list("Support")}${list("Marketing")}<p class="faint">Full plan: Spotlight › ${esc(l.name)}</p></div>
+        <div class="bp-body">${said.desc || said.line ? `<p>${esc(said.desc || said.line)}</p>` : ""}<p><b>Who has it:</b> ${esc(said.who || V1.targetLine(V1.target(l)))}</p><p><b>Launch day:</b> ${d ? fmtDay(d) : "not set yet"}</p>${list("Support")}${list("Marketing")}<p class="faint">Full plan: Spotlight › ${esc(l.name)}</p></div>
       </div>`,
-      `<div class="row pp-acts">${V1.commentBtn ? V1.commentBtn() : ""}<span class="faint grow">${sent ? "Sent today. Send again if the plan changes." : brief && brief.due ? `Send by ${fmtDay(brief.due)}` : ""}</span><button class="btn primary" data-act="planBrief" data-id="${l.id}">${sent ? "Send again" : "Send brief"}</button></div>`);
+      `<div class="row pp-acts">${V1.commentBtn ? V1.commentBtn() : ""}<span class="faint grow">${sent ? "Marked as sent. Send it again if the plan changes." : brief && brief.due ? `Send by ${fmtDay(brief.due)}` : ""}</span><button class="btn" data-act="v1BriefCopy" data-id="${l.id}">Copy brief</button>${sent ? "" : `<button class="btn primary" data-act="planBrief" data-id="${l.id}">Mark as sent</button>`}</div>`);
+  };
+  ACT.v1BriefCopy = (el) => {
+    const body = document.querySelector(".pp .bp-body"), subj = document.querySelector(".pp .bp-kv dd:last-child"); if (!body) return false;
+    const t = `${subj ? subj.innerText.trim() : ""}\n\n${body.innerText.trim()}`, done = () => toast("Brief copied"), no = () => toast("Couldn't copy here. Select the text instead");
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, no); else no();
+    return false;
   };
   function panel(l, ic, title, st, body, foot) {
     return `<a class="pp-scrim" href="#/l/${l.id}/plan" aria-label="Close"></a>

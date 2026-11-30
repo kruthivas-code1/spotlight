@@ -22,6 +22,7 @@
   const loadCaps = () => { const s = store.get("msgCaps") || {}, out = JSON.parse(JSON.stringify(CAPS_DEF)); for (const k of Object.keys(out)) if (s[k]) Object.assign(out[k], s[k]); return out; };
   S.caps = loadCaps();
   V1.caps = () => S.caps;
+  V1.capsDef = () => JSON.parse(JSON.stringify(CAPS_DEF));
   const capsEdited = () => JSON.stringify(S.caps) !== JSON.stringify(CAPS_DEF);
   ACT.v1CapNum = (el) => { const c = S.caps[el.dataset.k], f = el.dataset.f; c[f] = Math.max(1, Math.min(f === "day" ? 5 : 20, c[f] + Number(el.dataset.by))); if (c.week < c.day) c.week = c.day; store.set("msgCaps", S.caps); };
   ACT.v1CapReset = () => { S.caps = JSON.parse(JSON.stringify(CAPS_DEF)); store.set("msgCaps", S.caps); toast("Message limits are back to the defaults"); };
@@ -302,7 +303,7 @@
     if (sub === "notifications") sub = "preferences";
     if (sub === "general") sub = "people"; // its launch settings moved to the playbook; the workspace facts are on People and roles
     if (!isV1()) return prevSet(r);
-    const m = (V1.me && V1.me()) || { name: (S.me && S.me.name) || "Priya Shah", email: "priya.shah@emergent.sh" };
+    const m = V1.me();
     const nav = [["profile", "Profile", "user"], ["preferences", "Preferences", "gear"], ...(isAdm() ? [["people", "People and roles", "users"], ["connections", "Connections", "plug"]] : [])];
     const conn = ["connections", "linear", "slack", "posthog", "moengage", "claude"].includes(sub);
     const onNav = conn ? "connections" : sub;
@@ -311,12 +312,11 @@
     if (sub === "profile") {
       const ini = (m.name || "?").split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
       body = `<section class="card st-card"><header class="st-h"><h2>Profile</h2></header>
-        ${sRow("Profile picture", "From your Google account", `<span class="ap-av xl">${esc(ini)}</span>`)}
+        ${sRow("Profile picture", "Your initials", `<span class="ap-av xl">${esc(ini)}</span>`)}
         ${sRow("Name", "How people see you on launches and events", `<span class="nl-namef ev-in ap-in"><input class="nl-namei" data-in="v1ApName" value="${esc(S.me ? S.me.name : "")}" placeholder="${esc(m.name)}" aria-label="Name"></span>`)}
-        ${sRow("Email", "The address you sign in with", `<span class="st-v">${esc(m.email || "priya.shah@emergent.sh")}</span>`)}
+        ${sRow("Account", "Spotlight uses your claude.ai sign-in", `<span class="st-v">${esc(m.email || "Not signed in")}</span>`)}
         ${sRow("Team", "My items shows this team's work first", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1Team" aria-label="Team">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<option ${x === S.role ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span>`)}
-        ${sRow("Role", isAdm() ? "Change anyone's role in People and roles" : "Set by the admins", `<span class="chip">${esc({ admin: "Admin", editor: "Editor", member: "Viewer" }[S.pbRole] || "Admin")}</span>`)}
-        ${sRow("Sign out", "Of Spotlight on this device", `<button class="btn" data-act="v1SignOut">${icon("logout", 16)} Sign out</button>`)}
+        ${sRow("Role", isAdm() ? "You own this page" : "From your access to the page in claude.ai", `<span class="chip">${esc({ admin: "Admin", editor: "Editor", member: "Viewer" }[S.pbRole] || "Admin")}</span>`)}
       </section>`;
     } else if (sub === "preferences") {
       const notif = prevSet({ ...r, sub: "notifications" });
@@ -330,7 +330,7 @@
       const i = out.indexOf('<div class="lg-setc">');
       body = i >= 0 ? out.slice(i + 21).replace(/<section class="lg-sec lg-faqs">[\s\S]*$/, "").replace(/(<\/div>\s*){2,3}$/, "") : out;
       body = body.replace('class="ap-back lg-hide"', 'class="ap-back"');
-      if (sub === "people") body = `<section class="card st-card st-ws"><header class="st-h"><h2>Workspace</h2></header>${sRow("Name", "Shown on sign in and in emails", `<span class="st-v">Emergent</span>`)}${sRow("Data", "Every launch's history is kept", `<span class="st-v">Removed launches can be restored for 30 days</span>`)}${(V1.parked || []).length ? `<div class="st-park"><span class="st-parkh">Cancelled and removed</span>${V1.parked.map((l) => { const x = (V1.lifeOf && V1.lifeOf(l.id)) || {}; return `<div class="st-pr"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${x.st === "removed" ? `Removed · can be restored until ${fmtDay(addDays(parseISO(x.at), 30))}` : "Cancelled"} · by ${esc(x.by || "someone")} on ${x.at ? fmtDay(parseISO(x.at)) : "an earlier day"}</span></span><button class="btn sm" data-act="v1LifeRestore" data-id="${l.id}">Restore</button></div>`; }).join("")}</div>` : ""}</section>${body}`;
+      if (sub === "people") body = `<section class="card st-card st-ws"><header class="st-h"><h2>Workspace</h2></header>${sRow("Name", "Whose launches these are", `<span class="st-v">Emergent</span>`)}${sRow("Data", "Every launch's history is kept", `<span class="st-v">Removed launches can be restored for 30 days</span>`)}${(V1.parked || []).length ? `<div class="st-park"><span class="st-parkh">Cancelled and removed</span>${V1.parked.map((l) => { const x = (V1.lifeOf && V1.lifeOf(l.id)) || {}; return `<div class="st-pr"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${x.st === "removed" ? `Removed · can be restored until ${fmtDay(addDays(parseISO(x.at), 30))}` : "Cancelled"} · by ${esc(x.by || "someone")} on ${x.at ? fmtDay(parseISO(x.at)) : "an earlier day"}</span></span><button class="btn sm" data-act="v1LifeRestore" data-id="${l.id}">Restore</button></div>`; }).join("")}</div>` : ""}</section>${body}`;
     }
     return `<div class="page v1p ap-set">${V1.head({ title: "Settings", meta: "Your profile and preferences" + (isAdm() ? ", and the team's people and connections" : "") })}<div class="lg-set st-set">${navH}<div class="lg-setc">${body}</div></div></div>`;
   };
@@ -397,7 +397,7 @@
     // Someone who doesn't plan launches: how their part will reach them, step by step, and where to look meanwhile.
     if (V1.canPlan && !V1.canPlan()) {
       const team = S.role && S.role !== "All teams" ? S.role : "your team";
-      const vs = [["A launch is planned", "Someone on the launch team picks its size, who gets it and its day"], [`${team === "your team" ? "Your team" : team} gets its part`, "Each touchpoint you make lands in My items"], ["You make it by its ready-by date", "My items puts what's late and due soon first"], ["Results come in after launch", "See how each launch did in Results"]];
+      const vs = [["A launch is planned", "Someone on the launch team picks its size, who gets it and its day"], [`${team === "your team" ? "Your team" : team} gets its part`, "Each touchpoint you make lands in My items"], ["You make it by its ready-by date", "My items puts what's late and due soon first"], ["It goes out on launch day", "The Overview and the calendar say when"]];
       return `<section class="card fr fr2"><div class="fr-body"><h2>No launches yet</h2><p class="muted">When one is planned, here's how ${esc(team)}'s part reaches you:</p><a class="btn" href="#/mine">My items</a></div>
         <ol class="fr-steps fr-4">${vs.map(([t, d], i) => `<li class="fr-step"><span class="fr-n tnum">${i + 1}</span><span class="grow"><b>${esc(t)}</b><span class="faint">${esc(d)}</span></span></li>`).join("")}</ol>
         <div class="fr2-chk"><span class="fr2-l">Meanwhile, see what each launch size asks of ${esc(team)}</span><div class="fr2-cs"><a class="fr2-c" href="#/playbook">${icon("grid", 14)}Launch sizes</a><a class="fr2-c" href="#/how">${icon("help", 14)}How it works</a></div></div></section>`;
