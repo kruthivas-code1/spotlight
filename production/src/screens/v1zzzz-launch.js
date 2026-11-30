@@ -48,7 +48,7 @@
         ${cell(l.rollout ? "Rolling out" : "Launch day", l.rollout ? `At ${esc(l.rollout)}` : d ? fmtDay(d) : "Not set", l.rollout ? "To the rest after results" : d ? esc(inDays(d)) : "")}
         ${cell("People see next", next ? esc(next.k.name) : !d && !l.rollout ? "Not yet" : "Everything's out", next ? `${fmtDay(next.t)} · ${esc(inDays(next.t))}` : !d && !l.rollout ? "Dates come with the launch day" : "")}
         ${cell("Ready", `${ok} of ${kit.length}`, "", ok === kit.length ? "good-ink" : "")}
-        ${cell("Late", late ? String(late) : "None", late ? "Their teams see it in Linear" : "", late ? "late-ink" : "")}
+        ${cell("Late", late ? String(late) : "None", late ? "See them in the plan" : "", late ? "late-ink" : "")}
       </div>
     </section>`;
     // The day before and the day itself: what goes out, and whether it's ready.
@@ -148,7 +148,7 @@
       const hasCal = d && V1.launchCal && S.lpCal !== "timeline", hasTl = d && (!hasCal || S.lpCal === "both");
       const view = !d || !["overview", "cal"].includes(S.tlMode[key]) ? "list" : S.tlMode[key] === "overview" ? (hasTl ? "timeline" : "cal") : hasCal ? "cal" : "timeline";
       const seg = `<span class="seg" role="group" aria-label="View">${[["list", "List"], ...(hasTl ? [["timeline", "With other launches"]] : []), ...(hasCal ? [["cal", "Calendar"]] : [])].map(([v, t]) => `<button data-act="v1LpView2" data-id="${l.id}" data-v="${v}" aria-pressed="${view === v}">${t}</button>`).join("")}</span>`;
-      const tools = `<div class="lp-bar">${seg}<span class="grow"></span>${V1.syncChip ? V1.syncChip() : ""}${canEdit ? `<a class="btn sm" href="#/l/${l.id}/content">${icon("wand", 14)} Words</a><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button>` : ""}</div>`;
+      const tools = `<div class="lp-bar">${seg}<span class="grow"></span>${V1.syncChip ? V1.syncChip(l) : ""}${canEdit ? `<a class="btn sm" href="#/l/${l.id}/content">${icon("wand", 14)} Words</a><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button>` : ""}</div>`;
       const c = conflictFor(l), decide = [];
       if (canEdit && c && !c.resolved) { const to = addDays(c.date, 1);
         decide.push(`<section class="card lp-dc"><div class="lp-dch"><span class="td-dot bad"></span><span class="grow"><b>${c.launches.length} launches on ${fmtDay(c.date)}</b><span>Each person sees one launch a day. Move one to ${fmtDay(to)}, or keep both and say who goes first.</span></span></div>

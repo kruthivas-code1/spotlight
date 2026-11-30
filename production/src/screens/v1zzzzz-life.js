@@ -66,9 +66,9 @@
       postpone: [`Postpone ${l.name}?`, "It goes back to No date. Pick a new day when you know it.",
         [`The touchpoints stay, without dates; nothing is late while it has no day`, `Teams are told it's postponed${d ? ` from ${fmtDay(d)}` : ""}`, `Its place on the calendar and in the message budget frees up`], "Postpone", ""],
       cancel: [`Cancel ${l.name}?`, "It isn't happening. It's kept as a record and can be restored any time.",
-        [`${plural(kit.length, "touchpoint")} stop${started ? `; ${plural(started, "is", "are")} already started, and their Linear requests are closed` : ""}`, "Teams are told it's cancelled", "It leaves the calendar, the budget and every list"], "Cancel launch", "ap-danger"],
+        [`${plural(kit.length, "touchpoint")} ${kit.length === 1 ? "stops" : "stop"}${started ? `; ${started} already started` : ""}. Linear isn't changed`, "Teams are told it's cancelled", "It leaves the calendar, the budget and every list"], "Cancel launch", "ap-danger"],
       remove: [`Remove ${l.name}?`, `For a launch made by mistake. An admin can restore it for ${KEEP_DAYS} days, until ${fmtDay(addDays(TODAY, KEEP_DAYS))}.`,
-        ["It and its plan leave every list", started ? `${plural(started, "touchpoint")} already started in Linear; their requests are closed` : "Nothing was started in Linear", "After 30 days it's gone for good"], "Remove", "ap-danger"],
+        ["It and its plan leave every list", started ? `${plural(started, "touchpoint")} already started. Linear isn't changed` : "Linear isn't changed", "After 30 days it's gone for good"], "Remove", "ap-danger"],
     }[a.k];
     return `<div class="modal he-m lf-m" role="dialog" aria-modal="true" aria-label="${esc(T[0])}"><div class="modal-head"><div><b>${esc(T[0])}</b><span>${esc(T[1])}</span></div><button class="btn sm" data-act="closeModal">Keep it</button></div>
       <ul class="lf-what">${T[2].map((x) => `<li><i class="lf-b" aria-hidden="true"></i><span>${esc(x)}</span></li>`).join("")}</ul>
@@ -157,7 +157,7 @@
       h.reasons.unshift({ t: `Not confirmed out since ${fmtDay(launchDate(l))}`, href: `#/l/${l.id}` });
       if (h.status === "on") { h.status = "risk"; h.label = "At risk"; }
     } else if (V1.lifeLaunched(l)) {
-      h.reasons = h.reasons.filter((x) => !/late in Linear/.test(x.t));
+      h.reasons = h.reasons.filter((x) => !/^\d+ touchpoints? late$/.test(x.t));
       h.status = h.reasons.some((x) => /below target/.test(x.t)) ? "risk" : "on"; h.label = h.status === "on" ? "Out" : "At risk";
     }
     return h;
@@ -207,12 +207,12 @@
     if (x.dayChange && x.moved) items.push(line("calendar", "", `${plural(x.moved, "date")} move ${Math.abs(x.shift)} day${Math.abs(x.shift) > 1 ? "s" : ""} ${x.shift > 0 ? "later" : "earlier"}`));
     if (x.dayChange && !launchDate(l)) items.push(line("calendar", "", "Every touchpoint gets its date from this day"));
     if (x.added.length) items.push(line("plus", "", `${plural(x.added.length, "touchpoint")} added: ${esc(x.added.slice(0, 3).map((k) => k.name).join(", "))}${x.added.length > 3 ? ` and ${x.added.length - 3} more` : ""}`));
-    if (x.gone.length) items.push(line("x", x.started.length ? "bad" : "", `${plural(x.gone.length, "touchpoint")} removed${x.started.length ? `; ${x.started.length} of them already started, and their Linear requests close` : ""}`));
+    if (x.gone.length) items.push(line("x", x.started.length ? "bad" : "", `${plural(x.gone.length, "touchpoint")} removed${x.started.length ? `; ${x.started.length} of them already started` : ""}`));
     if (x.prioTo && x.prioTo !== x.prioFrom) items.push(line("flag", "", `Priority goes from ${x.prioFrom} to ${x.prioTo}, as the playbook has it for this size`));
     else if (x.lvChange && S.prioSet[l.id]) items.push(line("flag", "", `Priority stays ${x.prioFrom}: it was set by hand`));
     const box = x.none ? `<p class="pe-diff-none faint">Change the day or the size to see what it does to the plan.</p>`
-      : `<div class="pe-diff"><b>What this changes</b><ul>${items.join("") || line("check", "", "Nothing in the plan changes")}</ul>${x.started.length ? `<p class="faint">Started work isn't lost: it stays in its team's Linear, closed, and Undo brings it back here.</p>` : ""}</div>`;
-    const label = x.none ? "No changes" : x.started.length ? `Save and close ${plural(x.started.length, "request")}` : "Save";
+      : `<div class="pe-diff"><b>What this changes</b><ul>${items.join("") || line("check", "", "Nothing in the plan changes")}</ul>${x.started.length ? `<p class="faint">Started work isn't lost: Undo brings it back. Linear isn't changed.</p>` : ""}</div>`;
+    const label = x.none ? "No changes" : x.started.length ? `Save and remove ${x.started.length} started` : "Save";
     out = out.replace(/(<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">)/, `${box}$1`)
       .replace(/<button class="btn primary" data-act="planSave">[^<]*<\/button>/, `<button class="btn primary ${x.started.length ? "ap-danger" : ""}" data-act="planSave" ${x.none ? "disabled" : ""}>${label}</button>`);
     return out;

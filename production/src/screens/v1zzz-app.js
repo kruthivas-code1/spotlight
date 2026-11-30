@@ -146,8 +146,9 @@
   ACT.v1ApUninvite = (el) => { const v = S.set.invites.splice(+el.dataset.i, 1)[0]; toast(`Invite to ${v.e} cancelled`); };
 
   /* Connections: one card each, its state in words, and a page of its own. */
+  const linLinks = () => Object.keys((S.lin && S.lin.links) || {}).map((id) => ({ l: launchById(id), x: S.lin.links[id] })).filter((y) => y.l);
   const CONNS = () => ({
-    linear: { name: "Linear", ic: "link", what: "Each touchpoint becomes an issue for its team; status comes back.", st: S.conn && S.conn.linear === "off" ? ["Not connected", "bad"] : ["Connected", "good"], by: EX("Omar Haddad · 12 Nov") },
+    linear: { name: "Linear", ic: "link", what: "Link a launch to its Linear project, or create its issues from its Plan.", st: linLinks().length ? [`${plural(linLinks().length, "launch", "launches")} linked`, "good"] : ["No launch linked", ""], by: "" },
     slack: { name: "Slack", ic: "chat", what: "Launch day posts, nudges, the weekly report.", st: S.set.slack ? ["Connected", "good"] : ["Not connected", ""], by: S.set.slack ? `${me().name} · today` : "" },
     posthog: { name: "PostHog", ic: "chart", what: "Who tried the feature and who kept using it.", st: S.set.ph === "off" ? ["Not connected", ""] : ["Connected", "good"], by: EX("Omar Haddad · 10 Nov") },
     moengage: { name: "MoEngage", ic: "inbox", what: "Sent, opened and clicked, for each touchpoint.", st: S.conn && S.conn.moe === "off" ? ["Not connected", ""] : ["Needs reconnecting", "warn"], by: EX("Arjun Mehta · 2 Oct") },
@@ -155,20 +156,14 @@
   });
   PAGES.connections = () => `<div class="ap-grid">${Object.entries(CONNS()).map(([k, c]) => `<a class="nl-card ap-conn" href="#/settings/${k}"><span class="ap-cic">${icon(c.ic, 18)}</span><span class="grow"><b>${c.name}</b><span>${esc(c.what)}</span></span>${chip(c.st[0], c.st[1])}${c.by ? `<span class="ap-by">${esc(c.by)}</span>` : ""}</a>`).join("")}</div>`;
   const connHead = (k, extra = "") => { const c = CONNS()[k]; return `<a class="ap-back" href="#/settings/connections">${icon("chevL", 14)} Connections</a><section class="nl-card ap-card2"><div class="ap-prof"><span class="ap-cic lg">${icon(c.ic, 20)}</span><span class="grow"><b>${c.name}</b><span>${esc(c.what)}</span></span>${chip(c.st[0], c.st[1])}${extra}</div>`; };
-  const SPOT_TEAMS = ["ToF pod", "Feature's pod", "Marketing", "Support", "Design", "Business and product"];
-  const LIN_TEAMS = ["Growth EN", "Wingman", "Conversion", "Customer Success", "Design", "Operations"];
-  PAGES.linear = () => connHead("linear", `<button class="btn sm ghost" data-act="v1ApSyncNow">Sync now</button>`) + `
-      ${row("Workspace", "Emergent · connected by Omar Haddad on 12 Nov")}
-      ${row("Last sync", `2 minutes ago · <b>146 issues</b> in sync across 9 launches${S.set.syncErr === false ? "" : ` · <span class="late-ink">1 failed</span> <button class="linkish" data-act="v1ApSyncOpen">See it</button>`}`)}
-      <div class="ap-sub">Teams</div><p class="ap-hint ap-pad">Each Spotlight team's touchpoints become issues in this Linear team.</p>
-      ${SPOT_TEAMS.map((t, i) => row(t, `<span class="nl-namef ev-in ap-sel ap-in"><select class="nl-namei" data-in="v1ApMap" data-k="${esc(t)}">${LIN_TEAMS.map((x) => `<option ${(S.set.map[t] || LIN_TEAMS[i]) === x ? "selected" : ""}>${x}</option>`).join("")}</select>${icon("chevD", 13)}</span>`)).join("")}
-      <div class="ap-sub">What stays in sync</div>
-      <ul class="ap-list"><li><b>Create a launch</b> → a Linear project and one issue per touchpoint, due when it has to be ready</li><li><b>Change the day</b> → every issue's due date moves</li><li><b>Remove a touchpoint</b> → its issue is cancelled, not deleted</li><li><b>Status in Linear</b> → shows on the touchpoint within seconds</li><li><b>Both changed</b> → Spotlight asks which one to keep</li></ul>
-      <div class="ap-danger-row"><span class="grow"><b>Disconnect Linear</b><span>Issues stay in Linear; Spotlight stops updating them.</span></span><button class="btn ap-danger-ghost" data-act="v1ApDisc" data-k="linear">Disconnect</button></div></section>`;
-  IN.v1ApMap = (el) => { S.set.map[el.dataset.k] = el.value; toast("Team mapping saved"); return true; };
-  ACT.v1ApSyncNow = () => { toast("Synced with Linear just now"); };
+  PAGES.linear = () => connHead("linear") + `
+      ${row("Your connection", `<span class="ap-hint">${V1.sync && V1.sync.mcp ? "Spotlight uses your own Linear connector from claude.ai. Connect or disconnect it in claude.ai › Settings › Connectors." : "Not available in this view. Open Spotlight in claude.ai with the Linear connector added (Settings › Connectors)."}</span>`)}
+      ${row("Linked launches", linLinks().length ? linLinks().map(({ l, x }) => `<a href="#/l/${l.id}/plan">${esc(l.name)}</a><span class="ap-hint"> · ${esc(x.project)}</span>`).join("<br>") : `<span class="ap-hint">None yet. Link one from its page: Link to Linear.</span>`)}
+      ${row("Team map", `<button class="btn sm" data-act="v1LinMapOpen">Edit the team map</button>`, "Which Linear team gets each team's issues when you create them")}
+      <div class="ap-sub">What Spotlight does with Linear</div>
+      <ul class="ap-list"><li><b>Link a project</b> → its issues' status and due dates show on the launch, read every two minutes</li><li><b>Create from a launch</b> → one project and an issue per touchpoint, after you confirm</li><li><b>Move a status, or nudge</b> → changes the issue or comments on it, after you confirm</li><li><b>Create a launch, move its day, remove a touchpoint</b> → nothing changes in Linear</li></ul></section>`;
   ACT.v1ApDisc = (el) => { S.modal = { kind: "v1ApDisc", k: el.dataset.k }; };
-  MODALS.v1ApDisc = (m) => `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Disconnect"><div class="modal-head"><div><b>Disconnect ${CONNS()[m.k].name}?</b><span>Spotlight stops reading and writing to it for everyone. You can connect it again any time.</span></div><button class="btn sm" data-act="closeModal">Keep it</button></div><div class="he-acts"><span class="grow"></span><button class="btn primary ap-danger" data-act="v1ApDiscYes" data-k="${m.k}">Disconnect</button></div></div>`;
+  MODALS.v1ApDisc = (m) => m.k === "linear" ? "" : `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Disconnect"><div class="modal-head"><div><b>Disconnect ${CONNS()[m.k].name}?</b><span>Spotlight stops reading and writing to it for everyone. You can connect it again any time.</span></div><button class="btn sm" data-act="closeModal">Keep it</button></div><div class="he-acts"><span class="grow"></span><button class="btn primary ap-danger" data-act="v1ApDiscYes" data-k="${m.k}">Disconnect</button></div></div>`;
   ACT.v1ApDiscYes = (el) => { const k = el.dataset.k; if (k === "slack") { S.set.slack = false; store.set("slackOn", false); } if (k === "linear") S.conn.linear = "off"; if (k === "moengage") S.conn.moe = "off"; if (k === "posthog") S.set.ph = "off"; S.modal = null; toast(`${CONNS()[k].name} disconnected`); };
   const SLACK_MSGS = [["launchday", "Launch day post", "#launches", "Today: Team workspaces goes out at 10 am. 9 touchpoints, 8 ready. Launch email still in review (ToF pod)."], ["nudge", "Nudges", "Each team's channel", "@ToF pod: Teaser card for Social Media Agent is 2 days late. Open in Spotlight."], ["weekly", "Weekly report", "#launches", "This week: 3 launches. 2 late items. Connectors is below target on Tried it in 7 days (31% of 40%)."], ["asks", "Asks for admins", "Direct message", "Arjun suggested an event: Partner webinar, 9 Dec. Approve or turn down."]];
   PAGES.slack = () => connHead("slack", S.set.slack ? "" : `<button class="btn primary" data-act="v1ApSlackOn">Connect Slack</button>`) + (S.set.slack ? `
@@ -207,17 +202,15 @@
     </section>`;
   ACT.v1ApLim = (el) => { const k = el.dataset.k; S.set.limits[k] = Math.max(1, Math.min(k === "day" ? 3 : 7, S.set.limits[k] + +el.dataset.by)); toast("Saved"); };
 
-  /* ── Linear sync, from a launch's Plan ── */
-  ACT.v1ApSyncOpen = () => { S.modal = { kind: "v1ApSync" }; };
-  MODALS.v1ApSync = () => `<div class="modal ap-sync" role="dialog" aria-modal="true" aria-label="Linear sync"><div class="modal-head"><div><b>Linear sync</b><span>Spotlight and Linear, checked every few seconds.</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
-      <div class="ap-stats3"><span><b class="tnum">18</b>In sync</span><span><b class="tnum ${S.set.conflict === false ? "" : "warn-ink"}">${S.set.conflict === false ? 0 : 1}</b>Changed in both</span><span><b class="tnum ${S.set.syncErr === false ? "" : "late-ink"}">${S.set.syncErr === false ? 0 : 1}</b>Failed</span></div>
-      ${S.set.conflict === false ? "" : `<div class="ap-cf"><span class="grow"><b>Launch email: due date changed in both</b><span>Spotlight says <b>Thu 19 Nov</b> (Priya, 10:12) · Linear says <b>Fri 20 Nov</b> (Arjun, 10:14)</span></span><button class="btn sm" data-act="v1ApKeep" data-v="Spotlight">Keep Spotlight's</button><button class="btn sm" data-act="v1ApKeep" data-v="Linear">Keep Linear's</button></div>`}
-      ${S.set.syncErr === false ? "" : `<div class="ap-cf bad"><span class="grow"><b>Viral piece for reach: couldn't create the issue</b><span>Linear said the Marketing team doesn't exist. Check the team mapping.</span></span><a class="btn sm" href="#/settings/linear">Team mapping</a><button class="btn sm" data-act="v1ApRetry">Retry</button></div>`}
-      <div class="ap-sub">Recent</div>
-      <ul class="ap-log">${[["10:14", "Arjun Mehta in Linear", "Teaser card moved to In review"], ["10:12", "Priya Shah", "Launch day moved to Thu 19 Nov: 18 due dates updated"], ["Yesterday", "Spotlight", "Created the project and 19 issues"]].map(([t, w, x]) => `<li><span class="tnum">${t}</span><span><b>${w}</b> · ${x}</span></li>`).join("")}</ul></div>`;
-  ACT.v1ApKeep = (el) => { S.set.conflict = false; toast(`Kept ${el.dataset.v}'s date; the other side is updated`); };
-  ACT.v1ApRetry = () => { S.set.syncErr = false; toast("Issue created in Linear"); };
-  V1.syncChip = () => `<button class="ap-syncchip" data-act="v1ApSyncOpen"><i class="${S.set.syncErr === false && S.set.conflict === false ? "ok" : "warn"}"></i>Linear · ${S.set.syncErr === false && S.set.conflict === false ? "in sync" : "2 need you"}</button>`;
+  /* ── Linear, from a launch's Plan ── what its link is doing; it opens the launch's Linear dialog (v1linear.js). */
+  V1.syncChip = (l) => {
+    if (!l) return "";
+    const link = S.lin && S.lin.links && S.lin.links[l.id], L = V1.lin || {}, live = L.live && L.live[l.id], err = L.err && L.err[l.id];
+    if (!link) return V1.isMember && V1.isMember() ? "" : `<button class="ap-syncchip" data-act="v1LinOpen" data-id="${l.id}"><i class="off"></i>Linear · not linked</button>`;
+    const kit = kitFor(l), n = kit.filter((k) => k.real).length;
+    const say = err ? "can't be read" : !(V1.sync && V1.sync.mcp) ? "not available here" : live ? `${n} of ${kit.length} matched` : "reading…";
+    return `<button class="ap-syncchip" data-act="v1LinOpen" data-id="${l.id}"><i class="${err ? "warn" : live ? "ok" : "off"}"></i>Linear · ${say}</button>`;
+  };
 
   /* ── Results: how launches did ── */
   const seed = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return () => ((h = (h * 1103515245 + 12345) >>> 0) % 1000) / 1000; };

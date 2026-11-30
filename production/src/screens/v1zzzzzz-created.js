@@ -20,7 +20,7 @@
     const l = launchById(m.id); if (!l) return "";
     const kit = kitFor(l), teams = new Set(kit.map((k) => k.owner)).size, d = launchDate(l);
     // Creating a launch sends nothing to Linear by itself: its issues are made from the Plan, after a confirm.
-    const sent = (S.conn && S.conn.linear === "sample") || !!(S.lin && S.lin.links && S.lin.links[l.id]);
+    const made = S.lin && S.lin.links && S.lin.links[l.id] && S.lin.links[l.id].issues, sent = !!made && Object.keys(made).length > 0;
     const row = (ic, b, say) => `<li><span class="cr-i">${icon(ic, 14)}</span><span class="grow"><b>${b}</b><span class="faint">${say}</span></span></li>`;
     return `<div class="modal cr" role="dialog" aria-modal="true" aria-label="${esc(l.name)} is planned">
       <div class="cr-b"><span class="cr-ok">${icon("check", 22)}</span>

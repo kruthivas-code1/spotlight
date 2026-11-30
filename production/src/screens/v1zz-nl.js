@@ -136,7 +136,7 @@
     what: [
       ["How do I pick the size?", "Big launch is a new product or new revenue; Feature is something new users can click; Improvement is a fix or a small upgrade. Not sure? Use Not sure? under the sizes and answer the first yes."],
       ["What does who it's for change?", "How many people get it, how many launch messages they get that week, and a few touchpoints: a rollout adds a note for Support, paid plans add an upsell card, mobile adds a push."],
-      ["Can I change these later?", "Yes. The name, audience and size can all change from the launch's menu; the plan updates and teams' requests move with it."],
+      ["Can I change these later?", "Yes. The name, audience and size can all change from the launch's menu; the plan and its dates move with it."],
     ],
     when: [
       ["What if another launch is on that day?", "Each user sees one launch a day. Keep both and choose who goes first in the plan, or take one of the free days offered."],
@@ -145,13 +145,13 @@
     ],
     plan: [
       ["Where do these touchpoints come from?", "From the playbook for this size and audience. Admins keep the playbook; every launch follows it."],
-      ["What happens to each touchpoint?", "When you create the launch, each one becomes a request in Linear for its team, due when it has to be ready."],
+      ["What happens to each touchpoint?", "When you create the launch, each one goes to its team's My items, due when it has to be ready. Linear issues are made later, from the launch's Plan, if you want them."],
       ["Can I add one later?", "Yes. Add touchpoint on the launch's Plan tab adds one from the playbook or a new one."],
     ],
     content: [
       ["Do I have to write this now?", "No. Create the launch now; the words and pictures can be finished from its Content tab before teams need them."],
       ["Where do these words go?", "Every touchpoint starts from them: the name, the one line and the button word fill the cards, emails and tips. Change a single touchpoint only when it needs it."],
-      ["What does creating the launch do?", "It puts the launch on the calendar and sends each team its requests in Linear, each with its due date."],
+      ["What does creating the launch do?", "It puts the launch on the calendar and each team's touchpoints in My items, with their ready-by dates. It sends nothing to Linear."],
     ],
   };
   S.nlFaq ||= {};
@@ -173,7 +173,7 @@
     ];
     const ready = r.name.trim() && (r.nodate || r.picked);
     return `<section class="nl-finish ${ready ? "ok" : ""}">
-      <div class="nl-fh"><span class="nl-dot"></span><span class="grow"><b>${ready ? `${esc(r.name)} is ready to create` : "Almost ready"}</b><span>${ready ? `Creating it puts it on the calendar and sends ${plural(f.picks.length, "request")} to ${plural(f.teams, "team")} in Linear, each with its due date.` : "Give it a name and a day (or No date yet) to create it."}</span></span></div>
+      <div class="nl-fh"><span class="nl-dot"></span><span class="grow"><b>${ready ? `${esc(r.name)} is ready to create` : "Almost ready"}</b><span>${ready ? `Creating it puts it on the calendar and ${plural(f.picks.length, "touchpoint")} in My items for ${plural(f.teams, "team")}, each with its ready-by date.` : "Give it a name and a day (or No date yet) to create it."}</span></span></div>
       <div class="nl-kv">${rows.map(([k, v, s]) => `<div class="nl-kvr"><span class="nl-k">${esc(k)}</span><span class="nl-v">${esc(v)}</span><button class="btn sm ghost" data-act="v1Step" data-s="${s}">Edit</button></div>`).join("")}</div>
     </section>`;
   };
@@ -198,7 +198,7 @@
       <ol class="pb-how-s">
         <li><span class="nl-n">1</span><span><b>A launch picks its size</b><span>Big launch, Feature or Improvement, from what it is and who it's for.</span></span></li>
         <li><span class="nl-n">2</span><span><b>The size sets its touchpoints</b><span>Each size gets its own set below, every one on its day before or after launch.</span></span></li>
-        <li><span class="nl-n">3</span><span><b>Teams get their part in Linear</b><span>Each touchpoint becomes a request for its team, due when it has to be ready.</span></span></li>
+        <li><span class="nl-n">3</span><span><b>Teams get their part in My items</b><span>Each touchpoint goes to the team that makes it, due when it has to be ready.</span></span></li>
       </ol>
     </section>`;
 

@@ -115,7 +115,7 @@
       <section class="card lp-card kit-ed">
         <div class="ke-head">${l.kind === "festival" ? `<span class="muted ke-kind">${esc(k.kind)}</span>` : ""}
           <h2>${esc(k.name)}</h2>
-          <p class="row muted ke-meta"><span>${esc(k.owner)}</span><span>·</span><span class="${k.late ? "late-ink" : ""}">Due ${k.due ? fmtDay(k.due) : `${k.before} days before`}</span><span>·</span><span class="chip">${icon("link", 12)}&nbsp;Linear ${k.linear}</span></p></div>
+          <p class="row muted ke-meta"><span>${esc(k.owner)}</span><span>·</span><span class="${k.late ? "late-ink" : ""}">Due ${k.due ? fmtDay(k.due) : `${k.before} days before`}</span>${k.real ? `<span>·</span><span class="chip">${icon("link", 12)}&nbsp;Linear ${esc(k.linear)}</span>` : ""}</p></div>
         <div class="lp-body ke-body" data-scroll="kited:${l.id}:${k.id}">
           <div class="ke-cols">
             <div class="ke-copy"><h3>Copy</h3><p class="muted ke-help">Filled from the launch's shared assets. Change a field here and it's this item's own; Use shared puts it back.</p>${fields}</div>

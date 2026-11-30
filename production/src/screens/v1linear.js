@@ -136,7 +136,7 @@
   const plan = (l) => kitFor(l).map((k) => ({ k, team: teamFor(k.owner), due: k.due ? toISO(k.due) : null }));
   MODALS.v1Lin = () => {
     const u = S.linUi, l = launchById(u.id), link = linkOf(l), mcp = SY().mcp;
-    const head = `<div class="modal-head"><div><b>Linear · ${esc(l.name)}</b><span>Where this launch's requests live</span></div><button class="btn sm" data-act="closeModal">Close</button></div>`;
+    const head = `<div class="modal-head"><div><b>Linear · ${esc(l.name)}</b><span>Its project and issues</span></div><button class="btn sm" data-act="closeModal">Close</button></div>`;
     if (!mcp) return `<div class="modal" role="dialog" aria-modal="true" aria-label="Linear" style="width:min(560px,100%)">${head}<div class="modal-body"><p class="muted">Linear isn't available in this view. Open Spotlight in claude.ai with the Linear connector added (Settings › Connectors), then allow it for this page.</p></div></div>`;
     if (u.step === "create") {
       const rows = plan(l), byTeam = rows.reduce((m, r) => ((m[r.team || "No team mapped"] ||= []).push(r), m), {});

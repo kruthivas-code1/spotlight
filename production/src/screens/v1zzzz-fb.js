@@ -157,7 +157,7 @@
   MODALS.v1HealthHow = () => `<div class="modal hh" role="dialog" aria-modal="true" aria-label="How health is decided" style="width:min(600px,100%)">
     <div class="modal-head"><div><b>How health is decided</b><span>Spotlight checks every launch each time the page draws</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
     <div class="modal-body hh-b">
-      <div class="hh-r"><span class="hb hb-off"><i></i>Off track</span><p>Requests are late in Linear close to launch: <b>any late within 7 days</b> of launch day, or <b>3 or more late within 14 days</b>.</p></div>
+      <div class="hh-r"><span class="hb hb-off"><i></i>Off track</span><p>Touchpoints are late close to launch: <b>any late within 7 days</b> of launch day, or <b>3 or more late within 14 days</b>.</p></div>
       <div class="hh-r"><span class="hb hb-risk"><i></i>At risk</span><p>Any one of these: something late further out, two launches on the same day not settled, the size not decided, results below target, early birds getting more than one launch message on a day near launch, or a touchpoint due in the next 2 days that hasn't started.</p></div>
       <div class="hh-r"><span class="hb hb-on"><i></i>On track</span><p>It has a day and none of the above. <b>Ready counts only approved touchpoints</b>, and one that isn't due yet doesn't change health: a plan 2 of 19 ready, three weeks out, is on track.</p></div>
       <div class="hh-r"><span class="hb hb-none"><i></i>Not scheduled</span><p>No launch day yet. It gets a health once it has one.</p></div>
@@ -207,7 +207,7 @@
   SCREENS.playbook = (r) => {
     const out = prevPb(r);
     if (!isV1() || typeof out !== "string") return out;
-    const meta = "Every launch's plan starts here: its size picks the touchpoints, and each one becomes a request for its team.";
+    const meta = "Every launch's plan starts here: its size picks the touchpoints, and each one goes to the team that makes it.";
     const head = V1.head({ title: "The playbook", meta, action: V1.pbModeBar() });
     const page = (on, body) => `<div class="page v1p pb5p">${head}<div class="pb5">${pbNav(on)}<div class="pb5-main">${body}</div></div></div>`;
     if (r.sub === "limits") return page("limits", V1.limitsPage());
@@ -262,7 +262,7 @@
     const l = launchById("github") || { id: "sample", name: "Your feature", icon: "✨", kind: "feature", level: "feature" };
     const pv = d.where && d.name.trim() && window.pvGeneric ? `<div class="tf-pv"><span class="tf-pvh">How it looks</span><div class="pbv-frame">${window.pvGeneric(l, d.where, { title: d.name, body: d.what })}</div></div>` : "";
     return `<div class="modal tf" role="dialog" aria-modal="true" aria-label="New touchpoint" style="width:min(640px,100%)">
-      <div class="modal-head"><div><b>New touchpoint</b><span>Teams get it as a request in Linear, for the sizes you pick</span></div><button class="btn sm" data-act="v1TfClose">Close</button></div>
+      <div class="modal-head"><div><b>New touchpoint</b><span>Its team finds it in My items, for the sizes you pick</span></div><button class="btn sm" data-act="v1TfClose">Close</button></div>
       <div class="modal-body tf-b">
         ${q("What is it?", `<input class="input" value="${esc(d.name)}" data-in="v1TfTxt" data-k="name" placeholder="e.g. Webinar invite" aria-label="Name" autofocus>`)}
         ${q("What do people get?", `<input class="input" value="${esc(d.what)}" data-in="v1TfTxt" data-k="what" placeholder="One line, e.g. An invite to a live walkthrough" aria-label="What people get">`, "Optional")}
@@ -397,7 +397,7 @@
     // Someone who doesn't plan launches: how their part will reach them, step by step, and where to look meanwhile.
     if (V1.canPlan && !V1.canPlan()) {
       const team = S.role && S.role !== "All teams" ? S.role : "your team";
-      const vs = [["A launch is planned", "Someone on the launch team picks its size, who gets it and its day"], [`${team === "your team" ? "Your team" : team} gets its part`, "Each touchpoint you make lands in My items, and in Linear"], ["You make it by its ready-by date", "My items puts what's late and due soon first"], ["Results come in after launch", "See how each launch did in Results"]];
+      const vs = [["A launch is planned", "Someone on the launch team picks its size, who gets it and its day"], [`${team === "your team" ? "Your team" : team} gets its part`, "Each touchpoint you make lands in My items"], ["You make it by its ready-by date", "My items puts what's late and due soon first"], ["Results come in after launch", "See how each launch did in Results"]];
       return `<section class="card fr fr2"><div class="fr-body"><h2>No launches yet</h2><p class="muted">When one is planned, here's how ${esc(team)}'s part reaches you:</p><a class="btn" href="#/mine">My items</a></div>
         <ol class="fr-steps fr-4">${vs.map(([t, d], i) => `<li class="fr-step"><span class="fr-n tnum">${i + 1}</span><span class="grow"><b>${esc(t)}</b><span class="faint">${esc(d)}</span></span></li>`).join("")}</ol>
         <div class="fr2-chk"><span class="fr2-l">Meanwhile, see what each launch size asks of ${esc(team)}</span><div class="fr2-cs"><a class="fr2-c" href="#/playbook">${icon("grid", 14)}Launch sizes</a><a class="fr2-c" href="#/how">${icon("help", 14)}How it works</a></div></div></section>`;

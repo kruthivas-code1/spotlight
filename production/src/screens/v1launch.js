@@ -22,7 +22,7 @@
         icon: l.icon, title: l.name, status: V1.healthSt(h),
         meta: `${esc(when)} · ${esc(levelName(levelOf(l)))} · ${esc(V1.prioLabel ? V1.prioLabel(l) : V1.prioOf(l))}${l.example ? " · Example" : ""}`,
         // Share update only wrote to a log nothing else read, so it's gone (26 Nov); Linear is where the requests are.
-        action: `<button class="btn" data-act="v1LinOpen" data-id="${l.id}" aria-label="Open in Linear">${icon("link", 16)}<span class="lbl">Open in Linear</span></button>`,
+        action: (() => { const linked = !!(S.lin && S.lin.links && S.lin.links[l.id]), viewer = V1.isMember && V1.isMember(); return viewer && !linked ? "" : `<button class="btn" data-act="v1LinOpen" data-id="${l.id}" aria-label="${linked ? "Linear" : "Link to Linear"}">${icon("link", 16)}<span class="lbl">${linked ? "Linear" : "Link to Linear"}</span></button>`; })(),
         menu: V1.menu("launch", [
           { label: "Change day or level", act: "planEdit", data: { id: l.id } },
           { label: "Change who it's for", act: "v1Target", data: { id: l.id } },
@@ -133,7 +133,7 @@
     if (V1.isMember && V1.isMember()) decide.length = 0; // the day and the level are the owner's decisions
     return `${decide.length ? `<section class="card dc-card">${decide.join("")}</section>` : ""}
       <section class="card">
-        <div class="ch"><h2>${plural(kit.length, "touchpoint")}</h2><div class="row" style="gap:6px">${V1.syncChip ? V1.syncChip() : ""}<span class="faint tnum" style="margin-right:6px">${ok} approved</span><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button></div></div>
+        <div class="ch"><h2>${plural(kit.length, "touchpoint")}</h2><div class="row" style="gap:6px">${V1.syncChip ? V1.syncChip(l) : ""}<span class="faint tnum" style="margin-right:6px">${ok} approved</span><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button></div></div>
         ${V1.linLine ? V1.linLine(l) : ""}
         ${V1.tlNew && V1.tlNew() ? planTl(l, kit, sub, brief, pvId) : `${V1.planStrip(l, kit)}
         <div class="pk4s">${groups || `<p class="empty">No touchpoints yet. Add some to start the plan.</p>`}</div>`}

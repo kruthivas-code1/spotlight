@@ -14,6 +14,8 @@ The tool people use. Only the chosen designs, no playground controls:
 
 - `node tests/upgrade.mjs <abs old spotlight.html> <abs new spotlight.html> <dir>`: before publishing, proves what the build in use saved reads the same in the new one, per role
 
+- `node tests/linear.mjs <abs spotlight.html> <dir>`: every sentence about Linear, as each role and with Linear absent, unlinked, linked and failing, is backed by the code. Production shows no made-up Linear; the playground keeps its own to design with, so a sync must not bring it back
+
 ## How changes get here
 New ideas are designed in `../playground` first. Once chosen, only those changes are brought here, reviewed,
 and tested. Nothing goes live from the playground directly.

@@ -259,7 +259,7 @@
       ${V1.isMember && V1.isMember() ? "" : `<details class="pp-fold"><summary>Change the words for this touchpoint only</summary><div class="pp-fold-b"><div class="row" style="justify-content:space-between"><h3>Words</h3>${V1.rewriteBtn ? V1.rewriteBtn(l, k) : ""}</div><p class="faint pp-note">Filled from the launch's content; change them here for this touchpoint only.</p><div class="pp-fields">${fields}</div>
         </div></details>`}`,
       `<div class="pp-steps">${STEP_WORDS.map((s, i) => `<span class="${i <= si ? "on" : ""}">${s}</span>`).join("<i></i>")}</div>
-       <p class="faint pp-lin">Tracked in Linear as ${k.linear}. Example: Linear isn't connected yet, so states are simulated.</p>
+       <p class="faint pp-lin">${k.real ? `Its Linear issue is ${esc(k.linear)}.` : "Not in Linear."}</p>
        <div class="row pp-acts">${V1.commentBtn ? V1.commentBtn() : ""}<button class="btn ghost" data-act="v1Unpick" data-l="${l.id}" data-i="${k.id}">Remove from plan</button><span class="grow"></span>
          <button class="btn ${to === "Done" || to === "In review" ? "primary" : ""}" data-act="v1State" data-key="${l.id}:${k.id}" data-to="${to}" data-name="${esc(k.name)}" data-lin="${k.linear}">${label}</button></div>`);
   };
@@ -310,6 +310,6 @@
     const l = launchById(el.dataset.id), set = new Set(V1.picks(l));
     const all = V1.allItems(l), added = [...S.addSel];
     added.forEach((id) => set.add(id)); S.pick[l.id] = set; S.modal = null;
-    if (added.length) { HOOKS.log(l.id, "plan", `Added ${added.map((id) => all.find((k) => k.id === id)?.name).join(", ")} to the plan`, ""); toast(`${plural(added.length, "touchpoint")} added; teams get them in Linear`); }
+    if (added.length) { HOOKS.log(l.id, "plan", `Added ${added.map((id) => all.find((k) => k.id === id)?.name).join(", ")} to the plan`, ""); toast(`${plural(added.length, "touchpoint")} added to the plan`); }
   };
 })();

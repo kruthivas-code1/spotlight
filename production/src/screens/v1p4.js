@@ -220,7 +220,7 @@ Reply with only JSON: {"summary": "two sentences", "keep": ["up to 3 short point
       ]],
       ["Make it once", [
         ["wand", "Write once", "One edit updates every touchpoint.", "", exLink("content", "See an example")],
-        ["link", "Teams work in Linear", "Requests and their status, where teams already work.", "", null],
+        ["link", "Linear, when you link it", "A linked launch shows its Linear issues' status.", "", null],
         ["calendar", "Timeline", "What lands when, day by day.", "", exLink("plan", "See an example")],
         ["web", "Preview as a user", "The whole experience, in the order people meet it.", "", exLink("preview", "Open Preview")],
       ]],
@@ -237,7 +237,7 @@ Reply with only JSON: {"summary": "two sentences", "keep": ["up to 3 short point
     ];
     const who = [
       ["The ToF pod", "Plans launches, keeps the playbook and the calendar."],
-      ["Every team", "Gets its requests in Linear and checks My items."],
+      ["Every team", "Finds its part in My items."],
       ["Leadership", "Reads the weekly report and each launch's health."],
     ];
     const link = (x) => !x ? "" : x.act ? `<button class="hw-go" data-act="${x.act}" ${x.data ? `data-modal="${x.data}"` : ""}>${esc(x.label)}${icon("chevR", 13)}</button>` : `<a class="hw-go" href="${x.href}">${esc(x.label)}${icon("chevR", 13)}</a>`;

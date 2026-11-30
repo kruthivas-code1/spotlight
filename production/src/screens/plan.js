@@ -124,7 +124,7 @@
           <button class="btn" data-act="planEdit" data-id="${l.id}">Edit day or level</button></div>
         <div class="lp-body pl-body" data-scroll="plan:${l.id}">
           <div class="box quiet pl-claude">${icon("wand", 16)}<div><b>Plan started by Claude</b>
-            <p>When it was prioritised in Sprint ${p.sprint} in Linear, ${esc(p.on)}. ${l.kind === "festival" ? "Festival kit and dates" : "Level, assets and briefing"} planned from it.</p></div></div>
+            <p>When it was planned, ${esc(p.on)}. ${l.kind === "festival" ? "Festival kit and dates" : "Level, assets and briefing"} planned from it.</p></div></div>
           ${noLevel ? `<div class="box warn"><h4>Level to decide</h4><ul><li>Take the level test: its level decides which touchpoints and kit items it gets. Until then it's planned as a Feature.</li></ul>
             <button class="btn sm" style="margin-top:10px" data-act="planEdit" data-id="${l.id}">Take the level test</button></div>` : ""}
           ${clashBox(l)}
