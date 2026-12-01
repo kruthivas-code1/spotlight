@@ -19,12 +19,12 @@
 .wx-one .mg-chip.l.apart { opacity: 0.6; }
 .wx-one .mg-chip.lc-team { background: transparent; color: var(--content-tertiary); box-shadow: inset 0 0 0 1px var(--border-default); }
 .wx-one a.mg-chip.lc-team:hover { background: var(--surface-fill); color: var(--content-primary); }
-.wx-one .wt-ev.me { background: var(--content-primary); border-left-color: var(--content-primary); color: var(--surface-raised); }
+.wx-one .wt-ev.me { background: var(--content-primary); color: var(--surface-raised); }
 .wx-one .wt-ev.me span { color: var(--surface-raised); opacity: 0.7; }
 .wx-one .wt-ev.me:hover { opacity: 0.9; }
-.wx-one .wt-ev.me.late { background: var(--negative); border-left-color: var(--negative); color: var(--on-negative); }
+.wx-one .wt-ev.me.late { background: var(--negative); color: var(--on-negative); }
 .wx-one .wt-ev.me.late span { color: var(--on-negative); }
-.wx-one .wt-ev.oth { background: var(--surface-fill-strong); border-left-color: var(--content-tertiary); color: var(--content-secondary); }
+.wx-one .wt-ev.oth { background: var(--surface-fill-strong); color: var(--content-secondary); }
 .wx-one .wt-ev.oth.apart { opacity: 0.6; }
 .wx-one .wt-ev.half { padding-top: 0; padding-bottom: 0; border-radius: 4px; }
 .lc-key .lc-k { display: inline-block; width: 12px; height: 12px; border-radius: 4px; }

@@ -174,7 +174,7 @@
       })}
       ${!V1.none() && store.get("role") == null ? `<div class="team-ask"><span class="grow"><b>Which team are you on?</b><span class="faint">Your items come first. Change it any time in the sidebar.</span></span>
         <span class="team-ask-opts">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<button class="tchip" data-act="v1RolePick" data-role="${esc(x)}">${esc(x)}</button>`).join("")}<button class="tchip" data-act="v1RolePick" data-role="All teams">Everyone</button></span></div>` : ""}
-      <div class="hm-top">${V1.calCard()}${side(list)}</div>
+      <div class="hm-top ${S.ovSide === "left" ? "up-left" : ""}">${V1.calCard()}${side(list)}</div>
       ${`<section class="card hl">${V1.filterBar ? V1.filterBar(shown.length, list.length) : ""}
         <div class="hl-head"><span>Launch</span><span>Health</span><span>Ready</span><span></span></div>
         ${groups.length ? "" : V1.none() ? `<p class="empty">No launches yet. Each one shows here with its health and how much is ready.</p>` : `<p class="empty">No launches with this health. <button class="linkish" data-act="v1Hf" data-f="all">Show all</button></p>`}${groups.map(([p, ls]) => `<div class="hl-group"><span class="pchip p-${p}">${p}</span><span class="faint">${ls.length}</span></div>${ls.map((l) => row(l, list)).join("")}`).join("")}
