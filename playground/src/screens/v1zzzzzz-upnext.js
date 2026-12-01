@@ -1,9 +1,9 @@
 /* ── The Overview's side card, as what's coming up (1 Dec) ──
-   ⌘K › Calendar › Overview's side card: Launch performance on the right is the default; Coming up shows every launch
-   and every event of ours still ahead, nothing that's out, left or right of the calendar (S.ovSide). */
+   ⌘K › Calendar › Overview's side card: Coming up, left of the calendar, is the default: every launch and every event of
+   ours still ahead, nothing that's out. It can sit right, or Launch performance can come back (S.ovSide). */
 (() => {
   if (typeof isV1 !== "function") return;
-  S.ovSide ||= ["left", "right"].includes(store.get("ovSide")) ? store.get("ovSide") : "current";
+  S.ovSide ||= ["current", "right"].includes(store.get("ovSide")) ? store.get("ovSide") : "left";
   const perf0 = V1.perfCard;
   const monday = (d) => addDays(d, -((d.getDay() + 6) % 7));
   const when = (d) => { const n = daysFrom(TODAY, d); return n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`; };
