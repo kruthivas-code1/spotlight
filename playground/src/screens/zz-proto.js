@@ -1,13 +1,14 @@
 /* ⌘K: the prototype's controls, and the onboarding.
    The controls are presenter furniture, laid out like Emergent-DC's ⌘K sheet: tabs float over one card
-   (Control panel · Go to · Flows · Spotlight · Browse). Flows lays out every flow's checkpoints so any screen
-   is one click; Spotlight lists the settings that decide what the app shows (empty or sample, first visit,
+   (Control panel · Go to · Flows · Settings). Flows lays out every flow's checkpoints so any screen
+   is one click; Settings lists the ones that decide what the app shows (empty or sample, first visit,
    your team, connectors, theme) with each one's options beside it. The page isn't dimmed, so you watch it
    change. Every flow and setting also opens from the link with ?state=<id>.
    The onboarding is a product flow: a new team sees it once, on its first visit to an empty Spotlight. */
 (() => {
   const reloadWith = (q, hash) => { const base = location.search.replace(/([?&])(empty|sample|state=[^&]*)\b&?/g, "$1").replace(/[?&]$/, ""); const sep = base ? "&" : "?"; location.href = location.pathname + base + (q ? sep + q : "") + (hash || location.hash || "#/launches"); };
-  const dataTo = (empty, next) => { try { localStorage.setItem("spotlight:empty", String(empty)); } catch {} reloadWith((empty ? "empty" : "sample") + (next ? `&state=${next}` : ""), "#/launches"); };
+  const dataTo = (empty, next) => { try { localStorage.setItem("spotlight:empty", String(empty)); } catch {} reloadWith((empty ? "empty" : "sample") + (next ? `&state=${next}` : ""), next || parseRoute().name === "launch" ? "#/launches" : null); };
+  V1.protoData = dataTo; // stays on the page you're on; a launch's page goes to the Overview, since empty has no launches
   // A flow that needs sample launches switches to them first, then opens on reload.
   const needSample = (id, fn) => () => { if (EMPTY) return dataTo(false, id); fn(); };
   const needEmpty = (id, fn) => () => { if (!EMPTY) return dataTo(true, id); fn(); };
@@ -97,7 +98,7 @@
     const pbTp = needSample("pb-tp", () => { S.pbLevel = "big"; location.hash = "#/playbook/teaser-card"; });
     const G = [
       { id: "f-onb", name: "Onboarding", sub: "A pop-up on a new team's first visit", steps: [st("onboarding", "Welcome", "Pop-up · screen 1"), st("onb-what", 0, "Pop-up · screen 2"), st("onb-how", 0, "Pop-up · screen 3"), st("onb-team", 0, "Pop-up · screen 4")] },
-      { id: "f-overview", name: "Overview", sub: "The calendar, launch performance and every launch", steps: [st("empty-home", "A new team's Overview", "Overview page · empty"), st("weekly", 0, "Overview › Weekly report button")] },
+      { id: "f-overview", name: "Overview", sub: "The calendar, what's coming up and every launch", steps: [st("empty-home", "A new team's Overview", "Overview page · empty"), st("weekly", 0, "Overview › Weekly report button")] },
       { id: "f-new", name: "New launch", sub: "The New launch page, step by step", steps: [st("new-what", 0, "Step 1"), st("new-who", 0, "Step 2"), st("new-when", 0, "Step 3"), st("new-when-day", 0, "Step 3 · the day check"), st("new-when-clash", 0, "Step 3 · the day check"), st("new-plan", 0, "Step 4")] },
       { id: "f-run", name: "A launch", sub: "Social Media Agent and Connectors · sample data", steps: [st("sma", "Overview", "Launch › Overview tab"), st("sma-plan", "Plan", "Launch › Plan tab"), st("sma-content", "Words", "Plan tab › Words button"), st("sync", "Linear sync", "Plan tab › Linear chip, top right"), st("linear-link", "Link to Linear", "Launch header › Open in Linear"), st("change-day", "Change day or size", "Day and size pop-up"), st("res-launch", "Results", "Launch › Results tab"), st("res-before", "Results before launch", "Results tab, before launch day"), st("res-targets", "Edit targets", "Results tab › Set targets"), st("st-peer", 0, "Banner on a launch")] },
       { id: "f-pb", name: "The playbook", sub: "Sizes, a touchpoint, the rules", steps: [st("pb-big", 0, "Playbook › Big launch"), st("pb-feature", 0, "Playbook › Feature"), st("pb-improvement", 0, "Playbook › Improvement"), st("pb-festival", 0, "Playbook › Festival"), ["pb-tp", "A touchpoint", pbTp, "Playbook › Teaser card's side panel"], ["pb-rules", "Launch day rules", pbPop("rules"), "Playbook header › Launch day rules"], ["pb-limits", "Message limits", pbPop("limits"), "Playbook header › Message limits"]] },
@@ -112,52 +113,59 @@
   const SETTINGS = [
     { g: "Who is looking", id: "data", name: "Data", desc: "What's in Spotlight: nothing yet, as a new team sees it, or nine sample launches in different states. Empty is the default.", where: "Everywhere", opts: [["empty", "Empty"], ["sample", "Sample"]], def: "empty", get: () => (EMPTY ? "empty" : "sample"), set: (v) => dataTo(v === "empty") },
     { g: "Who is looking", id: "visit", name: "Visit", desc: "A first visit to an empty Spotlight opens the onboarding, once. Been here means it's done.", where: "On load", opts: [["first", "First visit"], ["back", "Been here"]], def: "first", get: () => (store.get("onboarded") ? "back" : "first"), set: (v) => { if (v === "first") { store.set("onboarded", null); onb(0); } else store.set("onboarded", true); } },
-    { g: "Who is looking", id: "team", name: "Team", desc: "Which team is looking: My items and Needs attention put that team's work first.", where: "Overview · My items", opts: ROLES_ALL.map((r) => [r, r]), def: "All teams", get: () => S.role || "All teams", set: (v) => { S.role = v; store.set("role", v); } },
+    { g: "Who is looking", id: "team", name: "Team", desc: "Which team is looking: My items puts that team's work first.", where: "Overview · My items", opts: ROLES_ALL.map((r) => [r, r]), def: "All teams", get: () => S.role || "All teams", set: (v) => { S.role = v; store.set("role", v); } },
     { g: "Who is looking", id: "view", name: "View", desc: "Three roles. Admin runs the whole tool: edits the playbook and its launch day rules, reviews events, and does everything an editor does. Editor adds and runs launches (New launch, the plan, nudges, sharing updates) and adds events. Viewer only looks: their team's items, launch days and the calendar, with nothing to add or change.", where: "Everywhere", opts: [["admin", "Admin"], ["editor", "Editor"], ["member", "Viewer"]], def: "admin", get: () => (["editor", "member"].includes(S.pbRole) ? S.pbRole : "admin"), set: (v) => { S.pbRole = v; store.set("pbRole", v); S.evRole = v === "member" ? "viewer" : "editor"; store.set("evRole", S.evRole); if (v !== "admin") { S.pbMode = "view"; store.set("pbMode", "view"); } S.modal = null; } },
-    { g: "Account", id: "auth", name: "Signed in", desc: "Before the app: signed in, signed out, signing in, no access (not an emergent.sh account), or access requested.", where: "Sign in", opts: [["in", "Signed in"], ["out", "Signed out"], ["busy", "Signing in"], ["denied", "No access"], ["sent", "Access requested"]], def: "in", get: () => S.auth || "in", set: (v) => V1.setAuth(v) },
-    { g: "Account", id: "net", name: "Network", desc: "Offline shows the banner that says changes are kept on this device until you're back.", where: "Every page", opts: [["on", "Online"], ["off", "Offline"]], def: "on", get: () => S.net || "on", set: (v) => { S.net = v; } },
-    { g: "Account", id: "slack", name: "Slack", desc: "Whether Slack is connected, for Settings › Connections and Notifications.", where: "Settings", opts: [["off", "Not connected"], ["on", "Connected"]], def: "off", get: () => (S.set && S.set.slack ? "on" : "off"), set: (v) => { S.set.slack = v === "on"; store.set("slackOn", v === "on"); } },
-    { g: "Connectors", id: "linear", name: "Linear", desc: "Real reads the viewer's Linear connector. Sample is a made-up Linear (nothing leaves the page), so linked states show without one. Not connected shows what's missing.", where: "A launch's Plan tab", opts: [["real", "Real"], ["sample", "Sample"], ["off", "Not connected"]], def: "real", get: () => S.conn.linear, set: (v) => { S.conn.linear = v; store.set("connLinear", v); if (V1.lin) { Object.values(V1.lin.watching).forEach((w) => w && w.stop && w.stop()); V1.lin.watching = {}; V1.lin.live = {}; V1.lin.err = {}; } wrapMcp(); } },
-    { g: "Connectors", id: "moe", name: "MoEngage", desc: "Results for a launch's campaigns come from MoEngage. Not connected shows the message that asks for it.", where: "A launch's results", opts: [["real", "Real"], ["off", "Not connected"]], def: "real", get: () => S.conn.moe, set: (v) => { S.conn.moe = v; store.set("connMoe", v); wrapMcp(); } },
-    { g: "Playbook", id: "pblook", name: "Layout", desc: "Current is the page as it was: size tabs, three-up cards with pictures, an explainer and a rules card. Timeline is one page: pick a size, then every touchpoint it gets, day by day, with its picture. Simple is a size picker, one list in the order people meet them with a ruler of the days, and a panel for the one you pick; admins edit and add touchpoints in that panel.", where: "The playbook", opts: [["flow", "Timeline"], ["current", "Grid and list"], ["simple", "Simple"]], def: "flow", get: () => S.pbLook || "flow", set: (v) => { S.pbLook = v; store.set("pbLook", v); store.set("pbLayout", v); S.ruleEdit = null; S.pbStep = "size"; } },
-    { g: "Timeline", id: "tllook", name: "Layout", desc: "New is one timeline everywhere a plan shows (New launch › How, a launch's Plan tab and its Overview card): the days top to bottom with their touchpoints, or With other launches, the days left to right with a faded lane for each launch nearby. Previous keeps the two cards and the sideways strip.", where: "New launch › How · a launch's Plan · Overview", opts: [["new", "New"], ["previous", "Previous"]], def: "new", get: () => S.tlLook || "new", set: (v) => { S.tlLook = v; store.set("tlLook", v); } },
-    { g: "Calendar", id: "wklook", name: "Week", desc: "Scrolling is the Overview's Week as one long strip: two weeks back, eight ahead, with what one person gets each day and each week. Fixed is the seven-day week it was, with ‹ › to move.", where: "Overview › calendar › Week", opts: [["scroll", "Scrolling"], ["fixed", "Fixed"]], def: "scroll", get: () => S.wkLook || "scroll", set: (v) => { S.wkLook = v; store.set("wkLook", v); } },
-    { g: "Calendar", id: "mbpage", name: "Message budget", desc: "In the week is the default: the budget lives in the Overview's Week (a Messages row and a week band), and links to it land there. Its own page brings back the sidebar's Message budget.", where: "Overview › Week, or the sidebar", opts: [["week", "In the week"], ["page", "Its own page"]], def: "week", get: () => S.mbPage || "week", set: (v) => { S.mbPage = v; store.set("mbPage", v); } },
-    { g: "Calendar", id: "ovside", name: "Overview's side card", desc: "Coming up, the default, lists every launch and event still ahead and nothing that's out, with the calendar to its right, or on its left. Launch performance is the previous card, right of the calendar: what's out with its results, then the next six.", where: "Overview", opts: [["left", "Coming up, left"], ["right", "Coming up, right"], ["current", "Launch performance (previous)"]], def: "left", get: () => S.ovSide || "left", set: (v) => { S.ovSide = v; store.set("ovSide", v); } },
+    { g: "Who is looking", id: "auth", name: "Signed in", desc: "Before the app: signed in, signed out, signing in, no access (not an emergent.sh account), or access requested.", where: "Sign in", opts: [["in", "Signed in"], ["out", "Signed out"], ["busy", "Signing in"], ["denied", "No access"], ["sent", "Access requested"]], def: "in", get: () => S.auth || "in", set: (v) => V1.setAuth(v) },
+    { g: "Connections", id: "slack", name: "Slack", desc: "Whether Slack is connected, for Settings › Connections and Notifications.", where: "Settings", opts: [["off", "Not connected"], ["on", "Connected"]], def: "off", get: () => (S.set && S.set.slack ? "on" : "off"), set: (v) => { S.set.slack = v === "on"; store.set("slackOn", v === "on"); } },
+    { g: "Connections", id: "linear", name: "Linear", desc: "Real reads the viewer's Linear connector. Sample is a made-up Linear (nothing leaves the page), so linked states show without one. Not connected shows what's missing.", where: "A launch's Plan tab", opts: [["real", "Real"], ["sample", "Sample"], ["off", "Not connected"]], def: "real", get: () => S.conn.linear, set: (v) => { S.conn.linear = v; store.set("connLinear", v); if (V1.lin) { Object.values(V1.lin.watching).forEach((w) => w && w.stop && w.stop()); V1.lin.watching = {}; V1.lin.live = {}; V1.lin.err = {}; } wrapMcp(); } },
+    { g: "Connections", id: "moe", name: "MoEngage", desc: "Results for a launch's campaigns come from MoEngage. Not connected shows the message that asks for it.", where: "A launch's results", opts: [["real", "Real"], ["off", "Not connected"]], def: "real", get: () => S.conn.moe, set: (v) => { S.conn.moe = v; store.set("connMoe", v); wrapMcp(); } },
+    { g: "The playbook", id: "pblook", name: "Layout", desc: "Current is the page as it was: size tabs, three-up cards with pictures, an explainer and a rules card. Timeline is one page: pick a size, then every touchpoint it gets, day by day, with its picture. Simple is a size picker, one list in the order people meet them with a ruler of the days, and a panel for the one you pick; admins edit and add touchpoints in that panel.", where: "The playbook", opts: [["flow", "Timeline"], ["current", "Grid and list"], ["simple", "Simple"]], def: "flow", get: () => S.pbLook || "flow", set: (v) => { S.pbLook = v; store.set("pbLook", v); store.set("pbLayout", v); S.ruleEdit = null; S.pbStep = "size"; } },
+    { g: "A launch", id: "tllook", when: () => S.lpLook === "previous", name: "Timeline", desc: "New is one timeline everywhere a plan shows (New launch › How, a launch's Plan tab and its Overview card): the days top to bottom with their touchpoints, or With other launches, the days left to right with a faded lane for each launch nearby. Previous keeps the two cards and the sideways strip.", where: "New launch › How · a launch's Plan · Overview", opts: [["new", "New"], ["previous", "Previous"]], def: "new", get: () => S.tlLook || "new", set: (v) => { S.tlLook = v; store.set("tlLook", v); } },
+    { g: "Overview", id: "wklook", name: "Calendar week", desc: "Scrolling is the Overview's Week as one long strip: two weeks back, eight ahead, with what one person gets each day and each week. Fixed is the seven-day week it was, with ‹ › to move.", where: "Overview › calendar › Week", opts: [["scroll", "Scrolling"], ["fixed", "Fixed"]], def: "scroll", get: () => S.wkLook || "scroll", set: (v) => { S.wkLook = v; store.set("wkLook", v); } },
+    { g: "Overview", id: "mbpage", name: "Message budget", desc: "In the week is the default: the budget lives in the Overview's Week (a Messages row and a week band), and links to it land there. Its own page brings back the sidebar's Message budget.", where: "Overview › Week, or the sidebar", opts: [["week", "In the week"], ["page", "Its own page"]], def: "week", get: () => S.mbPage || "week", set: (v) => { S.mbPage = v; store.set("mbPage", v); } },
+    { g: "Overview", id: "ovside", name: "Side card", desc: "Coming up, the default, lists every launch and event still ahead and nothing that's out, right or left of the calendar. Launch performance is the previous card, right of the calendar: what's out with its results, then the next six.", where: "Overview", opts: [["right", "Coming up, right"], ["left", "Coming up, left"], ["current", "Launch performance (previous)"]], def: "right", get: () => S.ovSide || "right", set: (v) => { S.ovSide = v; store.set("ovSide", v); } },
     { g: "Look", id: "welbg", name: "Welcome background", desc: "What moves behind the welcome's picture: rings that ripple out from the launch, a faint dot grid that drifts, or a month whose launch days light up in turn. None is a plain area.", where: "Onboarding · Welcome", opts: WEL_BG, def: "calendar", get: () => S.welBg, set: (v) => { S.welBg = v; store.set("welBg", v); } },
     { g: "Look", id: "brand", name: "Brand", desc: "Emergent's brand colours: Blue, the default, or Green. Every colour in the app comes from the brand's tokens, light and dark.", where: "Everywhere", opts: BRANDS.map(([k, n]) => [k, n]), def: "blue", get: brandNow, set: (v) => { store.set("brand", v); applyBrand(); } },
     { g: "Look", id: "theme", name: "Theme", desc: "Light or dark, or follow the system.", where: "Everywhere", opts: [["light", "Light"], ["dark", "Dark"], ["auto", "System"]], def: "auto", get: () => S.theme, set: (v) => { S.theme = v; store.set("theme", v); applyTheme(); } },
     { g: "Look", id: "version", name: "Version", desc: "V1 is the current design; Original is where it started.", where: "Everywhere", opts: [["v1", "V1"], ["original", "Original"]], def: "v1", get: () => S.version, set: (v) => { S.version = v; store.set("version", v); document.documentElement.dataset.version = v; } },
-    { g: "New launch", id: "n3bar", name: "Step bar", desc: "The steps as tabs, the default, or as a progress line with green ticks.", where: "New launch", opts: [["tabs", "Tabs"], ["line", "Progress line"]], def: "tabs", get: () => S.n3Bar || "tabs", set: (v) => { S.n3Bar = v; store.set("n3Bar", v); } },
-    { g: "This launch", id: "lpcal", name: "Plan's second view", desc: "Calendar, the default, is the Overview's scrolling Week for one launch, with its times. With other launches is the view it replaced: a lane of dots a launch, and what one person gets each day. Both shows the two beside List.", where: "A launch's Plan tab", opts: [["cal", "Calendar"], ["timeline", "With other launches"], ["both", "Both"]], def: "cal", get: () => S.lpCal || "cal", set: (v) => { S.lpCal = v; store.set("lpCal", v); } },
-    { g: "This launch", id: "lplook", name: "Layout", desc: "Overview, Plan and Results: the Overview is a leadership summary on one screen, Plan holds every touchpoint once with its preview and words, and Results is as before. Previous is the five tabs: Overview, Plan, Content, Preview and Results.", where: "This launch", opts: [["new", "Overview · Plan · Results"], ["previous", "Previous (five tabs)"]], def: "new", get: () => S.lpLook || "new", set: (v) => { S.lpLook = v; store.set("lpLook", v); } },
-    { g: "Message budget", id: "mblook", name: "Layout", desc: "By channel shows what one person on a plan gets in a week, channel by channel, against the playbook's message limits, with what to change. Weeks is the previous page: eight weeks for early birds or everyone else, against one limit.", where: "Message budget", opts: [["channels", "By channel"], ["weeks", "Weeks (previous)"]], def: "channels", get: () => S.mbLook || "channels", set: (v) => { S.mbLook = v; store.set("mbLook", v); } },
-    { g: "New launch", id: "n3fit", name: "Layout", desc: "Current stacks each step and scrolls. One screen each fits every step in the window: What asks name, size and who side by side, the words move to Review beside the preview, and the plan's lists scroll inside their cards. Steps on the left asks four steps (the launch, who gets it, launch day, plan and create) with the steps on the left, the questions in the middle, and the launch taking shape on the right.", where: "New launch", opts: [["current", "Current"], ["fit", "One screen each"], ["rail", "Steps on the left"]], def: "rail", get: () => S.n3Fit || "rail", set: (v) => { S.n3Fit = v; store.set("n3Fit", v); } },
+    { g: "New launch", id: "n3bar", when: () => S.nlFlow !== "previous" && S.n3Fit !== "rail", name: "Step bar", desc: "The steps as tabs, the default, or as a progress line with green ticks.", where: "New launch", opts: [["tabs", "Tabs"], ["line", "Progress line"]], def: "tabs", get: () => S.n3Bar || "tabs", set: (v) => { S.n3Bar = v; store.set("n3Bar", v); } },
+    { g: "A launch", id: "lpcal", when: () => S.lpLook !== "previous", name: "Plan's second view", desc: "Calendar, the default, is the Overview's scrolling Week for one launch, with its times. With other launches is the view it replaced: a lane of dots a launch, and what one person gets each day. Both shows the two beside List.", where: "A launch's Plan tab", opts: [["cal", "Calendar"], ["timeline", "With other launches"], ["both", "Both"]], def: "cal", get: () => S.lpCal || "cal", set: (v) => { S.lpCal = v; store.set("lpCal", v); } },
+    { g: "A launch", id: "lplook", name: "Layout", desc: "Overview, Plan and Results: the Overview is a leadership summary on one screen, Plan holds every touchpoint once with its preview and words, and Results is as before. Previous is the five tabs: Overview, Plan, Content, Preview and Results.", where: "This launch", opts: [["new", "Overview · Plan · Results"], ["previous", "Previous (five tabs)"]], def: "new", get: () => S.lpLook || "new", set: (v) => { S.lpLook = v; store.set("lpLook", v); } },
+    { g: "Overview", id: "mblook", when: () => S.mbPage === "page", name: "Message budget page", desc: "By channel shows what one person on a plan gets in a week, channel by channel, against the playbook's message limits, with what to change. Weeks is the previous page: eight weeks for early birds or everyone else, against one limit.", where: "Message budget", opts: [["channels", "By channel"], ["weeks", "Weeks (previous)"]], def: "channels", get: () => S.mbLook || "channels", set: (v) => { S.mbLook = v; store.set("mbLook", v); } },
+    { g: "New launch", id: "n3fit", when: () => S.nlFlow !== "previous", name: "Layout", desc: "Current stacks each step and scrolls. One screen each fits every step in the window: What asks name, size and who side by side, the words move to Review beside the preview, and the plan's lists scroll inside their cards. Steps on the left asks four steps (the launch, who gets it, launch day, plan and create) with the steps on the left, the questions in the middle, and the launch taking shape on the right.", where: "New launch", opts: [["current", "Current"], ["fit", "One screen each"], ["rail", "Steps on the left"]], def: "rail", get: () => S.n3Fit || "rail", set: (v) => { S.n3Fit = v; store.set("n3Fit", v); } },
     { g: "New launch", id: "nlflow", name: "Flow", desc: "The new four short steps (name and size, who gets it, launch day, review and create) or the previous flow, to compare.", where: "New launch", opts: [["new", "Four short steps"], ["previous", "Previous"]], def: "new", get: () => S.nlFlow || "new", set: (v) => { S.nlFlow = v; store.set("nlFlow", v); } },
-    { g: "New launch", id: "what-layout", name: "What step", desc: "The What step's layout: the new one (who it's for first, a summary beside it) or the previous one, to compare.", where: "New launch · step 1", opts: [["new", "New"], ["current", "Previous"]], def: "new", get: () => S.whatV, set: (v) => { S.whatV = v; } },
+    { g: "New launch", id: "what-layout", when: () => S.nlFlow === "previous", name: "What step", desc: "The What step's layout: the new one (who it's for first, a summary beside it) or the previous one, to compare.", where: "New launch · step 1", opts: [["new", "New"], ["current", "Previous"]], def: "new", get: () => S.whatV, set: (v) => { S.whatV = v; store.set("whatV", v); } },
   ];
+  // In the order you'd look for them. A setting that does nothing with the others as they are (the step bar with
+  // steps on the left, the budget page's layout with no budget page) is left out until it does (1 Dec).
+  const GROUPS = ["Who is looking", "Overview", "New launch", "A launch", "The playbook", "Connections", "Look"];
+  const FIRST = ["data", "view", "team", "visit", "auth", "ovside", "wklook", "mbpage", "mblook", "nlflow", "n3fit", "n3bar", "what-layout", "lplook", "lpcal", "tllook"];
+  const at = (x) => GROUPS.indexOf(x.g) * 100 + (FIRST.indexOf(x.id) + 1 || 50);
+  SETTINGS.sort((a, b) => at(a) - at(b));
+  const SHOWN = () => SETTINGS.filter((x) => !x.when || x.when());
   const sById = Object.fromEntries(SETTINGS.map((x) => [x.id, x]));
   const STEPS_BY_ID = Object.fromEntries(FLOWS.flatMap((f) => f.steps.map(([id, label, run]) => [id, { label, run, flow: f }])));
   V1.protoRun = (id) => { const x = STEPS_BY_ID[id]; if (x) x.run(); };
 
   /* ── The sheet ── */
-  const TABS = [["panel", "Control panel"], ["goto", "Go to"], ["flows", "Flows"], ["app", "Spotlight"], ["browse", "Browse"]];
+  const pages = () => PAGES.filter(([h]) => h !== "#/budget" || S.mbPage === "page"); // the budget is in the Overview's week, unless its own page is on
+  const TABS = [["panel", "Control panel"], ["goto", "Go to"], ["flows", "Flows"], ["app", "Settings"]];
   S.ctl = null; // { tab, sel, opt, q }
-  const open = () => { S.ctl = { tab: store.get("ctlTab") || "panel", sel: 0, opt: null, q: "" }; S.modal = null; draw(); setTimeout(() => document.querySelector(".ctl [data-ctl-q]")?.focus(), 0); };
+  const open = () => { S.ctl = { tab: TABS.some(([k]) => k === store.get("ctlTab")) ? store.get("ctlTab") : "panel", sel: 0, opt: null, q: "" }; S.modal = null; draw(); setTimeout(() => document.querySelector(".ctl [data-ctl-q]")?.focus(), 0); };
   const close = () => { S.ctl = null; draw(); };
-  const changed = () => SETTINGS.filter((x) => x.get() !== x.def && !(x.id === "visit")).length;
+  const changed = () => SHOWN().filter((x) => x.get() !== x.def && x.id !== "visit").length;
 
   const tile = (on, ic, name, val, act, data = "") => `<button class="ctl-tile ${on ? "on" : ""}" data-act="${act}" ${data}><span class="ctl-ic">${icon(ic, 15)}</span><span><b>${name}</b><span>${val}</span></span></button>`;
   /* Control panel, as Emergent's: quick tiles, rows that open their setting, the brand, Go to, and below them
      the settings that matter on the page you're on. */
-  const HERE = { launches: ["data", "view", "team"], mine: ["team", "view"], budget: ["mblook", "data", "view"], playbook: ["pblook", "view"], new: ["n3fit", "n3bar", "nlflow"], launch: ["lplook", "tllook", "linear", "moe", "view"], results: ["moe", "data"], settings: ["view", "slack", "auth"], how: ["data"] };
+  const HERE = { launches: ["ovside", "wklook", "mbpage"], mine: ["team"], budget: ["mbpage", "mblook"], playbook: ["pblook"], new: ["nlflow", "n3fit", "n3bar", "what-layout"], launch: ["lplook", "lpcal", "tllook", "moe"], results: [], settings: ["slack", "auth"], how: [] };
   const PLACE = { launches: "Overview", mine: "My items", budget: "Message budget", playbook: "The playbook", new: "New launch", launch: "This launch", results: "Results", settings: "Settings", how: "How it works" };
   const row = (x) => { const v = (x.opts.find(([k]) => k === x.get()) || [, ""])[1]; return `<button class="ctl-prow" data-act="ctlTab" data-t="app" data-sel="${x.id}"><span class="grow"><b>${x.name}</b><span>${esc(v)}</span></span>${icon("chevR", 14)}</button>`; };
   function panel() {
     const dark = themeNow() === "dark";
     const r = parseRoute();
     const view = sById.view, vv = (view.opts.find(([k]) => k === view.get()) || [, ""])[1];
-    const here = (HERE[r.name] || HERE.launches).map((id) => sById[id]).filter(Boolean);
+    const here = (HERE[r.name] || HERE.launches).map((id) => sById[id]).filter((x) => x && (!x.when || x.when()));
     return `<div class="ctl-grid">
       <div class="ctl-mod">
         <div class="ctl-tiles">
@@ -165,11 +173,11 @@
           ${tile(view.get() !== "admin", "user", "View", vv, "ctlTab", `data-t="app" data-sel="view"`)}
           ${tile(!EMPTY, "grid", "Data", EMPTY ? "Empty" : "Sample", "ctlSet", `data-s="data" data-v="${EMPTY ? "sample" : "empty"}"`)}
         </div>
-        ${["auth", "net", "linear"].map((id) => row(sById[id])).join("")}
+        ${["team", "auth", "linear"].map((id) => row(sById[id])).join("")}
         <div class="ctl-brand"><b>Brand <span>${BRANDS.find(([k]) => k === brandNow())[1]}</span></b><div>${BRANDS.map(([k, n, c]) => `<button class="ctl-sw ${brandNow() === k ? "on" : ""}" data-act="ctlSet" data-s="brand" data-v="${k}" aria-pressed="${brandNow() === k}"><span class="ctl-sw-pg"><i></i><i></i><em style="background:${c}"></em></span>${n}</button>`).join("")}</div></div>
       </div>
       <div class="ctl-mod"><div class="ctl-mh"><b>Go to</b><button class="ctl-link" data-act="ctlTab" data-t="goto">Every launch</button></div>
-        ${PAGES.slice(0, 7).map(([h, t, sub, ic]) => { const on = location.hash === h || (h === "#/launches" && r.name === "launches") || (h.startsWith("#/settings") && r.name === "settings"); return `<button class="ctl-row ${on ? "here" : ""}" data-act="ctlGo" data-h="${h}"><span class="ctl-ic">${icon(ic, 14)}</span><span class="grow"><b>${t}</b><span>${on ? "You are here" : sub}</span></span>${icon("chevR", 14)}</button>`; }).join("")}
+        ${pages().slice(0, 7).map(([h, t, sub, ic]) => { const on = location.hash === h || (h === "#/launches" && r.name === "launches") || (h.startsWith("#/settings") && r.name === "settings"); return `<button class="ctl-row ${on ? "here" : ""}" data-act="ctlGo" data-h="${h}"><span class="ctl-ic">${icon(ic, 14)}</span><span class="grow"><b>${t}</b><span>${on ? "You are here" : sub}</span></span>${icon("chevR", 14)}</button>`; }).join("")}
       </div>
       <div class="ctl-mod ctl-here"><div class="ctl-mh"><b>${PLACE[r.name] || "Overview"}</b><button class="ctl-link" data-act="ctlTab" data-t="app">Every setting</button></div>
         <div class="ctl-hrows">${here.map(row).join("")}<button class="ctl-prow" data-act="ctlTab" data-t="flows"><span class="grow"><b>Flows</b><span>${FLOWS.length} flows, every screen in order</span></span>${icon("chevR", 14)}</button></div>
@@ -178,7 +186,10 @@
   }
   function gotoTab() {
     const ls = LAUNCHES.filter((l) => !l.example);
-    return `<div class="ctl-cols2"><div class="ctl-mod"><div class="ctl-mh"><b>Pages</b></div>${PAGES.map(([h, t, sub, ic]) => `<button class="ctl-row" data-act="ctlGo" data-h="${h}"><span class="ctl-ic">${icon(ic, 14)}</span><span class="grow"><b>${t}</b><span>${sub}</span></span></button>`).join("")}</div>
+    const q = (S.ctl.q || "").trim().toLowerCase();
+    const find = `<label class="ctl-find">${icon("search", 15)}<input data-ctl-q value="${esc(S.ctl.q)}" placeholder="Search pages, launches, flows and settings" aria-label="Search everything"></label>`;
+    if (q) return find + searchAll(q);
+    return `${find}<div class="ctl-cols2"><div class="ctl-mod"><div class="ctl-mh"><b>Pages</b></div>${pages().map(([h, t, sub, ic]) => `<button class="ctl-row" data-act="ctlGo" data-h="${h}"><span class="ctl-ic">${icon(ic, 14)}</span><span class="grow"><b>${t}</b><span>${sub}</span></span></button>`).join("")}</div>
       <div class="ctl-mod"><div class="ctl-mh"><b>Launches</b><span class="ctl-faint">${ls.length}</span></div>${ls.length ? ls.map((l) => `<button class="ctl-row" data-act="ctlGo" data-h="#/l/${l.id}"><span class="ctl-ic emo">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span>${launchDate(l) ? fmtDay(launchDate(l)) : "No date yet"}</span></span></button>`).join("") : `<p class="ctl-faint ctl-pad">No launches in empty data. <button class="ctl-link" data-act="ctlSet" data-s="data" data-v="sample">Switch to sample</button></p>`}</div></div>`;
   }
   function flowsTab() {
@@ -188,11 +199,11 @@
       <div class="ctl-flowlist">${fs.map((f) => `<div class="ctl-mod ctl-flow"><div class="ctl-mh"><span class="ctl-n">${f.n}</span><b>${esc(f.name)}</b><span class="ctl-faint">${esc(f.sub)}</span></div>
         <div class="ctl-steps">${f.steps.map(([id, label, , where], i) => `<button class="ctl-step" data-act="ctlRun" data-id="${id}" title="?state=${id}"><span class="ctl-sn">${i + 1}</span><span class="ctl-st"><span>${esc(label)}</span>${where ? `<i>${esc(where)}</i>` : ""}</span></button>`).join("")}</div></div>`).join("") || `<p class="ctl-faint ctl-pad">Nothing matches.</p>`}</div>`;
   }
-  const OPEN = { team: "#/mine", view: "#/playbook", evrole: "#/launches", data: "#/launches", n3bar: "#/new", nlflow: "#/new", "what-layout": "#/new", n3fit: "#/new", pblook: "#/playbook", mblook: "#/budget", lplook: "#/l/sma", tllook: "#/l/sma/plan", linear: "#/l/sma/plan", moe: "#/l/connectors/results", slack: "#/settings/slack", auth: "#/launches" };
+  const OPEN = { ovside: "#/launches", wklook: "#/launches", mbpage: "#/launches", lpcal: "#/l/sma/plan", team: "#/mine", view: "#/playbook", data: "#/launches", n3bar: "#/new", nlflow: "#/new", "what-layout": "#/new", n3fit: "#/new", pblook: "#/playbook", mblook: "#/budget", lplook: "#/l/sma", tllook: "#/l/sma/plan", linear: "#/l/sma/plan", moe: "#/l/connectors/results", slack: "#/settings/slack", auth: "#/launches" };
   function appTab() {
-    const sel = SETTINGS[S.ctl.sel] || SETTINGS[0];
+    const sel = SHOWN()[S.ctl.sel] || SHOWN()[0];
     let lastG = "";
-    const list = SETTINGS.map((x, i) => { const g = x.g !== lastG ? `<div class="ctl-g">${x.g}</div>` : ""; lastG = x.g; const v = x.opts.find(([k]) => k === x.get()); return `${g}<button class="ctl-set ${i === S.ctl.sel ? "on" : ""}" data-act="ctlSel" data-i="${i}"><span class="grow">${x.name}</span><span class="ctl-faint ellipsis">${v ? esc(v[1]) : ""}</span>${x.get() !== x.def && x.id !== "visit" ? `<i class="ctl-dot" title="Changed from the default"></i>` : ""}</button>`; }).join("");
+    const list = SHOWN().map((x, i) => { const g = x.g !== lastG ? `<div class="ctl-g">${x.g}</div>` : ""; lastG = x.g; const v = x.opts.find(([k]) => k === x.get()); return `${g}<button class="ctl-set ${i === S.ctl.sel ? "on" : ""}" data-act="ctlSel" data-i="${i}"><span class="grow">${x.name}</span><span class="ctl-faint ellipsis">${v ? esc(v[1]) : ""}</span>${x.get() !== x.def && x.id !== "visit" ? `<i class="ctl-dot" title="Changed from the default"></i>` : ""}</button>`; }).join("");
     const cur = sel.get(), hi = S.ctl.opt == null ? -1 : S.ctl.opt;
     return `<div class="ctl-split"><div class="ctl-list" data-scroll="ctl-list">${list}</div>
       <div class="ctl-detail"><div class="ctl-mh"><h3>${sel.name}</h3>${cur !== sel.def && sel.id !== "visit" ? `<button class="ctl-link" data-act="ctlSet" data-s="${sel.id}" data-v="${esc(sel.def)}">Reset</button>` : ""}</div>
@@ -201,24 +212,20 @@
         <div class="ctl-dfoot">${OPEN[sel.id] ? `<button class="ctl-btn" data-act="ctlGo" data-h="${OPEN[sel.id]}">Open where it shows ${icon("arrowR", 14)}</button>` : ""}<span class="ctl-faint">Link: ?state=${sel.id}-${esc(cur)}</span></div>
       </div></div>`;
   }
-  function browseTab() {
-    const q = (S.ctl.q || "").trim().toLowerCase();
-    const hit = (s) => !q || s.toLowerCase().includes(q);
+  function searchAll(q) {
+    const hit = (s) => s.toLowerCase().includes(q);
     const rows = [
       ...FLOWS.flatMap((f) => f.steps.filter(([, l, , w]) => hit(l) || hit(f.name) || hit(w || "")).map(([id, l, , w]) => ({ t: l, sub: `${f.name}${w ? ` · ${w}` : ""}`, act: `data-act="ctlRun" data-id="${id}"`, ic: "bolt" }))),
-      ...SETTINGS.filter((x) => hit(x.name) || hit(x.g)).map((x) => ({ t: x.name, sub: `Setting · ${x.g} · ${(x.opts.find(([k]) => k === x.get()) || [, ""])[1]}`, act: `data-act="ctlTab" data-t="app" data-sel="${x.id}"`, ic: "grid" })),
-      ...PAGES.filter(([, t]) => hit(t)).map(([h, t]) => ({ t, sub: "Page", act: `data-act="ctlGo" data-h="${h}"`, ic: "list" })),
+      ...SHOWN().filter((x) => hit(x.name) || hit(x.g)).map((x) => ({ t: x.name, sub: `Setting · ${x.g} · ${(x.opts.find(([k]) => k === x.get()) || [, ""])[1]}`, act: `data-act="ctlTab" data-t="app" data-sel="${x.id}"`, ic: "grid" })),
+      ...pages().filter(([, t]) => hit(t)).map(([h, t]) => ({ t, sub: "Page", act: `data-act="ctlGo" data-h="${h}"`, ic: "list" })),
       ...LAUNCHES.filter((l) => !l.example && hit(l.name)).map((l) => ({ t: l.name, sub: "Launch", act: `data-act="ctlGo" data-h="#/l/${l.id}"`, emo: l.icon })),
-    ].slice(0, q ? 40 : 14);
-    const moved = SETTINGS.filter((x) => x.get() !== x.def && x.id !== "visit");
-    return `<label class="ctl-find">${icon("search", 15)}<input data-ctl-q value="${esc(S.ctl.q)}" placeholder="Search flows, settings, pages and launches" aria-label="Search everything"></label>
-      ${!q && moved.length ? `<div class="ctl-g">Changed from the default</div><div class="ctl-chips">${moved.map((x) => `<button class="ctl-chip" data-act="ctlTab" data-t="app" data-sel="${x.id}">${x.name}: ${esc((x.opts.find(([k]) => k === x.get()) || [, ""])[1])}</button>`).join("")}</div>` : ""}
-      <div class="ctl-results">${rows.map((x) => `<button class="ctl-row" ${x.act}><span class="ctl-ic ${x.emo ? "emo" : ""}">${x.emo || icon(x.ic, 14)}</span><span class="grow"><b>${esc(x.t)}</b><span>${esc(x.sub)}</span></span></button>`).join("") || `<p class="ctl-faint ctl-pad">Nothing matches.</p>`}</div>`;
+    ].slice(0, 40);
+    return `<div class="ctl-results">${rows.map((x) => `<button class="ctl-row" ${x.act}><span class="ctl-ic ${x.emo ? "emo" : ""}">${x.emo || icon(x.ic, 14)}</span><span class="grow"><b>${esc(x.t)}</b><span>${esc(x.sub)}</span></span></button>`).join("") || `<p class="ctl-faint ctl-pad">Nothing matches.</p>`}</div>`;
   }
-  const FOOT = { panel: "", goto: "", flows: `<span>Find</span><kbd>type</kbd>`, app: `<span>Setting</span><kbd>↑</kbd><kbd>↓</kbd><span>Option</span><kbd>←</kbd><kbd>→</kbd><span>Use</span><kbd>↵</kbd>`, browse: `<span>Find</span><kbd>type</kbd>` };
+  const FOOT = { panel: "", goto: `<span>Find</span><kbd>type</kbd>`, flows: `<span>Find</span><kbd>type</kbd>`, app: `<span>Setting</span><kbd>↑</kbd><kbd>↓</kbd><span>Option</span><kbd>←</kbd><kbd>→</kbd><span>Use</span><kbd>↵</kbd>` };
   function sheet() {
     const t = S.ctl.tab, n = changed();
-    const body = t === "goto" ? gotoTab() : t === "flows" ? flowsTab() : t === "app" ? appTab() : t === "browse" ? browseTab() : panel();
+    const body = t === "goto" ? gotoTab() : t === "flows" ? flowsTab() : t === "app" ? appTab() : panel();
     return `<div class="ctl" role="dialog" aria-label="Prototype controls" data-ctl>
       <div class="ctl-tabs" role="tablist">${TABS.map(([k, name]) => `<button role="tab" aria-selected="${t === k}" data-act="ctlTab" data-t="${k}">${name}${k === "app" && n ? `<i class="ctl-dot"></i>` : ""}</button>`).join("")}</div>
       <div class="ctl-card ctl-t-${t}">${body}
@@ -239,9 +246,9 @@
   AFTER.push(draw);
 
   ACT.ctlOpen = () => { open(); return false; };
-  ACT.ctlTab = (el) => { S.ctl.tab = el.dataset.t; S.ctl.q = ""; S.ctl.opt = null; store.set("ctlTab", S.ctl.tab); if (el.dataset.sel) S.ctl.sel = Math.max(0, SETTINGS.findIndex((x) => x.id === el.dataset.sel)); setTimeout(() => document.querySelector(".ctl [data-ctl-q]")?.focus(), 0); };
+  ACT.ctlTab = (el) => { S.ctl.tab = el.dataset.t; S.ctl.q = ""; S.ctl.opt = null; store.set("ctlTab", S.ctl.tab); if (el.dataset.sel) S.ctl.sel = Math.max(0, SHOWN().findIndex((x) => x.id === el.dataset.sel)); setTimeout(() => document.querySelector(".ctl [data-ctl-q]")?.focus(), 0); };
   ACT.ctlSel = (el) => { S.ctl.sel = +el.dataset.i; S.ctl.opt = null; };
-  ACT.ctlSet = (el) => { const x = sById[el.dataset.s]; if (!x) return; x.set(el.dataset.v); S.ctl.opt = null; };
+  ACT.ctlSet = (el) => { const x = sById[el.dataset.s]; if (!x) return; const open = SHOWN()[S.ctl.sel]; x.set(el.dataset.v); S.ctl.opt = null; S.ctl.sel = Math.max(0, SHOWN().indexOf(open)); };
   ACT.ctlRun = (el) => { const id = el.dataset.id; S.ctl = null; draw(); V1.protoRun(id); };
   ACT.ctlGo = (el) => { S.ctl = null; draw(); go(el.dataset.h); return false; };
   ACT.ctlReset = () => { for (const x of SETTINGS) if (x.id !== "visit" && x.id !== "data" && x.get() !== x.def) x.set(x.def); if (sById.data.get() !== sById.data.def) sById.data.set(sById.data.def); };
@@ -256,12 +263,12 @@
     if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); if (S.ctl.q) { S.ctl.q = ""; draw(); } else close(); return; }
     if (e.key === "Tab") { e.preventDefault(); const i = TABS.findIndex(([k]) => k === S.ctl.tab); S.ctl.tab = TABS[(i + (e.shiftKey ? -1 : 1) + TABS.length) % TABS.length][0]; S.ctl.q = ""; S.ctl.opt = null; store.set("ctlTab", S.ctl.tab); draw(); setTimeout(() => document.querySelector(".ctl [data-ctl-q]")?.focus(), 0); return; }
     if (S.ctl.tab === "app") {
-      const sel = SETTINGS[S.ctl.sel], cur = sel.opts.findIndex(([k]) => k === sel.get());
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); S.ctl.sel = (S.ctl.sel + (e.key === "ArrowDown" ? 1 : -1) + SETTINGS.length) % SETTINGS.length; S.ctl.opt = null; draw(); }
+      const sel = SHOWN()[S.ctl.sel] || SHOWN()[0], cur = sel.opts.findIndex(([k]) => k === sel.get());
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); S.ctl.sel = (S.ctl.sel + (e.key === "ArrowDown" ? 1 : -1) + SHOWN().length) % SHOWN().length; S.ctl.opt = null; draw(); }
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const base = S.ctl.opt == null ? cur : S.ctl.opt; S.ctl.opt = (base + (e.key === "ArrowRight" ? 1 : -1) + sel.opts.length) % sel.opts.length; draw(); }
-      if (e.key === "Enter" && S.ctl.opt != null) { e.preventDefault(); sel.set(sel.opts[S.ctl.opt][0]); S.ctl.opt = null; render(); }
+      if (e.key === "Enter" && S.ctl.opt != null) { e.preventDefault(); sel.set(sel.opts[S.ctl.opt][0]); S.ctl.opt = null; S.ctl.sel = Math.max(0, SHOWN().indexOf(sel)); render(); }
     }
-    if ((S.ctl.tab === "flows" || S.ctl.tab === "browse") && e.key === "Enter") { const b = document.querySelector(".ctl .ctl-step, .ctl .ctl-results .ctl-row"); if (b) { e.preventDefault(); b.click(); } }
+    if ((S.ctl.tab === "flows" || S.ctl.tab === "goto") && e.key === "Enter") { const b = document.querySelector(".ctl .ctl-step, .ctl .ctl-results .ctl-row"); if (b) { e.preventDefault(); b.click(); } }
   }, true);
   // A press outside the sheet closes it; the press still does its job on the page.
   document.addEventListener("mousedown", (e) => { if (S.ctl && !e.target.closest("[data-ctl]")) close(); }, true);

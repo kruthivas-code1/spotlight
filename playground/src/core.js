@@ -41,7 +41,10 @@ const fmtLong = (d) => `${DOW_LONG[d.getDay()]} ${d.getDate()} ${MON_LONG[d.getM
 const inDays = (d) => { const n = daysFrom(TODAY, d); return n === 0 ? "today" : n === 1 ? "tomorrow" : n > 0 ? `in ${n} days` : n === -1 ? "yesterday" : `${-n} days ago`; };
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 /* Empty mode keeps its own drafts, so trying it never touches the sample's; the look (theme, version, folds) is shared. */
-const STORE_SHARED = new Set(["theme", "version", "sbOpen", "sbMini", "empty", "connLinear", "connMoe", "ctlTab", "role", "brand", "me", "pbRole", "evRole"]);  // ⌘K settings hold across empty and sample
+const STORE_SHARED = new Set(["theme", "version", "sbOpen", "sbMini", "empty", "connLinear", "connMoe", "ctlTab", "role", "brand", "me", "pbRole", "evRole",
+  "ovSide", "wkLook", "mbPage", "mbLook", "pbLook", "pbLayout", "pbView", "pbMode", "tlLook", "lpLook", "lpCal", "n3Bar", "n3Fit", "nlFlow", "whatV", "welBg", "auth", "slackOn"]);  // ⌘K settings hold across empty and sample
+// A control set only while empty, before every control was shared, is kept; where both were set, the sample's wins (1 Dec).
+try { for (const k of STORE_SHARED) { const old = localStorage.getItem("spotlight-empty:" + k); if (old == null) continue; if (localStorage.getItem("spotlight:" + k) == null) localStorage.setItem("spotlight:" + k, old); localStorage.removeItem("spotlight-empty:" + k); } } catch {}
 const storeKey = (k) => (EMPTY && !STORE_SHARED.has(k) ? "spotlight-empty:" : "spotlight:") + k;
 /* Inline images become blob URLs once: a page with many previews then carries short links,
    not the same 250 KB of picture data in every one, and each redraw stays quick. */

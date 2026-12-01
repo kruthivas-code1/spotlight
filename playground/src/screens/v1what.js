@@ -5,7 +5,7 @@
    The previous layout is kept in v1request.js (what()). */
 (() => {
   // The switch on the page is gone (asked for); the old layout stays in code, reachable by setting S.whatV = "current".
-  S.whatV = "new";
+  S.whatV = store.get("whatV") === "current" ? "current" : "new";
   ACT.v1WhatV = (el) => { S.whatV = el.dataset.v; store.set("whatV", S.whatV); };
 
   /* Sample reach: users per plan, platform and region shares, rollout fractions. Labelled "estimate" wherever shown. */

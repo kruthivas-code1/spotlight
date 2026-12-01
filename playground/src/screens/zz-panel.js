@@ -274,11 +274,7 @@
     value: EMPTY ? "empty" : "sample",
     onChange: (v) => {
       if ((v === "empty") === EMPTY) return; // the first call, at start, matches what's loaded
-      try { localStorage.setItem("spotlight:empty", String(v === "empty")); } catch {}
-      // The link's ?empty / ?sample would override the choice, so drop it before reloading.
-      const q = location.search.replace(/([?&])(empty|sample)\b(=[^&]*)?&?/g, "$1").replace(/[?&]$/, "");
-      history.replaceState(null, "", location.pathname + q + "#/launches");
-      location.reload();
+      V1.protoData(v === "empty");
     },
   });
   panel.action({ id: "reset", label: "Empty view's drafts", button: "Clear", onClick: () => {
