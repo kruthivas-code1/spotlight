@@ -42,7 +42,7 @@ const inDays = (d) => { const n = daysFrom(TODAY, d); return n === 0 ? "today" :
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 /* Empty mode keeps its own drafts, so trying it never touches the sample's; the look (theme, version, folds) is shared. */
 const STORE_SHARED = new Set(["theme", "version", "sbOpen", "sbMini", "empty", "connLinear", "connMoe", "ctlTab", "role", "brand", "me", "pbRole", "evRole",
-  "ovSide", "wkLook", "mbPage", "mbLook", "pbLook", "pbLayout", "pbView", "pbMode", "tlLook", "lpLook", "lpCal", "n3Bar", "n3Fit", "nlFlow", "whatV", "welBg", "auth", "slackOn"]);  // ⌘K settings hold across empty and sample
+  "ovSide", "wkLook", "mbPage", "mbLook", "pbLook", "pbLayout", "pbView", "pbMode", "tlLook", "lpLook", "lpCal", "n3Bar", "n3Fit", "nlFlow", "whatV", "welBg", "auth", "slackOn", "tpLook"]);  // ⌘K settings hold across empty and sample
 // A control set only while empty, before every control was shared, is kept; where both were set, the sample's wins (1 Dec).
 try { for (const k of STORE_SHARED) { const old = localStorage.getItem("spotlight-empty:" + k); if (old == null) continue; if (localStorage.getItem("spotlight:" + k) == null) localStorage.setItem("spotlight:" + k, old); localStorage.removeItem("spotlight-empty:" + k); } } catch {}
 const storeKey = (k) => (EMPTY && !STORE_SHARED.has(k) ? "spotlight-empty:" : "spotlight:") + k;
