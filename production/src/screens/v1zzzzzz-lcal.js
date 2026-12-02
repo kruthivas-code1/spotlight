@@ -19,7 +19,7 @@
     const when = V1.tz.launchWords(l), m = parseISO(S.lc.week);
     return `<section class="card lc">
       <div class="lc-head"><h2 class="lc-title"><b>${MON_LONG[m.getMonth()]}</b> ${m.getFullYear()}</h2>
-        <span class="lc-when">Launches ${fmtDay(d)}${when ? `, ${esc(when)}` : ""}</span><span class="grow"></span>
+        <span class="lc-when">${l.rollout ? `Rolling out since ${fmtDay(d)}` : daysFrom(TODAY, d) < 0 ? `Launched ${fmtDay(d)}` : `Launches ${fmtDay(d)}`}${when ? `, ${esc(when)}` : ""}</span><span class="grow"></span>
         <div class="vc-nav"><button data-act="v1LcShift" data-by="-1" aria-label="Previous week">${icon("chevL", 16)}</button><button data-act="v1LcHome">Launch week</button><button data-act="v1LcShift" data-by="1" aria-label="Next week">${icon("chevR", 16)}</button></div></div>
       <div class="lc-body">${V1.weekStrip(m, { l, from, n, rows })}</div>
       <div class="vc-key lc-key"><span><i class="lc-k me"></i>This launch</span><span><i class="lc-k oth"></i>Other launches</span><span><i class="lc-k apart"></i>Different people</span><span><i class="lc-k team-k"></i>For your teams</span><span><i class="kc"></i>Same people, same day</span><span class="vc-note">All times ${V1.tz.code()}</span></div>
@@ -31,4 +31,17 @@
   ACT.v1LcHome = () => go(S.lc.open);
   const prev = ACT.v1LpView2;
   ACT.v1LpView2 = (el) => { prev(el); if (el.dataset.v === "cal") { S.tlMode[`plan-${el.dataset.id}`] = "cal"; Object.assign(S.lc, { id: null }); } };
+})();
+/* A launch that's rolling out has no launch day, only how many days it's been out, so its Plan had no Calendar (2 Dec).
+   While its Plan draws, it borrows the day it went out (day 1 of the rollout); nothing is saved, so the rest of the app
+   still says "1/16" and "rolling out". */
+(() => {
+  if (typeof V1 === "undefined") return;
+  const prev = SCREENS.launch;
+  SCREENS.launch = (r) => {
+    const l = launchById(r.id);
+    if (!isV1() || !l || !l.rollout || launchDate(l) || !l.day || !["plan", "preview", "content"].includes(r.tab)) return prev(r);
+    S.dates[l.id] = toISO(addDays(TODAY, 1 - l.day));
+    try { return prev(r); } finally { delete S.dates[l.id]; }
+  };
 })();

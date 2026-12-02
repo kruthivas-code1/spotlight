@@ -15,8 +15,9 @@
 .lo-dl { display: flex; flex-direction: column; padding: 0 16px 8px; }
 .lo-dr { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border-subtle); text-decoration: none; color: inherit; font-size: 14px; line-height: 16px; }
 .lo-dr:first-child { border-top: 0; }
-.lo-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+.lo-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; margin-bottom: 16px; } /* the two cards side by side are one height (2 Dec) */
 .lo-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.lo-col > .lo-box:last-child { flex: 1; } /* the card fills its column */
 .lo-res .ch .grow, .lo-res .ch .grow { display: flex; flex-direction: column; gap: 2px; }
 .lo-m { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 80px; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border-subtle); font-size: 14px; line-height: 16px; color: var(--content-primary); }
 .lo-m .faint { font-size: 12px; line-height: 16px; }
