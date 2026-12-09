@@ -1,0 +1,74 @@
+/* Sign in, redone (5–6 Dec): always dark, the calendar wall behind, one card. See v1zzzzzz-signin.js. */
+.si { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px 16px; overflow: hidden;
+  background: color-mix(in srgb, var(--surface-canvas) 45%, var(--surface-sunken)); }
+.si-wall { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.si-card { position: relative; width: min(440px, 100%); display: flex; flex-direction: column; gap: 24px; padding: 32px; text-align: center;
+  border-radius: 24px; background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+/* Spotlight in the middle, the places a launch reaches around it; one lights at a time, with a line from the middle. */
+.si-hero { position: relative; height: 176px; margin-top: -8px; display: grid; place-items: center; }
+.si-rings { position: absolute; width: 176px; height: 176px; left: 50%; top: 50%; translate: -50% -50%; overflow: visible; }
+.si-rings circle { fill: none; stroke: var(--border-subtle); stroke-width: 1; }
+.si-orbit { position: absolute; inset: 0; animation: siOrbit 48s linear infinite; }
+.si-chip { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; translate: -50% -50%; display: grid; place-items: center; border-radius: 50%;
+  background: var(--surface-default); box-shadow: inset 0 0 0 1px var(--border-subtle); color: var(--content-secondary);
+  transition: background-color 260ms ease, color 260ms ease, box-shadow 260ms ease, scale 360ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.si-chip > svg { animation: siOrbit 48s linear infinite reverse; }
+.si-chip.on { background: var(--accent); color: var(--on-accent); box-shadow: none; scale: 1.12; }
+.si-spoke { position: absolute; left: 50%; top: 50%; height: 2px; margin-top: -1px; transform-origin: 0 50%; border-radius: 2px; background: var(--accent); opacity: 0; transition: opacity 260ms ease; }
+.si-spoke.on { opacity: 1; animation: siShoot 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes siShoot { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes siOrbit { to { rotate: 360deg; } }
+.si-tile { position: relative; z-index: 1; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center;
+  background: var(--surface-default); box-shadow: inset 0 0 0 1px var(--border-default); color: var(--content-primary); }
+.si-tile svg { display: block; }
+.si-copy { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.si-copy h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.015em; color: var(--content-primary); }
+.si-copy p { margin: 0; max-width: 340px; text-wrap: balance; font-size: 14px; line-height: 24px; color: var(--content-secondary); }
+.si-act { display: flex; flex-direction: column; gap: 12px; }
+/* The one thing to do here: Spotlight's button, full width, 56 tall. */
+.si .si-btn { width: 100%; height: 56px; border-radius: 16px; gap: 12px; font-size: 16px; line-height: 20px; }
+.si .si-btn:disabled { cursor: progress; color: var(--content-secondary); }
+.si-more { align-self: center; }
+.si-g { width: 20px; height: 20px; flex: none; }
+.si-spin { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid var(--border-default); border-top-color: var(--content-primary); animation: siSpin 700ms linear infinite; }
+@keyframes siSpin { to { transform: rotate(360deg); } }
+.si-hint { margin: 0; padding-top: 20px; border-top: 1px solid var(--border-subtle); font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+/* What happened, above the button: a flat fill, no stripe. */
+.si-note { display: flex; gap: 12px; text-align: left; padding: 12px; border-radius: 12px; background: var(--surface-fill-subtle); font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.si-note svg { flex: none; margin-top: 1px; color: var(--content-secondary); }
+.si-note b { display: block; font-weight: 600; color: var(--content-primary); }
+.si-note.bad { background: var(--negative-subtle); }
+.si-note.bad svg { color: var(--negative); }
+.si-note.ok { background: var(--positive-subtle); }
+.si-note.ok svg { color: var(--positive); }
+/* What's on a day, when you point at it: opens as a circle from the day. */
+.si-tip { position: fixed; left: 0; top: 0; z-index: 101; pointer-events: none; display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; min-width: 168px;
+  border-radius: 12px; background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border-default);
+  opacity: 0; clip-path: circle(0 at var(--ox, 50%) var(--oy, 100%)); transition: opacity 120ms ease, clip-path 120ms ease; }
+.si-tip > * { opacity: 0; transform: translateY(4px); transition: opacity 160ms ease, transform 160ms ease; }
+.si-tip.on { opacity: 1; clip-path: circle(160% at var(--ox, 50%) var(--oy, 100%)); transition: opacity 120ms ease, clip-path 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.si-tip.on > * { opacity: 1; transform: none; transition: opacity 260ms ease 120ms, transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms; }
+.si-tip.on > :nth-child(2) { transition-delay: 170ms; }
+.si-tip.on > :nth-child(3) { transition-delay: 220ms; }
+.si-td { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.si-tl { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; }
+.si-tl b { font-weight: 600; color: var(--content-primary); }
+.si-tl i { width: 8px; height: 8px; border-radius: 2px; flex: none; background: color-mix(in srgb, var(--accent) 60%, transparent); }
+.si-tl i.big { background: var(--accent); }
+.si-ts { font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+/* Coming in: the card unfolds from a sliver of light, then its lines settle one by one. */
+.si-card.in { animation: siLand 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.si-card.in > * { animation: siRise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.si-card.in > :nth-child(1) { animation-delay: 160ms; }
+.si-card.in > :nth-child(2) { animation-delay: 220ms; }
+.si-card.in > :nth-child(3) { animation-delay: 280ms; }
+.si-card.in > :nth-child(4) { animation-delay: 340ms; }
+@keyframes siLand { 0% { clip-path: inset(48% 0 48% 0 round 24px); transform: scale(0.94); } 60% { clip-path: inset(0 0 0 0 round 24px); } 100% { clip-path: inset(0 0 0 0 round 24px); transform: none; } }
+@keyframes siRise { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@media (max-width: 767px) {
+  .si-card { padding: 24px; gap: 20px; }
+  .si-hero { height: 152px; }
+  .si-rings { width: 152px; height: 152px; }
+  .si-copy h1 { font-size: 20px; line-height: 28px; }
+  }
+@media (prefers-reduced-motion: reduce) { .si-card.in, .si-card.in > *, .si-orbit, .si-chip > svg { animation: none; } }

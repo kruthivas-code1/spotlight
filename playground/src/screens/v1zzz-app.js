@@ -30,7 +30,7 @@
   /* ── Signing in (before the app) ── */
   S.auth = ["in", "out", "denied", "busy", "sent"].includes(store.get("auth")) ? store.get("auth") : "in";
   V1.setAuth = (v) => { S.auth = v; store.set("auth", v); S.modal = v === "in" ? null : { kind: "v1Auth" }; };
-  ACT.v1SignIn = () => { V1.setAuth("busy"); setTimeout(() => { V1.setAuth("in"); toast(`Signed in as ${me().email}`); render(); }, 900); };
+  ACT.v1SignIn = () => { V1.setAuth("busy"); setTimeout(() => { V1.setAuth("in"); toast(me().email ? `Signed in as ${me().email}` : "Signed in"); render(); }, 900); };
   ACT.v1SignOut = () => { S.acct = false; V1.setAuth("out"); };
   ACT.v1AskAccess = () => { V1.setAuth("sent"); };
   MODALS.v1Auth = () => {
