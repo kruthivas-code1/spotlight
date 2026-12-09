@@ -12,6 +12,7 @@
   // "rail" (Steps on the left): the steps and their parts in a column on the left, the inputs in the middle, the
   // checks (day verdict, too late, message budget), the running summary and the preview on the right.
   // Steps on the left is the default (24 Nov); the other two stay one switch away in ⌘K.
+  S.n3Design = store.get("n3Design") === "shown" ? "shown" : "hidden"; // 9 Dec: Design is for later; ⌘K brings it back
   S.n3Fit = ["current", "fit", "rail"].includes(store.get("n3Fit")) ? store.get("n3Fit") : "rail";
   const FIT = () => S.n3Fit === "fit";
   const RAIL = () => S.n3Fit === "rail";
@@ -446,7 +447,7 @@
        4 Plan and create        the touchpoints, by stage, as chips    → each touchpoint as people will see it
      The rules (what's ready, what's late, what Create does) are the other layouts'. ── */
   const RAIL_STEPS = [["what", "What you're launching"], ["who", "Who gets it"], ["day", "Launch day"], ["plan", "Plan and create"]];
-  const RAIL_ASKS = ["Name, line and size", "Audience and reach", "Day and time", "Check, then create"];
+  const RAIL_ASKS = ["Name, context and size", "Audience and reach", "Day and time", "Check, then create"];
   const RAIL_INTRO = {
     what: ["What are you launching?", ""],
     who: ["Who gets it?", ""],
@@ -455,8 +456,9 @@
   };
   const lineOf = () => ((S.copy.__req || {}).line || "").trim();
   const wordsN = () => { const c = S.copy.__req || {}; return WORDS.filter(([k]) => (c[k] || "").trim()).length + ((S.pics.__req || {}).wide ? 1 : 0); };
-  const railReady = (r, i) => (i === 0 ? !!r.name.trim() && !!chosenSize(r) : i === 1 ? whoDone(r) : i === 2 ? !!(r.nodate || r.picked) : true);
-  const railMissing = (r, i) => (i === 0 ? [!r.name.trim() && "a name", !chosenSize(r) && "a size"].filter(Boolean) : i === 1 ? whoMissing(r) : i === 2 && !(r.nodate || r.picked) ? ["a day"] : []);
+  const ctxOk = () => { const c = S.copy.__req || {}; return !!((c.link || "").trim() || c.prd); };
+  const railReady = (r, i) => (i === 0 ? !!r.name.trim() && !!lineOf() && ctxOk() && !!chosenSize(r) : i === 1 ? whoDone(r) : i === 2 ? !!(r.nodate || r.picked) : true);
+  const railMissing = (r, i) => (i === 0 ? [!r.name.trim() && "a name", !lineOf() && "a description", !ctxOk() && "a link or PRD", !chosenSize(r) && "a size"].filter(Boolean) : i === 1 ? whoMissing(r) : i === 2 && !(r.nodate || r.picked) ? ["a day"] : []);
   const railGo = (s) => { const r = S.req; r.rs = s; r.rsMax = Math.max(r.rsMax || 0, s); if (s > 0) r.whoSeen = true; r.f = [0, 0, 1, 3][s]; r.f3max = Math.max(r.f3max || 0, r.f); document.querySelector(".main")?.scrollTo(0, 0); };
   ACT.n3RNext = () => {
     const r = S.req, i = r.rs || 0;
@@ -471,7 +473,7 @@
   function railParts(r) {
     const a = ans(r);
     return [
-      [["n3a-name", "Name", !!r.name.trim()], ["n3a-size", "Size", !!chosenSize(r)]],
+      [["n3a-name", "Name", !!r.name.trim()], ["n3a-line", "Description", !!lineOf()], ["n3a-ctx", "Link or PRD", ctxOk()], ["n3a-size", "Size", !!chosenSize(r)]],
       [["n3a-aud", "Audience", !!a.aud], ["n3a-plans", "Plans", !!a.plans], ["n3a-plat", "Platforms", !!a.plat], ["n3a-region", "Regions", !!a.region]],
       [["n3a-day", "Day", !!(r.nodate || r.picked)], ["n3a-time", "Time", !!(r.picked && !r.nodate)]],
       [["n3a-plan", "Touchpoints", false]],
@@ -515,9 +517,9 @@
     const size = `<div class="n3z-row" role="radiogroup" aria-label="Size">${["big", "feature", "improvement"].map(opt).join("")}</div>
       <div class="n3-links"><a class="n3-link" href="#/playbook" target="_blank" rel="noopener">What each size gets, in the playbook</a></div>`;
     return sheet(q("n3a-name", "Name", "", name, { row: true })
-      + q("n3a-line", "Description", "", lineIn, { opt: true, count: line.length ? `${line.length}/280` : "", row: true })
-      + q("n3a-ctx", "Link or PRD", "", ctx, { opt: true, row: true })
-      + q("n3a-size", "Size", "", size)) + V1.n3Design(c);
+      + q("n3a-line", "Description", "", lineIn, { count: line.length ? `${line.length}/280` : "", row: true })
+      + q("n3a-ctx", "Link or PRD", "", ctx, { row: true })
+      + q("n3a-size", "Size", "", size)) + (S.n3Design === "shown" ? V1.n3Design(c) : ""); // Design waits for later unless ⌘K shows it
   }
   ICONS.file ||= '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/>';
   /* Design: the words and pictures every touchpoint starts from. Its own card, apart from the questions, and
@@ -638,7 +640,7 @@
       title = "The plan";
       // The same pieces as the day check: one verdict, one action at most, then the dates each phase reaches people.
       const sub = late ? "Move the day, or they're left out." : b && b.over ? "Extras wait, or go into the weekly summary." : dayKnown ? `${plural(picked.length, "touchpoint")} from ${plural(new Set(picked.map((k) => k.owner)).size, "team")}, each ready in time.` : "It gets its dates when you pick a day.";
-      const act = late ? `<button class="n3c-try" data-act="n3RGo" data-s="2">Change the day ${icon("arrowR", 14)}</button>` : !wN ? `<button class="n3c-try" data-act="n3Rail" data-s="0" data-a="n3a-design">Add the words and pictures ${icon("arrowR", 14)}</button>` : "";
+      const act = late ? `<button class="n3c-try" data-act="n3RGo" data-s="2">Change the day ${icon("arrowR", 14)}</button>` : !wN && S.n3Design === "shown" ? `<button class="n3c-try" data-act="n3Rail" data-s="0" data-a="n3a-design">Add the words and pictures ${icon("arrowR", 14)}</button>` : "";
       body = `<div class="n3c-dv ${note[0]}"><span class="n3c-dvi">${icon(note[0] === "ok" ? "check" : note[0] === "bad" ? "x" : "clock", 14)}</span><span class="grow"><b>${note[2]}</b><span>${sub}</span></span></div>${act}${dayKnown ? sh.stages(true) : ""}`;
     }
     return `<section class="nl-card n3c n3c-at-${key}" aria-label="Your launch">${head}${facts}<div class="n3c-t">${tiles}</div><div class="n3c-b">${title ? `<div class="n3c-bh">${title}</div>` : ""}${body}</div></section>`;

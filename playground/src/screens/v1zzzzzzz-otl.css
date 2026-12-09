@@ -347,3 +347,81 @@ body:has(.tz-pop) #tlo-tip { display: none; }
 .otl-dh .otl-dm.over { color: var(--on-negative-subtle); }
 @media (max-width: 767px) { .otl.week .otl-dh.wk .otl-dd { gap: 4px; } .otl-dh .otl-dm svg { display: none; } }
 .otl-dh.clash .otl-dm b { box-shadow: none; padding: 0; }
+
+/* ── The launch, a simple card (9 Dec) ──
+   Each lane's launch is a small card at the top of its lane: its tile, the name (13), what it is and when (12), and its
+   health under them. The whole card opens the launch. */
+.otl-l { align-items: flex-start; padding: 8px; }
+.otl-lc { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-width: 0; padding: 8px; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.15s ease; }
+.otl-l:hover .otl-lc { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.otl-l:hover .otl-lt b { text-decoration: none; }
+.otl-lc .tile.sm { flex: none; width: 28px; height: 28px; font-size: 16px; }
+.otl-lc .otl-lt b { font-size: 13px; line-height: 18px; font-weight: 600; }
+.otl-lc .otl-lt > span { margin-top: 0; }
+.otl-lc .otl-lm { display: flex; margin-top: 4px; font-size: 12px; line-height: 16px; }
+.otl-r.roll .otl-l, .otl:not(.week) .otl-l { align-items: center; }
+.otl:not(.week) .otl-lc { padding: 4px 8px; }
+.otl:not(.week) .otl-lc .otl-lm { display: none; }
+@media (max-width: 767px) { .otl-l { padding: 4px; } .otl-lc { padding: 4px; } .otl-lc .otl-lt > span, .otl-lc .otl-lm { display: none; } }
+
+/* ── The launch card fills its lane (9 Dec) ──
+   The card is as tall as its lane, so the left column reads as one set of cards beside the grid; it carries less: the
+   name, the day, and its health. The zone menu sits in the month row, beside the title, so it never scrolls away. */
+.otl-l { align-items: stretch; }
+.otl-lc { height: 100%; }
+.otl-r.roll .otl-lc { height: auto; align-self: center; }
+.otl-th { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.otl-tzh { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+.otl-tzh:hover { background: var(--fill); }
+
+/* ── Two launch cards (9 Dec) ──
+   Short lane: one line, centred: the tile, the name over its day, and a health dot at the end.
+   Tall lane: the name and day at the top; at the foot, its health with the late count, and how much is ready. */
+.otl-lc { flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; }
+.otl-lh { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.otl-lh .otl-lt { flex: 1; }
+.otl-lt em { font-style: normal; }
+.otl-ld { flex: none; margin-left: 4px; }
+.otl-lf { display: none; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.otl-lfr { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; }
+.otl-ll { color: var(--late); font-weight: 500; white-space: nowrap; }
+.otl-lr { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.otl-lr .bar { flex: 1; }
+.otl-lr .tnum { white-space: nowrap; }
+.otl-r.big .otl-lc { justify-content: space-between; padding: 12px; }
+.otl-r.big .otl-lh { align-items: flex-start; }
+.otl-r.big .otl-ld { display: none; }
+.otl-r.big .otl-lf { display: flex; }
+.otl-lc .otl-lm { display: none; }
+@media (max-width: 767px) { .otl-r.big .otl-lf { display: none; } .otl-r.big .otl-lc { justify-content: center; padding: 4px; } .otl-ld { display: none; } }
+
+/* ── The launch card, cleaner (9 Dec) ──
+   No hover card: the card opens the launch, which says the rest. Name 14 medium, day 12 quiet. The foot: a small
+   tinted health tag with the late count beside it, then Ready with its count over a thin bar. No divider. */
+.otl-lc .otl-lt b { font-size: 14px; line-height: 16px; font-weight: 500; }
+.otl-lc .otl-lt > span { margin-top: 2px; font-size: 12px; line-height: 16px; }
+.otl-lc .tile.sm { width: 32px; height: 32px; border-radius: 8px; }
+.otl-r.big .otl-lc { padding: 12px; }
+.otl-lf { gap: 12px; padding-top: 0; border-top: 0; }
+.otl-lfr { justify-content: flex-start; gap: 8px; }
+.otl-hc { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 8px; font-size: 12px; line-height: 16px; font-weight: 500; background: var(--fill); color: var(--content-secondary); }
+.otl-hc.off { background: var(--negative-subtle); color: var(--on-negative-subtle); }
+.otl-hc.risk { background: var(--caution-subtle); color: var(--on-caution-subtle); }
+.otl-hc.on { background: var(--positive-subtle); color: var(--on-positive-subtle); }
+.otl-ll { color: var(--muted); font-weight: 500; font-size: 12px; line-height: 16px; }
+.otl-lr { flex-direction: column; align-items: stretch; gap: 4px; }
+.otl-lrt { display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; color: var(--muted); }
+.otl-lrt .tnum { color: var(--ink); }
+.otl-bar4 { display: block; height: 4px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.otl-bar4 i { display: block; height: 100%; border-radius: inherit; background: var(--ink); }
+
+/* ── The zone, a dropdown in the dates row (9 Dec) ──
+   In the corner above the launch cards, on the row with the week's dates; the row sticks, so it stays in view. */
+.otl-tzc { padding: 0 8px; }
+.otl-tzb { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 12px; border-radius: 8px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: 12px; line-height: 16px; transition: box-shadow 0.15s ease, background-color 0.15s ease; }
+.otl-tzb:hover { background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); }
+.otl-tzb b { font-weight: 600; }
+.otl-tzb span { color: var(--muted); }
+.otl-tzb svg { color: var(--muted); flex: none; }
+.otl-tzb svg:last-child { margin-left: 4px; }
+@media (max-width: 767px) { .otl-tzc { padding: 0 4px; } .otl-tzb { gap: 4px; padding: 0 8px; } .otl-tzb span, .otl-tzb svg:first-child { display: none; } }

@@ -10,7 +10,9 @@
    launch day. Calendar | Timeline sits in the Overview's header (and ⌘K › Overview › View); the calendar is the default. */
 (() => {
   if (typeof V1 === "undefined" || !V1.calCard) return;
-  S.ovView ||= store.get("ovView") === "timeline" ? "timeline" : "cal";
+  S.ovView ||= store.get("ovView") === "cal" ? "cal" : "timeline"; // the timeline is the Overview since 9 Dec; ⌘K brings back the calendar
+  S.ovSwitch ||= store.get("ovSwitch") === "shown" ? "shown" : "hidden"; // the Calendar / Timeline switch on the page
+  S.ovReport ||= store.get("ovReport") === "shown" ? "shown" : "hidden"; // the Weekly report button
   S.otl ||= { span: ["month", "quarter"].includes(store.get("otlView")) ? store.get("otlView") : "week", at: null, go: null }; // a week is the default (9 Dec)
   // The launch list under the Overview is off on a computer (9 Dec): the sidebar already lists every launch and its health,
   // so the calendar or the timeline takes the whole page. ⌘K › Overview › Launch list brings it back. The phone keeps it.
@@ -103,10 +105,12 @@
     // One launch. data-a / data-z say which days it spans, so the scroller can list only what is in view.
     const row = (l) => {
       const h = V1.health(l), d = launchDate(l), ks = kit(l), past = (d && daysFrom(d, TODAY) > 0) || (V1.lifeLaunched && V1.lifeLaunched(l));
-      const sub = l.rollout ? `Rolling out, at ${l.rollout}` : `${levelName(levelOf(l))} · ${fmtDay(d)}`;
+      const sub = l.rollout ? `Rolling out, at ${l.rollout}` : d ? fmtDay(d) : "No date"; // the size is on the launch, the day is what the lane is about
       const byTeam = [...new Set(ks.map((k) => k.team || k.owner))].map((t) => { const tk = ks.filter((k) => (k.team || k.owner) === t); return `${t}: ${tk.filter((k) => k.status === "approved").length} of ${tk.length} ready`; });
       const s0 = !l.rollout && d ? startOf(l) : null;
-      const left = `<a class="otl-l" href="#/l/${l.id}" ${tip(l.name, s0 ? `Plan ${fmtDay(s0)} – ${fmtDay(d)} · ${h.ready} of ${h.total} ready` : sub, [h.label + (h.reasons && h.reasons[0] ? `: ${h.reasons[0].t}` : ""), ...byTeam, "Click to open the launch"])}><span class="tile sm">${l.icon}</span><span class="otl-lt"><b>${esc(l.name)}</b><span class="tnum">${esc(sub)}</span></span><span class="otl-lm">${V1.healthSt(h)}</span></a>`;
+      const lateN = ks.filter((k) => k.status !== "approved" && k.late).length;
+      const left = `<a class="otl-l" href="#/l/${l.id}" aria-label="${esc(l.name)}, ${esc(h.label)}"><span class="otl-lc"><span class="otl-lh"><span class="tile sm">${l.icon}</span><span class="otl-lt"><b>${esc(l.name)}</b><span class="tnum">${esc(sub)}${!l.rollout && d ? `<em> · ${inDays(d)}</em>` : ""}</span></span><i class="sd sd-${h.status} otl-ld" aria-label="${esc(h.label)}"></i></span>
+        <span class="otl-lf"><span class="otl-lfr"><span class="otl-hc ${h.status}">${esc(h.label)}</span>${lateN ? `<span class="otl-ll tnum">${lateN} late</span>` : ""}</span><span class="otl-lr" aria-label="${h.ready} of ${h.total} ready"><span class="otl-lrt"><span>Ready</span><span class="tnum">${h.ready} of ${h.total}</span></span><span class="otl-bar4"><i style="width:${h.total ? Math.max(h.ready ? 4 : 0, Math.round((h.ready / h.total) * 100)) : 0}%"></i></span></span></span></span></a>`;
       if (l.rollout) {
         return `<div class="otl-r roll" data-a="0" data-z="${n - 1}">${left}<div class="otl-bar roll" style="grid-column:2 / ${n + 2}" ${tip(l.name, `Rolling out, at ${l.rollout}`, (h.reasons || []).map((x) => x.t))}><span class="otl-bt">Rolling out, at ${esc(l.rollout)}</span></div></div>`;
       }
@@ -144,7 +148,9 @@
       // When it is, after launch day, unless touchpoints after launch need that space (the hover card says it too).
       const room = week ? 2 : quarter ? 12 : 5, busy = [...by.keys()].some((iso) => { const g = daysFrom(d, parseISO(iso)); return g > 0 && g <= room; });
       const after = busy || week ? "" : `<span class="otl-w" style="grid-column:${col(d) + 1} / span ${room}">${when(d)}</span>`;
-      return `<div class="otl-r${past ? " past" : ""}" data-a="${daysFrom(from, s)}" data-z="${daysFrom(from, d)}" data-d="${toISO(d)}" data-name="${esc(l.name)}">${left}${bar}${dots}${dayMark}${after}</div>`;
+      // A tall lane (three cards or more on its busiest day) gets the full card; a short one, the one-line card.
+      const most = Math.max(1, ...[...by].map(([iso, xs]) => Math.min(3, xs.length) + (iso === toISO(d) ? 1 : 0)));
+      return `<div class="otl-r${past ? " past" : ""}${week && most >= 3 ? " big" : ""}" data-a="${daysFrom(from, s)}" data-z="${daysFrom(from, d)}" data-d="${toISO(d)}" data-name="${esc(l.name)}">${left}${bar}${dots}${dayMark}${after}</div>`;
     };
 
     const none = V1.none()
@@ -157,7 +163,7 @@
       <div class="vc-body otl-body"><div class="otl-sc">
         <div class="otl-hd">
           <div class="otl-g otl-wkr"><div class="otl-corner"><b class="tnum otl-count">${plural(rows.length, "launch", "launches")}</b></div>${top}</div>
-          <div class="otl-g otl-dhr">${V1.tzCell ? V1.tzCell(toISO(TODAY)).replace('class="wt-g wt-tz tz-b"', 'class="otl-corner otl-tz tz-b"') : `<div class="otl-corner"></div>`}${heads}</div>
+          <div class="otl-g otl-dhr"><div class="otl-corner otl-tzc">${V1.tz ? `<button class="tz-b otl-tzb" data-act="otlTz" aria-haspopup="menu" aria-label="Time zone: ${esc(V1.tz.name())}">${icon("clock", 14)}<b>${V1.tz.code()}</b><span class="tnum">${esc(V1.tz.offset(toISO(TODAY)))}</span>${icon("chevD", 14)}</button>` : ""}</div>${heads}</div>
           ${week ? "" : `<div class="otl-g otl-mkr one"><div class="otl-corner otl-mkl">Messages, dates</div>${clashes}${msgs}${marks}</div>`}
         </div>
         <div class="otl-rows"><div class="otl-g otl-cols" aria-hidden="true"><div class="otl-corner"></div>${cols}</div>${rows.map(row).join("")}<div class="otl-none"${rows.length ? " hidden" : ""}>${none}</div></div>
@@ -222,7 +228,8 @@
     const html = screen0(r);
     if (typeof html !== "string" || !isV1()) return html;
     const sw = `<div class="seg ov-view" role="group" aria-label="Overview view">${[["cal", "Calendar"], ["timeline", "Timeline"]].map(([k, v]) => `<button data-act="ovView" data-v="${k}" aria-pressed="${S.ovView === k}">${v}</button>`).join("")}</div>`;
-    return html.replace('<div class="vh-r">', `<div class="vh-r">${sw}`).replace('class="hm-top', `class="hm-top${on() || S.ovSide === "none" ? " ov-full" : ""}${S.ovList === "hidden" ? " ov-fill" : ""}`).replace('<section class="card hl', `<section class="card hl${S.ovList === "hidden" ? " ov-off" : ""}`);
+    const out = S.ovReport === "shown" ? html : html.replace(/<button class="btn" data-act="modal" data-modal="report">[\s\S]*?<\/button>/, "");
+    return out.replace('<div class="vh-r">', `<div class="vh-r">${S.ovSwitch === "shown" ? sw : ""}`).replace('class="hm-top', `class="hm-top${on() || S.ovSide === "none" ? " ov-full" : ""}${S.ovList === "hidden" ? " ov-fill" : ""}`).replace('<section class="card hl', `<section class="card hl${S.ovList === "hidden" ? " ov-off" : ""}`);
   };
 
   // ‹ › glide a period from where the view starts (to its start, when it is part way in); Today glides home.
@@ -241,8 +248,9 @@
   ACT.otlSpan = (el) => { const s = sc(); const keep = s ? addDays(fromOf(s), view(s).a) : TODAY; S.otl.span = el.dataset.s; store.set("otlView", S.otl.span); S.otl.go = [toISO(startOfSpan(keep)), false]; };
   ACT.ovView = (el) => { S.ovView = el.dataset.v; store.set("ovView", S.ovView); };
   // A day or a week head opens it in the calendar, the way the calendar's own heads do.
-  ACT.otlGoDay = (el) => { S.ovView = "cal"; store.set("ovView", "cal"); Object.assign(S.vcal, { mode: "day", day: el.dataset.day, week: toISO(mondayOf(parseISO(el.dataset.day))) }); };
-  ACT.otlGoWeek = (el) => { S.ovView = "cal"; store.set("ovView", "cal"); Object.assign(S.vcal, { mode: "week", week: el.dataset.day, wxGo: el.dataset.day }); };
+  const inPlace = (el) => { if (S.ovSwitch === "shown") return false; if (S.otl.span !== "week") { S.otl.span = "week"; store.set("otlView", "week"); S.otl.go = toISO(mondayOf(parseISO(el.dataset.day))); return true; } return "stay"; };
+  ACT.otlGoDay = (el) => { const k = inPlace(el); if (k) return k === "stay" ? false : undefined; S.ovView = "cal"; store.set("ovView", "cal"); Object.assign(S.vcal, { mode: "day", day: el.dataset.day, week: toISO(mondayOf(parseISO(el.dataset.day))) }); };
+  ACT.otlGoWeek = (el) => { const k = inPlace(el); if (k) return k === "stay" ? false : undefined; S.ovView = "cal"; store.set("ovView", "cal"); Object.assign(S.vcal, { mode: "week", week: el.dataset.day, wxGo: el.dataset.day }); };
   addEventListener("resize", () => { const s = sc(); if (s && S.otl.at) goTo(s, S.otl.at, false); });
   ACT.otlMore = (el) => { const c = el.closest(".otl-cell"), open = !c.classList.contains("open"); c.classList.toggle("open", open); el.setAttribute("aria-expanded", open); el.textContent = open ? "Show less" : `+${el.dataset.n} more`; return false; };
 

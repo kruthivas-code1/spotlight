@@ -1,0 +1,55 @@
+/* The Launches page: the health filter on its own row, then one table (a grid with table roles). Columns line up on one
+   grid; a sortable heading is a quiet button with an arrow that shows on hover and stays on the sorted one. */
+.lx-bar { display: flex; align-items: center; margin-bottom: 12px; }
+.lx-bar .hf { padding: 0; border: 0; }
+.lx-card { padding: 0; overflow: hidden; }
+.lx-sc { overflow-x: auto; }
+.lx { min-width: 880px; }
+.lx-r { display: grid; grid-template-columns: minmax(240px, 2.6fr) minmax(0, 0.7fr) minmax(0, 1.1fr) minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1.1fr) 48px; /* every row the same tracks, whatever its content */ align-items: center; border-bottom: 1px solid var(--line); }
+.lx [role="rowgroup"] .lx-r:last-child { border-bottom: 0; }
+.lx-h { height: 40px; }
+.lx-h > div { min-width: 0; padding: 0 12px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.lx-h > div:first-child { padding-left: 16px; }
+.lx-s { display: inline-flex; align-items: center; gap: 4px; height: 24px; margin-left: -4px; padding: 0 4px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; cursor: pointer; }
+.lx-s:hover { background: var(--fill); color: var(--ink); }
+.lx-s.on { color: var(--ink); }
+.lx-a { display: inline-flex; opacity: 0; transition: opacity 0.15s ease; }
+.lx-s:hover .lx-a, .lx-s.on .lx-a { opacity: 1; }
+[role="rowgroup"] .lx-r { min-height: 64px; transition: background-color 0.15s ease; }
+[role="rowgroup"] .lx-r:hover { background: color-mix(in srgb, var(--fill) 50%, transparent); }
+.lx-c { min-width: 0; padding: 8px 12px; font-size: 14px; line-height: 16px; color: var(--ink); }
+.lx-c:first-child { padding-left: 16px; }
+.lx-name a { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; }
+.lx-name a:hover b { text-decoration: underline; text-underline-offset: 2px; }
+.lx-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lx-tx b { font-size: 14px; line-height: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lx-tx > span { font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lx-next { color: inherit; text-decoration: none; }
+.lx-next:hover b { text-decoration: underline; text-underline-offset: 2px; }
+.lx-ready { display: flex; align-items: center; gap: 8px; }
+.lx-ready .bar { flex: 1; max-width: 64px; }
+.lx-ready .tnum { font-size: 12px; line-height: 16px; color: var(--muted); }
+.lx-late { color: var(--late); font-weight: 500; }
+.lx-q { color: var(--muted); }
+.lx-c.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lx-m { display: flex; justify-content: flex-end; padding-right: 8px; }
+/* Phone: the table swipes sideways; the launch stays pinned on the left. */
+@media (max-width: 767px) {
+  .lx-r { grid-template-columns: 200px 72px 120px 200px 140px 120px 48px; }
+  .lx-r > :first-child { position: sticky; left: 0; z-index: 1; background: var(--panel); box-shadow: inset -1px 0 0 var(--line); align-self: stretch; display: flex; align-items: center; }
+  .lx-name a { gap: 8px; }
+}
+/* Every page uses the width it is given, open sidebar or collapsed, so the timeline and the tables reach the edge. */
+.page.v1p { max-width: none; }
+/* 9 Dec: no row menu (priority moves on the launch page); Ready is the last column. Health leads with its tinted tag. */
+.lx-r { grid-template-columns: minmax(240px, 2.4fr) minmax(0, 0.6fr) minmax(0, 1.1fr) minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+.lx-r > :last-child { padding-right: 20px; }
+.lx-hl { align-items: flex-start; gap: 4px; }
+.lx-hl .otl-hc { flex: none; }
+@media (max-width: 767px) { .lx-r { grid-template-columns: 200px 64px 136px 240px 120px 140px; } }
+/* 9 Dec: every heading sorts, and shows it: a quiet up-down mark at rest, an arrow on the sorted one.
+   Order: Launch, Launch day, Priority, Lead, Health, Ready. */
+.lx-r { grid-template-columns: minmax(240px, 2.4fr) minmax(0, 1.1fr) minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1.2fr); }
+.lx-a { opacity: 1; color: var(--content-tertiary); }
+.lx-s:hover .lx-a, .lx-s.on .lx-a { color: var(--content-primary); }
+@media (max-width: 767px) { .lx-r { grid-template-columns: 200px 136px 72px 140px 240px 120px; } }
