@@ -120,3 +120,36 @@
 .lp-main > .tv { margin-left: -8px; }
 .lp-none { height: auto; padding: 48px 24px; border: 1px dashed var(--border-default); border-radius: 16px; }
 @media (max-width: 767px) { .lp-dco { padding-left: 0; flex-direction: column; } }
+
+/* ── A decision is a chip in the Plan's toolbar (9 Dec) ──
+   It used to be a card above the toolbar that pushed the plan down. Now it's a button with a dot; its choices open in
+   a popover over the page, so the layout never moves. */
+.lp-ask { position: relative; }
+.lp-ask > summary { list-style: none; }
+.lp-ask > summary::-webkit-details-marker { display: none; }
+.lp-askb { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.lp-askb .td-dot { margin: 0; }
+.lp-askb svg { color: var(--content-tertiary); transition: transform 0.15s ease; }
+.lp-ask[open] > .lp-askb svg { transform: rotate(180deg); }
+.lp-askp { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; width: max-content; max-width: min(480px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; background: var(--surface-raised); border: 1px solid var(--line); box-shadow: var(--elevation-2); }
+.lp-askp .lp-dch b { display: block; font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.lp-askp .lp-dch span span { display: block; margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.lp-askp .lp-dco { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.lp-askp .lp-dg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lp-askp .lp-dl { width: 100%; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+@media (max-width: 767px) { .lp-askp { position: fixed; top: auto; bottom: 16px; left: 16px; right: 16px; width: auto; max-width: none; } }
+.lp-askp .lp-dco, .lp-askp .lp-dch { padding: 0; margin: 0; }
+
+/* ── One Overview for every launch (9 Dec) ──
+   Needs action and Results always stand side by side, one height. When a card has nothing to list it shows a state
+   block: a quiet icon tile, what's true, why, and the one thing to do. Green tile for a good state, grey otherwise. */
+.lo-es { display: flex; align-items: center; gap: 12px; margin: 12px 20px 0; padding: 12px; border-radius: 12px; background: var(--surface-fill-subtle); }
+.lo-es .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lo-es b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.lo-es .grow > span { font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+.lo-es-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--surface-fill); color: var(--content-tertiary); }
+.lo-es.good .lo-es-ic { background: var(--positive-subtle); color: var(--positive); }
+.lo-es .btn { flex: none; }
+.lo-two .lo-box { min-height: 360px; }
+.lo-res .lo-scroll { flex: 1; }
+@media (max-width: 767px) { .lo-es { margin: 12px 16px 0; flex-wrap: wrap; } .lo-es .btn { margin-left: 44px; } .lo-two .lo-box { min-height: 0; } }

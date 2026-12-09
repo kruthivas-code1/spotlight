@@ -1,0 +1,427 @@
+/* ── The Overview without Coming up, and its Timeline (9 Dec) ──
+   The calendar (or the timeline) fills the row. The timeline is drawn as the calendar is: the same card, heads and
+   marks, one grid of day columns that fits the card, so a month (or three) is always whole and never scrolls sideways. */
+.hm-top.ov-full { grid-template-columns: minmax(0, 1fr); }
+.hm-top.ov-full .hm-sidecol { display: none; }
+.vh-r .ov-view { margin-right: 4px; }
+
+.otl { --lw: 280px; --otl-bg: var(--surface-raised); }
+.otl .otl-body { height: var(--vc-h); }
+.otl-sc { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.otl-sc:hover { scrollbar-color: var(--line-strong) transparent; }
+.otl-g, .otl-r { display: grid; grid-template-columns: var(--lw) repeat(var(--n), minmax(0, 1fr)); }
+
+/* Heads: weeks (months, zoomed out), days (Mondays), then the period's dates. */
+.otl-hd { position: sticky; top: 0; z-index: 3; background: var(--otl-bg); }
+.otl-corner { grid-column: 1; display: flex; align-items: center; padding: 0 16px; box-shadow: inset -1px 0 0 var(--line); min-width: 0; }
+.otl-wkr > * { border-bottom: 1px solid var(--line); }
+.otl-wkr .otl-corner b { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); }
+.otl-wk { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 8px; border-left: 1px solid var(--line-strong); white-space: nowrap; overflow: hidden; }
+.otl-wk b { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink); }
+.otl-wk span { font-size: 12px; line-height: 16px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.otl-wk.past b { color: var(--muted); }
+.otl-wk.now span { color: var(--ink); }
+.otl-dhr > * { border-bottom: 1px solid var(--line); }
+.otl-tz { justify-content: flex-start; padding: 0 16px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-secondary); }
+.otl-dh { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 4px 0; min-width: 0; border: 0; background: none; font: inherit; cursor: pointer; color: var(--muted); border-bottom: 1px solid var(--line); }
+.otl-dh span { font-size: 12px; line-height: 16px; }
+.otl-dh b { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink); min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 999px; transition: background-color 0.15s ease; }
+.otl-dh:hover b { background: var(--fill); }
+.otl-dh.past b { color: var(--muted); }
+.otl-dh.today b { background: var(--inverse); color: var(--on-inverse); font-weight: 600; }
+.otl-dh.wkd { align-items: flex-start; padding-left: 8px; }
+.otl-mkr { height: 24px; }
+.otl-mkr > * { border-bottom: 1px solid var(--line); grid-row: 1; }
+.otl-mkl { font-size: 12px; line-height: 16px; color: var(--muted); }
+.otl-mk { display: grid; place-items: center; cursor: default; }
+.otl-mk i { width: 7px; height: 7px; border-radius: 50%; background: var(--festival); }
+.otl-mk.ev i { border-radius: 2px; background: var(--content-secondary); }
+.otl-mk.quiet i { border-radius: 2px; background: var(--negative); }
+
+/* The day columns, drawn once behind every row */
+.otl-rows { position: relative; flex: 1 0 auto; } /* the day columns run to the foot of the card, as the calendar's do */
+.otl-cols { position: absolute; inset: 0; pointer-events: none; }
+.otl-c { grid-row: 1; border-left: 1px solid transparent; }
+.otl-c.we { background: color-mix(in srgb, var(--fill) 45%, transparent); }
+.otl-c.wk0 { border-left-color: var(--line); }
+.otl-c.quiet { background: color-mix(in srgb, var(--negative-subtle) 60%, transparent); }
+.otl-c.clash { background: var(--late-bg); }
+.otl-c.today { position: relative; background: color-mix(in srgb, var(--fill) 70%, transparent); }
+.otl-c.today::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; translate: -50% 0; background: var(--ink); opacity: 0.55; }
+
+/* A launch */
+.otl-r { position: relative; height: 64px; align-items: center; border-bottom: 1px solid var(--line); }
+.otl-r::before { content: ""; position: absolute; inset: 0; background: var(--fill); opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
+.otl-r:hover::before { opacity: 0.5; }
+.otl-r > * { grid-row: 1; position: relative; }
+.otl-l { grid-column: 1; align-self: stretch; display: flex; align-items: center; gap: 12px; padding: 0 16px; min-width: 0; color: inherit; text-decoration: none; box-shadow: inset -1px 0 0 var(--line); z-index: 2; }
+.otl-lt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.otl-lt b { font-size: 14px; line-height: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.otl-lt span { font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.otl-l:hover .otl-lt b { text-decoration: underline; text-underline-offset: 2px; }
+.otl-lm { flex: none; }
+.otl-lm .st { font-size: 12px; line-height: 16px; gap: 4px; }
+.otl-r.past .otl-lt b { color: var(--muted); }
+
+.otl-bar { text-decoration: none; color: var(--ink); height: 24px; border-radius: 8px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; z-index: 1; transition: background-color 0.15s ease; }
+.otl-bar:hover { background: var(--fill-strong); }
+.otl-bar.cut-l { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.otl-bar.cut-r { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.otl-fill { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.otl-bar.st-on .otl-fill { background: color-mix(in srgb, var(--good) 30%, transparent); }
+.otl-bar.st-risk .otl-fill { background: color-mix(in srgb, var(--festival) 32%, transparent); }
+.otl-bar.st-off { box-shadow: inset 0 0 0 1px var(--late-line); }
+.otl-r.past .otl-bar, .otl-r.past .otl-dot, .otl-r.past .otl-day { opacity: 0.6; }
+.otl-bar.roll { box-shadow: inset 0 0 0 1px var(--line-strong); background: repeating-linear-gradient(135deg, transparent 0 8px, color-mix(in srgb, var(--fill) 85%, transparent) 8px 16px); display: flex; align-items: center; }
+.otl-bt { padding: 0 12px; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+
+.otl-dot { justify-self: center; width: 8px; height: 8px; border-radius: 50%; background: var(--panel); box-shadow: inset 0 0 0 2px var(--muted); z-index: 2; display: grid; place-items: center; text-decoration: none; transition: box-shadow 0.15s ease; }
+.otl-dot.n { width: 16px; height: 16px; }
+.otl-dot b { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink); }
+.otl-dot.done { background: var(--good); box-shadow: none; }
+.otl-dot.done b { color: var(--on-inverse); }
+.otl-dot.late { box-shadow: inset 0 0 0 2px var(--late); }
+.otl-dot.late b { color: var(--late); }
+.otl-dot:hover { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 2px var(--fill-strong); }
+.otl-day { justify-self: center; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-strong), var(--elevation-1); font-size: 16px; text-decoration: none; z-index: 3; transition: box-shadow 0.15s ease; }
+.otl-day:hover { box-shadow: inset 0 0 0 1px var(--ink), var(--elevation-1); }
+.otl-day.clash { box-shadow: inset 0 0 0 2px var(--late), var(--elevation-1); }
+.otl-w { padding-left: 24px; font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.otl-w.before { padding: 0 8px 0 0; text-align: right; }
+.otl.quarter .otl-w { padding-left: 20px; }
+
+.otl-empty { display: grid; place-items: center; min-height: 320px; }
+.otl-k { display: inline-block; vertical-align: middle; }
+.otl-k.plan { width: 16px; height: 8px; border-radius: 4px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.otl-k.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--panel); box-shadow: inset 0 0 0 2px var(--muted); }
+.otl-k.dot.n { width: 16px; height: 16px; display: inline-grid; place-items: center; font-style: normal; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink); }
+.otl-k.dot.late { box-shadow: inset 0 0 0 2px var(--late); }
+
+@media (max-width: 1100px) { .otl { --lw: 220px; } .otl-lm { display: none; } }
+@media (prefers-reduced-motion: reduce) { .otl-r::before, .otl-bar, .otl-dot, .otl-day, .otl-dh b { transition: none; } }
+
+/* ── The Overview takes the page (9 Dec, third pass) ──
+   On a computer the launch list is off (⌘K › Overview › Launch list), so the calendar or the timeline runs to the foot
+   of the window: the card grows with it, never below the calendar's own height. The phone keeps the list. */
+@media (min-width: 768px) {
+  .hl.ov-off { display: none; }
+  .hm-top.ov-fill { margin-bottom: 0; }
+}
+
+/* Week: seven wide days, so each touchpoint can say its name. */
+.otl-dh.wk { flex-direction: row; gap: 8px; padding: 8px 4px; }
+.otl-dh.wk span { font-size: 13px; line-height: 18px; }
+.otl-dh.wk b { font-size: 14px; line-height: 16px; min-width: 26px; height: 26px; }
+.otl.week .otl-mkr { height: auto; min-height: 32px; }
+.otl-mkd { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 4px; min-width: 0; }
+.otl.week .otl-bar { height: 8px; border-radius: 4px; }
+.otl.week .otl-bar.roll { height: 24px; border-radius: 8px; }
+.otl-tp { justify-self: stretch; margin: 0 4px; height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 8px; min-width: 0; border-radius: 8px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); text-decoration: none; font-size: 12px; line-height: 16px; font-weight: 500; z-index: 2; transition: background-color 0.15s ease, box-shadow 0.15s ease; }
+.otl-tp i { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--muted); }
+.otl-tp b { flex: none; margin-left: auto; font-weight: 500; color: var(--muted); }
+.otl-tp:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.otl-tp.done { background: var(--positive-subtle); box-shadow: none; color: var(--on-positive-subtle); }
+.otl-tp.done i { background: var(--positive); }
+.otl-tp.late { background: var(--negative-subtle); box-shadow: none; color: var(--on-negative-subtle); }
+.otl-tp.late i, .otl-tp.late b { background: var(--negative); color: var(--on-negative-subtle); }
+.otl-tp.late b { background: none; }
+.otl-tp.done:hover, .otl-tp.late:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.otl-day.wk { justify-self: stretch; width: auto; margin: 0 4px; height: 32px; display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 0 8px; }
+.otl-day.wk span { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.otl-k.tp { width: 16px; height: 10px; border-radius: 4px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+/* The Overview calendar's blocks as cards: the launch's tile, then what and when, tinted by how the launch stands. */
+.wt-ev.card { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; padding: 4px 8px 4px 4px; border-radius: 10px; background: var(--surface-fill-strong); }
+.wt-ev.card .wt-ic { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--panel); font-size: 16px; }
+.wt-ev.card .wt-tx { display: flex; flex-direction: column; min-width: 0; }
+.wt-ev.card .wt-tx b { font-size: 12px; line-height: 16px; font-weight: 600; }
+.wt-ev.card .wt-tx span { font-size: 12px; line-height: 16px; color: var(--muted); }
+.wt-ev.card.st-on { background: var(--positive-subtle); }
+.wt-ev.card.st-risk { background: var(--caution-subtle); }
+.wt-ev.card.st-risk .wt-tx span { color: var(--on-caution-subtle); }
+.wt-ev.card.st-off { background: var(--negative-subtle); }
+.wt-ev.card.st-off .wt-tx span { color: var(--on-negative-subtle); }
+.wt-ev.card:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+/* ── The scroller (9 Dec, third pass) ──
+   The days laid end to end, as in the calendar's Week: a week (a month, three) fills the card, the rest is a swipe away.
+   The launch column and the heads stay put; every day has its line, Mondays a stronger one, the 1st the strongest. */
+.otl { container-type: inline-size; --dw: calc((100cqw - var(--lw)) / var(--pv)); }
+.otl-g, .otl-r { grid-template-columns: var(--lw) repeat(var(--n), var(--dw)); width: max-content; }
+.otl-sc { overflow: auto; overscroll-behavior-x: contain; }
+.otl-hd, .otl-rows { width: max-content; min-width: 100%; }
+.otl-corner, .otl-l { position: sticky; left: 0; background: var(--otl-bg); }
+.otl-hd .otl-corner { z-index: 4; }
+.otl-l { z-index: 3; }
+.otl-r:hover .otl-l { background: color-mix(in srgb, var(--fill) 50%, var(--otl-bg)); }
+.otl-cols .otl-corner { z-index: 2; grid-row: 1; }
+.otl-wk { overflow: clip; }
+.otl-wl { position: sticky; left: calc(var(--lw) + 8px); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.otl-c { border-left: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.otl.quarter .otl-c { border-left-color: transparent; }
+.otl-c.wk0 { border-left-color: var(--line); }
+.otl-c.mo0 { border-left-color: var(--line-strong); }
+.otl-r[hidden], .otl-none[hidden] { display: none; }
+.otl-none { position: sticky; left: 0; width: 100cqw; display: grid; place-items: center; min-height: 320px; }
+
+/* Smaller screens: a narrower launch column, then on a phone just the tile and the name, three days at a time. */
+@media (max-width: 1100px) { .otl { --lw: 200px; } }
+@media (max-width: 767px) {
+  .otl { --lw: 120px; }
+  .otl-l { gap: 8px; padding: 0 8px; }
+  .otl-lt span, .otl-lm { display: none; }
+  .otl-corner, .otl-tz { padding: 0 8px; }
+  .otl-r { height: 56px; }
+  .otl-tp { margin: 0 2px; padding: 0 4px; gap: 4px; }
+  .otl-day.wk { margin: 0 2px; padding: 0 4px; justify-content: center; }
+  .otl-day.wk span { display: none; }
+  .otl .vc-key { display: none; }
+}
+.otl-bar.roll { overflow: visible; }
+.otl-bt { position: sticky; left: calc(var(--lw) + 8px); } /* the rollout's words stay in view while the bar scrolls */
+
+/* A phone (the main column under 560px) shows its agenda and opens the calendar on request; the timeline, once picked,
+   shows itself. Calendar | Timeline drops to its own row under the title, full width. */
+@container main (max-width: 560px) {
+  .hm-top .vc.otl { display: block; }
+  .vh:has(.ov-view) { flex-wrap: wrap; column-gap: 8px; row-gap: 12px; }
+  .vh:has(.ov-view) .vh-l { flex: 1 1 0; }
+  .vh:has(.ov-view) .vh-r { display: contents; }
+  .vh .ov-view { order: 2; flex: 1 0 100%; display: flex; }
+  .vh .ov-view button { flex: 1; }
+}
+.otl .vc-key { flex-wrap: wrap; row-gap: 8px; }
+@media (max-width: 1100px) { .otl .vc-key .vc-note { display: none; } }
+
+/* ── Time, as the calendar keeps it (9 Dec) ──
+   A Messages row under the days (the calendar's count, amber at the limit, red over), an All day row for festivals and
+   events, each touchpoint's send time on its chip, launch time on launch day, and today's line at the time of day. */
+.otl-msr, .otl-mkr { box-shadow: inset 0 -1px 0 var(--line); }
+.otl-msr > *, .otl-mkr > * { grid-row: 1; border-bottom: 0; }
+.otl-msr { min-height: 30px; }
+.otl-m { border-left: 0; min-height: 30px; }
+.otl-m b { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink); }
+.otl.quarter .otl-m { min-height: 0; }
+.otl-at { flex: none; font-weight: 600; }
+.otl-tp .otl-at + .ellipsis { font-weight: 450; }
+.otl-day.wk em { font-style: normal; font-weight: 450; color: var(--muted); }
+.otl-c.today::after { left: var(--now, 50%); }
+/* The launch column stays above everything that scrolls under it: bars, chips, launch day. */
+.otl-l { z-index: 6; }
+.otl-cols .otl-corner { z-index: 5; }
+
+/* The week's message limit, as on the calendar's week row. */
+.otl-lim { padding: 0 8px; border-radius: 999px; }
+.otl-wk.full .otl-lim { background: var(--warn-bg); color: var(--warn-ink); }
+.otl-wk.over .otl-lim { background: var(--late-bg); color: var(--late); }
+/* Dragging launch day: the day columns come up to take the drop, the one under the pointer lit. */
+.otl-day[draggable="true"] { cursor: grab; }
+.otl.dragging .otl-cols { z-index: 4; pointer-events: auto; } /* the build scopes every rule under html, so the card carries the state */
+.otl.dragging .otl-cols .otl-corner { pointer-events: none; }
+.otl-c.drop-on { background: var(--fill-strong); box-shadow: inset 0 0 0 2px var(--ink); }
+
+/* The hover card (shared with the calendar and the launch pages) in the inverse colours (9 Dec): on the raised calendar
+   card it was the same surface and blended in; dark on light and light on dark, it reads at a glance in both modes. */
+.tlo-tip { background: var(--inverse); box-shadow: var(--elevation-2); }
+.tlo-tip b { color: var(--on-inverse); }
+.tlo-tip > span { color: color-mix(in srgb, var(--on-inverse) 70%, transparent); }
+.tlo-tip ul { border-top-color: color-mix(in srgb, var(--on-inverse) 20%, transparent); }
+.tlo-tip li { color: color-mix(in srgb, var(--on-inverse) 88%, transparent); }
+.tlo-tip li.more { color: color-mix(in srgb, var(--on-inverse) 60%, transparent); }
+
+/* ── Week as lanes (9 Dec) ──
+   A row grows to hold its busiest day. Each day stacks its touchpoints as small cards (name, then the time it goes out);
+   the plan is a soft band behind them, tinted by how the launch stands, instead of a line through everything. */
+.otl.week .otl-r { height: auto; min-height: 64px; align-items: stretch; }
+.otl.week .otl-bar:not(.roll) { height: auto; margin: 4px 0; border-radius: 12px; box-shadow: none; background: color-mix(in srgb, var(--fill) 60%, transparent); }
+.otl.week .otl-bar:not(.roll) .otl-fill { display: none; }
+.otl.week .otl-bar.st-on { background: color-mix(in srgb, var(--positive-subtle) 70%, transparent); }
+.otl.week .otl-bar.st-risk { background: color-mix(in srgb, var(--caution-subtle) 70%, transparent); }
+.otl.week .otl-bar.st-off { background: color-mix(in srgb, var(--negative-subtle) 55%, transparent); }
+.otl.week .otl-bar.roll { align-self: center; }
+.otl-cell { display: flex; flex-direction: column; gap: 4px; padding: 8px 4px; min-width: 0; z-index: 2; }
+.otl-tc { display: flex; flex-direction: column; min-width: 0; padding: 4px 8px; border-radius: 8px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-decoration: none; transition: box-shadow 0.15s ease; }
+.otl-tc b { font-size: 12px; line-height: 16px; font-weight: 500; }
+.otl-tc > span, .otl-tx > span { font-size: 12px; line-height: 16px; color: var(--muted); }
+.otl-tc:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.otl-tc.done { background: var(--positive-subtle); box-shadow: none; }
+.otl-tc.done > span { color: var(--on-positive-subtle); }
+.otl-tc.late { background: var(--negative-subtle); box-shadow: none; }
+.otl-tc.late b, .otl-tc.late > span { color: var(--on-negative-subtle); }
+.otl-tc.done:hover, .otl-tc.late:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.otl-tc.launch { flex-direction: row; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.otl-tc.launch.clash { box-shadow: inset 0 0 0 2px var(--late); }
+.otl-tc.launch[draggable="true"] { cursor: grab; }
+.otl-ic { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--fill); font-size: 16px; }
+.otl-tx { display: flex; flex-direction: column; min-width: 0; }
+.otl-tx b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.otl-tc.more { padding: 0 8px; background: none; box-shadow: none; font-size: 12px; line-height: 16px; color: var(--muted); }
+.otl-tc.more:hover { color: var(--ink); box-shadow: none; text-decoration: underline; }
+.otl-r.past .otl-cell { opacity: 0.6; }
+@media (max-width: 767px) {
+  .otl.week .otl-r { min-height: 56px; }
+  .otl-cell { padding: 8px 2px; }
+  .otl-tc { padding: 4px; }
+  .otl-tc.launch .otl-tx { display: none; }
+}
+/* Calmer lanes: the band is one quiet fill (the launch's health is in its left column), and a late card stays a card;
+   only its time line turns red, so a busy week of late work reads, not shouts. */
+.otl.week .otl-bar.st-on, .otl.week .otl-bar.st-risk, .otl.week .otl-bar.st-off { background: color-mix(in srgb, var(--fill) 60%, transparent); }
+.otl-tc.late { background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.otl-tc.late b { color: var(--ink); }
+.otl-tc.late > span { color: var(--on-negative-subtle); }
+.otl-tc.late:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.otl-tx > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.otl-tc.launch { flex-wrap: nowrap; }
+
+/* ── One background (9 Dec) ──
+   Only the launch (its left card) and each touchpoint card are links; the lane itself is not. And the lanes carry one
+   background, the weekends: no plan band in Week, no tinted today, quiet or clash columns. Today is its line; a quiet or
+   a clash day is marked in the All day row, where the calendar marks it. */
+.otl-r::before { display: none; }
+.otl-bar { cursor: default; }
+.otl-bar:hover { background: var(--fill); }
+.otl.week .otl-bar:not(.roll) { display: none; }
+.otl-rows .otl-c.today, .otl-rows .otl-c.quiet, .otl-rows .otl-c.clash { background: none; }
+.otl-rows .otl-c.we { background: color-mix(in srgb, var(--fill) 45%, transparent); }
+.otl-mkc { grid-row: 1; background: var(--late-bg); z-index: 0; }
+.otl-mkd, .otl-mk { position: relative; z-index: 1; }
+.otl-r:hover .otl-l { background: var(--otl-bg); }
+.otl-l:hover { background: color-mix(in srgb, var(--fill) 60%, var(--otl-bg)); }
+
+/* "+N more" opens the rest in place. */
+.otl-tc.x { display: none; }
+.otl-cell.open .otl-tc.x { display: flex; }
+button.otl-tc.more { border: 0; text-align: left; cursor: pointer; font: inherit; font-size: 12px; line-height: 16px; }
+
+/* The zone cell is a button that opens the list of zones (drawn on the page, so the scroller never clips it). */
+.tz-b { border: 0; background: none; font: inherit; cursor: pointer; gap: 4px; color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 500; }
+.tz-b:hover { color: var(--ink); background: var(--fill); }
+.tz-b svg { flex: none; }
+.tz-pop { position: fixed; z-index: 1000; min-width: 224px; }
+.tz-pop .tz-h { display: block; padding: 4px 8px 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.tz-pop button { gap: 8px; }
+.tz-pop button b { width: 36px; font-weight: 600; }
+.tz-pop button span { flex: 1; color: var(--muted); }
+.otl-tz.tz-b { background: var(--otl-bg); justify-content: flex-start; width: 100%; height: 100%; border-radius: 0; }
+.otl-tz.tz-b:hover { background: color-mix(in srgb, var(--fill) 60%, var(--otl-bg)); }
+.tz-pop { right: auto; width: max-content; }
+body:has(.tz-pop) #tlo-tip { display: none; }
+/* Sticky cells stay solid on hover: the tint is painted over the opaque fill, so nothing scrolls through them. */
+.otl-tz.tz-b:hover, .otl-l:hover { background: var(--otl-bg); box-shadow: inset -1px 0 0 var(--line), inset 0 0 0 100vmax color-mix(in srgb, var(--fill) 60%, transparent); }
+
+/* ── Day heads carry the day (9 Dec) ──
+   Week: no Messages or All day rows. Each head has a second line: a festival or event on the left, the messages that go
+   out on the right (amber at the day's limit, red over), and a ring on the date when two launches share it.
+   Zoomed out: one row, the message count with the day's mark in its corner. */
+.otl.week .otl-dh.wk { flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; padding: 8px; height: auto; min-height: 64px; }
+.otl-dd { display: flex; align-items: center; gap: 8px; }
+.otl.week .otl-dd { justify-content: center; }
+.otl-di { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 20px; min-width: 0; }
+.otl-dn { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 8px 2px 4px; border-radius: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink); background: var(--fill); }
+.otl-dn i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--content-secondary); }
+.otl-dn.fest i { background: var(--warn); }
+.otl-dn.quiet i { background: var(--late); }
+.otl-dn em { font-style: normal; color: var(--muted); }
+.otl-dm { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; flex: none; padding: 2px 4px; border-radius: 8px; }
+.otl-dm.full { background: var(--caution-subtle); }
+.otl-dm.over { background: var(--negative-subtle); }
+.otl-dh.clash .otl-dd b { box-shadow: 0 0 0 2px var(--late); border-radius: 999px; padding: 0 4px; }
+.otl-mkr.one > * { grid-row: 1; }
+.otl-mkr.one .otl-mk { justify-self: end; align-self: start; margin: 2px; z-index: 2; pointer-events: auto; }
+@media (max-width: 767px) {
+  .otl.week .otl-dh.wk { padding: 4px; min-height: 56px; }
+  .otl-dn span { display: none; }
+  .otl-dn { padding: 2px 4px; }
+}
+/* The date line: day and date on the left, the day's messages on the right; the second line is the day's festival or event. */
+.otl.week .otl-dh.wk .otl-dd { justify-content: flex-start; gap: 8px; }
+.otl:not(.week) .otl-dd { flex-direction: column; gap: 0; }
+.otl-dh .otl-dm b, .otl-dh .otl-dn b { min-width: 0; height: auto; display: inline; font-size: 12px; line-height: 16px; background: none; color: inherit; border-radius: 0; box-shadow: none; padding: 0; }
+.otl-dh .otl-dm .wx-mc { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; line-height: 16px; }
+.otl-dh .otl-dn span { font-size: 12px; line-height: 16px; }
+.otl-dh .otl-di { display: flex; min-height: 20px; }
+.otl.week .otl-dh.wk { overflow: hidden; }
+.otl-dh .otl-dm { gap: 2px; color: var(--muted); margin-left: auto; }
+.otl-dh .otl-dm.full { color: var(--on-caution-subtle); }
+.otl-dh .otl-dm.over { color: var(--on-negative-subtle); }
+@media (max-width: 767px) { .otl.week .otl-dh.wk .otl-dd { gap: 4px; } .otl-dh .otl-dm svg { display: none; } }
+.otl-dh.clash .otl-dm b { box-shadow: none; padding: 0; }
+
+/* ── The launch, a simple card (9 Dec) ──
+   Each lane's launch is a small card at the top of its lane: its tile, the name (13), what it is and when (12), and its
+   health under them. The whole card opens the launch. */
+.otl-l { align-items: flex-start; padding: 8px; }
+.otl-lc { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-width: 0; padding: 8px; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.15s ease; }
+.otl-l:hover .otl-lc { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.otl-l:hover .otl-lt b { text-decoration: none; }
+.otl-lc .tile.sm { flex: none; width: 28px; height: 28px; font-size: 16px; }
+.otl-lc .otl-lt b { font-size: 13px; line-height: 18px; font-weight: 600; }
+.otl-lc .otl-lt > span { margin-top: 0; }
+.otl-lc .otl-lm { display: flex; margin-top: 4px; font-size: 12px; line-height: 16px; }
+.otl-r.roll .otl-l, .otl:not(.week) .otl-l { align-items: center; }
+.otl:not(.week) .otl-lc { padding: 4px 8px; }
+.otl:not(.week) .otl-lc .otl-lm { display: none; }
+@media (max-width: 767px) { .otl-l { padding: 4px; } .otl-lc { padding: 4px; } .otl-lc .otl-lt > span, .otl-lc .otl-lm { display: none; } }
+
+/* ── The launch card fills its lane (9 Dec) ──
+   The card is as tall as its lane, so the left column reads as one set of cards beside the grid; it carries less: the
+   name, the day, and its health. The zone menu sits in the month row, beside the title, so it never scrolls away. */
+.otl-l { align-items: stretch; }
+.otl-lc { height: 100%; }
+.otl-r.roll .otl-lc { height: auto; align-self: center; }
+.otl-th { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.otl-tzh { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+.otl-tzh:hover { background: var(--fill); }
+
+/* ── Two launch cards (9 Dec) ──
+   Short lane: one line, centred: the tile, the name over its day, and a health dot at the end.
+   Tall lane: the name and day at the top; at the foot, its health with the late count, and how much is ready. */
+.otl-lc { flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; }
+.otl-lh { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.otl-lh .otl-lt { flex: 1; }
+.otl-lt em { font-style: normal; }
+.otl-ld { flex: none; margin-left: 4px; }
+.otl-lf { display: none; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.otl-lfr { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; }
+.otl-ll { color: var(--late); font-weight: 500; white-space: nowrap; }
+.otl-lr { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.otl-lr .bar { flex: 1; }
+.otl-lr .tnum { white-space: nowrap; }
+.otl-r.big .otl-lc { justify-content: space-between; padding: 12px; }
+.otl-r.big .otl-lh { align-items: flex-start; }
+.otl-r.big .otl-ld { display: none; }
+.otl-r.big .otl-lf { display: flex; }
+.otl-lc .otl-lm { display: none; }
+@media (max-width: 767px) { .otl-r.big .otl-lf { display: none; } .otl-r.big .otl-lc { justify-content: center; padding: 4px; } .otl-ld { display: none; } }
+
+/* ── The launch card, cleaner (9 Dec) ──
+   No hover card: the card opens the launch, which says the rest. Name 14 medium, day 12 quiet. The foot: a small
+   tinted health tag with the late count beside it, then Ready with its count over a thin bar. No divider. */
+.otl-lc .otl-lt b { font-size: 14px; line-height: 16px; font-weight: 500; }
+.otl-lc .otl-lt > span { margin-top: 2px; font-size: 12px; line-height: 16px; }
+.otl-lc .tile.sm { width: 32px; height: 32px; border-radius: 8px; }
+.otl-r.big .otl-lc { padding: 12px; }
+.otl-lf { gap: 12px; padding-top: 0; border-top: 0; }
+.otl-lfr { justify-content: flex-start; gap: 8px; }
+.otl-hc { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 8px; font-size: 12px; line-height: 16px; font-weight: 500; background: var(--fill); color: var(--content-secondary); }
+.otl-hc.off { background: var(--negative-subtle); color: var(--on-negative-subtle); }
+.otl-hc.risk { background: var(--caution-subtle); color: var(--on-caution-subtle); }
+.otl-hc.on { background: var(--positive-subtle); color: var(--on-positive-subtle); }
+.otl-ll { color: var(--muted); font-weight: 500; font-size: 12px; line-height: 16px; }
+.otl-lr { flex-direction: column; align-items: stretch; gap: 4px; }
+.otl-lrt { display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; color: var(--muted); }
+.otl-lrt .tnum { color: var(--ink); }
+.otl-bar4 { display: block; height: 4px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.otl-bar4 i { display: block; height: 100%; border-radius: inherit; background: var(--ink); }
+
+/* ── The zone, a dropdown in the dates row (9 Dec) ──
+   In the corner above the launch cards, on the row with the week's dates; the row sticks, so it stays in view. */
+.otl-tzc { padding: 0 8px; }
+.otl-tzb { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 12px; border-radius: 8px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: 12px; line-height: 16px; transition: box-shadow 0.15s ease, background-color 0.15s ease; }
+.otl-tzb:hover { background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); }
+.otl-tzb b { font-weight: 600; }
+.otl-tzb span { color: var(--muted); }
+.otl-tzb svg { color: var(--muted); flex: none; }
+.otl-tzb svg:last-child { margin-left: 4px; }
+@media (max-width: 767px) { .otl-tzc { padding: 0 4px; } .otl-tzb { gap: 4px; padding: 0 8px; } .otl-tzb span, .otl-tzb svg:first-child { display: none; } }

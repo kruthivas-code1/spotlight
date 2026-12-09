@@ -39,3 +39,21 @@
   .wx-one .wt-ad .mg-chip { height: 20px; padding: 0 4px; justify-content: flex-start; }
   .wx-one .wt-ad .mg-chip .mg-t { display: block; }
 }
+
+/* ── This launch stands out, the rest steps back (9 Dec) ──
+   This launch's blocks take the accent tint with a fine accent line; other launches are outlines in quiet ink, like
+   disabled, so they say "something else is here" without asking to be read. The calendar fills the screen's height. */
+.lc-body { height: max(440px, calc(100dvh - 372px)); }
+.wx-one .wt-ev.me, .wx-one .mg-chip.l.me { background: var(--accent-subtle); color: var(--on-accent-subtle); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+.wx-one .wt-ev.me span { color: var(--on-accent-subtle); opacity: 0.8; }
+.wx-one .wt-ev.me:hover { opacity: 1; background: color-mix(in srgb, var(--accent-subtle), var(--accent) 12%); }
+.wx-one .wt-ev.me.late { background: var(--negative-subtle); color: var(--on-negative-subtle); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--negative) 40%, transparent); }
+.wx-one .wt-ev.me.late span { color: var(--on-negative-subtle); }
+.wx-one .wt-ev.oth, .wx-one .mg-chip.l:not(.me), .wx-one .mg-chip.l.clashes:not(.me) { background: transparent; color: var(--content-tertiary); box-shadow: inset 0 0 0 1px var(--border-default); }
+.wx-one .wt-ev.oth span { color: var(--content-tertiary); }
+.wx-one .wt-ev.oth:hover, .wx-one a.mg-chip.l:not(.me):hover { background: var(--surface-fill); color: var(--content-secondary); }
+.wx-one .wt-ev.oth.apart, .wx-one .mg-chip.l.apart { opacity: 0.5; }
+.lc-key .lc-k.me { background: var(--accent-subtle); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+.lc-key .lc-k.oth { background: transparent; box-shadow: inset 0 0 0 1px var(--border-default); }
+.lc-key .lc-k.apart { background: transparent; box-shadow: inset 0 0 0 1px var(--border-default); opacity: 0.5; }
+@media (max-width: 767px) { .lc-body { height: max(420px, calc(100dvh - 300px)); } }

@@ -28,7 +28,7 @@ const open = async (v, who) => {
 };
 const make = async (p, name, iso) => {
   await p.evaluate(() => (location.hash = "#/new")); await p.waitForTimeout(350);
-  await p.fill('[data-in="v1ReqName"]', name); await p.click('.n3z[data-lv="feature"]'); await p.fill('[data-k="line"]', "Saved by a test"); await p.waitForTimeout(150); await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(300);
+  await p.fill('[data-in="v1ReqName"]', name); await p.click('.n3z[data-lv="feature"]'); await p.fill('[data-k="line"]', "Saved by a test"); await p.fill('[data-k="link"]', "https://example.com/prd"); await p.waitForTimeout(150); await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(300);
   for (const s of ['[data-act="n3Aud"][data-v="all"]', '[data-act="n3Pick"][data-f="plans"][data-v="pro"]', '[data-act="n3Pick"][data-f="plat"][data-v="web"]', '[data-act="n3Reg"][data-v="all"]']) { await p.click(s); await p.waitForTimeout(80); }
   await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(300); await p.evaluate((iso) => { S.req.month = `${iso.slice(0, 7)}-01`; render(); }, iso); await p.waitForTimeout(200);
   await p.click(`[data-act="v1PickDay"][data-iso="${iso}"]`); await p.waitForTimeout(250); await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(400); await p.click("[data-act=v1ReqCreate]"); await p.waitForTimeout(1800);

@@ -29,16 +29,16 @@ for (const role of ["admin", "editor", "member"]) {
   await p.evaluate(() => (location.hash = "#/l/sma/plan")); await p.waitForTimeout(400);
   const rows = await vis(".tv-r"); const add = await vis('[data-act="v1Add"]');
   await p.evaluate(() => (location.hash = "#/playbook")); await p.waitForTimeout(400);
-  const pbEdit = await vis('[data-act="v1CpNew"], [data-act="v1TpAdd"]'); const simple = await vis(".pb5");
+  const pbEdit = await vis('[data-act="v1CpNew"], [data-act="v1TpAdd"]'); const simple = await vis(".pb5"); const pp = await vis(".pp-card"); // 10 Dec: the playbook is the process page while it's reworked, with nothing to edit
   await p.evaluate(() => (location.hash = "#/l/sma/content")); await p.waitForTimeout(400);
   const editable = await p.$$eval(".main input:not([readonly]), .main textarea:not([readonly])", (x) => x.filter((e) => e.offsetParent).length);
-  if (role === "admin") ok("admin: New launch, Add touchpoint, playbook Edit, timeline", nl > 0 && add > 0 && pbEdit > 0 && rows > 0 && simple > 0);
+  if (role === "admin") ok("admin: New launch, Add touchpoint, playbook Edit, timeline", nl > 0 && add > 0 && (pp > 0 || (pbEdit > 0 && simple > 0)) && rows > 0);
   if (role === "editor") ok("editor: New launch and Add, no playbook Edit", nl > 0 && add > 0 && pbEdit === 0);
   if (role === "member") ok("viewer: nothing to add or change", nl === 0 && add === 0 && pbEdit === 0 && editable === 0);
   if (role === "admin") {
     // New launch, steps on the left: the launch, who gets it, launch day, plan and create.
     await p.evaluate(() => (location.hash = "#/new")); await p.waitForTimeout(300);
-    await p.fill('[data-in="v1ReqName"]', "Prod check"); await p.click('.n3z[data-lv="feature"]'); await p.fill('[data-k="line"]', "Checks production end to end"); await p.waitForTimeout(150);
+    await p.fill('[data-in="v1ReqName"]', "Prod check"); await p.click('.n3z[data-lv="feature"]'); await p.fill('[data-k="line"]', "Checks production end to end"); await p.fill('[data-k="link"]', "https://example.com/prd"); await p.waitForTimeout(150);
     await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(300);
     for (const s2 of ['[data-act="n3Aud"][data-v="all"]', '[data-act="n3Pick"][data-f="plans"][data-v="pro"]', '[data-act="n3Pick"][data-f="plat"][data-v="web"]', '[data-act="n3Reg"][data-v="all"]']) { await p.click(s2); await p.waitForTimeout(80); }
     await p.click('[data-act="n3RNext"]'); await p.waitForTimeout(300);
