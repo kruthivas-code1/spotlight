@@ -1,0 +1,27 @@
+/* Results overview (12 Dec): four tiles on one card, then one row per launch with the launch page's own numbers.
+   Numbers set as titles (14/16 600), the reason a launch has none in reading text, a tag for an open decision. */
+html[data-version="v1"] .rs-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; margin-bottom: 16px; overflow: hidden; }
+html[data-version="v1"] .rs-t { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; }
+html[data-version="v1"] .rs-t + .rs-t { box-shadow: inset 1px 0 0 var(--z-line); }
+html[data-version="v1"] .rs-t .t-caption { color: var(--muted); }
+html[data-version="v1"] .lx.rsx .lx-r { grid-template-columns: minmax(240px, 2.2fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.3fr) 40px; }
+html[data-version="v1"] .lx.rsx .rs-r { cursor: pointer; }
+html[data-version="v1"] .lx.rsx .rs-r:hover { background: var(--z-item); }
+html[data-version="v1"] .lx.rsx .rs-v { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+html[data-version="v1"] .lx.rsx .rs-n { font: var(--t-title); color: var(--ink); }
+html[data-version="v1"] .lx.rsx .rs-why { grid-column: 2 / span 5; color: var(--muted); }
+html[data-version="v1"] .lx.rsx .rs-why .t-body-sm { color: var(--muted); }
+html[data-version="v1"] .lx.rsx .lx-name { gap: 8px; }
+html[data-version="v1"] .lx.rsx .rs-dec { flex: none; margin-left: auto; text-decoration: none; }
+html[data-version="v1"] .lx.rsx .mt-go { justify-content: flex-end; color: var(--muted); }
+html[data-version="v1"] .lx.rsx .rs-r .mt-go > svg { opacity: 0; transition: opacity .15s ease; }
+html[data-version="v1"] .lx.rsx .rs-r:hover .mt-go > svg { opacity: 1; }
+@media (max-width: 767px) {
+  html[data-version="v1"] .rs-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-version="v1"] .rs-t:nth-child(3) { box-shadow: inset 0 1px 0 var(--z-line); }
+  html[data-version="v1"] .rs-t:nth-child(4) { box-shadow: inset 1px 0 0 var(--z-line), inset 0 1px 0 var(--z-line); }
+  html[data-version="v1"] .lx.rsx .lx-r { grid-template-columns: 220px 120px 96px 120px 136px 160px 40px; }
+}
+/* On a phone the name column is narrow: the open decision moves into the line under the name. */
+html[data-version="v1"] .rs-decm { display: none; color: var(--on-caution-subtle); }
+@media (max-width: 767px) { html[data-version="v1"] .lx.rsx .rs-dec { display: none; } html[data-version="v1"] .rs-decm { display: inline; } }
