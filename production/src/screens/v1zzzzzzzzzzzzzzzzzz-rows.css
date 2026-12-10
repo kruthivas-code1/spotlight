@@ -1,0 +1,20 @@
+/* Rows that open something say so (12 Dec): a flat tint on hover and a chevron at the row's end, like Tasks and
+   Results. Table rows tint with the item fill; a row that is its own card (a launch's task list) mixes a little ink
+   into its card, so it stays a card. The chevron is drawn by CSS so every list gets the same one. */
+html[data-version="v1"] .lx:not(.mt):not(.rsx):not(.msx):not(.rt) [role="rowgroup"] .lx-r { position: relative; cursor: pointer; }
+html[data-version="v1"] .lx:not(.mt):not(.rsx):not(.msx):not(.rt) [role="rowgroup"] .lx-r:hover { background: var(--z-item); }
+html[data-version="v1"] .tv-compact .tv-r[data-go], html[data-version="v1"] .tv-compact a.tv-r { padding-right: 40px; }
+html[data-version="v1"] .tv-compact .tv-r[data-go]:hover, html[data-version="v1"] .tv-compact a.tv-r:hover { background: color-mix(in srgb, var(--content-primary) 5%, var(--surface-raised)); }
+html[data-version="v1"] .lx:not(.mt):not(.rsx):not(.msx):not(.rt) [role="rowgroup"] .lx-r::after,
+html[data-version="v1"] .tv-compact .tv-r[data-go]::after, html[data-version="v1"] .tv-compact a.tv-r::after {
+  content: ""; position: absolute; right: 16px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: var(--muted); opacity: 0; transition: opacity .15s ease; pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E") center / 16px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+html[data-version="v1"] .lx:not(.mt):not(.rsx):not(.msx):not(.rt) [role="rowgroup"] .lx-r:hover::after, html[data-version="v1"] .tv-compact .tv-r[data-go]:hover::after, html[data-version="v1"] .tv-compact a.tv-r:hover::after { opacity: 1; }
+/* The Launches table's last column leaves room for it. */
+html[data-version="v1"] .lx:not(.mt):not(.rsx):not(.msx):not(.rt) [role="rowgroup"] .lx-r { padding-right: 32px; }
+@media (hover: none) { html[data-version="v1"] .tv-compact .tv-r[data-go]::after, html[data-version="v1"] .tv-compact a.tv-r::after { opacity: 1; } }
+html[data-version="v1"] .lx:not(.mt):not(.rsx):not(.msx):not(.rt) .lx-h { padding-right: 32px; }
+/* Items inside a card (a tool on Connections, a person on People) tint with the same item fill as table rows. */
+html[data-version="v1"] .cx-r:hover, html[data-version="v1"] .pp2 .pp-r:not(.pp-th):hover { background: var(--z-item); }

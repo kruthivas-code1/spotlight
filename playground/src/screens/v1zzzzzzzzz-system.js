@@ -137,7 +137,8 @@
     const day = l.rollout ? cell("Launch day", "Rolling out", `Day ${l.day || 1} · at ${esc(l.rollout)} of users`)
       : d ? cell("Launch day", fmtDay(d), esc(inDays(d)).replace(/^./, (c) => c.toUpperCase())) : cell("Launch day", "Not set", "Pick a day to plan it");
     const pct = kit.length ? Math.round((ok / kit.length) * 100) : 0;
-    const ready = cell("Ready", `${ok} of ${kit.length}`, "", `<span class="bar lh2-bar"><i style="width:${pct}%"></i></span>`, ok === kit.length && kit.length ? "good-ink" : "");
+    // 12 Dec: the same shape as the other three, a value and one line under it; the bar it had made it the odd one out.
+    const ready = cell("Ready", `${ok} of ${kit.length}`, !kit.length ? "Nothing planned yet" : ok === kit.length ? "Everything's ready" : `${plural(kit.length - ok, "touchpoint")} to go`);
     const lateC = cell("Late", late ? String(late) : "None", late ? "With their teams in Linear" : "Nothing behind", "", late ? "late-ink" : "");
     const nextC = next ? cell("Next out", esc(next.k.name), `${fmtDay(next.t)} · ${esc(inDays(next.t))}`) : cell("Next out", !d && !l.rollout ? "Not yet" : "Everything's out", !d && !l.rollout ? "Dates come with the launch day" : "Nothing left to send");
     return `<section class="card lh2-strip">${day}${ready}${lateC}${nextC}</section>`;
@@ -805,7 +806,7 @@
   V1.tlView = (o) => {
     const r = parseRoute();
     if (S.tpList === "pictures" || !r || r.name !== "launch" || !o.rows) return tl0(o);
-    const out = tl0({ ...o, rows: o.rows.map((x) => ({ ...x, thumb: "", side: (x.side || "").replace(/class="btn sm" data-act="v1Nudge"/g, 'class="btn sm ghost" data-act="v1Nudge"') })) });
+    const out = tl0({ ...o, rows: o.rows.map((x) => ({ ...x, thumb: "", side: (x.side || "").replace(/<button class="btn sm(?: ghost)?" data-act="v1Nudge"[^>]*>Nudge<\/button>/g, "") })) });
     return out.replace('<div class="tv">', '<div class="tv tv-compact">');
   };
 })();
@@ -1089,7 +1090,7 @@
       if (worker()) acts = `<button class="btn sm primary" data-act="tpStart" ${D}>Start</button>`; }
     else { ic = "check"; tone = "ok"; line = "Approved"; fact = out && daysFrom(TODAY, out) < 0 ? `Went out ${fmtDay(out)}` : `Goes out ${out ? fmtDay(out) : "on its day"}`; }
     // Late: the owner can nudge the person on it, in Slack, in one click.
-    if (!gone && !missed && si < 2 && late && power()) acts += `<button class="btn sm" data-act="tpNudge" ${D} data-who="${esc(L.who)}">Nudge ${esc(first)}</button>`;
+    // 12 Dec: no Nudge. It only showed a toast; nothing reached anyone, so it promised what Spotlight can't do yet.
     const form = ask ? `<div class="tn-form"><input class="input" data-in="lh4Why" value="${esc(ask.why || "")}" placeholder="${ask.kind === "remove" ? "Why skip it? It goes to the launch's Slack channel" : `Why? ${esc(first)} gets it in Slack`}" aria-label="Why"><button class="btn sm primary" data-act="lh4Do" ${D}>${ask.kind === "remove" ? "Skip it" : ask.kind === "changes" ? "Send back" : "Reopen"}</button>${btn("Cancel", "lh4Cancel", "ghost")}</div>`
       : missed && power() && S.wkMove === key ? `<div class="tn-form"><input class="input" type="date" min="${toISO(TODAY)}" value="${esc(S.wkMoveDay || toISO(addDays(TODAY, 2)))}" data-in="v1MissDay" aria-label="New day it reaches people"><button class="btn sm primary" data-act="v1MissMoveDo" data-key="${key}">Move it</button><button class="btn sm ghost" data-act="tfMoveCancel">Cancel</button></div>` : "";
     const steps = `<ol class="tp-steps" aria-label="Where it's at: ${STEPS[si]}">${STEPS.map((s, i) => `<li class="${gone ? "" : i < si || (i === 3 && si === 3) ? "done" : i === si ? "now" : ""}"><i>${!gone && (i < si || (i === 3 && si === 3)) ? icon("check", 12) : ""}</i><span>${s}</span></li>`).join("")}</ol>`;
