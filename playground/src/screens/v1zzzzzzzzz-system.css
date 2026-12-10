@@ -891,3 +891,16 @@ html[data-version="v1"] .tv-r:has(.tv-own) { container-type: inline-size; }
   html[data-version="v1"] .vh.lh2 .vh-r .btn .lbl { display: none; }
   html[data-version="v1"] .vh.lh2 .vh-r > .btn { width: 36px; padding: 0; justify-content: center; }
 }
+
+/* Tasks (12 Dec): a last column says what a row does. A chevron where the row opens the task; a Review button on
+   To review, so the owner doesn't have to know that the whole row is a link. */
+html[data-version="v1"] .lx.mt .lx-r { grid-template-columns: minmax(240px, 2.4fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(140px, 1fr) 40px; }
+html[data-version="v1"] .lx.mt.rv .lx-r { grid-template-columns: minmax(240px, 2.4fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(140px, 1fr) 104px; }
+@media (max-width: 767px) { html[data-version="v1"] .lx.mt .lx-r { grid-template-columns: 220px 120px 128px 104px 160px 160px 40px; } html[data-version="v1"] .lx.mt.rv .lx-r { grid-template-columns: 220px 120px 128px 104px 160px 160px 104px; } }
+html[data-version="v1"] .lx.mt .mt-go { justify-content: flex-end; color: var(--muted); }
+html[data-version="v1"] .lx.mt .mt-r .mt-go > svg { opacity: 0; transition: opacity .15s ease; }
+html[data-version="v1"] .lx.mt .mt-r:hover .mt-go > svg { opacity: 1; }
+html[data-version="v1"] .lx.mt .mt-r:hover { background: var(--z-item); }
+html[data-version="v1"] .mt-ask { display: flex; flex-direction: column; gap: 8px; padding: 32px 24px; }
+html[data-version="v1"] .mt-ask .t-body-sm { color: var(--muted); }
+html[data-version="v1"] .mt-ask-o { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
