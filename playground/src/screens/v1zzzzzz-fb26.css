@@ -279,3 +279,17 @@
 .ap-card2 .ap-tlist { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 20px; }
 .ap-card2 .ap-tlist span { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 16px; }
 .hp-g .hp-none { margin: 4px 0 8px; }
+
+/* ── One calendar, as a month (10 Dec) ──
+   Seven columns of small days under a month name and a weekday row, five weeks long, with blank days before the 1st
+   and after the last, so it reads as a calendar at a glance. */
+.sk-mo { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 160px; }
+.sk-mh { display: flex; justify-content: space-between; align-items: center; }
+.sk-mh i { display: block; height: 6px; border-radius: 999px; background: var(--surface-fill-strong); }
+.sk-mh i:first-child { width: 56px; }
+.sk-mh i:last-child { width: 20px; }
+.sk-wd { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.sk-wd i { display: block; height: 4px; margin: 0 4px; border-radius: 999px; background: var(--border-default); }
+.sk-mo .sk-cal { gap: 3px; max-width: none; }
+.sk-mo .sk-cal span { border-radius: 4px; }
+.sk-mo .sk-cal .off { background: none; box-shadow: none; }

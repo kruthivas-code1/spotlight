@@ -167,8 +167,9 @@
   // One set of example numbers per launch, shared by the Overview and the Results tab (the same seed the old tab used).
   function numbers(l) {
     // A launch confirmed out with no stored numbers yet gets example ones from its day, so Out never reads "not started".
+    // Real launches (EMPTY) never do (10 Dec): made-up numbers on a real launch read as true. They wait for real ones.
     const d0 = launchDate(l), since = d0 ? daysFrom(d0, TODAY) + 1 : 0;
-    const res = RESULTS[l.id] || (isOut(l) && since > 0 ? { day: since, metrics: [{ name: "Tried it in 7 days", value: 44, target: 40 }, { name: "Came back in 14 days", value: since >= 14 ? 52 : null, target: 50 }] } : null);
+    const res = RESULTS[l.id] || (!EMPTY && isOut(l) && since > 0 ? { day: since, metrics: [{ name: "Tried it in 7 days", value: 44, target: 40 }, { name: "Came back in 14 days", value: since >= 14 ? 52 : null, target: 50 }] } : null);
     if (!res) return null;
     const r = seed(l.id), tried = res.metrics.find((m) => /7 days/.test(m.name)) || { value: 0 }, kept = res.metrics.find((m) => /Came back/.test(m.name));
     const trend = [...Array(res.day)].map((_, i) => Math.round((tried.value || 0) * (1 - Math.exp(-(i + 1) / 3)) * (0.9 + r() * 0.2)));
@@ -184,9 +185,15 @@
       ${rows.map((x, i) => `<div class="lh2-tr" role="row"><span class="lh2-tn"><span class="grow"><span class="lh2-tnr"><b class="ellipsis">${esc(x.k.name)}</b>${i === 0 ? `<span class="otl-hc on">Best</span>` : ""}</span><i>${esc(V1.WHERE[V1.cat(x.k).where].name)}</i></span></span><span class="tnum">${n(x.sent)}</span><span class="tnum">${x.click}%</span><span class="lh2-tb"><span class="lh2-tbar"><i style="width:${Math.round((x.led / top) * 100)}%"></i></span><b class="tnum">${x.led}%</b></span></div>`).join("")}</div>`;
   }
 
+  // Out, but nothing measured yet: say so, and what it waits on, instead of numbers nobody measured.
+  const NOT_YET = "Its reach comes from the MoEngage campaigns linked to it, and who tried it from PostHog. Both connect in Settings › Connections.";
+  const unmeasured = (l) => `<section class="card lh2-box lh2-res"><div class="lh2-bh"><span class="grow"><h2>Which touchpoint worked</h2></span></div><div class="lh2-sb"><div class="lh2-es"><span class="lh2-ei">${icon("chart", 20)}</span><b>Not measured yet</b><span>${NOT_YET}</span></div></div></section>`;
+  V1.lhUnmeasured = (l) => EMPTY && isOut(l) && !numbers(l);
+
   // Overview: results show only once it's out. Before that the Launch day fact already says when they start.
   function results(l) {
     const nb = isOut(l) && numbers(l), d = launchDate(l);
+    if (!nb && V1.lhUnmeasured(l)) return unmeasured(l);
     if (!nb) {
       const when = passedNoWord(l) ? "once someone says it went out" : d && daysFrom(TODAY, d) === 0 ? "today, once it goes out" : d ? `on ${fmtDay(d)}` : "on its launch day";
       return `<section class="card lh2-box lh2-res"><div class="lh2-bh"><span class="grow"><h2>Which touchpoint worked</h2></span></div><div class="lh2-sb"><div class="lh2-es"><span class="lh2-ei">${icon("chart", 20)}</span><b>Results start ${when}</b><span>Each touchpoint gets ranked by who clicked, then tried it, from MoEngage and PostHog.</span></div></div></section>`;
@@ -208,6 +215,7 @@
   V1.resultsTab = (l) => {
     if (S.lpV2 === "previous" || S.lpLook === "previous") return resultsTab1(l);
     const nb = isOut(l) && numbers(l), d = launchDate(l);
+    if (!nb && V1.lhUnmeasured(l)) return `<section class="card lh2-empty"><span class="lh2-ei">${icon("chart", 20)}</span><h2>Not measured yet</h2><p>${NOT_YET}</p><a class="btn sm" href="#/settings/connections">Open Connections</a></section>`;
     if (!nb) {
       const when = passedNoWord(l) ? "once someone says it went out" : d && daysFrom(TODAY, d) === 0 ? "today, once it goes out" : d ? `on ${fmtDay(d)}, the day it launches` : "on its launch day";
       const what = [["People reached", "How many it reached, from MoEngage"], ["Tried it", "Who used the feature within 7 days, from PostHog"], ["Came back", "Who used it again within 14 days, from PostHog"], ["Which touchpoint worked", "Each touchpoint ranked by who clicked, then tried it"]];
@@ -1127,13 +1135,13 @@
     // 10 Dec: every row is a launch in Spotlight whose day has come, and opens that launch's Results tab. The two
     // made-up past launches are gone (they opened nothing). A launch with no numbers yet says why: collecting since
     // today, or waiting for someone to say it went out.
-    const past = [], ls = (V1.resLaunched ? V1.resLaunched() : []).concat(EMPTY ? [] : LAUNCHES.filter((l) => !l.example && !RESULTS[l.id] && launchDate(l) && daysFrom(launchDate(l), TODAY) >= 0));
+    const past = [], ls = (V1.resLaunched ? V1.resLaunched() : []).concat(LAUNCHES.filter((l) => !l.example && !RESULTS[l.id] && launchDate(l) && daysFrom(launchDate(l), TODAY) >= 0));
     let rows = [
-      ...ls.filter((l) => !RESULTS[l.id]).map((l) => { const d0 = launchDate(l), day = daysFrom(d0, TODAY) + 1, out = V1.lhNumbers(l); return { l, ms: [["Know", 60, 7], ["Tried it in 7", 40, 7], ["Reached its success", 25, 14], ["Came back", 50, 14]].map(([name, target]) => ({ name, value: null, target })), day, href: `#/l/${l.id}/results`, size: l.kind === "festival" ? "Festival" : levelOf(l) ? levelName(levelOf(l)) : "", best: "", dec: 0, wait: out ? "" : day > 1 ? "Not confirmed" : "" }; }),
+      ...ls.filter((l) => !RESULTS[l.id]).map((l) => { const d0 = launchDate(l), day = daysFrom(d0, TODAY) + 1, out = V1.lhNumbers(l); return { l, ms: [["Know", 60, 7], ["Tried it in 7", 40, 7], ["Reached its success", 25, 14], ["Came back", 50, 14]].map(([name, target]) => ({ name, value: null, target })), day, href: `#/l/${l.id}/results`, size: l.kind === "festival" ? "Festival" : levelOf(l) ? levelName(levelOf(l)) : "", best: "", dec: 0, ...(EMPTY && !out && (l.rollout || (V1.lifeLaunched && V1.lifeLaunched(l))) ? { wait: "Not measured", nm: true } : { wait: out ? "" : day > 1 ? "Not confirmed" : "" }) }; }),
       ...ls.filter((l) => RESULTS[l.id]).map((l) => { const nb = V1.lhNumbers(l); return { l, ms: RESULTS[l.id].metrics, day: RESULTS[l.id].day, href: `#/l/${l.id}/results`, size: l.kind === "festival" ? "Festival" : levelOf(l) ? levelName(levelOf(l)) : "", best: nb && nb.tp[0] ? nb.tp[0].k.name : "", dec: V1.lhWiden(l) ? 1 : 0 }; }),
       ...past.map((p) => ({ l: p, ms: p.res.map(([name, value, target]) => ({ name, value, target })), day: p.day, size: p.level, best: BEST[p.id] || "", past: true, dec: 0 })),
     ].map((x) => ({ ...x, st: x.wait ? [x.wait, "none"] : V1.resStatus(x.ms) }));
-    const all = rows, rank = { "Below target": 0, "On target": 1, Collecting: 2, "Not confirmed": 3 };
+    const all = rows, rank = { "Below target": 0, "On target": 1, Collecting: 2, "Not measured": 3, "Not confirmed": 4 };
     const count = (s) => all.filter((x) => x.st[0] === s).length;
     if (S.resF === "below") rows = rows.filter((x) => x.st[0] === "Below target");
     if (S.resF === "on") rows = rows.filter((x) => x.st[0] === "On target");
@@ -1142,7 +1150,7 @@
     const sizes = [...new Set(all.map((x) => x.size).filter(Boolean))];
     const cell = (x, re, label) => {
       const m = x.ms.find((m) => re.test(m.name));
-      if (x.wait) return `<div role="cell" class="lx-c rt-m"><span class="rt-na">Starts once it's out</span></div>`;
+      if (x.wait) return `<div role="cell" class="lx-c rt-m"><span class="rt-na">${x.nm ? "Not measured yet" : "Starts once it's out"}</span></div>`;
       if (!m) return `<div role="cell" class="lx-c rt-m"><span class="rt-na">Not measured</span></div>`;
       if (m.value == null) return `<div role="cell" class="lx-c rt-m"><span class="lx-tx"><b class="faint">Collecting</b><span class="tnum">target ${m.target}% · day ${/14|success/i.test(label) ? 14 : 7}</span></span></div>`;
       const ok = m.value >= m.target;
@@ -1162,7 +1170,7 @@
     const empty = V1.blank ? V1.blank({ ic: "chart", title: all.length ? "No launch matches" : "No launch is out yet", text: all.length ? "Try All, or another size." : "A launch's results start on its launch day: who knows what it does, who tried it and who came back, against its targets." }) : "";
     return `<div class="page v1p lp-page rt-page">
       <div class="lx-top rt-top">${head}
-        <div class="ap-tiles rt-tiles"><span><b class="tnum">${all.filter((x) => !x.wait).length}</b>Launched</span><span><b class="tnum">${count("On target")}</b>On target</span><span><b class="tnum ${count("Below target") ? "late-ink" : ""}">${count("Below target")}</b>Below target</span><span><b class="tnum">${decN}</b>Decisions open</span></div>
+        <div class="ap-tiles rt-tiles"><span><b class="tnum">${all.filter((x) => !x.wait || x.nm).length}</b>Launched</span><span><b class="tnum">${count("On target")}</b>On target</span><span><b class="tnum ${count("Below target") ? "late-ink" : ""}">${count("Below target")}</b>Below target</span><span><b class="tnum">${decN}</b>Decisions open</span></div>
         <div class="mt-bar"><div class="seg" role="group" aria-label="Which">${seg("all", "All", all.length)}${seg("below", "Below target", count("Below target"))}${seg("on", "On target", count("On target"))}</div>
           ${sizes.length > 1 ? `<span class="mt-team"><select data-in="resSize" aria-label="Size"><option value="" ${S.resSize ? "" : "selected"}>Any size</option>${sizes.map((z) => `<option ${z === S.resSize ? "selected" : ""}>${esc(z)}</option>`).join("")}</select>${icon("chevD", 14)}</span>` : ""}</div></div>
       <section class="card lx-card">${rows.length ? `<div class="lx-sc hscroll"><div class="lx rt" role="table" aria-label="Results">

@@ -425,3 +425,9 @@ body:has(.tz-pop) #tlo-tip { display: none; }
 .otl-tzb svg { color: var(--muted); flex: none; }
 .otl-tzb svg:last-child { margin-left: 4px; }
 @media (max-width: 767px) { .otl-tzc { padding: 0 4px; } .otl-tzb { gap: 4px; padding: 0 8px; } .otl-tzb span, .otl-tzb svg:first-child { display: none; } }
+
+/* ── The launch cards, lifted in dark (10 Dec) ──
+   In dark mode the cards in the left column take the theme toggle's fill (surface-fill-strong), so they stand off the grid.
+   The system sheet paints the card later and more specifically, so both its forms are named here. */
+:root[data-theme="dark"] .otl-lc, :root[data-theme="dark"] .otl-r.big .otl-lc, :root[data-theme="dark"] .otl-l:hover .otl-lc { background: var(--surface-fill-strong); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .otl-lc, :root:not([data-theme="light"]) .otl-r.big .otl-lc, :root:not([data-theme="light"]) .otl-l:hover .otl-lc { background: var(--surface-fill-strong); } }

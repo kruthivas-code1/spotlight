@@ -388,8 +388,8 @@
     }
     if (s === 1) return `<div class="onb-hero"><span class="onb-mark">${icon("bolt", 20)}</span>
         <h2>Every launch, planned in one place</h2>
-        <p class="muted">What people see, on which day, and which team makes it.</p></div>
-      <div class="onb-ks">${kcard(skCal(), "One calendar", "Every launch and its day")}${kcard(skList(), "A plan from the playbook", "Its size picks the touchpoints")}${kcard(skTeams(), "Teams get their part", "Each part, a Linear issue")}</div>`;
+        <p class="muted">What goes out, on which day, and which team makes it.</p></div>
+      <div class="onb-ks">${kcard(skCal(), "One calendar", "Every launch on its day")}${kcard(skList(), "A plan from the playbook", "Its size picks the touchpoints")}${kcard(skTeams(), "Teams get their part", "Each part is a Linear task")}</div>`;
     if (s === 3) {
       if (!S.me.name && V1.sync && V1.sync.me && V1.sync.me.name) S.me.name = V1.sync.me.name; // the signed-in name, when there is one, as a start
       const miss = S.onb.tried ? aboutMissing() : [];
@@ -424,7 +424,9 @@
      they read as pictures of the idea, not as content to read. */
   const kcard = (vis, t, d) => `<div class="onb-k"><div class="onb-kv" aria-hidden="true">${vis}</div><b>${t}</b><span class="faint">${d}</span></div>`;
   const bar = (w, cls = "") => `<i class="sk-b ${cls}" style="width:${w}%"></i>`;
-  const skCal = () => `<div class="sk-cal">${[...Array(21)].map((_, i) => `<span class="${i === 10 ? "on" : i === 16 ? "on2" : ""}"></span>`).join("")}</div>`;
+  // A month, so it reads as a calendar and not a keyboard: the month and weekdays on top, five weeks starting mid-week,
+  // launch day lit, and the plan's touchpoints in the days before it.
+  const skCal = () => `<div class="sk-mo"><span class="sk-mh"><i></i><i></i></span><span class="sk-wd">${"<i></i>".repeat(7)}</span><div class="sk-cal">${[...Array(35)].map((_, i) => `<span class="${i < 2 || i > 31 ? "off" : i === 19 ? "on" : [9, 12, 15, 17, 22].includes(i) ? "on2" : ""}"></span>`).join("")}</div></div>`;
   const skList = () => `<div class="sk-rows">${[80, 64, 72].map((w, i) => `<span class="sk-r"><i class="sk-sq ${i < 2 ? "on" : ""}"></i>${bar(w)}</span>`).join("")}</div>`;
   const skTeams = () => `<div class="sk-rows">${[[70, 32], [56, 40], [64, 28]].map(([w, t]) => `<span class="sk-r"><i class="sk-av"></i>${bar(w)}<i class="sk-tag" style="width:${t}px"></i></span>`).join("")}</div>`;
   const skSizes = () => `<div class="sk-rows">${[76, 60, 68].map((w, i) => `<span class="sk-r sk-pill ${i === 0 ? "on" : ""}">${bar(w, i === 0 ? "inv" : "")}<i class="sk-n ${i === 0 ? "inv" : ""}"></i></span>`).join("")}</div>`;
