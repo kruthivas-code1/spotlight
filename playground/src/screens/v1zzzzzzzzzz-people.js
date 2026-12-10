@@ -47,10 +47,13 @@
         <span class="pp-c" role="cell">${team}</span><span class="pp-c" role="cell">${role}</span><span class="pp-c" role="cell">${status}</span><span class="pp-c pp-act" role="cell">${act}</span></div>`;
     };
     const none = `<div class="pp-none"><b>Nobody here</b><span>${q ? `No one matches “${esc(S.pp.q)}”.` : "No one in this group yet."}</span><button class="btn sm" data-act="ppClear">Show everyone</button></div>`;
-    return `<section class="card st-card pp">
-      <header class="st-h pp-h"><span class="grow"><h2>People</h2><span>Everyone on Spotlight. Anyone with an @emergent.sh Google account signs in with the link.</span></span>
+    // 12 Dec: the Connections page's layout. One card, its title and line on the left and the actions on the right,
+    // then a line with the search and the count, then each person as an item row like each tool there.
+    const waiting = ps.filter((p) => p.pending).length;
+    return `<section class="nl-card cx-top pp pp2">
+      <header class="cx-th"><span class="grow"><b>People and roles</b><span>Everyone on Spotlight. Anyone with an @emergent.sh Google account signs in with the link.</span></span>
         <button class="btn" data-act="v1ApLink">${icon("link", 15)} Copy link</button><button class="btn primary" data-act="ppAdd">${icon("plus", 15)} Add person</button></header>
-      ${bar}
+      <div class="pp2-bar">${bar}<span class="cx-pn">${plural(ps.length, "person", "people")}${waiting ? ` · ${waiting} not signed in yet` : ""}</span></div>
       <div class="pp-t" role="table" aria-label="People"><div class="pp-r pp-th" role="row"><span role="columnheader">Name</span><span role="columnheader">${sel("ppTeamF", "", S.pp.team, [["", "Team"], ...TEAMS().map((t) => [t, t])], "Filter by team", false, `pp-sel pp-hsel${S.pp.team ? " on" : ""}`)}</span><span role="columnheader" class="pp-rh">Role<span class="pp-tip" tabindex="0" aria-label="What each role can do">${icon("help", 14)}<span class="pp-tipb" role="tooltip">${Object.entries(RD).map(([k, d]) => `<span><b>${RN[k]}</b>${d}</span>`).join("")}</span></span></span><span role="columnheader">Last active</span><span role="columnheader" class="pp-act"></span></div>
         ${list.map(row).join("") || none}</div>
     </section>`;

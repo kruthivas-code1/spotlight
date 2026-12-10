@@ -92,3 +92,27 @@
 .tp-cells .tp-who select { margin-left: 0; font-weight: 600; }
 .mt-you { font-weight: 600; color: var(--content-primary); }
 @media (max-width: 767px) { html[data-version="v1"] .tn-row:not(:has(.tn-ic)) .tn-acts { padding-left: 0; } }
+
+/* People in the Connections layout (12 Dec): the card's own 20px padding, the actions where Connections keeps its
+   chip, a search-and-count line where it keeps its progress, and each person an item row with a hairline, 8px
+   apart, like each tool. The column names sit above the rows in the caption style, on the same grid. */
+html[data-version="v1"] .pp2 .cx-th { align-items: center; flex-wrap: wrap; }
+html[data-version="v1"] .pp2 .cx-th .grow { min-width: 240px; }
+html[data-version="v1"] .pp2-bar { display: flex; align-items: center; gap: 12px; }
+html[data-version="v1"] .pp2 .pp-bar { flex: 1; padding: 0; }
+html[data-version="v1"] .pp2 .pp-t { display: flex; flex-direction: column; gap: 8px; }
+html[data-version="v1"] .pp2 .pp-r { margin: 0; padding: 8px 16px; border-top: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+html[data-version="v1"] .pp2 .pp-r:hover { background: var(--surface-fill-subtle); }
+html[data-version="v1"] .pp2 .pp-th { min-height: 16px; padding: 0 16px; box-shadow: none; font: var(--t-caption); color: var(--muted); }
+html[data-version="v1"] .pp2 .pp-th:hover { background: none; }
+@media (max-width: 767px) {
+  html[data-version="v1"] .pp2 { padding: 16px; }
+  html[data-version="v1"] .pp2 .cx-th { flex-direction: row; align-items: stretch; }
+  html[data-version="v1"] .pp2 .cx-th .grow { min-width: 0; flex: 1 1 100%; }
+  html[data-version="v1"] .pp2 .cx-th .btn { flex: 1 1 0; justify-content: center; }
+  html[data-version="v1"] .pp2-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+  html[data-version="v1"] .pp2 .pp-q { max-width: none; }
+  html[data-version="v1"] .pp2 .pp-r { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 16px; }
+  html[data-version="v1"] .pp2 .pp-c:nth-child(4) { justify-content: flex-end; }
+  html[data-version="v1"] .pp2 .pp-r .pp-rm { opacity: 1; }
+}
