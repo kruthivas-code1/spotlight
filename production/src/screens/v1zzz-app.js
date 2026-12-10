@@ -236,7 +236,7 @@
   ACT.v1ApPeerOk = () => { S.peer = null; };
   SCREENS.notfound = () => `<div class="page v1p">${V1.head({ title: "Page not found" })}<section class="nl-card ap-empty"><span class="ap-ic">${icon("search", 18)}</span><b>This page isn't here</b><p>The link may be old, or the launch was removed. Removed launches can be restored by an admin for 30 days.</p><a class="btn" href="#/launches">Go to the Overview</a></section></div>`;
   V1.noPermission = (what) => `<div class="page v1p">${V1.head({ title: what })}<section class="nl-card ap-empty"><span class="ap-ic">${icon("lock", 18)}</span><b>Only Editors and Admins can ${what === "New launch" ? "start a launch" : "open this"}</b><p>You're a Viewer. Ask an admin if you need to plan launches.</p><a class="btn" href="#/launches">Go to the Overview</a></section></div>`;
-  const KNOWN = ["launches", "launch", "mine", "budget", "playbook", "how", "new", "settings", "results", "notfound"];
+  const KNOWN = ["launches", "launch", "mine", "budget", "playbook", "how", "new", "settings", "results", "notfound", "system"];
   AFTER.push((r) => { if (isV1() && r && !KNOWN.includes(r.name) && location.hash) { location.hash = "#/notfound"; } });
   // The page draws the banners at the top of the content.
   AFTER.push(() => { if (!isV1()) return; const m = document.querySelector(".main > .page"); if (!m) return; const html = V1.banner(); let b = document.querySelector(".main > .ap-banners"); if (!html) { if (b) b.remove(); return; } if (!b) { b = document.createElement("div"); b.className = "ap-banners"; m.before(b); } if (b.innerHTML !== html) b.innerHTML = html; });
