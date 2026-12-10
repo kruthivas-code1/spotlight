@@ -21,7 +21,7 @@
   const WHERE = { home: "In the product", web: "On the website", inbox: "Email", phone: "Push and SMS", social: "Social media" };
   const EARLY_ONLY = new Set(["teaser-card", "teaser-email", "early-bird-sms", "ready-sms", "launch-sms", "sms"]);
   const FREE_ONLY = new Set(["upsell", "special-offer"]);
-  const tip = (title, sub, lines = []) => `data-tlo="1" data-th="${esc(title)}" data-ts="${esc(sub)}" data-tl="${esc(lines.filter(Boolean).join("\n"))}"`;
+  const tip = (title, sub, lines = [], ic = "") => `data-tlo="1" data-th="${esc(title)}" data-ts="${esc(sub)}" data-tl="${esc(lines.filter(Boolean).join("\n"))}"${ic ? ` data-ti="${esc(ic)}"` : ""}`;
 
   /* ── Who gets what: one unit per email or push, one a day per launch in the product ── */
   function unitsIn(from, n) {
@@ -143,7 +143,7 @@
           // On the Overview a block is a card (9 Dec, after the reference): the launch's tile, then what goes out and when,
           // tinted by how the launch stands, so a glance at the week says where the trouble is.
           const card = !one, st = card ? ` card st-${V1.health(first.l).status}` : "";
-          return `<a class="wt-ev ${cls}${st} ${late ? "late" : ""} ${half ? "half" : ""}" style="top:${top}px;height:${ht}px" href="#/l/${first.l.id}/plan/${first.k.id}" ${tip(`${fmtDay(d)} · ${at} ${V1.tz.code()}`, [mine, why, where, plural(bs.length, "touchpoint")].filter(Boolean).join(" · "), bs.map((x) => `${x.k.name}${one && x.l.id === me.id ? `${x.k.late ? " (too late)" : ""}` : ` · ${x.l.name} · ${audWords(x.l)}`}`))}>
+          return `<a class="wt-ev ${cls}${st} ${late ? "late" : ""} ${half ? "half" : ""}" style="top:${top}px;height:${ht}px" href="#/l/${first.l.id}/plan/${first.k.id}" ${tip(`${fmtDay(d)} · ${at} ${V1.tz.code()}`, [mine, why, where, plural(bs.length, "touchpoint")].filter(Boolean).join(" · "), bs.map((x) => `${x.k.name}${one && x.l.id === me.id ? `${x.k.late ? " (too late)" : ""}` : ` · ${x.l.name} · ${audWords(x.l)}`}`), first.l.icon)}>
           ${card ? `<span class="wt-ic">${first.l.icon}</span><span class="wt-tx"><b class="ellipsis">${esc(first.k.name)}</b><span class="ellipsis tnum">${at}${more ? ` · +${more} more` : ` · ${esc(first.l.name)}`}</span></span>` : `<b class="ellipsis">${first.l.icon} ${half ? `${at} · ` : ""}${esc(first.k.name)}${half && more ? ` +${more}` : ""}</b>${half ? "" : `<span class="ellipsis">${at}${more ? ` · +${more} more` : ""}</span>`}`}</a>`;
         };
         if (!one) return block(xs);

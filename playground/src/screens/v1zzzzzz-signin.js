@@ -39,12 +39,29 @@
     return `<div class="si" role="dialog" aria-modal="true" aria-labelledby="si-t"><canvas class="si-wall" aria-hidden="true"></canvas>
       <section class="si-card ${enter ? "in" : ""}">
         <div class="si-hero" aria-hidden="true"><svg class="si-rings" viewBox="0 0 200 200"><circle cx="100" cy="100" r="50"/><circle cx="100" cy="100" r="78"/></svg><div class="si-orbit">${orbit}</div><span class="si-tile">${EM}</span></div>
-        <div class="si-copy"><h1 id="si-t">Every launch, in one place</h1><p>Plan it, make it and ship it with every team. Linear, MoEngage, PostHog and Slack, all connected.</p></div>
+        <div class="si-copy"><h1 id="si-t">Every launch, in one place</h1><p>Pick a size and a day; the playbook plans every touchpoint. Each team makes its part, and you see what worked.</p></div>
         <div class="si-act">${act}</div>
         <p class="si-hint">Use your @emergent.sh Google account</p>
       </section></div>`;
   };
 
+/* The wall's day cards come from the real calendar and the playbook (10 Dec): a launch's own day says what size it
+   is and how many touchpoints its plan has; a day something is due says which touchpoint, for which launch and team.
+   Days with nothing real borrow a touchpoint name from the playbook, never a made-up one. */
+let REAL = null;
+const realDays = () => {
+  if (REAL) return REAL; REAL = {};
+  try {
+    for (const l of LAUNCHES.filter((x) => !x.example && launchDate(x))) {
+      const iso = toISO(launchDate(l)), ks = kitFor(l);
+      (REAL[iso] ||= { launches: [], tps: [] }).launches.push({ name: l.name, size: l.kind === "festival" ? "Festival" : levelName(levelOf(l) || "feature"), n: ks.length });
+      for (const k of ks) if (k.due) (REAL[toISO(k.due)] ||= { launches: [], tps: [] }).tps.push({ name: k.name, launch: l.name, team: V1.teamOf ? V1.teamOf(k) : k.owner });
+    }
+  } catch (e) { REAL = {}; }
+  return REAL;
+};
+const PB_NAMES = () => (typeof KIT_TEMPLATE !== "undefined" ? KIT_TEMPLATE.map((k) => k.name) : ["Launch email"]);
+const PB_LAUNCHES = () => { let n = []; try { n = LAUNCHES.filter((x) => !x.example).map((x) => x.name); } catch (e) {} return n.length ? n : ["A launch"]; };
 const wall = (() => {
   /* ── The launch wall, as a calendar (v6) ──
      Months in a loose grid, each a real month of 6 weeks, the neighbouring months' days filling its edges, dimmer;
@@ -191,8 +208,11 @@ const wall = (() => {
   function showTip(i) {
     hover = i; tip.classList.remove("on"); if (i < 0) return;
     const c = cells[i], d = c.day, k = Math.floor(c.h * 997);
-    const what = c.kind === 2 ? `<span class="si-tl"><i class="big"></i><b>${LAUNCHES[k % LAUNCHES.length]} launches</b></span><span class="si-ts">Big launch · 6 touchpoints go out</span>`
-      : c.kind ? `<span class="si-tl"><i></i><b>${KINDS[k % KINDS.length]}</b></span><span class="si-ts">${LAUNCHES[(k >> 3) % LAUNCHES.length]} · ${["Marketing", "Design", "Support", "Product"][k % 4]}</span>`
+    const real = realDays()[toISO(d)], LS = PB_LAUNCHES(), NS = PB_NAMES();
+    const what = real && real.launches.length ? `<span class="si-tl"><i class="big"></i><b>${esc(real.launches[0].name)} launches</b></span><span class="si-ts">${esc(real.launches[0].size)} · ${plural(real.launches[0].n, "touchpoint")} in its plan</span>`
+      : real && real.tps.length ? `<span class="si-tl"><i></i><b>${esc(real.tps[0].name)}${real.tps.length > 1 ? ` +${real.tps.length - 1}` : ""}</b></span><span class="si-ts">${esc(real.tps[0].launch)} · ${esc(real.tps[0].team)}</span>`
+      : c.kind === 2 ? `<span class="si-tl"><i class="big"></i><b>${LS[0] === "A launch" ? "A launch day" : `${esc(LS[k % LS.length])} launches`}</b></span><span class="si-ts">A launch day</span>`
+      : c.kind ? `<span class="si-tl"><i></i><b>${esc(NS[k % NS.length])}</b></span><span class="si-ts">${esc(LS[(k >> 3) % LS.length])} · from the playbook</span>`
       : `<span class="si-ts">${c.wk ? "Weekend · nothing goes out" : "Nothing planned yet"}</span>`;
     tip.innerHTML = `<span class="si-td">${c.today ? "Today · " : ""}${fmt(d)}</span>${what}`;
     const tw = tip.offsetWidth, th = tip.offsetHeight, below = c.y - th - 10 < 8;

@@ -29,6 +29,6 @@
   HOOKS.sidebar = (r) => {
     const out = side(r);
     if (!isV1() || typeof out !== "string" || !proc()) return out;
-    return out.replace('<span class="sb-t">The playbook</span>', '<span class="sb-t">The playbook</span><span class="sb-wip" aria-label="Work in progress">WIP<span class="sb-tip" role="tooltip">Work in progress</span></span>');
+    return out.replace('<span class="sb-t">The playbook</span>', '<span class="sb-t">The playbook</span><span class="sb-wip">WIP</span>');
   };
 })();

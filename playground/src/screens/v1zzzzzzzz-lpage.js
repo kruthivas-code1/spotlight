@@ -23,7 +23,7 @@
           <button class="sb-mi" data-act="v1CmdOpen" aria-label="Search">${icon("search", 16)}${tip("Search")}</button>
           ${mi("#/launches", "Overview", at("launches") && r.sub !== "all", icon("list", 16), attention, "warn")}
           ${mi("#/launches/all", "Launches", curL, icon("flag", 16))}
-          ${mi("#/mine", "My items", at("mine"), icon("check", 16), mine, "bad")}
+          ${mi("#/mine", "Tasks", at("mine"), icon("check", 16), mine, "bad")}
           <span class="sb-rsep" aria-hidden="true"></span>
           ${mi("#/playbook", "The playbook", at("playbook"), icon("grid", 16), wip ? 1 : 0, "warn", wip ? "The playbook · Work in progress" : "")}
           ${S.mbPage === "page" ? mi("#/budget", "Message budget", at("budget"), icon("inbox", 16)) : ""}
@@ -44,7 +44,7 @@
   /* The page: a table of every launch. The health filter sits above it, apart; no priority groups (priority is a
      column). Sort by the columns people compare: the launch, its day, priority, health, how much is ready, and late
      work. Click a sortable heading to sort, again to flip it. */
-  S.lpSort = S.lpSort || { k: "prio", dir: 1 };
+  S.lpSort = S.lpSort && S.lpSort.k !== "health" && S.lpSort.k !== "lead" ? S.lpSort : { k: "prio", dir: 1 }; /* health and owner no longer sort */
   const HEALTH = { off: 0, risk: 1, on: 2, none: 3 };
   const open = (k) => k.status !== "approved";
   const facts = (l) => {
@@ -62,7 +62,6 @@
     // Worst first, and inside one health, the one with most late work, then the least ready.
     health: (f) => (HEALTH[f.h.status] ?? 4) * 1e6 - Math.min(f.late, 999) * 1e3 + Math.round(f.pct * 100),
     ready: (f) => f.pct,
-    lead: (f) => ((V1.leadOf && V1.leadOf(f.l)) || "\uffff").toLowerCase(), // no lead last
     late: (f) => f.late,
   };
   const sortBy = (fs) => {
@@ -89,22 +88,21 @@
       const more = h.status !== "on" && rs.length > 1 ? ` · +${rs.length - 1} more` : "";
       const lead = V1.leadOf ? V1.leadOf(l) : "";
       return `<div class="lx-r" role="row">
-        <div role="cell" class="lx-c lx-name"><a href="#/l/${l.id}"><span class="tile">${l.icon}</span><span class="lx-tx"><b class="ellipsis">${esc(l.name)}</b><span class="ellipsis">${esc(l.rollout ? "Rolling out" : levelName(levelOf(l)) || "Launch")}</span></span></a></div>
+        <div role="cell" class="lx-c lx-name"><a href="#/l/${l.id}"><span class="tile">${l.icon}</span><span class="lx-tx"><span class="lx-nm"><b class="ellipsis">${esc(l.name)}</b><span class="otl-hc ${h.status}" title="${esc(rs.map((x) => x.t).join(" · ") || why)}">${esc(h.label)}</span></span><span class="ellipsis">${esc(l.rollout ? "Rolling out" : levelName(levelOf(l)) || "Launch")}</span></span></a></div>
         <div role="cell" class="lx-c"><span class="lx-tx"><b class="tnum">${day[0]}</b><span>${day[1]}</span></span></div>
         <div role="cell" class="lx-c tnum">${prio}</div>
-        <div role="cell" class="lx-c ellipsis">${lead ? esc(lead) : `<span class="lx-q">No lead</span>`}</div>
-        <div role="cell" class="lx-c"><span class="lx-tx lx-hl"><span class="otl-hc ${h.status}">${esc(h.label)}</span>${why ? `<span class="ellipsis" title="${esc(rs.map((x) => x.t).join(" · ") || why)}">${esc(why)}${more}</span>` : ""}</span></div>
-        <div role="cell" class="lx-c"><span class="lx-ready" aria-label="${h.ready} of ${h.total} ready"><span class="bar"><i style="width:${Math.round(pct * 100)}%"></i></span><span class="tnum">${h.ready}/${h.total}</span></span></div>
+        <div role="cell" class="lx-c"><span class="ellipsis">${lead ? esc(lead) : `<span class="lx-q">No owner</span>`}</span></div>
+        <div role="cell" class="lx-c lx-rd"><span class="lx-ready" aria-label="${h.ready} of ${h.total} ready"><span class="bar"><i style="width:${Math.round(pct * 100)}%"></i></span><span class="tnum">${h.ready}/${h.total}</span></span></div>
       </div>`;
     };
     const empty = V1.none()
       ? V1.blank({ ic: "flag", title: "No launches yet", text: "Each launch shows here with its day, health, how much is ready and what's next.", action: `<a class="btn primary" href="#/new">${icon("plus", 16)}New launch</a>` })
       : `<p class="empty">No launches with this health. <button class="linkish" data-act="v1Hf" data-f="all">Show all</button></p>`;
     return `<div class="page v1p lp-page">
-      ${V1.head({ title: "Launches", meta: V1.none() ? "No launches yet" : `${plural(list.length, "launch", "launches")} · their day, health and who leads`, action: `<a class="btn primary" href="#/new">${icon("plus", 16)}<span class="lbl">New launch</span></a>` })}
-      ${V1.none() ? "" : `<div class="lx-bar">${V1.filterBar ? V1.filterBar(shown.length, list.length) : ""}</div>`}
+      <div class="lx-top">${V1.head({ title: "Launches", meta: V1.none() ? "No launches yet" : `${plural(list.length, "launch", "launches")} · their day, health and owner`, action: `<a class="btn primary" href="#/new">${icon("plus", 16)}<span class="lbl">New launch</span></a>` })}
+      ${V1.none() ? "" : `<div class="lx-bar">${V1.filterBar ? V1.filterBar(shown.length, list.length) : ""}</div>`}</div>
       <section class="card lx-card">${fs.length ? `<div class="lx-sc hscroll"><div class="lx" role="table" aria-label="Launches">
-        <div class="lx-r lx-h" role="row">${th("name", "Launch", "lx-name")}${th("day", "Launch day")}${th("prio", "Priority")}${th("lead", "Lead")}${th("health", "Health")}${th("ready", "Ready")}</div>
+        <div class="lx-r lx-h" role="row">${th("name", "Launch", "lx-name")}${th("day", "Launch day")}${th("prio", "Priority")}${th(null, "Owner")}${th("ready", "Ready")}</div>
         <div role="rowgroup">${fs.map(row).join("")}</div></div></div>` : empty}</section>
     </div>`;
   };

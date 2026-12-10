@@ -1832,3 +1832,10 @@ li { line-height: 24px; }
 .ctl-btn { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:0; border-radius:10px; background:#1a1a17; color:#fff; font:inherit; font-size:13px; font-weight:500; cursor:pointer; }
 .ctl-btn:hover { background:#33332e; }
 .ctl-detail .ctl-mh { padding-left:0; padding-right:0; } /* its title lines up with the words under it */
+/* ⌘K: who a control is about (presenter furniture) */
+.ctl-who { display:inline-block; margin-left:6px; padding:0 6px; border-radius:6px; font-size:11px; line-height:16px; font-weight:500; background:#e8e7e1; color:#55554f; vertical-align:1px; }
+.ctl-who.admin { background:#e6eefc; color:#1f4fa8; }
+.ctl-who.editor { background:#e9f5ec; color:#22693a; }
+.ctl-who.viewer { background:#f3eee4; color:#6b5524; }
+.ctl-whos { display:flex; align-items:center; gap:2px; margin:8px 0 0; font-size:12px; color:#77776f; }
+.ctl-whos .ctl-who:first-child { margin-left:6px; }

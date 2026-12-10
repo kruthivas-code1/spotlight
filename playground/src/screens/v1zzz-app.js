@@ -21,7 +21,7 @@
   // Signed in through claude.ai, you're you; on its own, the example person. One name everywhere.
   const me = () => { const sy = (V1.sync && V1.sync.me) || {}, own = S.me && S.me.name && S.me.name.trim(), real = sy.name && sy.name.trim();
     // The example person only when sample data is on; otherwise "You" until the account says who.
-    return { name: own || real || (EMPTY ? "You" : "Priya Shah"), email: sy.email || (real && !own ? "Signed in with claude.ai" : EMPTY ? "" : "priya.shah@emergent.sh") }; };
+    return { name: own || real || (EMPTY ? "You" : "Kruthivas"), email: sy.email || (real && !own ? "Signed in with claude.ai" : EMPTY ? "" : "kruthivas@emergent.sh") }; };
   V1.me = me;
   const ROLE_NAME = { admin: "Admin", editor: "Editor", member: "Viewer" };
   const EX = (x) => (EMPTY ? "" : x); // a made-up detail (who connected a tool, when) shows only with sample data on
@@ -74,7 +74,7 @@
 
   /* ── Settings ── */
   const TABS = [["profile", "Profile", "user"], ["notifications", "Notifications", "bell"], ["people", "People and roles", "users", true], ["connections", "Connections", "plug", true], ["general", "General", "gear", true]];
-  const CONN = ["linear", "slack", "posthog", "moengage", "claude"];
+  const CONN = ["linear", "slack", "posthog", "moengage", "claude", "email"];
   S.set ||= { notif: {}, slack: store.get("slackOn") === true, invites: [], people: null, limits: { day: 1, week: 3 }, tz: "IST", map: {} };
   SCREENS.settings = (r) => {
     const sub = r.sub || "profile", tab = CONN.includes(sub) ? "connections" : sub;
@@ -86,6 +86,7 @@
   const row = (label, inner, hint = "") => `<div class="ap-row"><div class="ap-rl"><b>${label}</b>${hint ? `<span>${hint}</span>` : ""}</div><div class="ap-rc">${inner}</div></div>`;
   const sw = (on, act, data = "", label = "") => `<label class="sw"><input type="checkbox" role="switch" data-in="${act}" ${data} ${on ? "checked" : ""} aria-label="${esc(label)}"><i></i></label>`;
   const PAGES = {};
+  V1.setPages = PAGES; // Settings › Connections setup (10 Dec) draws some of these
   PAGES.profile = () => {
     const m = me();
     return `<section class="nl-card ap-card2">
@@ -103,8 +104,8 @@
     </section>`;
   IN.v1ApNotif = (el) => { const k = el.dataset.k, d = NOTIF.find((n) => n[0] === k); const v = (S.set.notif[k] ||= { e: d[2], s: d[3] }); v[el.dataset.c] = el.checked; toast("Saved"); return true; };
   const SAMPLE_PEOPLE = () => [
-    ["Priya Shah", "priya.shah", "Marketing", "admin", "Now"], ["Arjun Mehta", "arjun.mehta", "ToF pod", "editor", "2 hours ago"], ["Sara Kim", "sara.kim", "Feature's pod", "editor", "Yesterday"],
-    ["Dev Patel", "dev.patel", "Support", "member", "Today"], ["Lena Fischer", "lena.fischer", "Design", "member", "3 days ago"], ["Omar Haddad", "omar.haddad", "Business and product", "admin", "Today"],
+    ["Kruthivas", "kruthivas", "Design", "admin", "Now"], ["Priya Shah", "priya.shah", "Marketing", "editor", "Today"], ["Arjun Mehta", "arjun.mehta", "ToF pod", "editor", "2 hours ago"], ["Sara Kim", "sara.kim", "Feature's pod", "editor", "Yesterday"],
+    ["Dev Patel", "dev.patel", "Support", "member", "Today"], ["Lena Fischer", "lena.fischer", "Design", "member", "3 days ago"], ["Omar Haddad", "omar.haddad", "Business and product", "editor", "Today"],
     ["Mei Lin", "mei.lin", "Marketing", "editor", "Last week"], ["Tom Becker", "tom.becker", "ToF pod", "member", "Never signed in"],
   ].map(([n, e, t, r, a]) => ({ n, e: `${e}@emergent.sh`, t, r, a }));
   // An empty workspace starts with only you in it; the example team is for sample data.
@@ -131,7 +132,7 @@
   MODALS.v1ApRemove = (m) => { const p = PEOPLE()[m.i]; return `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Remove ${esc(p.n)}"><div class="modal-head"><div><b>Remove ${esc(p.n)}?</b><span>They lose access straight away. Their launches, history and comments stay.</span></div><button class="btn sm" data-act="closeModal">Keep</button></div><div class="he-acts"><span class="grow"></span><button class="btn primary ap-danger" data-act="v1ApRemoveYes" data-i="${m.i}">Remove</button></div></div>`; };
   ACT.v1ApRemoveYes = (el) => { const ps = PEOPLE(), p = ps.splice(+el.dataset.i, 1)[0]; S.modal = null; toast(`${p.n} removed`, { act: "v1ApRemoveUndo", label: "Undo" }); S.set.undoRemove = { i: +el.dataset.i, p }; };
   ACT.v1ApRemoveUndo = () => { const u = S.set.undoRemove; if (u) { PEOPLE().splice(u.i, 0, u.p); toast(`${u.p.n} is back`); } };
-  ACT.v1ApInvite = () => { S.set.inv = { e: "", r: "editor", t: "Marketing" }; // everyone joins as an Editor for now (26 Nov)
+  ACT.v1ApInvite = () => { S.set.inv = { e: "", r: "member", t: "Marketing" }; // everyone joins as a Viewer; an admin raises them (10 Dec)
   S.modal = { kind: "v1ApInvite" }; };
   MODALS.v1ApInvite = () => { const v = S.set.inv; const bad = v.e && !/^[^@\s]+@emergent\.sh$/i.test(v.e.trim());
     return `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Invite someone"><div class="modal-head"><div><b>Invite someone</b><span>They get an email and sign in with Google.</span></div><button class="btn sm" data-act="closeModal">Cancel</button></div>
@@ -222,27 +223,28 @@
   /* ── Results: how launches did ── */
   const seed = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return () => ((h = (h * 1103515245 + 12345) >>> 0) % 1000) / 1000; };
   const PAST = [
-    { id: "past-teams", name: "Shared workspaces", icon: "🤝", day: 34, level: "Big launch", res: [["Heard about it", 71, 60], ["Tried it in 7 days", 44, 40], ["Came back in 14 days", 52, 50]] },
-    { id: "past-mobile", name: "Mobile preview", icon: "📱", day: 21, level: "Feature", res: [["Heard about it", 58, 60], ["Tried it in 7 days", 22, 30], ["Came back in 14 days", 38, 45]] },
+    { id: "past-teams", name: "Shared workspaces", icon: "🤝", day: 34, level: "Big launch", res: [["Knows what it does", 71, 60], ["Tried it in 7 days", 44, 40], ["Reached its success in 14 days", 31, 25], ["Came back in 14 days", 52, 50]] },
+    { id: "past-mobile", name: "Mobile preview", icon: "📱", day: 21, level: "Feature", res: [["Knows what it does", 58, 60], ["Tried it in 7 days", 22, 30], ["Reached its success in 14 days", 14, 20], ["Came back in 14 days", 38, 45]] },
   ];
   V1.pastResults = EMPTY ? [] : PAST; // the launch page shows how a similar launch did, before this one has numbers
   const launched = () => LAUNCHES.filter((l) => RESULTS[l.id]);
   const statusOf = (ms) => { const done = ms.filter((m) => m.value != null); if (!done.length) return ["Collecting", ""]; return done.every((m) => m.value >= m.target) ? ["On target", "good"] : ["Below target", "bad"]; };
   const bar = (v, t) => `<span class="ap-bar"><i style="width:${Math.min(100, v || 0)}%" class="${v == null ? "" : v >= t ? "good" : "bad"}"></i><em style="left:${Math.min(100, t)}%"></em></span>`;
+  V1.resStatus = statusOf; V1.resBar = bar; V1.resLaunched = launched;
   SCREENS.results = () => {
     if (!isV1()) return SCREENS.launches({ name: "launches" });
     const ls = launched(), rows = [...ls.map((l) => ({ l, ms: RESULTS[l.id].metrics, day: RESULTS[l.id].day, href: `#/l/${l.id}/results` })), ...(EMPTY ? [] : PAST.map((p) => ({ l: p, ms: p.res.map(([name, value, target]) => ({ name, value, target })), day: p.day, past: true })))];
     const st = rows.map((x) => statusOf(x.ms)[0]);
     return `<div class="page v1p">${V1.head({ title: "Results", meta: `How each launch did against its targets · ${EMPTY ? "nothing launched yet" : "example numbers"} · MoEngage and PostHog` })}
       ${rows.length || true ? `<div class="ap-tiles"><span><b class="tnum">${rows.length}</b>Launched</span><span><b class="tnum">${st.filter((s) => s === "On target").length}</b>On target</span><span><b class="tnum ${st.includes("Below target") ? "late-ink" : ""}">${st.filter((s) => s === "Below target").length}</b>Below target</span><span><b class="tnum">${st.filter((s) => s === "Collecting").length}</b>Still collecting</span></div>
-      <section class="nl-card ap-res">${rows.length ? "" : `<div class="ap-rnone"><b>No launch is out yet</b><span>A launch's results start on its launch day: who heard about it, who tried it and who came back, against its targets.</span></div>`}${rows.map((x) => { const [s, tone] = statusOf(x.ms); return `<${x.href ? `a href="${x.href}"` : "div"} class="ap-rr"><span class="tile sm">${x.l.icon}</span><span class="ap-rn"><b>${esc(x.l.name)}</b><span>Day ${x.day} since launch${x.past ? " · example" : ""}</span></span>
+      <section class="nl-card ap-res">${rows.length ? "" : `<div class="ap-rnone"><b>No launch is out yet</b><span>A launch's results start on its launch day: who knows what it does, who tried it and who came back, against its targets.</span></div>`}${rows.map((x) => { const [s, tone] = statusOf(x.ms); return `<${x.href ? `a href="${x.href}"` : "div"} class="ap-rr"><span class="tile sm">${x.l.icon}</span><span class="ap-rn"><b>${esc(x.l.name)}</b><span>Day ${x.day} since launch${x.past ? " · example" : ""}</span></span>
           <span class="ap-rms">${x.ms.slice(0, 3).map((m) => `<span class="ap-rm"><span>${esc(m.name)}</span><span class="ap-rmv">${bar(m.value, m.target)}<b class="tnum">${m.value == null ? "–" : m.value + "%"}</b></span></span>`).join("")}</span>${chip(s, tone)}</${x.href ? "a" : "div"}>`; }).join("")}</section>`
-      : `<section class="nl-card ap-empty"><span class="ap-ic">${icon("chart", 18)}</span><b>No results yet</b><p>A launch's results start on its launch day: who heard about it, who tried it and who came back, against its targets.</p></section>`}
+      : `<section class="nl-card ap-empty"><span class="ap-ic">${icon("chart", 18)}</span><b>No results yet</b><p>A launch's results start on its launch day: who knows what it does, who tried it and who came back, against its targets.</p></section>`}
     </div>`;
   };
   V1.resultsTab = (l) => {
     const d = launchDate(l), res = RESULTS[l.id], can = !isViewer();
-    const targets = (S.tgt && S.tgt[l.id]) || [["Heard about it", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
+    const targets = (S.tgt && S.tgt[l.id]) || [["Knows what it does", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
     // Before launch (27 Nov): the same tiles and cards it will fill, each empty with its target, so nothing moves on day one.
     if (!res) { const when = d ? fmtDay(d) : "launch day", t = (n) => (targets.find(([x]) => x === n) || [])[1];
       return `<p class="ap-note">${chip("Not started")} Numbers start ${d ? `on ${when}` : "on launch day"}: reach from MoEngage, trying and coming back from PostHog.</p>
@@ -274,7 +276,7 @@
   // PostHog. With real campaigns tagged to the launch these open them; the playground's numbers are examples.
   ACT.v1ApOpen = (el) => { toast(`Opens ${el.dataset.what} in ${el.dataset.tool}. These are example numbers, so there's nothing to open yet.`); };
   S.tgt ||= {};
-  ACT.v1ApTgt = (el) => { const id = el.dataset.id; S.tgt[id] ||= [["Heard about it", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]]; S.modal = { kind: "v1ApTgt", id }; };
+  ACT.v1ApTgt = (el) => { const id = el.dataset.id; S.tgt[id] ||= [["Knows what it does", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]]; S.modal = { kind: "v1ApTgt", id }; };
   MODALS.v1ApTgt = (m) => `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Targets"><div class="modal-head"><div><b>Targets for ${esc(launchById(m.id).name)}</b><span>They start from the playbook's defaults for this size. Changing them here changes only this launch.</span></div><button class="btn sm" data-act="closeModal">Done</button></div>
       <div class="ap-form">${S.tgt[m.id].map(([n, t, by], i) => `<div class="ap-tg"><span class="grow"><b>${esc(n)}</b><span>by ${by}</span></span><span class="dr-step"><button class="btn sm icon" data-act="v1ApTg" data-id="${m.id}" data-i="${i}" data-by="-5" aria-label="Lower">${icon("minus", 14)}</button><b class="tnum">${t}%</b><button class="btn sm icon" data-act="v1ApTg" data-id="${m.id}" data-i="${i}" data-by="5" aria-label="Higher">${icon("plus", 14)}</button></span></div>`).join("")}</div></div>`;
   ACT.v1ApTg = (el) => { const r = S.tgt[el.dataset.id][+el.dataset.i]; r[1] = Math.max(5, Math.min(100, r[1] + +el.dataset.by)); toast("Target saved"); };

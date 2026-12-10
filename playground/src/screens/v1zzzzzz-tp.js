@@ -12,7 +12,7 @@
 (() => {
   if (typeof V1 === "undefined" || !V1.itemPanel) return;
   ICONS.alert ||= '<path d="M10.3 4.3 3.2 16.6a2 2 0 0 0 1.7 3h14.2a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4"/><path d="M12 17h.01" stroke-width="2.4"/>';
-  S.tpLook ||= store.get("tpLook") === "previous" ? "previous" : "new";
+  S.tpLook ||= ["previous", "dec2"].includes(store.get("tpLook")) ? store.get("tpLook") : "new"; // new = 10 Dec, dec2 = 2 Dec, previous = before that
   const prev = V1.itemPanel;
   const STEPS = ["Not started", "In progress", "In review", "Approved"];
   const stepOf = (k) => ({ Backlog: 0, Todo: 0, "In progress": 1, "In review": 2, Done: 3 }[k.lstate] ?? 0);
@@ -72,12 +72,39 @@
     /* The foot: one main button */
     const nx = NEXT[k.lstate] || NEXT.Todo;
     let step = "";
-    if (runs) step = `<button class="btn ${decides ? "" : "primary"}" data-act="v1State" data-key="${key}" data-to="${nx[0]}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}">${nx[1]}</button>`;
+    if (runs) step = `<button class="btn ${decides || k.lstate === "Done" ? "ghost" : "primary"}" data-act="v1State" data-key="${key}" data-to="${nx[0]}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}">${nx[1]}</button>`;
     else if (can && nx[0] !== "Done" && k.lstate !== "Done") step = `<button class="btn primary" data-act="v1WorkState" data-key="${key}" data-to="${nx[0]}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}">${nx[1]}</button>`;
     else if (can && k.lstate === "In review") step = `<span class="tp-wait">Sent for review · the launch's editors approve it</span>`;
     const more = can && k.due && k.status !== "approved" && !asking && !missed && S.wkAsk !== key ? `<button class="btn ghost" data-act="v1AskOpen" data-key="${key}">Need more time</button>` : "";
     const foot = `<div class="tp-foot">${V1.commentBtn ? V1.commentBtn() : ""}${runs ? `<button class="btn ghost" data-act="v1Unpick" data-l="${l.id}" data-i="${k.id}">Remove from plan</button>` : ""}<span class="grow"></span>${more}${step}</div>`;
 
+    /* 10 Dec: one order in every panel. What it is · where it's at and what's needed now, with its one button beside
+       the sentence that explains it · the four facts · the work · what people see, with its words. The foot keeps
+       only the quiet things (comment, more time, remove). */
+    if (S.tpLook === "new") {
+      const due = k.due ? fmtDay(k.due) : `${k.before} days before`, lateBy = late && k.due ? `, ${plural(daysFrom(k.due, TODAY), "day")} late` : "";
+      const lin = `<button class="tp-lk" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">${esc(k.linear)} in Linear${icon("arrowR", 12)}</button>${k.real ? "" : `<span class="faint"> · example</span>`}`;
+      const btn = (cls) => runs ? `<button class="btn sm ${decides ? "" : cls}" data-act="v1State" data-key="${key}" data-to="${nx[0]}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}">${nx[1]}</button>`
+        : can && nx[0] !== "Done" && k.lstate !== "Done" ? `<button class="btn sm ${cls}" data-act="v1WorkState" data-key="${key}" data-to="${nx[0]}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}">${nx[1]}</button>` : "";
+      const now = si === 0 ? [`Not started`, `${esc(k.owner)} makes it · ready by ${due}${lateBy}`, btn("primary")]
+        : si === 1 ? [`${esc(k.owner)} is making it`, `Ready by ${due}${lateBy}. Send it for review when it's done`, btn("primary")]
+        : si === 2 ? [`Waiting for approval`, `Someone running the launch approves it; then it's ready to go out`, runs ? btn("primary") : `<span class="tp-wait">With the launch's editors</span>`]
+        : [out && daysFrom(TODAY, out) < 0 ? `Approved · went out ${ago(out)}` : `Approved · reaches users ${out ? fmtDay(out) : "on its day"}`, runs ? `Nothing to do. Reopen it if it needs changes` : `Nothing to do`, btn("ghost")];
+      const nowCard = `<section class="tp-card tp-now">${track.match(/<ol class="tp-steps"[\s\S]*?<\/ol>/)[0]}
+        <div class="tp-nowr"><span class="grow"><b>${now[0]}</b><span>${now[1]}</span><span class="tp-lin2">${lin}</span></span>${now[2]}</div></section>`;
+      const also = V1.momentsOf && V1.momentsOf(k).length > 1 && V1.placesInline ? `<p class="tp-also">Also shows up: ${V1.placesInline(l, k)}</p>` : "";
+      const pv = cat.team ? "" : `<section class="tp-sec"><div class="tp-sh"><h3>What people see</h3>${runs ? `<a class="btn sm ghost" href="#/l/${l.id}/content">${icon("wand", 14)} The launch's words</a>` : ""}</div>
+          <div class="ke-frame tp-pv">${KIT.preview(l, k).replace(/ek-fit contain" data-w="(\d+)" data-fit="contain"/, 'ek-fit width" data-w="$1" data-fit="width"')}</div>${also}${words}</section>`;
+      const foot3 = `<div class="tp-foot">${V1.commentBtn ? V1.commentBtn() : ""}${more}<span class="grow"></span>${runs ? `<button class="btn ghost" data-act="v1Unpick" data-l="${l.id}" data-i="${k.id}">Remove from plan</button>` : ""}</div>`;
+      return `<a class="pp-scrim" href="#/l/${l.id}/plan" aria-label="Close"></a>
+      <aside class="drawer pp tp tp3" role="dialog" aria-label="${esc(k.name)}">
+        <div class="pp-head tp-head"><span class="tile">${icon(w.icon, 18)}</span><div class="grow"><b>${esc(k.name)}</b><div class="tp-sub">${V1.itemSt(k)}<span class="faint">${esc(cat.what)}</span></div></div><a class="btn sm" href="#/l/${l.id}/plan">Close</a></div>
+        ${alerts.length ? `<div class="tp-alerts">${alerts.join("")}</div>` : ""}
+        <div class="pp-body tp-body" data-scroll="pp">${nowCard}${facts}
+          <section class="tp-sec"><h3>The work</h3>${workRow}</section>${pv}</div>
+        ${/<button/.test(foot3) ? `<div class="pp-foot">${foot3}</div>` : ""}
+      </aside>`;
+    }
     return `<a class="pp-scrim" href="#/l/${l.id}/plan" aria-label="Close"></a>
       <aside class="drawer pp tp" role="dialog" aria-label="${esc(k.name)}">
         <div class="pp-head tp-head"><span class="tile">${icon(w.icon, 18)}</span><div class="grow"><b>${esc(k.name)}</b><div class="tp-sub">${V1.itemSt(k)}<span class="faint">${esc(cat.what)}</span></div></div><a class="btn sm" href="#/l/${l.id}/plan">Close</a></div>
@@ -86,10 +113,36 @@
           ${track}
           ${facts}${places}
           <section class="tp-sec"><h3>The work</h3>${workRow}</section>
-          <section class="tp-sec"><h3>Preview</h3><div class="ke-frame tp-pv">${KIT.preview(l, k)}</div></section>
+          ${cat.team ? "" : `<section class="tp-sec"><div class="tp-sh"><h3>Preview</h3>${runs ? `<a class="btn sm ghost" href="#/l/${l.id}/content">${icon("wand", 14)} Edit the words</a>` : ""}</div><div class="ke-frame tp-pv">${KIT.preview(l, k).replace(/ek-fit contain" data-w="(\d+)" data-fit="contain"/, 'ek-fit width" data-w="$1" data-fit="width"')}</div></section>`}
           ${words}
         </div>
         <div class="pp-foot">${foot}</div>
+      </aside>`;
+  };
+
+  /* The brief to Support and Marketing, on the same frame (10 Dec): it is an email, so where it's at is Not sent or
+     Sent, its button sits with the sentence, and what people see is the email itself. */
+  const briefPrev = V1.briefPanel;
+  V1.briefPanel = (l) => {
+    const old = briefPrev(l);
+    if (S.tpLook !== "new" || !isV1()) return old;
+    const brief = kitFor(l).find((k) => k.id === "support-brief"), sent = S.planX.sent[l.id], d = launchDate(l), runs = !member();
+    const late = brief && brief.due && !sent && daysFrom(brief.due, TODAY) > 0;
+    const email = (old.match(/<div class="bp">[\s\S]*?<\/div>\s*<\/div>/) || [""])[0];
+    const st = sent ? V1.st("Sent", "good") : late ? V1.st("Late", "bad") : V1.st("Not sent", "quiet");
+    const steps = ["Not sent", "Sent"].map((x, i) => `<li class="${sent && i === 0 ? "done" : (sent ? 1 : 0) === i ? "now" : ""}"><i>${sent && i === 0 ? icon("check", 12) : ""}</i><span>${x}</span></li>`).join("");
+    const now = sent ? ["Sent to Support and Marketing", "Send it again if the plan changes", runs ? `<button class="btn sm ghost" data-act="planBrief" data-id="${l.id}">Send again</button>` : ""]
+      : [late ? "Late: they haven't heard yet" : "Ready to send", `Send by ${brief && brief.due ? fmtDay(brief.due) : "a week before launch"}. It goes as written below`, runs ? `<button class="btn sm primary" data-act="planBrief" data-id="${l.id}">Send brief</button>` : ""];
+    const cell = (label, val) => `<div class="lo-c"><span class="lo-cl">${label}</span><b>${val}</b></div>`;
+    return `<a class="pp-scrim" href="#/l/${l.id}/plan" aria-label="Close"></a>
+      <aside class="drawer pp tp tp3" role="dialog" aria-label="Brief Support and Marketing">
+        <div class="pp-head tp-head"><span class="tile">${icon("inbox", 18)}</span><div class="grow"><b>Brief Support and Marketing</b><div class="tp-sub">${st}<span class="faint">An email, so they hear about it before users do</span></div></div><a class="btn sm" href="#/l/${l.id}/plan">Close</a></div>
+        <div class="pp-body tp-body" data-scroll="pp">
+          <section class="tp-card tp-now"><ol class="tp-steps tp-steps2" aria-label="Where it's at">${steps}</ol><div class="tp-nowr"><span class="grow"><b>${now[0]}</b><span>${now[1]}</span></span>${now[2]}</div></section>
+          <div class="lo-cells tp-cells">${cell("Send by", brief && brief.due ? fmtDay(brief.due) : "Before launch")}${cell("Goes to", "Support, Marketing, the PM")}${cell("Launch day", d ? fmtDay(d) : "Not set")}${cell("Made by", esc(brief ? brief.owner : "ToF pod"))}</div>
+          <section class="tp-sec"><h3>What they get</h3>${email}</section>
+        </div>
+        ${V1.commentBtn && V1.commentBtn() ? `<div class="pp-foot"><div class="tp-foot">${V1.commentBtn()}<span class="grow"></span></div></div>` : ""}
       </aside>`;
   };
 })();

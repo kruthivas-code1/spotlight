@@ -35,22 +35,27 @@ const LEVELS = {
 };
 
 /* kind: "feature" launches use the playbook's touchpoints; "festival" launches use the festival kit. */
+/* Sample days count from today, so every state stays on show whatever the date: one launch per state.
+   On track · At risk · Off track · Launch day today · Out · Day passed, not confirmed · Rolling out · Not scheduled. */
+const sampleDay = (n) => { const d = new Date(TODAY); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+// Every touchpoint ready: launch day today, the one that is out, and the one waiting to be confirmed out.
+const SAMPLE_DONE = new Set(["christmas", "black-friday", "flash"]);
 const LAUNCHES = [
-  { id: "sma", name: "Social Media Agent", icon: "📣", kind: "feature", level: "big", date: "2026-11-19",
+  { id: "sma", name: "Social Media Agent", icon: "📣", kind: "feature", level: "big", date: sampleDay(45), /* On track */
     planned: { sprint: 26, on: "28 Oct" }, gaOnLaunch: true },
-  { id: "video-fest", name: "Video Fest", icon: "🎬", kind: "feature", level: null, date: "2026-11-19",
+  { id: "video-fest", name: "Video Fest", icon: "🎬", kind: "feature", level: null, date: sampleDay(30), /* At risk: level to decide */
     planned: { sprint: 26, on: "30 Oct" }, gaOnLaunch: true },
-  { id: "ads", name: "Ads Agent", icon: "🎯", kind: "feature", level: "big", date: "2026-11-27",
+  { id: "ads", name: "Ads Agent", icon: "🎯", kind: "feature", level: "big", date: sampleDay(5), /* Off track: late work, days to go */
     planned: { sprint: 25, on: "22 Oct" }, gaOnLaunch: true },
-  { id: "black-friday", name: "Black Friday deals on Emergent", icon: "🏷️", kind: "festival", level: "festival", date: "2026-11-27",
+  { id: "black-friday", name: "Black Friday deals on Emergent", icon: "🏷️", kind: "festival", level: "festival", date: sampleDay(-13), /* Out: confirmed it went out */
     festival: "Black Friday", planned: { sprint: 25, on: "20 Oct" } },
-  { id: "christmas", name: "Christmas on Emergent", icon: "🎄", kind: "festival", level: "festival", date: "2026-12-18",
+  { id: "christmas", name: "Christmas on Emergent", icon: "🎄", kind: "festival", level: "festival", date: sampleDay(0), /* Launch day today, all ready */
     festival: "Christmas", planned: { sprint: 27, on: "11 Nov" } },
   { id: "connectors", name: "Connectors", icon: "🔌", kind: "feature", level: "feature", date: null,
     rollout: "1/16", day: 9, planned: { sprint: 25, on: "21 Oct" } },
   { id: "va-audio", name: "Video Agent: Audio change, Upscale", icon: "🎚️", kind: "feature", level: "feature", date: null,
     planned: { sprint: 27, on: "10 Nov" } },
-  { id: "flash", name: "Flash Video Agent: DM in Instagram", icon: "⚡", kind: "feature", level: "big", date: null,
+  { id: "flash", name: "Flash Video Agent: DM in Instagram", icon: "⚡", kind: "feature", level: "big", date: sampleDay(-6), /* Day passed, not confirmed */
     planned: { sprint: 27, on: "10 Nov" } },
   { id: "github", name: "Import from GitHub", icon: "🐙", kind: "feature", level: "big", date: "2026-12-02", example: true,
     planned: { sprint: 26, on: "2 Nov" }, gaOnLaunch: true, copy: {
