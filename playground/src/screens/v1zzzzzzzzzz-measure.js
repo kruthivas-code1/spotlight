@@ -118,40 +118,44 @@
     const st = setup(l), d = dat(l), b = busy[l.id];
     if (has(l) && mcp() && !b && Date.now() - (d.at || 0) > AGE) setTimeout(() => refresh(l), 0);
     const tps = linkable(l);
-    // 10 Dec, second pass: the heading sits on the page, not in a box; each source is a short heading over a plain card
-    // of rows, MoEngage split into one card per team. A row says its state once: a dot, then either the campaign or
-    // the button that links one (no "Not linked" beside a "Link").
+    // 12 Dec: each source is a real table, Touchpoint · Campaign · Status, like Tasks. A touchpoint with nothing linked
+    // has its Link button in the Campaign column, where the campaign will go; the status is a tag, not a circle; the
+    // pods are group rows inside one table, set as titles; each source's heading uses the section style.
     const links = st.links || {}, done = (ks) => ks.filter((k) => links[k.id]).length;
-    const dot = (on) => `<span class="ms2-dot ${on ? "on" : ""}" aria-hidden="true">${on ? icon("check", 10) : ""}</span>`;
-    const pick = (act, label, extra = "") => `<button class="ms2-pick" data-act="${act}" data-id="${l.id}" ${extra}>${icon("plus", 14)}<span>${label}</span></button>`;
-    const row = (on, name, meta, val, act) => `<div class="ms2-r" data-id="${l.id}">${dot(on)}<span class="ms-n"><b class="ellipsis">${name}</b><i>${meta}</i></span><span class="ms2-v">${val}</span><span class="ms-a">${act}</span></div>`;
+    const tag = (on, yes = "Linked", no = "Not linked") => `<span class="ds-tag ${on ? "on" : "plain"}">${on ? yes : no}</span>`;
+    const pick = (act, label, extra = "") => `<button class="btn sm" data-act="${act}" data-id="${l.id}" ${extra}>${icon("plus", 14)}${label}</button>`;
+    const cellTx = (b1, i1) => `<span class="lx-tx"><b class="ellipsis">${b1}</b>${i1 ? `<span class="ellipsis">${i1}</span>` : ""}</span>`;
+    const row = (name, meta, val, on, act, yes, no) => `<div class="lx-r msx-r" role="row"><div role="cell" class="lx-c lx-name">${cellTx(name, meta)}</div><div role="cell" class="lx-c">${val}</div><div role="cell" class="lx-c">${tag(on, yes, no)}</div><div role="cell" class="lx-c msx-a">${act}</div></div>`;
     const tpRow = (k) => {
       const c = links[k.id], s = c && d.moe[c.id], tp = `data-tp="${esc(k.id)}"`;
       const meta = `${esc(V1.WHERE[V1.cat(k).where].name)} · ${esc(V1.outLabel(l, k))}`;
-      if (!c) return row(false, esc(k.name), meta, pick("msLink", "Link a campaign", `${tp} aria-label="Link a campaign to ${esc(k.name)}"`), "");
+      if (!c) return row(esc(k.name), meta, pick("msLink", "Link a campaign", `${tp} aria-label="Link a campaign to ${esc(k.name)}"`), false, "");
       const sub = s && s.wait ? esc(s.wait) : s ? `Sent ${n(s.sent)}${s.open != null ? ` · Opened ${pct(s.open)}` : ""} · Clicked ${pct(s.click)}` : b ? "Reading…" : "Refresh to read it";
-      return row(true, esc(k.name), meta, `<span class="ms-v"><b class="ellipsis">${esc(c.name)}</b><i>${sub}</i></span>`,
-        `<button class="btn sm ghost" data-act="msUnlink" data-id="${l.id}" ${tp}>Unlink</button><button class="btn sm ghost" data-act="msLink" data-id="${l.id}" ${tp}>Change</button>`);
+      return row(esc(k.name), meta, cellTx(esc(c.name), sub), true,
+        `<button class="btn sm ghost" data-act="msLink" data-id="${l.id}" ${tp}>Change</button><button class="btn sm ghost" data-act="msUnlink" data-id="${l.id}" ${tp}>Unlink</button>`);
     };
     const phSub = d.ph && d.ph.wait ? esc(d.ph.wait) : d.ph ? `${n(d.ph.all)} people since launch day · ${n(d.ph.d7)} in the first 7 days` : b ? "Reading…" : "Refresh to read it";
-    const ph = row(!!st.event, "The event that means someone tried it", "Counted from launch day",
-      st.event ? `<span class="ms-v"><b class="ellipsis">${esc(st.event)}</b><i>${phSub}</i></span>` : pick("msEvent", "Pick an event"),
-      st.event ? `<button class="btn sm ghost" data-act="msEvent" data-id="${l.id}">Change</button>` : "");
+    const ph = row("The event that means someone tried it", "Counted from launch day",
+      st.event ? cellTx(esc(st.event), phSub) : pick("msEvent", "Pick an event"), !!st.event,
+      st.event ? `<button class="btn sm ghost" data-act="msEvent" data-id="${l.id}">Change</button>` : "", "Picked", "Not picked");
     const rq = st.redash || {}, rdSub = d.rd && d.rd.wait ? esc(d.rd.wait) : d.rd ? `${n(d.rd.value)} · ${esc(d.rd.col)}${d.rd.ran ? ` · Redash ran it ${esc(fmtDay(new Date(d.rd.ran)))}` : ""}` : b ? "Reading…" : "Refresh to read it";
-    const rd = row(!!rq.q, "A saved query's first number", "Paid users, revenue, anything the team already tracks",
-      rq.q ? `<span class="ms-v"><b class="ellipsis">${esc(rq.label || (d.rd && d.rd.name) || `Query ${rq.q}`)}</b><i>${rdSub}</i></span>` : pick("msRd", "Add a query"),
-      rq.q ? `<button class="btn sm ghost" data-act="msRdDel" data-id="${l.id}">Remove</button><button class="btn sm ghost" data-act="msRd" data-id="${l.id}">Change</button>` : "");
+    const rd = row("A saved query's first number", "Paid users, revenue, anything the team already tracks",
+      rq.q ? cellTx(esc(rq.label || (d.rd && d.rd.name) || `Query ${rq.q}`), rdSub) : pick("msRd", "Add a query"), !!rq.q,
+      rq.q ? `<button class="btn sm ghost" data-act="msRd" data-id="${l.id}">Change</button><button class="btn sm ghost" data-act="msRdDel" data-id="${l.id}">Remove</button>` : "", "Added", "Optional");
     const err = Object.values(d.err || {}).filter((x, i, a) => x && a.indexOf(x) === i);
-    const head = (t, sub) => `<div class="ms2-gh"><h3>${t}</h3><span>${sub}</span></div>`;
-    const teams = byTeam(tps).map(([t, ks]) => `<div class="ms2-tm"><div class="ms2-tl"><span>${esc(t)}</span>${t === S.role ? `<span class="ms-you">Your team</span>` : ""}<span class="tnum">${done(ks)} of ${ks.length}</span></div><div class="card ms2-c">${ks.map(tpRow).join("")}</div></div>`).join("");
-    return `<section class="ms ms2" aria-label="Where the numbers come from">
-      <header class="ms2-h"><span class="grow"><h2>Where the numbers come from</h2><p>Link each touchpoint to the campaign that carried it. Spotlight suggests one; you pick.</p></span>
+    const head = (t, sub) => `<div class="msx-gh"><h3 class="t-section">${t}</h3><span class="t-meta">${sub}</span></div>`;
+    const table = (c1, c2, body) => `<section class="card lx-card"><div class="lx-sc hscroll"><div class="lx msx" role="table" aria-label="${c1}">
+      <div class="lx-r lx-h" role="row"><div role="columnheader" class="lx-name">${c1}</div><div role="columnheader">${c2}</div><div role="columnheader">Status</div><div role="columnheader" aria-label="Actions"></div></div>
+      <div role="rowgroup">${body}</div></div></div></section>`;
+    const teams = byTeam(tps).map(([t, ks]) => `<div class="msx-tg" role="row"><span class="t-title">${esc(t)}</span>${t === S.role ? `<span class="ds-tag plain">Your team</span>` : ""}<span class="t-meta tnum">${done(ks)} of ${ks.length} linked</span></div>${ks.map(tpRow).join("")}`).join("");
+    return `<section class="ms ms2 msx-w" aria-label="Where the numbers come from">
+      <header class="ms2-h"><span class="grow"><h2 class="t-section">Where the numbers come from</h2><p class="t-body-sm">Link each touchpoint to the campaign that carried it. Spotlight suggests one; you pick.</p></span>
         <span class="ms-up">${b ? "Reading…" : ago(d.at)}</span>${btn("msRefresh", l, b ? "Refreshing" : "Refresh", b || !has(l) ? "disabled" : "")}</header>
       ${err.length ? `<p class="ms-err" role="status">${err.map(esc).join(" ")}</p>` : ""}
-      <div class="ms2-g">${head("Campaigns", `From MoEngage · <span class="tnum">${done(tps)} of ${tps.length}</span> linked`)}${tps.length ? `<div class="ms2-bar" aria-hidden="true"><i style="width:${tps.length ? (done(tps) / tps.length) * 100 : 0}%"></i></div>` : ""}
-        ${teams || `<div class="card ms2-c"><p class="ms-none">This plan has no email, push or in-app touchpoints to link.</p></div>`}</div>
-      <div class="ms2-g">${head("Tried it", "From PostHog")}<div class="card ms2-c">${ph}</div></div>
-      <div class="ms2-g">${head("Your own number", "From Redash · optional")}<div class="card ms2-c">${rd}</div></div>
+      <div class="ms2-g">${head("Campaigns", `From MoEngage · <span class="tnum">${done(tps)} of ${tps.length}</span> linked`)}
+        ${tps.length ? table("Touchpoint", "Campaign", teams) : `<div class="card ms2-c"><p class="ms-none">This plan has no email, push or in-app touchpoints to link.</p></div>`}</div>
+      <div class="ms2-g">${head("Tried it", "From PostHog")}${table("Measure", "Event", ph)}</div>
+      <div class="ms2-g">${head("Your own number", "From Redash · optional")}${table("Measure", "Query", rd)}</div>
       <p class="ms-f">Spotlight reads these again when you open this page and they're over 10 minutes old, or when you press Refresh. MoEngage's own numbers can run a few hours behind.</p></section>`;
   }
   V1.measCard = card;
