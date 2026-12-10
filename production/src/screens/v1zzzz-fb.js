@@ -129,7 +129,7 @@
           <section class="card mb2-rec"><div class="ch"><span class="grow"><h2>What to change</h2><span class="faint">${rs.length ? "Each one moves a launch's messages to a day with room" : "Every day is within its limits"}</span></span>${rs.length ? `<span class="lo-n tnum">${rs.length}</span>` : ""}</div>
             ${rs.length ? `<ul class="mb2-rl">${rs.map((x) => `<li class="${x.tone}"><span class="mb2-ri">${icon(x.tone === "bad" ? "x" : "clock", 13)}</span><span class="grow"><b>${esc(x.title)}</b><span>${esc(x.text)}</span></span><a class="btn sm ghost" href="${x.href}">Open</a></li>`).join("")}</ul>` : `<p class="mb2-ok">${icon("check", 14)} ${esc(wkName)} fits every limit for ${esc(plan)} users. Nothing to change.</p>`}</section>
           <aside class="mb2-side"><section class="card mb2-cmp"><div class="ch"><span class="grow"><h2>By plan</h2><span class="faint">Messages each plan gets ${esc(wkName.toLowerCase())}</span></span></div>${plansCmp}</section>
-          <p class="mb2-src faint">Limits come from <a href="#/playbook/limits">the playbook › Message limits</a>. Who a sample launch is for is an example.</p></aside>
+          <p class="mb2-src faint">Limits come from <a href="#/playbook/limits">the playbook › Message limits</a>.${EMPTY ? "" : " Who a sample launch is for is an example."}</p></aside>
       </div>
     </div>`;
   };
@@ -303,9 +303,10 @@
     if (sub === "notifications") sub = "preferences";
     if (sub === "general") sub = "people"; // its launch settings moved to the playbook; the workspace facts are on People and roles
     if (!isV1()) return prevSet(r);
+    if (sub === "people" && !isAdm()) sub = "profile"; // 10 Dec: the page is admins' only, by link too
     const m = V1.me();
     const nav = [["profile", "Profile", "user"], ["preferences", "Preferences", "gear"], ...(isAdm() ? [["people", "People and roles", "users"], ["connections", "Connections", "plug"]] : [])];
-    const conn = ["connections", "linear", "slack", "posthog", "moengage", "claude"].includes(sub);
+    const conn = ["connections", "linear", "slack", "email", "posthog", "moengage", "claude"].includes(sub);
     const onNav = conn ? "connections" : sub;
     const navH = `<nav class="lg-snav st-nav" aria-label="Settings">${nav.map(([k, n, ic]) => `<a class="lg-si ${onNav === k ? "on" : ""}" href="#/settings/${k}" ${onNav === k ? 'aria-current="page"' : ""}>${icon(ic, 16)}<span>${n}</span></a>`).join("")}</nav>`;
     let body;
@@ -330,7 +331,7 @@
       const i = out.indexOf('<div class="lg-setc">');
       body = i >= 0 ? out.slice(i + 21).replace(/<section class="lg-sec lg-faqs">[\s\S]*$/, "").replace(/(<\/div>\s*){2,3}$/, "") : out;
       body = body.replace('class="ap-back lg-hide"', 'class="ap-back"');
-      if (sub === "people") body = `<section class="card st-card st-ws"><header class="st-h"><h2>Workspace</h2></header>${sRow("Name", "Whose launches these are", `<span class="st-v">Emergent</span>`)}${sRow("Data", "Every launch's history is kept", `<span class="st-v">Removed launches can be restored for 30 days</span>`)}${(V1.parked || []).length ? `<div class="st-park"><span class="st-parkh">Cancelled and removed</span>${V1.parked.map((l) => { const x = (V1.lifeOf && V1.lifeOf(l.id)) || {}; return `<div class="st-pr"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${x.st === "removed" ? `Removed · can be restored until ${fmtDay(addDays(parseISO(x.at), 30))}` : "Cancelled"} · by ${esc(x.by || "someone")} on ${x.at ? fmtDay(parseISO(x.at)) : "an earlier day"}</span></span><button class="btn sm" data-act="v1LifeRestore" data-id="${l.id}">Restore</button></div>`; }).join("")}</div>` : ""}</section>${body}`;
+      if (sub === "people") body = `${body}${(V1.parked || []).length ? `<section class="card st-card st-ws"><div class="st-park"><span class="st-parkh">Cancelled and removed</span>${V1.parked.map((l) => { const x = (V1.lifeOf && V1.lifeOf(l.id)) || {}; return `<div class="st-pr"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${x.st === "removed" ? "Removed" : "Cancelled"} · by ${esc(x.by || "someone")} on ${x.at ? fmtDay(parseISO(x.at)) : "an earlier day"}</span></span><button class="btn sm" data-act="v1LifeRestore" data-id="${l.id}">Restore</button></div>`; }).join("")}</div></section>` : ""}`;
     }
     return `<div class="page v1p ap-set">${V1.head({ title: "Settings", meta: "Your profile and preferences" + (isAdm() ? ", and the team's people and connections" : "") })}<div class="lg-set st-set">${navH}<div class="lg-setc">${body}</div></div></div>`;
   };

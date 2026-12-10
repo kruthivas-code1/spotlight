@@ -181,7 +181,7 @@ function mkItem(l, k, before, d, n) {
   const st = S.kit[`${l.id}:${k.id}`] || {};
   const due = d ? addDays(d, -before) : null;
   const status = st.status || "draft";
-  const item = { ...k, launch: l, before, due, status, linear: `TOF-${n}`, late: !!due && daysFrom(due, TODAY) > 0 && status !== "approved" };
+  const item = { ...k, launch: l, before, due, status, linear: EMPTY ? "" : `TOF-${n}`, late: !!due && daysFrom(due, TODAY) > 0 && status !== "approved" };
   return hook("item", item) || item;
 }
 const lateItems = (l) => kitFor(l).filter((k) => k.late).sort((a, b) => a.due - b.due);

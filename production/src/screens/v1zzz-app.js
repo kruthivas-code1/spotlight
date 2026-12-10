@@ -67,6 +67,7 @@
   const row = (label, inner, hint = "") => `<div class="ap-row"><div class="ap-rl"><b>${label}</b>${hint ? `<span>${hint}</span>` : ""}</div><div class="ap-rc">${inner}</div></div>`;
   const sw = (on, act, data = "", label = "") => `<label class="sw"><input type="checkbox" role="switch" data-in="${act}" ${data} ${on ? "checked" : ""} aria-label="${esc(label)}"><i></i></label>`;
   const PAGES = {};
+  V1.setPages = PAGES; // Settings › Connections (10 Dec) draws these in its new design
   PAGES.profile = () => ""; // drawn in v1zzzz-fb.js, with the rest of Settings
   IN.v1ApName = (el) => { S.me.name = el.value.slice(0, 40); store.set("me", S.me); return true; };
   PAGES.notifications = () => `<section class="nl-card ap-card2"><div class="ap-th"><span class="grow"><b>What you hear about</b><span>Spotlight doesn't send emails or Slack messages yet. What's late and due is in My items and on the Overview.</span></span></div></section>`;
@@ -89,13 +90,11 @@
     return out;
   };
   V1.people = PEOPLE; // who can lead a launch, who keeps the playbook
-  const ACCESS = [["Admin", "The page's owner. Runs the whole tool: playbook, rules, events, connections"], ["Editor", "Anyone who can edit the page in claude.ai. Adds and runs launches"], ["Viewer", "Everyone else it's shared with. Sees everything, and works on their team's touchpoints if they can save"]];
   PAGES.people = () => {
     const ps = PEOPLE(), q = (S.set.pq || "").toLowerCase(), list = ps.filter((p) => !q || p.n.toLowerCase().includes(q) || (p.t || "").toLowerCase().includes(q));
     const what = (p) => [p.you ? p.t : p.log ? "Has changed something here" : p.t, p.you && p.e].filter(Boolean).join(" · ");
     return `<section class="nl-card ap-card2">
       <div class="ap-th"><span class="grow"><b>Who has access</b><span>Set in claude.ai: open the page's Share menu and add the person. Their role follows from what they can do there.</span></span><button class="btn" data-act="v1ApLink">${icon("link", 15)} Copy link</button></div>
-      <div class="ap-roles">${ACCESS.map(([a, b]) => `<span><b>${a}</b>${b}</span>`).join("")}</div>
     </section>
     <section class="nl-card ap-card2">
       <div class="ap-th"><span class="grow"><b>${plural(ps.length, "person", "people")}</b><span>Who can be picked to lead a launch. Being on this list gives no access.</span></span>
@@ -133,6 +132,7 @@
     slack: { name: "Slack", ic: "chat", what: "Launch day posts and the weekly report.", st: ["Not built yet", ""], by: "" },
     posthog: { name: "PostHog", ic: "chart", what: "Who tried a feature and who came back.", st: ["Not built yet", ""], by: "" },
   });
+  V1.connSt = () => CONNS(); // what each connection really is, for the new Connections list
   PAGES.connections = () => `<div class="ap-grid">${Object.entries(CONNS()).map(([k, c]) => `<a class="nl-card ap-conn" href="#/settings/${k}"><span class="ap-cic">${icon(c.ic, 18)}</span><span class="grow"><b>${c.name}</b><span>${esc(c.what)}</span></span>${chip(c.st[0], c.st[1])}${c.by ? `<span class="ap-by">${esc(c.by)}</span>` : ""}</a>`).join("")}</div>`;
   const connHead = (k, extra = "") => { const c = CONNS()[k]; return `<a class="ap-back" href="#/settings/connections">${icon("chevL", 14)} Connections</a><section class="nl-card ap-card2"><div class="ap-prof"><span class="ap-cic lg">${icon(c.ic, 20)}</span><span class="grow"><b>${c.name}</b><span>${esc(c.what)}</span></span>${chip(c.st[0], c.st[1])}${extra}</div>`; };
   PAGES.linear = () => connHead("linear") + `

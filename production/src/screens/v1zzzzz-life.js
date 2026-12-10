@@ -1,6 +1,6 @@
 /* A launch's life after it's planned (24 Nov). The plan could only be made; now it can be lived with:
    - Postpone takes the day off (back to "No date"), Cancel keeps it as a record of what didn't happen, Remove takes
-     away one made by mistake; both can be restored, Remove for 30 days. Each asks first and logs who and why.
+     away one made by mistake; both can be restored any time (10 Dec: the 30-day limit was the page's alone, nothing kept it). Each asks first and logs who and why.
    - Changing the day or the size shows what it does to the plan before it's saved (touchpoints added, removed,
      already started, dates that move), and can be undone after.
    - Priority follows the size unless someone set it by hand, and the header says so when they did.
@@ -11,7 +11,6 @@
   S.life ||= {};        // launch id → { st: "postponed" | "cancelled" | "removed" | "launched", at, by, why, from }
   S.prioSet ||= {};     // launch id → true when someone set its priority by hand
   V1.parked = [];       // cancelled and removed launches, out of LAUNCHES so no list, calendar or count sees them
-  const KEEP_DAYS = 30;
   const can = () => !(V1.isMember && V1.isMember());
   const who = () => (V1.me ? V1.me().name : "You");
   const lifeOf = (id) => S.life[id] || null;
@@ -24,7 +23,6 @@
   function reconcile() {
     let moved = false;
     for (const [id, x] of Object.entries(S.life)) {
-      if (x.st === "removed" && x.at && daysFrom(parseISO(x.at), TODAY) > KEEP_DAYS) { delete S.life[id]; V1.parked = V1.parked.filter((l) => l.id !== id); continue; }
       const l = launchById(id);
       if ((x.st === "cancelled" || x.st === "removed") && l) { LAUNCHES.splice(LAUNCHES.indexOf(l), 1); if (!parkedById(id)) V1.parked.push(l); moved = true; }
       if (x.st === "postponed") { const ll = l || parkedById(id); if (ll && (ll.date || S.dates[id])) { ll.date = null; delete S.dates[id]; moved = true; } }
@@ -67,8 +65,8 @@
         [`The touchpoints stay, without dates; nothing is late while it has no day`, `Spotlight doesn't message the teams. Tell them${d ? ` it's moving from ${fmtDay(d)}` : ""}`, `Its place on the calendar and in the message budget frees up`], "Postpone", ""],
       cancel: [`Cancel ${l.name}?`, "It isn't happening. It's kept as a record and can be restored any time.",
         [`${plural(kit.length, "touchpoint")} ${kit.length === 1 ? "stops" : "stop"}${started ? `; ${started} already started` : ""}. Linear isn't changed`, "Spotlight doesn't message the teams. Tell them it's off", "It leaves the calendar, the budget and every list"], "Cancel launch", "ap-danger"],
-      remove: [`Remove ${l.name}?`, `For a launch made by mistake. An admin can restore it for ${KEEP_DAYS} days, until ${fmtDay(addDays(TODAY, KEEP_DAYS))}.`,
-        ["It and its plan leave every list", started ? `${plural(started, "touchpoint")} already started. Linear isn't changed` : "Linear isn't changed", "After 30 days it's gone for good"], "Remove", "ap-danger"],
+      remove: [`Remove ${l.name}?`, "For a launch made by mistake. An admin can restore it any time.",
+        ["It and its plan leave every list", started ? `${plural(started, "touchpoint")} already started. Linear isn't changed` : "Linear isn't changed", "It stays in its history"], "Remove", "ap-danger"],
     }[a.k];
     return `<div class="modal he-m lf-m" role="dialog" aria-modal="true" aria-label="${esc(T[0])}"><div class="modal-head"><div><b>${esc(T[0])}</b><span>${esc(T[1])}</span></div><button class="btn sm" data-act="closeModal">Keep it</button></div>
       <ul class="lf-what">${T[2].map((x) => `<li><i class="lf-b" aria-hidden="true"></i><span>${esc(x)}</span></li>`).join("")}</ul>
@@ -116,10 +114,10 @@
     if (!isV1()) return launch0(r);
     const p = !launchById(r.id) && parkedById(r.id);
     if (p) {
-      const x = lifeOf(p.id) || {}, gone = x.st === "removed", until = x.at ? addDays(parseISO(x.at), KEEP_DAYS) : null;
+      const x = lifeOf(p.id) || {}, gone = x.st === "removed";
       return `<div class="page v1p">${V1.head({ icon: p.icon, title: p.name, status: V1.st(gone ? "Removed" : "Cancelled", gone ? "bad" : "quiet"), meta: `${esc(levelName(levelOf(p)))}${x.from ? ` · was ${fmtDay(parseISO(x.from))}` : ""}` })}
         <section class="nl-card ap-empty lf-away"><span class="ap-ic">${icon(gone ? "x" : "clock", 18)}</span><b>${gone ? "This launch was removed" : "This launch was cancelled"}</b>
-          <p>${esc(x.by || "Someone")} ${gone ? "removed" : "cancelled"} it on ${x.at ? fmtDay(parseISO(x.at)) : "an earlier day"}${x.why ? `: “${esc(x.why)}”` : "."}${gone && until ? ` It can be restored until ${fmtDay(until)}.` : " Restoring brings back its plan as it was."}</p>
+          <p>${esc(x.by || "Someone")} ${gone ? "removed" : "cancelled"} it on ${x.at ? fmtDay(parseISO(x.at)) : "an earlier day"}${x.why ? `: “${esc(x.why)}”` : "."} Restoring brings back its plan as it was.</p>
           <span class="lf-acts">${can() ? `<button class="btn primary" data-act="v1LifeRestore" data-id="${p.id}">Restore</button>` : ""}<a class="btn" href="#/launches">Go to the Overview</a></span></section></div>`;
     }
     // An old link to a launch that isn't here at all is the not-found page, not the Overview.

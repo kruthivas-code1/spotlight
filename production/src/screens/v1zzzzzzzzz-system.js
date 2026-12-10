@@ -169,7 +169,7 @@
     // A launch confirmed out with no stored numbers yet gets example ones from its day, so Out never reads "not started".
     // Real launches (EMPTY) never do (10 Dec): made-up numbers on a real launch read as true. They wait for real ones.
     const d0 = launchDate(l), since = d0 ? daysFrom(d0, TODAY) + 1 : 0;
-    const res = RESULTS[l.id] || (!EMPTY && isOut(l) && since > 0 ? { day: since, metrics: [{ name: "Tried it in 7 days", value: 44, target: 40 }, { name: "Came back in 14 days", value: since >= 14 ? 52 : null, target: 50 }] } : null);
+    const res = (EMPTY ? null : RESULTS[l.id]) || (!EMPTY && isOut(l) && since > 0 ? { day: since, metrics: [{ name: "Tried it in 7 days", value: 44, target: 40 }, { name: "Came back in 14 days", value: since >= 14 ? 52 : null, target: 50 }] } : null);
     if (!res) return null;
     const r = seed(l.id), tried = res.metrics.find((m) => /7 days/.test(m.name)) || { value: 0 }, kept = res.metrics.find((m) => /Came back/.test(m.name));
     const trend = [...Array(res.day)].map((_, i) => Math.round((tried.value || 0) * (1 - Math.exp(-(i + 1) / 3)) * (0.9 + r() * 0.2)));
@@ -389,7 +389,7 @@
     else { S.linear[a.key] = "In progress"; delete S.tpOk[a.key]; say(a.key, `You ${a.kind === "changes" ? "asked for changes" : "reopened it"}: “${a.why.trim()}”`); toast(`${el.dataset.lin} back to In progress in Linear; your reason is a comment there`); }
     S.tpAsk = null;
   };
-  ACT.lh4Restore = (el) => { delete S.tpRemoved[el.dataset.key]; say(el.dataset.key, "You restored it"); toast(`${el.dataset.lin} reopened in Linear`); };
+  ACT.lh4Restore = (el) => { delete S.tpRemoved[el.dataset.key]; say(el.dataset.key, "You restored it"); toast(el.dataset.lin ? `${el.dataset.lin} reopened in Linear` : "Reopened"); };
   ACT.lh4Approve = (el) => { S.linear[el.dataset.key] = "Done"; S.tpOk[el.dataset.key] = 1; say(el.dataset.key, "You approved it"); HOOKS.log(el.dataset.key.split(":")[0], "approve", `Approved ${el.dataset.name}`, ""); toast(`${el.dataset.name} approved; ${el.dataset.lin} is Done in Linear`); };
   IN.lh4Url = (el) => { S.lh4Url = { key: (document.querySelector(".lh4 [data-act=lh4Link]") || {}).dataset?.key, v: el.value }; return false; };
   ACT.lh4Link = (el) => { const v = (S.lh4Url && S.lh4Url.v || "").trim(); if (!/^https?:\/\/|\./.test(v)) { toast("Paste a link: a Figma file, a doc, a draft"); return false; } let host = v; try { host = new URL(/^https?:/.test(v) ? v : `https://${v}`).host.replace(/^www\./, ""); } catch (e) { /* keep */ } (S.tpLinks[el.dataset.key] ||= []).push({ kind: /figma/.test(host) ? "figma" : "doc", title: host, src: /figma/.test(host) ? "Figma" : host, by: "You", d: 0 }); say(el.dataset.key, "You added a link"); S.lh4Url = null; toast("Added here and to the Linear issue"); };
@@ -525,7 +525,8 @@
     if (r && r.name === "new") return null;
     const l = launchFor(el, r);
     if (!l) return null;
-    if (/^ppl(Owner|Add|Del)$/.test(name)) return isOwner(l) ? null : `Only ${ownerOf(l) || "the owner"} (the owner) or an admin can change this`;
+    if (name === "pplDel") return "Only admins can remove a person"; // 10 Dec: removing anyone is an admin's call
+    if (/^ppl(Owner|Add)$/.test(name)) return isOwner(l) ? null : `Only ${ownerOf(l) || "the owner"} (the owner) or an admin can change this`;
     return V1.mineLaunch(l) ? null : `You're not on ${l.name}. Its owner (${ownerOf(l) || "not set"}) or a collaborator can change this.`;
   }
   V1.canDo = (el) => !who(el, parseRoute());
@@ -585,6 +586,9 @@
   const P = V1.setPages; if (!P) return;
   S.cxLook = store.get("cxLook") || "setup";
   const on = () => S.cxLook !== "previous";
+  // Production as a file has nothing to connect through yet: the list shows what each tool really is, and its page
+  // is the honest one. Hosted on Spotlight's server, zzz-host.js fills the list from the server instead.
+  const honest = () => EMPTY && !(typeof claude !== "undefined" && claude && claude.host === "spotlight") && !!V1.connSt;
   const me = () => (V1.me ? V1.me() : { name: "You", email: "" });
   const LIN_TEAMS = ["Growth EN", "Wingman", "Conversion", "Customer Success", "Design", "Operations"];
   const SPOT_TEAMS = ["ToF pod", "Feature's pod", "Marketing", "Support", "Design", "Business and product"];
@@ -622,12 +626,18 @@
   V1.cxSet = (v) => { store.set("cxPreset", v); S.cx = JSON.parse(JSON.stringify(PRESET[v] || {})); save(); };
   const n = () => ORDER.filter((k) => st(k).st === "on").length;
   const chipOf = (k) => { const s = st(k).st; return s === "on" ? `<span class="ap-chip good">Connected</span>` : s === "broken" ? `<span class="ap-chip bad">Needs fixing</span>` : s === "setup" ? `<span class="ap-chip warn">Setting up</span>` : `<span class="ap-chip">Not connected</span>`; };
-  const proto = `<span class="ap-chip cx-proto">Prototype: connecting is simulated</span>`;
+  const proto0 = `<span class="ap-chip cx-proto">Prototype: connecting is simulated</span>`;
   const back = `<a class="ap-back" href="#/settings/connections">${icon("chevL", 14)} Connections</a>`;
   const r2 = (label, inner) => `<div class="ap-row"><div class="ap-rl"><b>${label}</b></div><div class="ap-rc">${inner}</div></div>`;
 
   // The checklist: every tool, in the order to connect them.
-  const overview = () => `<section class="nl-card cx-top"><div class="cx-th"><span class="grow"><b>Connect Spotlight's tools</b><span>An admin connects each one once, for everyone. Keys and sign-ins stay on Spotlight's server; nobody sees them again after saving.</span></span>${proto}</div>
+  const realRow = (k, i) => { const c = (V1.connSt() || {})[k], t = T[k], st = c ? c.st : ["Not built yet", ""], ok = st[1] === "good";
+    return `<a class="cx-r ${ok ? "on" : "off"}" href="#/settings/${k}"><span class="cx-n">${ok ? icon("check", 14) : i + 1}</span><span class="ap-cic">${icon(t.ic, 18)}</span><span class="grow"><b>${t.name}</b><span>${esc(t.why)}</span></span><span class="ap-chip ${ok ? "good" : ""}">${esc(st[0])}</span><span class="btn sm ghost">Open</span></a>`; };
+  const realN = () => ORDER.filter((k) => ((V1.connSt() || {})[k] || { st: ["", ""] }).st[1] === "good").length;
+  const overview = () => honest() ? `<section class="nl-card cx-top"><div class="cx-th"><span class="grow"><b>Spotlight's tools</b><span>What each one lets Spotlight do, and whether it works here yet. Nothing here is simulated.</span></span></div>
+      <div class="cx-prog"><span class="cx-bar"><i style="width:${(realN() / ORDER.length) * 100}%"></i></span><span class="cx-pn">${realN()} of ${ORDER.length} working</span></div>
+      <div class="cx-list">${ORDER.map(realRow).join("")}</div></section>
+    <section class="nl-card cx-top cx-claude"><a class="cx-r" href="#/settings/claude"><span class="ap-cic">${icon("sparkle", 18)}</span><span class="grow"><b>Claude</b><span>Rewrites a touchpoint's words and sums up the weekly report.</span></span><span class="ap-chip">${esc(((V1.connSt() || {}).claude || { st: ["Not available here"] }).st[0])}</span></a></section>` : `<section class="nl-card cx-top"><div class="cx-th"><span class="grow"><b>Connect Spotlight's tools</b><span>An admin connects each one once, for everyone. Keys and sign-ins stay on Spotlight's server; nobody sees them again after saving.</span></span>${proto0}</div>
       <div class="cx-prog"><span class="cx-bar"><i style="width:${(n() / ORDER.length) * 100}%"></i></span><span class="cx-pn">${n()} of ${ORDER.length} connected</span></div>
       <div class="cx-list">${ORDER.map((k, i) => { const t = T[k], s = st(k); return `<a class="cx-r ${s.st}" href="#/settings/${k}"><span class="cx-n">${s.st === "on" ? icon("check", 14) : i + 1}</span><span class="ap-cic">${icon(t.ic, 18)}</span><span class="grow"><b>${t.name}</b><span>${s.st === "on" ? `Connected by ${esc(s.by || me().name)} · ${esc(s.at || "today")}` : s.st === "broken" ? esc(s.why || "It stopped working") : esc(t.why)}</span></span>${chipOf(k)}<span class="btn sm ${s.st === "on" ? "ghost" : s.st === "broken" ? "primary" : ""}">${s.st === "on" ? "Manage" : s.st === "broken" ? "Fix" : s.st === "setup" ? "Continue" : "Set up"}</span></a>`; }).join("")}</div></section>
     <section class="nl-card cx-top cx-claude"><a class="cx-r" href="#/settings/claude"><span class="ap-cic">${icon("sparkle", 18)}</span><span class="grow"><b>Claude</b><span>Ask Claude about launches. Comes once Spotlight has its own server; nothing to set up yet.</span></span><span class="ap-chip">Later</span></a></section>`;
@@ -679,8 +689,9 @@
     return stepper(k) + `<div class="cx-body">${inner}</div>`;
   }
 
-  const page = (k) => () => on() ? `${back}<section class="nl-card ap-card2"><div class="ap-prof"><span class="ap-cic lg">${icon(T[k].ic, 20)}</span><span class="grow"><b>${T[k].name}</b><span>${esc(T[k].why)}</span></span>${chipOf(k)}</div>${body(k)}</section>` : PREV[k] ? PREV[k]() : "";
-  const PREV = { connections: P.connections, linear: P.linear, slack: P.slack, posthog: P.posthog, moengage: P.moengage, email: () => "" };
+  const page = (k) => () => on() && !honest() ? `${back}<section class="nl-card ap-card2"><div class="ap-prof"><span class="ap-cic lg">${icon(T[k].ic, 20)}</span><span class="grow"><b>${T[k].name}</b><span>${esc(T[k].why)}</span></span>${chipOf(k)}</div>${body(k)}</section>` : PREV[k] ? PREV[k]() : "";
+  const PREV = { connections: P.connections, linear: P.linear, slack: P.slack, posthog: P.posthog, moengage: P.moengage,
+    email: () => `${back}<section class="nl-card ap-card2"><div class="ap-prof"><span class="ap-cic lg">${icon("inbox", 20)}</span><span class="grow"><b>Email</b><span>${esc(T.email.why)}</span></span><span class="ap-chip">Not built yet</span></div>${r2("Status", "Spotlight can't send email yet. For now, share the link with people from People and roles.")}</section>` };
   P.connections = () => (on() ? overview() : PREV.connections());
   ORDER.forEach((k) => { P[k] = page(k); });
 
@@ -1044,11 +1055,11 @@
     else if (si === 1) { line = `${esc(L.who)} is on it`; fact = late ? `<span class="late-ink">${plural(lateBy, "day")} late</span> · add the work below, then send it` : "Add the work below, then send it for review";
       // 10 Dec: the person doing it sends it for review here; it moves to In review in Linear and the owner gets Approve / Ask for changes.
       if (worker()) acts = `<button class="btn sm primary" data-act="v1SendReview" ${D}>Send for review</button>`; }
-    else if (si === 0) { line = "Not started"; fact = late ? `<span class="late-ink">${plural(lateBy, "day")} late</span>` : `${esc(L.team)} picks it up in Linear`; }
+    else if (si === 0) { line = "Not started"; fact = late ? `<span class="late-ink">${plural(lateBy, "day")} late</span>` : EMPTY && !k.real ? `${esc(L.team)} hasn't started` : `${esc(L.team)} picks it up in Linear`; }
     else { ic = "check"; tone = "ok"; line = "Approved"; fact = out && daysFrom(TODAY, out) < 0 ? `Went out ${fmtDay(out)}` : `Goes out ${out ? fmtDay(out) : "on its day"}`; }
     // Late and nothing new in Linear: the way to fix it is one click away.
-    if (!gone && !missed && !L.doneInLinear && si < 2 && late && !acts) acts = `<button class="btn sm" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">Update in Linear${icon("arrowR", 12)}</button>`;
-    if (!gone && missed && !power() && worker()) acts = `<button class="btn sm" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">Update in Linear${icon("arrowR", 12)}</button>`;
+    if ((!EMPTY || k.real) && !gone && !missed && !L.doneInLinear && si < 2 && late && !acts) acts = `<button class="btn sm" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">Update in Linear${icon("arrowR", 12)}</button>`;
+    if ((!EMPTY || k.real) && !gone && missed && !power() && worker()) acts = `<button class="btn sm" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">Update in Linear${icon("arrowR", 12)}</button>`;
     const form = ask ? `<div class="tn-form"><input class="input" data-in="lh4Why" value="${esc(ask.why || "")}" placeholder="${ask.kind === "remove" ? "Why skip it? Goes to Linear and Slack" : `Why? ${esc(first)} gets it in Linear`}" aria-label="Why"><button class="btn sm primary" data-act="lh4Do" ${D}>${ask.kind === "remove" ? "Skip it" : ask.kind === "changes" ? "Send back" : "Reopen"}</button>${btn("Cancel", "lh4Cancel", "ghost")}</div>`
       : missed && power() && S.wkMove === key ? `<div class="tn-form"><input class="input" type="date" min="${toISO(TODAY)}" value="${esc(S.wkMoveDay || toISO(addDays(TODAY, 2)))}" data-in="v1MissDay" aria-label="New day it reaches people"><button class="btn sm primary" data-act="v1MissMoveDo" data-key="${key}">Move it</button><button class="btn sm ghost" data-act="tfMoveCancel">Cancel</button></div>` : "";
     const steps = `<ol class="tp-steps" aria-label="Where it's at: ${STEPS[si]}">${STEPS.map((s, i) => `<li class="${gone ? "" : i < si || (i === 3 && si === 3) ? "done" : i === si ? "now" : ""}"><i>${!gone && (i < si || (i === 3 && si === 3)) ? icon("check", 12) : ""}</i><span>${s}</span></li>`).join("")}</ol>`;
@@ -1138,7 +1149,7 @@
   S.resF = S.resF || "all"; S.resSize = S.resSize || "";
   const BEST = { "past-teams": "Launch email", "past-mobile": "App store listing" };
   // Black Friday went out two weeks ago: example numbers, kept with the others so its Results tab reads the same.
-  if (typeof RESULTS !== "undefined" && !RESULTS["black-friday"]) { const bf = LAUNCHES.find((l) => l.id === "black-friday"), d0 = bf && launchDate(bf); if (d0 && daysFrom(d0, TODAY) >= 0) RESULTS["black-friday"] = { day: daysFrom(d0, TODAY) + 1, metrics: [{ name: "Know what it does", scope: 1, value: 64, target: 60, at: "7 days" }, { name: "Tried it in 24 hours", scope: 2, value: 21, target: 15, at: "24 hours" }, { name: "Tried it in 7 days", scope: 2, value: 43, target: 40, at: "7 days" }, { name: "Reached its success in 14 days", scope: 2, value: 27, target: 25, at: "14 days" }, { name: "Came back in 14 days", scope: 2, value: 51, target: 50, at: "14 days" }] }; } // example launches have no plan to rank
+  if (!EMPTY && typeof RESULTS !== "undefined" && !RESULTS["black-friday"]) { const bf = LAUNCHES.find((l) => l.id === "black-friday"), d0 = bf && launchDate(bf); if (d0 && daysFrom(d0, TODAY) >= 0) RESULTS["black-friday"] = { day: daysFrom(d0, TODAY) + 1, metrics: [{ name: "Know what it does", scope: 1, value: 64, target: 60, at: "7 days" }, { name: "Tried it in 24 hours", scope: 2, value: 21, target: 15, at: "24 hours" }, { name: "Tried it in 7 days", scope: 2, value: 43, target: 40, at: "7 days" }, { name: "Reached its success in 14 days", scope: 2, value: 27, target: 25, at: "14 days" }, { name: "Came back in 14 days", scope: 2, value: 51, target: 50, at: "14 days" }] }; } // example launches have no plan to rank
   const COLS = [["Knows what it does", /^Know/], ["Tried it in 7 days", /^Tried it in 7/], ["Reached its success", /^Reached its success/], ["Came back in 14 days", /^Came back/]]; // the playbook's measures (About Spotlight, Success criteria)
   const prev = SCREENS.results;
   SCREENS.results = (r) => {
@@ -1393,4 +1404,32 @@
     if (V1.tpSay) V1.tpSay(key, "Sent for review");
     toast(`Sent for review${el.dataset.lin ? `; ${el.dataset.lin} moved to In review in Linear` : ""}. The owner can approve it now.`);
   };
+})();
+
+/* ── Setting the rules (10 Dec) ──
+   The playbook page is the guide for everyone. An admin also gets "Set the rules" in its header: it opens the
+   playbook's editor (every size's touchpoints, their days and teams, Launch day rules, Message limits) in Edit, and
+   Done brings back the guide. What an admin saves there is the playbook every new plan, New launch, the launch-day
+   checks and the budget read from. Editors and Viewers never see the switch, and the editor's actions are admins'
+   only (the ADMIN list above). */
+(() => {
+  if (typeof isV1 !== "function" || !V1.canAdminPb) return;
+  // V1.role is the role you really have (or View as): pages draw as an admin's, so S.pbRole can't say it.
+  const adm = () => isV1() && (V1.role ? V1.role() === "admin" : V1.canAdminPb());
+  S.pbSet = store.get("pbSet") === true;
+  if (!adm()) S.pbMode = "view";
+  const set = () => adm() && S.pbSet;
+  const head = V1.head;
+  V1.head = (o = {}) => o.title === "The playbook" && adm() && /^#\/playbook\/?$/.test(location.hash || "")
+    ? head({ ...o, status: set() ? "" : o.status, meta: set() ? "Editing the rules every launch's plan is made from. Changes apply to new plans for everyone." : o.meta,
+        action: `${o.action || ""}${set() ? `<button class="btn sm primary" data-act="pbSetDone">Done</button>` : `<button class="btn sm" data-act="pbSetOn">${icon("gear", 14)} Set the rules</button>`}` })
+    : head(o);
+  const prev = SCREENS.playbook;
+  SCREENS.playbook = (r) => {
+    if (!set() || r.sub) return prev(r);
+    const proc = S.pbProc; S.pbProc = "built";
+    try { return prev(r); } finally { S.pbProc = proc; }
+  };
+  ACT.pbSetOn = () => { if (!adm()) return false; S.pbSet = true; store.set("pbSet", true); S.pbMode = "edit"; store.set("pbMode", "edit"); };
+  ACT.pbSetDone = () => { S.pbSet = false; store.set("pbSet", false); S.pbMode = "view"; store.set("pbMode", "view"); toast("Rules saved. New plans follow them"); };
 })();

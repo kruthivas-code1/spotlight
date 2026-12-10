@@ -95,6 +95,6 @@
       .replace(/(<label class="check mb2-early">[\s\S]*?<\/label>)<\/span>/, (m, early) => `${early}${who}</span>`)
       .replace(/<h2>What a ([^<]+) user gets<\/h2>/, (m, plan) => `<h2>What a ${plan} user on ${esc(V1.PLATFORMS[st.plat])} in ${esc(st.region)} gets</h2>`)
       .replace('<span><i class="k-early"></i>Early birds only</span>', `<span><i class="k-early"></i>Early birds only</span><span><em class="mb2-aud">1/16</em>Only a first rollout gets it</span>`)
-      .replace("Who a sample launch is for is an example.", "Who a launch reaches comes from New launch › Who gets it; for the sample launches it's an example.");
+      .replace("Who a sample launch is for is an example.", EMPTY ? "Who a launch reaches comes from New launch › Who gets it." : "Who a launch reaches comes from New launch › Who gets it; for the sample launches it's an example.");
   };
 })();

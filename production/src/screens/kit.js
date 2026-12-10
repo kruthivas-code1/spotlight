@@ -9,7 +9,7 @@
       if (k.id === "across-product") return copyFields(l).map((f) => ({ key: f.key, label: f.label, max: f.max, v: c[f.key] }));
       return [
         { key: "title", label: "Title", max: 60, v: `${l.festival} on Emergent` },
-        { key: "line", label: "Line", max: 140, v: k.id === "special-offer" ? `${l.festival}: 30% off Pro for a year, this week only.` : c.manage },
+        { key: "line", label: "Line", max: 140, v: k.id === "special-offer" && !EMPTY ? `${l.festival}: 30% off Pro for a year, this week only.` : c.manage },
       ];
     }
     switch (k.id) {

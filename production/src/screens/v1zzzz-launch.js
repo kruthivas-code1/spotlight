@@ -170,7 +170,7 @@
               const due = k.due ? `Ready ${fmtDay(k.due)}` : `${k.before}d before`;
               return `<span class="tvm"><span class="tvm-w">${icon(w.icon || "home", 12)}${esc(w.name)}</span><span class="tvm-d ${k.late ? "late-ink" : ""}">${icon("clock", 12)}${due}</span></span><span class="tv-own ${who ? "" : "none"}" title=""><span class="tv-av" aria-hidden="true">${who ? esc(who.trim()[0].toUpperCase()) : ""}</span><span class="tv-ot"><b>${who ? esc(who) : "Not assigned"}</b><i>${esc(team)}</i></span></span>`;
             })(),
-            side: `${V1.itemSt(k)}${k.late && canEdit ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}` }; });
+            side: `${V1.itemSt(k)}${k.late && canEdit && (!EMPTY || k.real) ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}` }; });
         if (brief && !["linear", "neat", "focus"].includes(S.tpLook)) rows.push({ id: "brief", name: "Brief Support and Marketing", out: -99, date: brief.due || null, rel: "Before launch", sel: sub === "brief", go: `#/l/${l.id}/plan/brief`,
           meta: `Email · ${esc(POD)} · what's coming and what they do`, side: S.planX.sent[l.id] ? V1.st("Sent", "good") : brief.late ? V1.st("Late", "bad") : V1.st("Not sent", "quiet") });
         main = view === "cal" ? V1.launchCal(l, rows) : V1.tlView({ key, l, d, time: l.time && V1.clock ? `${V1.clock(l.time)} ${l.tz || "IST"}` : "", rows, mode: view === "timeline" ? "overview" : "list" });
