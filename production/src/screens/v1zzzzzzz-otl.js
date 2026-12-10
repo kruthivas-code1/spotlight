@@ -25,7 +25,7 @@
   const day = (x) => { const d = new Date(+new Date(x)); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
   const kit = (l) => (typeof kitFor === "function" ? kitFor(l) : []).filter((k) => k.due);
   const startOf = (l) => { const ds = kit(l).map((k) => +day(k.due)); return ds.length ? new Date(Math.min(...ds, +launchDate(l))) : addDays(launchDate(l), -21); };
-  const tip = (title, sub, lines = []) => `data-tlo="1" data-th="${esc(title)}" data-ts="${esc(sub)}" data-tl="${esc(lines.filter(Boolean).join("\n"))}"`;
+  const tip = (title, sub, lines = [], ic = "") => `data-tlo="1" data-th="${esc(title)}" data-ts="${esc(sub)}" data-tl="${esc(lines.filter(Boolean).join("\n"))}"${ic ? ` data-ti="${esc(ic)}"` : ""}`;
   const when = (d) => { const n = daysFrom(TODAY, d); return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n === -1 ? "Yesterday" : n > 0 ? `In ${n} days` : `${-n} days ago`; };
   const state = (k) => (k.status === "approved" ? "ready" : k.late ? "late" : (k.lstate || "To do").toLowerCase());
   const phone = () => (typeof isPhone === "function" ? isPhone() : innerWidth < 768);
@@ -58,7 +58,7 @@
     const mf = mondayOf(from), off = daysFrom(mf, from); // load from a Monday, so its weeks are our weeks
     const L0 = V1.msgLoad ? V1.msgLoad(mf, n + off) : null, L = L0 && { ...L0, days: L0.days.slice(off) }, CH = [["home", "In the product", "home"], ["inbox", "Email", "inbox"], ["phone", "Push and SMS", "phone"]];
     const msgTip = (x, d) => { const lines = CH.filter(([c]) => x.ch[c]).map(([c, name]) => `${name}: ${x.ch[c]} of ${L.cap[c].day}${x.st(c) === "over" ? ", over the limit" : x.st(c) === "full" ? ", at the limit" : ""}`); return tip(fmtDay(d), `Up to ${plural(x.total, "message")} for one person; the limit is ${L.cap.all.day} a day`, lines); };
-    const msgs = L ? L.days.map((x, i) => {
+    const msgs = L && S.ovMsgs === "shown" ? L.days.map((x, i) => {
       const d = days[i].d; if (!x.any) return "";
       const lines = CH.filter(([c]) => x.ch[c]).map(([c, name]) => `${name}: ${x.ch[c]} of ${L.cap[c].day}${x.st(c) === "over" ? ", over the limit" : x.st(c) === "full" ? ", at the limit" : ""}`);
       const inner = week ? CH.filter(([c]) => x.ch[c]).map(([c, name, ic]) => `<span class="wx-mc ${x.st(c) === "over" ? "over" : x.st(c) === "full" ? "full" : ""}" aria-label="${esc(name)}: ${x.ch[c]}">${icon(ic, 12)}<b class="tnum">${x.ch[c]}</b></span>`).join("") : quarter ? "" : `<b class="tnum">${x.total}</b>`;
@@ -77,7 +77,7 @@
       // The week's limit, as the calendar's week row says it: up to how many messages one person gets, amber at it, red over.
       const w = !quarter && L0 ? L0.weeks[Math.floor(daysFrom(mf, mondayOf(a)) / 7)] : null, cap = L0 && L0.cap.all.week;
       const t = w ? tip(`Week of ${fmtDM(mondayOf(a))}`, w.total ? `Up to ${plural(w.total, "message")} for one person; the limit is ${cap} a week` : "No messages this week", [ls ? `${plural(ls, "launch", "launches")} this week` : "No launches this week"]) : "";
-      return `<div class="otl-wk${w ? ` ${w.st}` : ""}${daysFrom(z, TODAY) > 0 ? " past" : ""}${daysFrom(a, TODAY) >= 0 && daysFrom(TODAY, z) >= 0 ? " now" : ""}" style="grid-column:${s.a + 2} / ${s.z + 3}" ${t}><span class="otl-wl"><b>${words}</b>${w ? `<span class="otl-lim tnum">${w.total} of ${cap} this week</span>` : ""}${ls && (!w || (week && !phone())) ? `<span class="tnum">${plural(ls, "launch", "launches")}</span>` : ""}</span></div>`;
+      return `<div class="otl-wk${w ? ` ${w.st}` : ""}${daysFrom(z, TODAY) > 0 ? " past" : ""}${daysFrom(a, TODAY) >= 0 && daysFrom(TODAY, z) >= 0 ? " now" : ""}" style="grid-column:${s.a + 2} / ${s.z + 3}" ${t}><span class="otl-wl"><b>${words}</b>${w && S.ovMsgs === "shown" ? `<span class="otl-lim tnum">${w.total} of ${cap} this week</span>` : ""}${ls && (!w || S.ovMsgs !== "shown" || (week && !phone())) ? `<span class="tnum">${plural(ls, "launch", "launches")}</span>` : ""}</span></div>`;
     }).join("");
     const heads = quarter
       ? days.filter(({ d }) => d.getDay() === 1).map(({ d, i }) => `<button class="otl-dh wkd${daysFrom(addDays(d, 6), TODAY) > 0 ? " past" : ""}" style="grid-column:${i + 2} / span ${Math.min(7, n - i)}" data-act="otlGoWeek" data-day="${toISO(d)}" ${tip(`Week of ${fmtDM(d)}`, "Open this week in the calendar")}><b class="tnum">${d.getDate()}</b></button>`).join("")
@@ -89,7 +89,7 @@
           const kind = ms.some((m) => m.custom && m.type === "quiet") ? "quiet" : ms.some((m) => m.custom) ? "ev" : "fest";
           const dn = ms.length ? `<span class="otl-dn ${kind}" ${tip(fmtDay(d), ms.map((m) => (m.custom ? V1.EV_TYPES[m.type][0] : "Festival")).filter((x, j, a) => a.indexOf(x) === j).join(" · "), ms.map((m) => `${m.name}${m.pending ? " · waiting for review" : ""}`))}><i></i><span class="ellipsis">${esc(ms[0].name)}</span>${ms.length > 1 ? `<em class="tnum">+${ms.length - 1}</em>` : ""}</span>` : "";
           const x = L && L.days[i], dm = x && x.any ? `<span class="otl-dm ${x.worst || ""}" ${msgTip(x, d)} aria-label="${plural(x.total, "message")}">${icon("inbox", 12)}<b class="tnum">${x.total}</b></span>` : ""; // the total; the channels on hover
-          info = `<span class="otl-di">${dn}</span>`; dmOf = dm;
+          info = `<span class="otl-di">${dn}</span>`; dmOf = S.ovMsgs === "shown" ? dm : "";
         }
         const t = clash && week ? tip(fmtLong(d), "Two launches on one day", (V1.onDay ? V1.onDay(d) : []).map((x) => x.name)) : tip(fmtLong(d), "Open this day in the calendar");
         return `<button class="otl-dh${week ? " wk" : ""}${sameDay(d, TODAY) ? " today" : ""}${daysFrom(d, TODAY) > 0 ? " past" : ""}${clash && week ? " clash" : ""}" style="grid-column:${i + 2}" data-act="otlGoDay" data-day="${toISO(d)}" ${t}><span class="otl-dd"><span>${week ? DOW[d.getDay()] : DOW[d.getDay()][0]}</span><b class="tnum">${d.getDate()}</b>${dmOf}</span>${info}</button>`;
@@ -112,11 +112,11 @@
       const left = `<a class="otl-l" href="#/l/${l.id}" aria-label="${esc(l.name)}, ${esc(h.label)}"><span class="otl-lc"><span class="otl-lh"><span class="tile sm">${l.icon}</span><span class="otl-lt"><b>${esc(l.name)}</b><span class="tnum">${esc(sub)}${!l.rollout && d ? `<em> · ${inDays(d)}</em>` : ""}</span></span><i class="sd sd-${h.status} otl-ld" aria-label="${esc(h.label)}"></i></span>
         <span class="otl-lf"><span class="otl-lfr"><span class="otl-hc ${h.status}">${esc(h.label)}</span>${lateN ? `<span class="otl-ll tnum">${lateN} late</span>` : ""}</span><span class="otl-lr" aria-label="${h.ready} of ${h.total} ready"><span class="otl-lrt"><span>Ready</span><span class="tnum">${h.ready} of ${h.total}</span></span><span class="otl-bar4"><i style="width:${h.total ? Math.max(h.ready ? 4 : 0, Math.round((h.ready / h.total) * 100)) : 0}%"></i></span></span></span></span></a>`;
       if (l.rollout) {
-        return `<div class="otl-r roll" data-a="0" data-z="${n - 1}">${left}<div class="otl-bar roll" style="grid-column:2 / ${n + 2}" ${tip(l.name, `Rolling out, at ${l.rollout}`, (h.reasons || []).map((x) => x.t))}><span class="otl-bt">Rolling out, at ${esc(l.rollout)}</span></div></div>`;
+        return `<div class="otl-r roll" data-a="0" data-z="${n - 1}">${left}<div class="otl-bar roll" style="grid-column:2 / ${n + 2}" ${tip(l.name, `Rolling out, at ${l.rollout}`, (h.reasons || []).map((x) => x.t), l.icon)}><span class="otl-bt">Rolling out, at ${esc(l.rollout)}</span></div></div>`;
       }
       const s = startOf(l), pct = h.total ? Math.round((h.ready / h.total) * 100) : 0;
       const teams = [...new Set(ks.map((k) => k.team || k.owner))].map((t) => { const tk = ks.filter((k) => (k.team || k.owner) === t); return `${t}: ${tk.filter((k) => k.status === "approved").length} of ${tk.length} ready`; });
-      const bar = `<div class="otl-bar st-${h.status}" style="grid-column:${col(s)} / ${col(d) + 1}" ${tip(l.name, `Plan ${fmtDay(s)} – ${fmtDay(d)} · ${h.ready} of ${h.total} ready`, [h.label + (h.reasons && h.reasons[0] ? `: ${h.reasons[0].t}` : ""), ...teams])}><span class="otl-fill" style="width:${pct}%"></span></div>`;
+      const bar = `<div class="otl-bar st-${h.status}" style="grid-column:${col(s)} / ${col(d) + 1}" ${tip(l.name, `Plan ${fmtDay(s)} – ${fmtDay(d)} · ${h.ready} of ${h.total} ready`, [h.label + (h.reasons && h.reasons[0] ? `: ${h.reasons[0].t}` : ""), ...teams], l.icon)}><span class="otl-fill" style="width:${pct}%"></span></div>`;
       // Touchpoints, one mark a day; a late one first, so the click opens it.
       // A touchpoint sits on the day it goes out, as in the calendar (team work, which goes to no one, on its due day).
       const outOf = (k) => { const c = V1.cat ? V1.cat(k) : {}; const o = !c.team && V1.outDate ? V1.outDate(l, k) : null; return o ? day(o) : day(k.due); };
@@ -127,7 +127,7 @@
       const dragA = drag ? `draggable="true" data-drag="${l.id}"` : `draggable="false"`;
       // Week: a lane a launch. Each day stacks its touchpoints as small cards, the name first and the time under it, so
       // nothing hides behind a "+3"; launch day leads its own day. Zoomed out, a mark a day on the plan's line.
-      const launchCard = `<a class="otl-tc launch${clash ? " clash" : ""}" href="#/l/${l.id}" ${dragA} ${tip(l.name, `Launch day · ${fmtDay(d)}${lw ? `, ${lw}` : ""}`, [when(d), clash ? "Two launches that day" : "", drag ? "Drag to another day to move it" : ""])}><span class="otl-ic">${l.icon}</span><span class="otl-tx"><b>Launch day</b><span class="tnum">${lt || when(d)}</span></span></a>`;
+      const launchCard = `<a class="otl-tc launch${clash ? " clash" : ""}" href="#/l/${l.id}" ${dragA} ${tip(l.name, `Launch day · ${fmtDay(d)}${lw ? `, ${lw}` : ""}`, [when(d), clash ? "Two launches that day" : "", drag ? "Drag to another day to move it" : ""], l.icon)}><span class="otl-ic">${l.icon}</span><span class="otl-tx"><b>Launch day</b><span class="tnum">${lt || when(d)}</span></span></a>`;
       const dots = [...by].map(([iso, xs]) => {
         const x = parseISO(iso), late = xs.some((k) => k.late), done = xs.every((k) => k.status === "approved");
         const at = (k) => { const c = V1.cat ? V1.cat(k) : {}; if (c.team || !V1.sendAt) return null; const a = V1.sendAt(l, k, c.where); return a && a.iso === iso ? a.min : null; };
@@ -136,7 +136,7 @@
         const t = tip(`${fmtDay(x)} · ${l.name}`, `${plural(xs.length, "touchpoint")} ${xs.some((k) => clockOf(k)) ? "go out" : "due"}${late ? " · late" : ""}`, [...xs.map((k) => `${clockOf(k) ? `${clockOf(k)} · ` : ""}${k.name} · ${k.team || k.owner} · ${state(k)}${sameDay(day(k.due), x) ? "" : `, due ${fmtDM(day(k.due))}`}`), xs.length > 1 ? "Click to open the first" : "Click to open it"]);
         if (week) {
           const cap = xs.length > 3 ? 2 : 3, isL = sameDay(x, d);
-          const cards = xs.map((k, j) => `<a class="otl-tc${k.late ? " late" : k.status === "approved" ? " done" : ""}${j >= cap ? " x" : ""}" href="#/l/${l.id}/plan/${k.id}" ${tip(k.name, `${fmtDay(x)}${clockOf(k) ? `, ${clockOf(k)} ${V1.tz.code()}` : ""} · ${l.name}`, [`${k.team || k.owner} · ${state(k)}`, sameDay(day(k.due), x) ? "" : `Due ${fmtDay(day(k.due))}`, "Click to open it"])}><b class="ellipsis">${esc(k.name)}</b><span class="tnum ellipsis">${clockOf(k) || "Team work"}${k.late ? " · late" : ""}</span></a>`).join("");
+          const cards = xs.map((k, j) => `<a class="otl-tc${k.late ? " late" : k.status === "approved" ? " done" : ""}${j >= cap ? " x" : ""}" href="#/l/${l.id}/plan/${k.id}" ${tip(k.name, `${fmtDay(x)}${clockOf(k) ? `, ${clockOf(k)} ${V1.tz.code()}` : ""} · ${l.name}`, [`${k.team || k.owner} · ${state(k)}`, sameDay(day(k.due), x) ? "" : `Due ${fmtDay(day(k.due))}`, "Click to open it"], l.icon)}><b class="ellipsis">${esc(k.name)}</b><span class="tnum ellipsis">${clockOf(k) || "Team work"}${k.late ? " · late" : ""}</span></a>`).join("");
           // The rest open in place: every card is already there, "+N more" only shows them.
           const more = xs.length > cap ? `<button class="otl-tc more" data-act="otlMore" data-n="${xs.length - cap}" aria-expanded="false">+${xs.length - cap} more</button>` : "";
           return `<div class="otl-cell" style="grid-column:${col(x)}">${isL ? launchCard : ""}${cards}${more}</div>`;
@@ -144,7 +144,7 @@
         if (week) return `<a class="otl-tp${late ? " late" : done ? " done" : ""}" href="#/l/${l.id}/plan/${xs[0].id}" style="grid-column:${col(x)}" ${t}><i></i>${clockOf(xs[0]) ? `<span class="otl-at tnum">${clockOf(xs[0])}</span>` : ""}<span class="ellipsis">${esc(xs[0].name)}</span>${xs.length > 1 ? `<b class="tnum">+${xs.length - 1}</b>` : ""}</a>`;
         return `<a class="otl-dot${late ? " late" : done ? " done" : ""}${xs.length > 1 ? " n" : ""}" href="#/l/${l.id}/plan/${xs[0].id}" style="grid-column:${col(x)}" ${t}>${xs.length > 1 ? `<b class="tnum">${xs.length}</b>` : ""}</a>`;
       }).join("") + (week && inR(d) && !by.has(toISO(d)) ? `<div class="otl-cell" style="grid-column:${col(d)}">${launchCard}</div>` : "");
-      const dayMark = week ? "" : `<a class="otl-day${week ? " wk" : ""}${clash ? " clash" : ""}" href="#/l/${l.id}" style="grid-column:${col(d)}" ${drag ? `draggable="true" data-drag="${l.id}"` : `draggable="false"`} ${tip(l.name, `Launch day · ${fmtDay(d)}${lw ? `, ${lw}` : ""}`, [when(d), clash ? "Two launches that day" : "", ...ks.filter((k) => sameDay(day(k.due), d)).map((k) => `${k.name} · ${state(k)}`), drag ? "Drag to another day to move it" : ""])}>${l.icon}${week ? `<span>Launch${lt ? ` <em class="tnum">${lt}</em>` : " day"}</span>` : ""}</a>`;
+      const dayMark = week ? "" : `<a class="otl-day${week ? " wk" : ""}${clash ? " clash" : ""}" href="#/l/${l.id}" style="grid-column:${col(d)}" ${drag ? `draggable="true" data-drag="${l.id}"` : `draggable="false"`} ${tip(l.name, `Launch day · ${fmtDay(d)}${lw ? `, ${lw}` : ""}`, [when(d), clash ? "Two launches that day" : "", ...ks.filter((k) => sameDay(day(k.due), d)).map((k) => `${k.name} · ${state(k)}`), drag ? "Drag to another day to move it" : ""], l.icon)}>${l.icon}${week ? `<span>Launch${lt ? ` <em class="tnum">${lt}</em>` : " day"}</span>` : ""}</a>`;
       // When it is, after launch day, unless touchpoints after launch need that space (the hover card says it too).
       const room = week ? 2 : quarter ? 12 : 5, busy = [...by.keys()].some((iso) => { const g = daysFrom(d, parseISO(iso)); return g > 0 && g <= room; });
       const after = busy || week ? "" : `<span class="otl-w" style="grid-column:${col(d) + 1} / span ${room}">${when(d)}</span>`;
@@ -159,12 +159,12 @@
     const seg = `<div class="seg">${[["week", "Week"], ["month", "Month"], ["quarter", "4 months"]].map(([k, v]) => `<button data-act="otlSpan" data-s="${k}" aria-pressed="${S.otl.span === k}">${v}</button>`).join("")}</div>`;
     const nav = `<div class="vc-nav"><button data-act="otlShift" data-by="-1" aria-label="Earlier">${icon("chevL", 16)}</button><button data-act="otlToday">Today</button><button data-act="otlShift" data-by="1" aria-label="Later">${icon("chevR", 16)}</button></div>`;
     return `<section class="card vc otl ${S.otl.span}" style="--n:${n};--pv:${perView()}" data-from="${toISO(from)}">
-      <div class="vc-head2"><h2 class="vc-title otl-title"><b>${MON_LONG[TODAY.getMonth()]}</b> ${TODAY.getFullYear()}</h2><div class="row vc-ctl">${V1.evHead && V1.evHead() ? `<div class="ev-head">${V1.evHead()}</div>` : ""}${seg}${nav}</div></div>
+      <div class="vc-head2"><h2 class="vc-title otl-title"><b>${MON_LONG[TODAY.getMonth()]}</b> ${TODAY.getFullYear()}</h2><div class="row vc-ctl">${V1.evHead && V1.evHead() ? `<div class="ev-head">${V1.evHead()}</div>` : ""}${S.otlTzAt === "toolbar" && V1.tz ? `<button class="tz-b otl-tzb otl-tzt" data-act="otlTz" aria-haspopup="menu" aria-label="Time zone: ${esc(V1.tz.name())}">${icon("clock", 14)}<b>${V1.tz.code()}</b><span class="tnum">${esc(V1.tz.offset(toISO(TODAY)))}</span>${icon("chevD", 14)}</button>` : ""}${seg}${nav}</div></div>
       <div class="vc-body otl-body"><div class="otl-sc">
         <div class="otl-hd">
           <div class="otl-g otl-wkr"><div class="otl-corner"><b class="tnum otl-count">${plural(rows.length, "launch", "launches")}</b></div>${top}</div>
-          <div class="otl-g otl-dhr"><div class="otl-corner otl-tzc">${V1.tz ? `<button class="tz-b otl-tzb" data-act="otlTz" aria-haspopup="menu" aria-label="Time zone: ${esc(V1.tz.name())}">${icon("clock", 14)}<b>${V1.tz.code()}</b><span class="tnum">${esc(V1.tz.offset(toISO(TODAY)))}</span>${icon("chevD", 14)}</button>` : ""}</div>${heads}</div>
-          ${week ? "" : `<div class="otl-g otl-mkr one"><div class="otl-corner otl-mkl">Messages, dates</div>${clashes}${msgs}${marks}</div>`}
+          <div class="otl-g otl-dhr"><div class="otl-corner otl-tzc">${V1.tz && S.otlTzAt !== "toolbar" ? `<button class="tz-b otl-tzb" data-act="otlTz" aria-haspopup="menu" aria-label="Time zone: ${esc(V1.tz.name())}">${icon("clock", 14)}<b>${V1.tz.code()}</b><span class="tnum">${esc(V1.tz.offset(toISO(TODAY)))}</span>${icon("chevD", 14)}</button>` : ""}</div>${heads}</div>
+          ${week ? "" : `<div class="otl-g otl-mkr one"><div class="otl-corner otl-mkl">${S.ovMsgs === "shown" ? "Messages, dates" : "Dates"}</div>${clashes}${msgs}${marks}</div>`}
         </div>
         <div class="otl-rows"><div class="otl-g otl-cols" aria-hidden="true"><div class="otl-corner"></div>${cols}</div>${rows.map(row).join("")}<div class="otl-none"${rows.length ? " hidden" : ""}>${none}</div></div>
       </div></div>

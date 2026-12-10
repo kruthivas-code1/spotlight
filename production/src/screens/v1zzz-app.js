@@ -169,13 +169,14 @@
   /* ── Results: how launches did ── */
   const seed = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return () => ((h = (h * 1103515245 + 12345) >>> 0) % 1000) / 1000; };
   const PAST = [
-    { id: "past-teams", name: "Shared workspaces", icon: "🤝", day: 34, level: "Big launch", res: [["Heard about it", 71, 60], ["Tried it in 7 days", 44, 40], ["Came back in 14 days", 52, 50]] },
-    { id: "past-mobile", name: "Mobile preview", icon: "📱", day: 21, level: "Feature", res: [["Heard about it", 58, 60], ["Tried it in 7 days", 22, 30], ["Came back in 14 days", 38, 45]] },
+    { id: "past-teams", name: "Shared workspaces", icon: "🤝", day: 34, level: "Big launch", res: [["Knows what it does", 71, 60], ["Tried it in 7 days", 44, 40], ["Reached its success in 14 days", 31, 25], ["Came back in 14 days", 52, 50]] },
+    { id: "past-mobile", name: "Mobile preview", icon: "📱", day: 21, level: "Feature", res: [["Knows what it does", 58, 60], ["Tried it in 7 days", 22, 30], ["Reached its success in 14 days", 14, 20], ["Came back in 14 days", 38, 45]] },
   ];
   V1.pastResults = EMPTY ? [] : PAST; // the launch page shows how a similar launch did, before this one has numbers
   const launched = () => LAUNCHES.filter((l) => RESULTS[l.id]);
   const statusOf = (ms) => { const done = ms.filter((m) => m.value != null); if (!done.length) return ["Collecting", ""]; return done.every((m) => m.value >= m.target) ? ["On target", "good"] : ["Below target", "bad"]; };
   const bar = (v, t) => `<span class="ap-bar"><i style="width:${Math.min(100, v || 0)}%" class="${v == null ? "" : v >= t ? "good" : "bad"}"></i><em style="left:${Math.min(100, t)}%"></em></span>`;
+  V1.resStatus = statusOf; V1.resBar = bar; V1.resLaunched = launched;
   SCREENS.results = () => {
     if (!isV1()) return SCREENS.launches({ name: "launches" });
     const ls = launched(), rows = [...ls.map((l) => ({ l, ms: RESULTS[l.id].metrics, day: RESULTS[l.id].day, href: `#/l/${l.id}/results` })), ...(EMPTY ? [] : PAST.map((p) => ({ l: p, ms: p.res.map(([name, value, target]) => ({ name, value, target })), day: p.day, past: true })))];
@@ -184,12 +185,12 @@
       ${rows.length || true ? `<div class="ap-tiles"><span><b class="tnum">${rows.length}</b>${EMPTY ? "Measured" : "Launched"}</span><span><b class="tnum">${st.filter((s) => s === "On target").length}</b>On target</span><span><b class="tnum ${st.includes("Below target") ? "late-ink" : ""}">${st.filter((s) => s === "Below target").length}</b>Below target</span><span><b class="tnum">${st.filter((s) => s === "Collecting").length}</b>Still collecting</span></div>
       <section class="nl-card ap-res">${rows.length ? "" : `<div class="ap-rnone"><b>No results yet</b><span>How many people opened, tried or came back to a launch isn't measured yet: neither MoEngage nor PostHog feeds this page.</span></div>`}${rows.map((x) => { const [s, tone] = statusOf(x.ms); return `<${x.href ? `a href="${x.href}"` : "div"} class="ap-rr"><span class="tile sm">${x.l.icon}</span><span class="ap-rn"><b>${esc(x.l.name)}</b><span>Day ${x.day} since launch${x.past ? " · example" : ""}</span></span>
           <span class="ap-rms">${x.ms.slice(0, 3).map((m) => `<span class="ap-rm"><span>${esc(m.name)}</span><span class="ap-rmv">${bar(m.value, m.target)}<b class="tnum">${m.value == null ? "–" : m.value + "%"}</b></span></span>`).join("")}</span>${chip(s, tone)}</${x.href ? "a" : "div"}>`; }).join("")}</section>`
-      : `<section class="nl-card ap-empty"><span class="ap-ic">${icon("chart", 18)}</span><b>No results yet</b><p>A launch's results start on its launch day: who heard about it, who tried it and who came back, against its targets.</p></section>`}
+      : `<section class="nl-card ap-empty"><span class="ap-ic">${icon("chart", 18)}</span><b>No results yet</b><p>A launch's results start on its launch day: who knows what it does, who tried it and who came back, against its targets.</p></section>`}
     </div>`;
   };
   V1.resultsTab = (l) => {
     const d = launchDate(l), res = RESULTS[l.id], can = !isViewer();
-    const targets = (S.tgt && S.tgt[l.id]) || [["Heard about it", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
+    const targets = (S.tgt && S.tgt[l.id]) || [["Knows what it does", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
     // Before launch (27 Nov): the same tiles and cards it will fill, each empty with its target, so nothing moves on day one.
     if (!res) { const when = d ? fmtDay(d) : "launch day", t = (n) => (targets.find(([x]) => x === n) || [])[1];
       return `<p class="ap-note">${chip("Not measured yet")} Neither MoEngage nor PostHog feeds this page yet. The targets are kept for when they do.</p>
@@ -221,8 +222,8 @@
   // PostHog. With real campaigns tagged to the launch these open them; the playground's numbers are examples.
   ACT.v1ApOpen = (el) => { toast(`Opens ${el.dataset.what} in ${el.dataset.tool}. These are example numbers, so there's nothing to open yet.`); };
   S.tgt ||= {};
-  V1.tgtDef = () => [["Heard about it", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
-  ACT.v1ApTgt = (el) => { const id = el.dataset.id; S.tgt[id] ||= [["Heard about it", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]]; S.modal = { kind: "v1ApTgt", id }; };
+  V1.tgtDef = () => [["Knows what it does", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
+  ACT.v1ApTgt = (el) => { const id = el.dataset.id; S.tgt[id] ||= [["Knows what it does", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]]; S.modal = { kind: "v1ApTgt", id }; };
   MODALS.v1ApTgt = (m) => `<div class="modal he-m" role="dialog" aria-modal="true" aria-label="Targets"><div class="modal-head"><div><b>Targets for ${esc(launchById(m.id).name)}</b><span>They start from the playbook's defaults for this size. Changing them here changes only this launch.</span></div><button class="btn sm" data-act="closeModal">Done</button></div>
       <div class="ap-form">${S.tgt[m.id].map(([n, t, by], i) => `<div class="ap-tg"><span class="grow"><b>${esc(n)}</b><span>by ${by}</span></span><span class="dr-step"><button class="btn sm icon" data-act="v1ApTg" data-id="${m.id}" data-i="${i}" data-by="-5" aria-label="Lower">${icon("minus", 14)}</button><b class="tnum">${t}%</b><button class="btn sm icon" data-act="v1ApTg" data-id="${m.id}" data-i="${i}" data-by="5" aria-label="Higher">${icon("plus", 14)}</button></span></div>`).join("")}</div></div>`;
   ACT.v1ApTg = (el) => { const r = S.tgt[el.dataset.id][+el.dataset.i]; r[1] = Math.max(5, Math.min(100, r[1] + +el.dataset.by)); toast("Target saved"); };

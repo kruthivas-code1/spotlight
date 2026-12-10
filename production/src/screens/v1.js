@@ -29,7 +29,7 @@ var V1 = {};
   }
   HOOKS.item = (item) => {
     const key = `${item.launch.id}:${item.id}`;
-    const lstate = S.linear[key] || seedState(item);
+    const lstate = S.linear[key] || (typeof SAMPLE_DONE !== "undefined" && SAMPLE_DONE.has(item.launch.id) ? "Done" : seedState(item)); // sample launches whose work is all done
     const status = lstate === "Done" ? "approved" : lstate === "In review" ? "review" : "draft";
     return {
       ...item, status, lstate,

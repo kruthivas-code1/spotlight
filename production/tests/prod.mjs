@@ -25,15 +25,16 @@ for (const role of ["admin", "editor", "member"]) {
   p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.on("pageerror", (e) => { errs++; console.log("ERR", role, e.message); });
   await p.goto(`file://${testFile}?today=2026-11-12#/launches`); await p.evaluate((role) => { localStorage.clear(); localStorage.setItem("spotlight:onboarded", "true"); localStorage.setItem("spotlight:pbRole", JSON.stringify(role)); localStorage.setItem("spotlight:role", '"Marketing"'); }, role); await p.reload(); await p.waitForTimeout(500);
   const vis = (s) => p.$$eval(s, (x) => x.filter((e) => e.offsetParent).length);
-  const nl = await vis('a[href="#/new"]');
+  const nl = await vis('a[href="#/new"]:not(.rb-off):not([aria-disabled="true"])'), nlGrey = await vis('a[href="#/new"].rb-off, a[href="#/new"][aria-disabled="true"], .rb-off[data-act*="New"], .rb-off[href="#/new"]'); // 10 Dec: Viewers see it greyed
   await p.evaluate(() => (location.hash = "#/l/sma/plan")); await p.waitForTimeout(400);
-  const rows = await vis(".tv-r"); const add = await vis('[data-act="v1Add"]');
+  const rows = await vis(".tv-r"); const add = await vis('[data-act="v1Add"]:not(.rb-off)');
   await p.evaluate(() => (location.hash = "#/playbook")); await p.waitForTimeout(400);
-  const pbEdit = await vis('[data-act="v1CpNew"], [data-act="v1TpAdd"]'); const simple = await vis(".pb5"); const pp = await vis(".pp-card"); // 10 Dec: the playbook is the process page while it's reworked, with nothing to edit
+  const pbEdit = await vis('[data-act="v1CpNew"], [data-act="v1TpAdd"]'); const simple = await vis(".pb5"); const pp = await vis(".pp-card, .pa-wrap"); // 10 Dec: the playbook reads as an article. 10 Dec: the playbook is the process page while it's reworked, with nothing to edit
   await p.evaluate(() => (location.hash = "#/l/sma/content")); await p.waitForTimeout(400);
-  const editable = await p.$$eval(".main input:not([readonly]), .main textarea:not([readonly])", (x) => x.filter((e) => e.offsetParent).length);
+  const editable = await p.$$eval(".main input:not([readonly]):not([disabled]), .main textarea:not([readonly]):not([disabled])", (x) => x.filter((e) => e.offsetParent).length);
+  console.log(role, { nl, nlGrey, rows, add, pbEdit, pp, editable });
   if (role === "admin") ok("admin: New launch, Add touchpoint, playbook Edit, timeline", nl > 0 && add > 0 && (pp > 0 || (pbEdit > 0 && simple > 0)) && rows > 0);
-  if (role === "editor") ok("editor: New launch and Add, no playbook Edit", nl > 0 && add > 0 && pbEdit === 0);
+  if (role === "editor") ok("editor: New launch, no Add touchpoint (admins only since 10 Dec), no playbook Edit", nl > 0 && add === 0 && pbEdit === 0);
   if (role === "member") ok("viewer: nothing to add or change", nl === 0 && add === 0 && pbEdit === 0 && editable === 0);
   if (role === "admin") {
     // New launch, steps on the left: the launch, who gets it, launch day, plan and create.

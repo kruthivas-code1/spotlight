@@ -128,6 +128,7 @@ const S = {
   resolved: {},         // ISO date → launch id that goes first
   kit: { "github:early-bird-page": { status: "approved" }, "github:teaser-card": { status: "approved" }, "github:teaser-email": { status: "approved" } },
   copy: {},             // launch id → shared copy edits
+  life: { "black-friday": { st: "launched", at: sampleDay(-13), by: "Priya Shah", from: sampleDay(-13) } }, // the sample's Out launch
   cal: { week: toISO(mondayOf(TODAY)), view: "week" },
 };
 

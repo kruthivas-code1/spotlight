@@ -23,13 +23,22 @@
   S.me = store.get("me") && typeof store.get("me") === "object" ? store.get("me") : { name: "", does: "" };
   const saveMe = () => store.set("me", S.me);
   const aboutMissing = () => [!S.me.name.trim() && "your name", (!store.get("role") || !String(S.role || "").trim() || S.role === "All teams") && "your team"].filter(Boolean);
+  /* How Spotlight works (step 2) is parked (10 Dec): Next and Back skip it and the dots leave it out. */
+  const howOff = () => true;
+  const shownSteps = () => [1, 2, 3].filter((n) => n !== 2 || !howOff());
+  S.onbTeamLook = "dropdown"; // 10 Dec: the team is a picker
+  ACT.v1OnbMenu = () => { S.onbMenu = !S.onbMenu; };
+  ACT.v1OnbPick = (el) => { S.onbMenu = false; if (el.dataset.v === "__other") ACT.v1OnbOther(); else ACT.v1OnbTeam({ dataset: { t: el.dataset.v } }); };
+  addEventListener("pointerdown", (e) => { if (S.onbMenu && !e.target.closest(".onb-pick")) { S.onbMenu = false; render(); } });
+  addEventListener("keydown", (e) => { if (S.onbMenu && e.key === "Escape") { S.onbMenu = false; render(); } });
   ACT.v1OnbNext = () => {
     if (S.onb.step === 3) { const miss = aboutMissing(); if (miss.length) { S.onb.tried = true; return; } }
     if (S.onb.step >= STEPS.length - 1) return finish(); S.onb.step++;
+    if (S.onb.step === 2 && howOff()) S.onb.step = 3;
   };
   IN.v1OnbName = (el) => { S.me.name = el.value.slice(0, 40); saveMe(); return true; };
   ACT.v1OnbDoes = (el) => { S.me.does = el.dataset.v; saveMe(); };
-  ACT.v1OnbBack = () => { S.onb.step = Math.max(0, S.onb.step - 1); };
+  ACT.v1OnbBack = () => { S.onb.step = Math.max(0, S.onb.step - 1); if (S.onb.step === 2 && howOff()) S.onb.step = 1; };
   ACT.v1OnbSkip = () => finish();
   ACT.v1OnbMine = () => { finish(); location.hash = "#/mine"; };
   ACT.v1OnbTeam = (el) => { S.onbOther = false; S.role = el.dataset.t; store.set("role", S.role); };
@@ -60,9 +69,9 @@
         <p class="muted">Where Emergent plans every launch together,<br class="onb-br"> so each team knows its part.</p></div></div>`;
     }
     if (s === 1) return `<div class="onb-hero"><span class="onb-mark">${icon("bolt", 20)}</span>
-        <h2>Plan every launch in one place</h2>
-        <p class="muted">What people see, on which day, made by which team.</p></div>
-      <div class="onb-ks">${kcard(skCal(), "One calendar", "No two launches on a day")}${kcard(skList(), "A plan from the playbook", "Touchpoints by size")}${kcard(skTeams(), "Teams get their part", "In My items")}</div>`;
+        <h2>Every launch, planned in one place</h2>
+        <p class="muted">What people see, on which day, and which team makes it.</p></div>
+      <div class="onb-ks">${kcard(skCal(), "One calendar", "Every launch and its day")}${kcard(skList(), "A plan from the playbook", "Its size picks the touchpoints")}${kcard(skTeams(), "Teams get their part", "Each part, a Linear issue")}</div>`;
     if (s === 3) {
       if (!S.me.name && V1.sync && V1.sync.me && V1.sync.me.name) S.me.name = V1.sync.me.name; // the signed-in name, when there is one, as a start
       const miss = S.onb.tried ? aboutMissing() : [];
@@ -73,7 +82,18 @@
         <label class="onb-f ${bad("your name")}"><span class="onb-l">Your name</span>
           <span class="nl-namef ev-in"><input class="nl-namei" data-in="v1OnbName" maxlength="40" value="${esc(S.me.name)}" placeholder="e.g. Priya Shah" autocomplete="name" aria-label="Your name"></span></label>
         <div class="onb-f ${bad("your team")}"><span class="onb-l">Your team</span>
-          <div class="onb-teams">${ROLES.filter((r) => !ONB_HIDE.includes(r)).map((r) => `<button class="onb-team" data-act="v1OnbTeam" data-t="${esc(r)}" aria-pressed="${!other && !!store.get("role") && S.role === r}"><b>${esc(r)}</b><span class="faint">${ROLE_SAY[r]}</span></button>`).join("")}<button class="onb-team" data-act="v1OnbOther" aria-pressed="${other}"><b>Other</b><span class="faint">A team that isn't listed</span></button></div>
+          ${S.onbTeamLook === "cards" ? `<div class="onb-teams">${ROLES.filter((r) => !ONB_HIDE.includes(r)).map((r) => `<button class="onb-team" data-act="v1OnbTeam" data-t="${esc(r)}" aria-pressed="${!other && !!store.get("role") && S.role === r}"><b>${esc(r)}</b><span class="faint">${ROLE_SAY[r]}</span></button>`).join("")}<button class="onb-team" data-act="v1OnbOther" aria-pressed="${other}"><b>Other</b><span class="faint">A team that isn't listed</span></button></div>`
+          // A dropdown (10 Dec): the same teams and Other, in one field. ⌘K › Look › Onboarding: Your team brings back the cards.
+          : (() => {
+            // 10 Dec: a picker, not a plain select: each team with its icon and what it makes; the menu opens under the field.
+            const TIC = { Marketing: "globe", Support: "help", Design: "image", "Business and product": "chart", __other: "plus" };
+            const list = [...ROLES.filter((r) => !ONB_HIDE.includes(r)).map((r) => [r, r, ROLE_SAY[r]]), ["__other", "Other", "A team that isn't listed"]];
+            const cur = other ? "__other" : (store.get("role") && ROLES.includes(S.role) ? S.role : "");
+            const sel = list.find(([v]) => v === cur);
+            const face = (v, t, d) => `<span class="onb-pi">${icon(TIC[v] || "user", 16)}</span><span class="onb-pt"><b>${esc(t)}</b><i>${esc(d)}</i></span>`;
+            return `<div class="onb-pick ${S.onbMenu ? "open" : ""}"><button class="onb-pb ${sel ? "" : "empty"}" data-act="v1OnbMenu" aria-haspopup="listbox" aria-expanded="${!!S.onbMenu}">${sel ? face(...sel) : `<span class="onb-pt"><b>Pick your team</b><i>So your team's work comes first</i></span>`}<span class="onb-pc">${icon("chevD", 14)}</span></button>
+              ${S.onbMenu ? `<div class="onb-pm" role="listbox" aria-label="Your team">${list.map(([v, t, d]) => `<button class="onb-po" role="option" aria-selected="${v === cur}" data-act="v1OnbPick" data-v="${esc(v)}">${face(v, t, d)}${v === cur ? `<span class="onb-pk">${icon("check", 14)}</span>` : ""}</button>`).join("")}</div>` : ""}</div>`;
+          })()}
           ${other ? `<span class="nl-namef ev-in onb-other"><input class="nl-namei onb-otheri" data-in="v1OnbOther" maxlength="40" value="${esc(ROLES.includes(S.role) ? "" : S.role || "")}" placeholder="Your team's name, e.g. Growth" aria-label="Your team's name"></span>` : ""}</div>
       </div>`;
     }
@@ -100,7 +120,7 @@
         // The welcome: its one button, in the middle; no progress yet.
         ? `<div class="onb-foot onb-foot0"><button class="btn primary" data-act="v1OnbNext" autofocus>Get started</button></div>`
         // The three steps after it: where you are, bottom left; Back and Next together on the right.
-        : `<div class="onb-foot"><span class="onb-dots" aria-label="Step ${s} of ${STEPS.length - 1}">${STEPS.slice(1).map((_, i) => `<i class="${i + 1 === s ? "on" : i + 1 < s ? "done" : ""}"></i>`).join("")}</span>${s === 3 && S.onb.tried && aboutMissing().length ? `<span class="onb-miss" role="alert">Still to fill: ${aboutMissing().join(", ")}</span>` : `<span class="grow"></span>`}<span class="onb-nav"><button class="btn" data-act="v1OnbBack">Back</button><button class="btn primary" data-act="v1OnbNext" autofocus>${last ? "Start planning" : "Next"}</button></span></div>`}
+        : `<div class="onb-foot"><span class="onb-dots" aria-label="Step ${Math.max(1, shownSteps().indexOf(s) + 1)} of ${shownSteps().length}">${shownSteps().map((n) => `<i class="${n === s ? "on" : n < s ? "done" : ""}"></i>`).join("")}</span>${s === 3 && S.onb.tried && aboutMissing().length ? `<span class="onb-miss" role="alert">Still to fill: ${aboutMissing().join(", ")}</span>` : `<span class="grow"></span>`}<span class="onb-nav"><button class="btn" data-act="v1OnbBack">Back</button><button class="btn primary" data-act="v1OnbNext" autofocus>${last ? "Start planning" : "Next"}</button></span></div>`}
     </div>`;
   };
 })();

@@ -68,7 +68,7 @@
         <div class="sb-rcol">
           <button class="sb-mi" data-act="v1CmdOpen" aria-label="Search">${icon("search", 16)}${tip("Search")}</button>
           ${mi("#/launches", "Overview", at("launches"), icon("list", 16), attention, "warn")}
-          ${mi("#/mine", "My items", at("mine"), icon("check", 16), mine, "bad")}
+          ${mi("#/mine", "Tasks", at("mine"), icon("check", 16), mine, "bad")}
           ${S.mbPage === "page" ? mi("#/budget", "Message budget", at("budget"), icon("inbox", 16)) : ""}
           ${mi("#/results", "Results", at("results"), icon("chart", 16))}
           ${mi("#/playbook", "The playbook", at("playbook"), icon("grid", 16))}
@@ -85,7 +85,7 @@
         <nav class="sb-group" aria-label="Work">
           <button class="sb-item" data-act="v1CmdOpen">${icon("search", 16)}<span class="sb-t">Search</span><kbd class="kbd">/</kbd></button>
           ${link("#/launches", "Overview", at("launches"), icon("list", 16), count(attention, "warn"))}
-          ${link("#/mine", "My items", at("mine"), icon("check", 16), count(mine, "bad"))}
+          ${link("#/mine", "Tasks", at("mine"), icon("check", 16), count(mine, "bad"))}
           ${S.mbPage === "page" ? link("#/budget", "Message budget", at("budget"), icon("inbox", 16)) : ""}
           ${link("#/results", "Results", at("results"), icon("chart", 16))}
           ${link("#/playbook", "The playbook", at("playbook"), icon("grid", 16))}

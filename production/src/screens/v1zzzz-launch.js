@@ -83,7 +83,7 @@
       `${list.length ? list.map(needRow).join("") : actState}${soonList}`);
 
     // Results: the same rows in every state; before there are numbers, each target waits on an empty bar.
-    const targets = (S.tgt && S.tgt[l.id]) || [["Heard about it", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
+    const targets = (S.tgt && S.tgt[l.id]) || [["Knows what it does", 60, "7 days"], ["Tried it in 7 days", 40, "7 days"], ["Came back in 14 days", 50, "14 days"]];
     const metric = (m) => { if (m.value == null) return `<div class="lo-m"><span class="grow">${esc(m.name)}</span><span class="faint tnum">${m.target != null ? `Target ${m.target}% · ` : ""}at ${esc(m.at || "14 days")}</span><span class="lo-mb wait"><em style="left:${Math.min(100, m.target || 0)}%"></em></span></div>`;
       const good = m.value >= m.target; return `<div class="lo-m"><span class="grow">${esc(m.name)}</span><b class="tnum ${good ? "good-ink" : "late-ink"}">${m.value}%</b><span class="faint tnum">of ${m.target}%</span><span class="lo-mb"><i class="${good ? "good" : "bad"}" style="width:${Math.min(100, m.value)}%"></i><em style="left:${Math.min(100, m.target)}%"></em></span></div>`; };
     const rows = res ? res.metrics : targets.map(([name, target, at]) => ({ name, target, at, value: null }));
@@ -143,14 +143,14 @@
          what you can do on the right (Linear, Words, Add touchpoint). A clash is one decision card above it.
          The touchpoints are the cards themselves, with no box around them; a card opens its drawer, where its
          preview and words are, so there's no Preview button on each row. */
-      const canEdit = !(V1.isMember && V1.isMember()), key = `plan-${l.id}`, d = launchDate(l);
+      const canEdit = !(V1.isMember && V1.isMember()), isAdm = S.pbRole !== "member" && S.pbRole !== "editor", key = `plan-${l.id}`, d = launchDate(l);
       /* 27 Nov: List and Previews are one view, as the playbook shows touchpoints: each row has its picture beside its
          words, and opens its side panel. 30 Nov: Calendar is the second view; With other launches (the dots on a
          line) is off, and ⌘K › This launch › Plan's second view brings it back, alone or beside it. */
       const hasCal = d && V1.launchCal && S.lpCal !== "timeline", hasTl = d && (!hasCal || S.lpCal === "both");
       const view = !d || !["overview", "cal"].includes(S.tlMode[key]) ? "list" : S.tlMode[key] === "overview" ? (hasTl ? "timeline" : "cal") : hasCal ? "cal" : "timeline";
       const seg = `<span class="seg" role="group" aria-label="View">${[["list", "List"], ...(hasTl ? [["timeline", "With other launches"]] : []), ...(hasCal ? [["cal", "Calendar"]] : [])].map(([v, t]) => `<button data-act="v1LpView2" data-id="${l.id}" data-v="${v}" aria-pressed="${view === v}">${t}</button>`).join("")}</span>`;
-      const tools = `<div class="lp-bar">${seg}<span class="grow"></span>${V1.syncChip ? V1.syncChip(l) : ""}${canEdit ? `<a class="btn sm" href="#/l/${l.id}/content">${icon("wand", 14)} Words</a><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button>` : ""}</div>`;
+      const tools = `<div class="lp-bar">${seg}<span class="grow"></span>${V1.syncChip ? V1.syncChip(l) : ""}${isAdm ? `<button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button>` : ""}</div>`; // 10 Dec: Words moved into each touchpoint's panel; adding one is for admins
       const c = conflictFor(l), decide = [];
       if (canEdit && c && !c.resolved) { const to = addDays(c.date, 1);
         decide.push(`<details class="lp-ask"><summary class="btn sm lp-askb"><span class="td-dot bad"></span>${c.launches.length} launches on ${fmtDay(c.date)}${icon("chevD", 14)}</summary><section class="lp-askp"><div class="lp-dch"><span class="grow"><b>${c.launches.length} launches on ${fmtDay(c.date)}</b><span>Each person sees one launch a day. Move one to ${fmtDay(to)}, or keep both and say who goes first.</span></span></div>
@@ -159,14 +159,19 @@
       if (canEdit && l.kind !== "festival" && !levelOf(l)) decide.push(`<details class="lp-ask"><summary class="btn sm lp-askb"><span class="td-dot"></span>Size to decide${icon("chevD", 14)}</summary><section class="lp-askp"><div class="lp-dch"><span class="grow"><b>Size to decide</b><span>It decides which touchpoints the plan suggests.</span></span></div><div class="lp-dco"><button class="btn sm" data-act="planEdit" data-id="${l.id}">Set size</button></div></section></details>`);
       const dw = (body.match(/<a class="pp-scrim"[\s\S]*$/) || [""])[0];
       let main;
-      if (!kit.length) main = `<div class="lo-empty lp-none">${icon("plus", 18)}<b>No touchpoints yet</b><span>Add some, or switch them back on, to start the plan.</span>${canEdit ? `<button class="btn" data-act="v1Add" data-id="${l.id}">Add touchpoint</button>` : ""}</div>`;
+      if (!kit.length) main = `<div class="lo-empty lp-none">${icon("plus", 18)}<b>No touchpoints yet</b><span>${isAdm ? "Add some, or switch them back on, to start the plan." : "An admin adds them from the playbook."}</span>${isAdm ? `<button class="btn" data-act="v1Add" data-id="${l.id}">Add touchpoint</button>` : ""}</div>`;
       else {
         const brief = kit.find((k) => k.id === "support-brief");
         const rows = kit.map((k) => { const cc = V1.cat(k), w = V1.WHERE[cc.where];
           return { id: k.id, name: k.name, out: cc.out, date: V1.outDate(l, k), rel: V1.outLabel(l, k), late: !!k.late, lateNote: false, sel: sub === k.id, go: `#/l/${l.id}/plan/${k.id}`, thumb: !cc.team && !PV_SKIP.includes(k.id) ? KIT.preview(l, k) : "",
-            meta: `${esc(w.name)} · ${esc(k.owner)} · ready ${k.due ? fmtDay(k.due) : `${k.before}d before`}`,
+            meta: (() => { // 10 Dec: where it shows and when it's due on the sub line; who has it as an avatar with their team, beside the status
+              const team = S.tpLook === "linear" && V1.teamOf ? V1.teamOf(k) : k.owner;
+              let who = ""; try { const L = V1.tpStep && V1.tpStep(k) ? V1.tpLinear(l, k) : null; who = L && L.assigned !== false ? L.who : ""; } catch (e) {}
+              const due = k.due ? `Ready ${fmtDay(k.due)}` : `${k.before}d before`;
+              return `<span class="tvm"><span class="tvm-w">${icon(w.icon || "home", 12)}${esc(w.name)}</span><span class="tvm-d ${k.late ? "late-ink" : ""}">${icon("clock", 12)}${due}</span></span><span class="tv-own ${who ? "" : "none"}" title=""><span class="tv-av" aria-hidden="true">${who ? esc(who.trim()[0].toUpperCase()) : ""}</span><span class="tv-ot"><b>${who ? esc(who) : "Not assigned"}</b><i>${esc(team)}</i></span></span>`;
+            })(),
             side: `${V1.itemSt(k)}${k.late && canEdit ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}` }; });
-        if (brief) rows.push({ id: "brief", name: "Brief Support and Marketing", out: -99, date: brief.due || null, rel: "Before launch", sel: sub === "brief", go: `#/l/${l.id}/plan/brief`,
+        if (brief && !["linear", "neat", "focus"].includes(S.tpLook)) rows.push({ id: "brief", name: "Brief Support and Marketing", out: -99, date: brief.due || null, rel: "Before launch", sel: sub === "brief", go: `#/l/${l.id}/plan/brief`,
           meta: `Email · ${esc(POD)} · what's coming and what they do`, side: S.planX.sent[l.id] ? V1.st("Sent", "good") : brief.late ? V1.st("Late", "bad") : V1.st("Not sent", "quiet") });
         main = view === "cal" ? V1.launchCal(l, rows) : V1.tlView({ key, l, d, time: l.time && V1.clock ? `${V1.clock(l.time)} ${l.tz || "IST"}` : "", rows, mode: view === "timeline" ? "overview" : "list" });
       }

@@ -20,6 +20,7 @@
     mine: [["Why do I see these items?", "They're touchpoints your team makes, across every launch, ordered by what's late and what's due first."], ["How do I change my team?", "In Settings › Profile, or from the account menu at the bottom of the sidebar."], ["Where do I do the work?", "Open it: its panel has the link to the work, and its Linear issue when the launch is linked."]],
     settings: [["Who can change access and roles?", "Whoever can share the page in claude.ai. Spotlight reads the role from there."], ["How do I disconnect a tool?", "In claude.ai › Settings › Connectors. It's your own connection, so it changes only what you see."], ["Is my data kept if Spotlight changes?", "Yes. Every launch and its history is kept, and removed launches can be restored for 30 days."]],
   };
+  V1.FAQ = FAQ;
   const withFaq = (key, html) => (V1.faq && FAQ[key] ? html.replace(/<\/div>\s*$/, `${V1.faq(FAQ[key])}</div>`) : html);
   for (const [k, scr] of [["budget", "budget"], ["results", "results"], ["mine", "mine"]]) {
     const prev = SCREENS[scr];
@@ -41,7 +42,7 @@
     const days = [...Array(14)].map((_, i) => addDays(TODAY, i));
     const load = days.map((d) => ls.reduce((n, l) => n + kitFor(l).filter((k) => { const t = V1.outDate(l, k); return t && sameDay(t, d) && !V1.cat(k).team; }).length, 0));
     const launchOn = (d) => ls.filter((l) => launchDate(l) && sameDay(launchDate(l), d)).map((l) => l.name);
-    const act = off.length || risk.length ? `<a class="btn primary" href="#/l/${lead.l.id}">Open ${esc(lead.l.name)}</a>` : `<a class="btn" href="#/mine">My items</a>`;
+    const act = off.length || risk.length ? `<a class="btn primary" href="#/l/${lead.l.id}">Open ${esc(lead.l.name)}</a>` : `<a class="btn" href="#/mine">Your tasks</a>`;
     return `<section class="lg-status ${tone}">
       <div class="lg-st-h"><span class="lg-dot"></span><b>${esc(title)}</b><span class="lg-st-n">Each bar is a day · how much reaches people</span></div>
       <div class="lg-bars">${days.map((d, i) => { const n = load[i], lc = launchOn(d); const cls = n === 0 ? "none" : n > 3 ? "over" : n > 1 ? "busy" : "ok"; return `<span class="lg-bar ${cls} ${lc.length ? "launch" : ""}" title="${esc(fmtDay(d))}: ${plural(n, "thing")} going out${lc.length ? ` · ${esc(lc.join(", "))} launch${lc.length > 1 ? "" : "es"}` : ""}"></span>`; }).join("")}</div>

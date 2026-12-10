@@ -82,7 +82,7 @@
   const PAGES = [
     { t: "New launch", sub: "Start a launch", href: "#/new", ic: "plus" },
     { t: "Overview", sub: "Home: calendar and every launch", href: "#/launches", ic: "list" },
-    { t: "My items", sub: "A team's items across launches", href: "#/mine", ic: "check" },
+    { t: "Tasks", sub: "Your touchpoints first, then everyone's", href: "#/mine", ic: "check" },
     { t: "Message budget", sub: "What one user gets a day", href: "#/budget", ic: "inbox" },
     { t: "The playbook", sub: "Every touchpoint", href: "#/playbook", ic: "grid" },
     { t: "How it works", sub: "Spotlight on one page", href: "#/how", ic: "help" },

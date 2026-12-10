@@ -357,7 +357,7 @@
     const nav = `<nav class="sb-group" aria-label="Work">
         <button class="sb-item" data-act="v1CmdOpen">${icon("search", 16)}<span class="sb-t">Search</span><kbd class="kbd">/</kbd></button>
         ${link("#/launches", "Overview", at("launches"), icon("list", 16), count(attention, "warn"))}
-        ${link("#/mine", "My items", at("mine"), icon("check", 16), count(mine, "bad"))}
+        ${link("#/mine", "Tasks", at("mine"), icon("check", 16), count(mine, "bad"))}
       </nav>
       <nav class="sb-group sb3-g" aria-label="Plan and measure"><span class="sb3-gh">Plan and measure</span>
         ${link("#/playbook", "The playbook", at("playbook"), icon("grid", 16))}
@@ -381,7 +381,7 @@
   const acct = V1.acctMenu;
   if (acct) V1.acctMenu = () => acct()
     .replace(/<div class="ap-mrow">[\s\S]*?<\/div>/, "")
-    .replace(/(<button class="ap-acct")([^>]*)>[\s\S]*?<\/button>/, (_, a, attrs) => { const name = (V1.me ? V1.me().name : (S.me && S.me.name && S.me.name.trim())) || "Priya Shah"; const ini = name.split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
+    .replace(/(<button class="ap-acct")([^>]*)>[\s\S]*?<\/button>/, (_, a, attrs) => { const name = (V1.me ? V1.me().name : (S.me && S.me.name && S.me.name.trim())) || "You"; const ini = name.split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
       return `${a} sb3-av"${attrs.replace(/^ class="ap-acct"/, "")} aria-label="Account">${esc(ini)}<span class="sb-tip" role="tooltip">${esc(name)}</span></button>`; })
     .replace('<button class="ap-acct" sb3-av"', '<button class="ap-acct sb3-av"');
 })();
@@ -397,7 +397,7 @@
     // Someone who doesn't plan launches: how their part will reach them, step by step, and where to look meanwhile.
     if (V1.canPlan && !V1.canPlan()) {
       const team = S.role && S.role !== "All teams" ? S.role : "your team";
-      const vs = [["A launch is planned", "Someone on the launch team picks its size, who gets it and its day"], [`${team === "your team" ? "Your team" : team} gets its part`, "Each touchpoint you make lands in My items"], ["You make it by its ready-by date", "My items puts what's late and due soon first"], ["It goes out on launch day", "The Overview and the calendar say when"]];
+      const vs = [["A launch is planned", "Someone on the launch team picks its size, who gets it and its day"], [`${team === "your team" ? "Your team" : team} gets its part`, "Each touchpoint you make lands in Tasks, and in Linear"], ["You make it by its ready-by date", "My items puts what's late and due soon first"], ["Results come in after launch", "See how each launch did in Results"]];
       return `<section class="card fr fr2"><div class="fr-body"><h2>No launches yet</h2><p class="muted">When one is planned, here's how ${esc(team)}'s part reaches you:</p><a class="btn" href="#/mine">My items</a></div>
         <ol class="fr-steps fr-4">${vs.map(([t, d], i) => `<li class="fr-step"><span class="fr-n tnum">${i + 1}</span><span class="grow"><b>${esc(t)}</b><span class="faint">${esc(d)}</span></span></li>`).join("")}</ol>
         <div class="fr2-chk"><span class="fr2-l">Meanwhile, see what each launch size asks of ${esc(team)}</span><div class="fr2-cs"><a class="fr2-c" href="#/playbook">${icon("grid", 14)}Launch sizes</a><a class="fr2-c" href="#/how">${icon("help", 14)}How it works</a></div></div></section>`;

@@ -122,7 +122,7 @@
     const m = e.target.closest && e.target.closest("[data-tlo]"); const t = document.getElementById("tlo-tip");
     if (!m) { if (t) t.classList.remove("on"); return; }
     const el = tip(), lines = (m.dataset.tl || "").split("\n").filter(Boolean);
-    el.innerHTML = `<b>${esc(m.dataset.th)}</b><span>${esc(m.dataset.ts)}</span>${lines.length ? `<ul>${lines.slice(0, 6).map((x) => `<li>${esc(x)}</li>`).join("")}${lines.length > 6 ? `<li class="more">and ${lines.length - 6} more</li>` : ""}</ul>` : ""}`;
+    el.innerHTML = V1.tipCard ? V1.tipCard(m.dataset, lines) : `<b>${esc(m.dataset.th)}</b><span>${esc(m.dataset.ts)}</span>`;
     const r = m.getBoundingClientRect(); el.classList.add("on");
     const w = el.offsetWidth, h = el.offsetHeight;
     el.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;

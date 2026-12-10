@@ -46,7 +46,7 @@
   };
 
   /* Keep each linked launch's issues current: one watch per project, every two minutes. */
-  const FIELDS = ["id", "title", "status", "statusType", "dueDate", "team", "url", "project"];
+  const FIELDS = ["id", "title", "status", "statusType", "dueDate", "team", "url", "project", "assignee"]; // assignee: who has it, on each task row (10 Dec)
   function watch(l) {
     const mcp = SY().mcp, link = linkOf(l);
     const w = L.watching[l.id];
