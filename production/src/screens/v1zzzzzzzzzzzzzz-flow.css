@@ -1,4 +1,4 @@
-/* A task, from picking it up to approved (11 Dec): the Flow panel and the Tasks page's Needs you. */
+/* A task, from picking it up to approved (11 Dec): the Flow panel. The second pass (ft-) is one task, four steps, one button. */
 /* The Next step card: one row, no step track above it, the same height whatever it says. */
 html[data-version="v1"] .fl-next .tn-row { border-top: 0; min-height: 72px; }
 html[data-version="v1"] .fl-next .tn-form { padding: 16px; min-height: 72px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; }
@@ -32,19 +32,41 @@ html[data-version="v1"] .fl-e .grow { display: flex; flex-direction: column; min
 html[data-version="v1"] .fl-e .grow > span:first-child { color: var(--ink); overflow-wrap: anywhere; }
 html[data-version="v1"] .fl-e .faint { font-size: 12px; line-height: 16px; }
 html[data-version="v1"] .fl-say { margin-top: 4px; }
-/* Tasks: Needs you, above the table. */
-html[data-version="v1"] .fl-need { margin-bottom: 16px; padding: 8px 0; }
-html[data-version="v1"] .fl-nh { display: flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 14px; line-height: 24px; color: var(--ink); }
-html[data-version="v1"] .fl-nh b { font-weight: 600; }
-html[data-version="v1"] .fl-nr { display: flex; align-items: center; gap: 16px; padding: 8px 16px; min-height: 64px; box-sizing: border-box; border-top: 1px solid var(--line); }
-html[data-version="v1"] .fl-nn { display: flex; align-items: center; gap: 12px; width: 280px; flex: none; min-width: 0; color: inherit; text-decoration: none; }
-html[data-version="v1"] .fl-nn:hover b { text-decoration: underline; }
-html[data-version="v1"] .fl-nw { display: flex; flex-direction: column; min-width: 0; font-size: 12px; line-height: 16px; color: var(--muted); }
-html[data-version="v1"] .fl-nw b { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--ink); }
-html[data-version="v1"] .fl-nw b.late-ink { color: var(--late); }
-html[data-version="v1"] .fl-na { display: flex; gap: 8px; flex: none; }
 @media (max-width: 767px) {
-  html[data-version="v1"] .fl-nr { flex-wrap: wrap; gap: 8px 12px; }
-  html[data-version="v1"] .fl-nn { width: 100%; }
   html[data-version="v1"] .fl-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ── A task, simply (11 Dec, second pass) ── */
+html[data-version="v1"] .ft-body { gap: 24px; }
+html[data-version="v1"] .ft-sub { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The four steps: a line each, filled up to where it is; the word under it. */
+html[data-version="v1"] .ft-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+html[data-version="v1"] .ft-s { display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
+html[data-version="v1"] .ft-s > i { height: 4px; border-radius: 2px; background: var(--surface-fill-subtle); }
+html[data-version="v1"] .ft-s.on > i { background: var(--ink); }
+html[data-version="v1"] .ft-s.now { color: var(--ink); font-weight: 500; }
+/* The owner's note, while changes are asked; or why it was removed. */
+html[data-version="v1"] .ft-note { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 12px; background: var(--surface-fill-subtle); font-size: 14px; line-height: 24px; color: var(--ink); }
+html[data-version="v1"] .ft-note > svg { flex: none; margin-top: 4px; }
+html[data-version="v1"] .ft-note > span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+html[data-version="v1"] .ft-note b { font-weight: 600; }
+html[data-version="v1"] .ft-note.warn > svg { color: var(--festival); }
+html[data-version="v1"] .ft-sec { display: flex; flex-direction: column; gap: 8px; }
+html[data-version="v1"] .ft-hr { display: flex; align-items: center; gap: 8px; }
+html[data-version="v1"] .ft-h { margin: 0; font-size: 14px; line-height: 24px; font-weight: 600; color: var(--ink); }
+html[data-version="v1"] .ft-what { margin: 0; font-size: 14px; line-height: 24px; color: var(--ink); }
+html[data-version="v1"] .ft-facts { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 13px; line-height: 18px; color: var(--ink); }
+html[data-version="v1"] .ft-facts b { font-weight: 500; }
+/* The footer: who's on it, and the one button. */
+html[data-version="v1"] .ft-foot { flex-direction: row; align-items: center; min-height: 72px; box-sizing: border-box; }
+html[data-version="v1"] .ft-fr, html[data-version="v1"] .ft-ask { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+html[data-version="v1"] .ft-ask .input { flex: 1; min-width: 0; }
+html[data-version="v1"] .ft-who { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; line-height: 18px; color: var(--ink); }
+html[data-version="v1"] .ft-who b { font-weight: 500; }
+html[data-version="v1"] .ft-who .tp-who { height: 32px; }
+html[data-version="v1"] .ft-wait { font-size: 13px; line-height: 18px; color: var(--muted); }
+@media (max-width: 767px) {
+  html[data-version="v1"] .ft-fr { flex-wrap: wrap; }
+  html[data-version="v1"] .ft-fr .grow { display: none; }
+  html[data-version="v1"] .ft-fr .btn { flex: 1; }
 }

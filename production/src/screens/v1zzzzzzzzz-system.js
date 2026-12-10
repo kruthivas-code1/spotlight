@@ -522,7 +522,7 @@
     if (/^(lh4Comment|lh4Note|tfAll|tfUndo|tfCopy|tfNeedAll|tfGo\w*)$/.test(name)) return null; // 11 Dec: anyone signed in comments; looking and undoing your own step are free
     if (role === "member") return /^(lh4Comment|lh4Note)$/.test(name) ? null : "Viewers can look and comment, not change. Ask an admin to make you a Member.";
     // 10 Dec (no Linear): the person on a touchpoint works on it, even on a launch they don't run.
-    if (/^(tpStart|v1SendReview|lh4Link|lh4Url|lh4Comment|lh4Note|tfFold|tfRmLink|tfTake|tfAskTime|tfAddX)$/.test(name) && (V1.mayWork || V1.onIt) && (V1.mayWork || V1.onIt)(el.dataset.key || ((el.closest(".drawer") || document).querySelector(".drawer [data-key]") || { dataset: {} }).dataset.key || "")) return null;
+    if (/^(tpStart|tfStart|v1SendReview|lh4Link|lh4Url|lh4Comment|lh4Note|tfFold|tfRmLink|tfTake|tfAskTime|tfAddX)$/.test(name) && (V1.mayWork || V1.onIt) && (V1.mayWork || V1.onIt)(el.dataset.key || ((el.closest(".drawer") || document).querySelector(".drawer [data-key]") || { dataset: {} }).dataset.key || "")) return null;
     if (/^ppAdd\w*$/.test(name)) return null; // 10 Dec: an editor adds people too (they join as Viewers); roles stay an admin's
     if (ADMIN.test(name)) return "Only admins can do this";
     if (r && r.name === "settings" && !PERSONAL_PAGES.test(r.sub || "profile")) return "Only admins can change this";
@@ -987,9 +987,12 @@
     if (S.mtLook !== "new" || (typeof isV1 === "function" && !isV1())) return prev(r);
     const all = LAUNCHES.filter((l) => !l.example).flatMap((l) => kitFor(l).filter((k) => !k.removed).map((k) => ({ ...k, l, as: who(l, k) })));
     const team = S.role && S.role !== "All teams" ? S.role : "";
-    const pick = { mine: all.filter((k) => k.as === me() || (V1.mineLaunch && V1.mineLaunch(k.l))), all: team ? all.filter((k) => k.owner === team) : all };
+    // My tasks: yours, and your team's that nobody has picked up yet. To review: work sent on launches you run (11 Dec).
+    const mt = myTeam(), runs = LAUNCHES.some((l) => !l.example && V1.mineLaunch && V1.mineLaunch(l));
+    const pick = { mine: all.filter((k) => k.as === me() || (!k.as && k.owner === mt)), review: all.filter((k) => V1.mineLaunch && V1.mineLaunch(k.l) && V1.tpStep(k) === 2), all: team ? all.filter((k) => k.owner === team) : all };
     const has = (v) => pick[v].some((k) => k.status !== "approved");
-    const auto = !S.mtScope, scopeNow = S.mtScope === "mine" || S.mtScope === "all" ? S.mtScope : has("mine") ? "mine" : "all";
+    const want = ["mine", "review", "all"].includes(r && r.sub) ? r.sub : S.mtScope;
+    const auto = !want, scopeNow = want === "mine" || want === "all" || (want === "review" && runs) ? want : has("mine") ? "mine" : runs && has("review") ? "review" : "all";
     const items = pick[scopeNow], soon = addDays(TODAY, 7), open = items.filter((k) => k.status !== "approved");
     const groups = [["late", "Late", open.filter((k) => k.late)], ["week", "This week", open.filter((k) => !k.late && k.due && k.due <= soon)], ["later", "Later", open.filter((k) => !k.late && k.due && k.due > soon)], ["none", "No date yet", open.filter((k) => !k.due)], ["done", "Done", items.filter((k) => k.status === "approved")]].filter((g) => g[2].length);
     groups.forEach((g) => g[2].sort((a, b) => (a.due || 0) - (b.due || 0)));
@@ -1007,21 +1010,23 @@
       <div role="cell" class="lx-c"><span class="ellipsis ${k.as === me() ? "mt-you" : ""}">${k.as ? (k.as === me() ? "You" : esc(k.as)) : "No one yet"}</span></div></div>`; };
     const body = groups.map(([id, name, ks]) => { const shut = id === "done" && !S.mtDone;
       return `<div class="mt-g" role="row"><button class="mt-gh" ${id === "done" ? `data-act="mtDone" aria-expanded="${!shut}"` : "disabled"}><b>${name}</b><span class="tnum">${ks.length}</span>${id === "done" ? icon("chevD", 14) : ""}</button></div>${shut ? "" : ks.map(row).join("")}`; }).join("");
-    const empty = scopeNow === "mine"
-      ? V1.blank({ ic: "check", title: "Nothing's yours yet", text: "Touchpoints you're on, and every touchpoint on a launch you run, show here.", action: `<button class="btn" data-act="mtScope" data-v="all">See all items</button>` })
+    const empty = scopeNow === "review"
+      ? V1.blank({ ic: "check", title: "Nothing to review", text: "When someone sends work on a launch you run, it shows here." })
+      : scopeNow === "mine"
+      ? V1.blank({ ic: "check", title: "Nothing's yours yet", text: "Tasks you're on, and your team's tasks nobody has picked up, show here.", action: `<button class="btn" data-act="mtScope" data-v="all">See all tasks</button>` })
       : V1.blank({ ic: "inbox", title: "Nothing here", text: "When a launch is planned, each team's touchpoints land here." });
     const note = auto && scopeNow !== "mine" ? " · nothing of yours yet" : "";
-    const meta = (scopeNow === "mine" ? "Assigned to you, and everything on the launches you run" : team ? `${esc(team)}'s touchpoints across launches` : "Every team's touchpoints across launches") + note;
+    const meta = (scopeNow === "review" ? "Work sent for review on the launches you run" : scopeNow === "mine" ? `Yours, and ${esc(mt)}'s tasks nobody has picked up` : team ? `${esc(team)}'s touchpoints across launches` : "Every team's touchpoints across launches") + note;
     return `<div class="page v1p lp-page mt-page">
       <div class="lx-top mt-top">${V1.head({ title: "Tasks", meta })}
-        <div class="mt-bar"><div class="seg" role="group" aria-label="Whose">${scope("mine", "My tasks", pick.mine.filter((k) => k.status !== "approved").length)}${scope("all", "All tasks", pick.all.filter((k) => k.status !== "approved").length)}</div>${teamSel}
+        <div class="mt-bar"><div class="seg" role="group" aria-label="Whose">${scope("mine", "My tasks", pick.mine.filter((k) => k.status !== "approved").length)}${runs ? scope("review", "To review", pick.review.length) : ""}${scope("all", "All tasks", pick.all.filter((k) => k.status !== "approved").length)}</div>${teamSel}
         <span class="grow"></span><span class="mt-sum">${sum.map(([t, n, c]) => `<span class="${c && n ? "late-ink" : ""}">${t} <b class="tnum">${n}</b></span>`).join("")}</span></div></div>
       <section class="card lx-card">${groups.length ? `<div class="lx-sc hscroll"><div class="lx mt" role="table" aria-label="Touchpoints">
         <div class="lx-r lx-h" role="row"><div role="columnheader" class="lx-name">Touchpoint</div><div role="columnheader">Status</div><div role="columnheader">Ready by</div><div role="columnheader">Goes out</div><div role="columnheader">Team</div><div role="columnheader">On it</div></div>
         <div role="rowgroup">${body}</div></div></div>` : empty}</section>
     </div>`;
   };
-  ACT.mtScope = (el) => { S.mtScope = el.dataset.v; store.set("mtScope", S.mtScope); };
+  ACT.mtScope = (el) => { S.mtScope = el.dataset.v; store.set("mtScope", S.mtScope); go(`#/mine/${S.mtScope}`); return false; };
   IN.mtTeam = (el) => { S.role = el.value; store.set("role", S.role); return true; };
   ACT.mtDone = () => { S.mtDone = !S.mtDone; };
   // The column heads sit right under the title and switches, whatever their height.

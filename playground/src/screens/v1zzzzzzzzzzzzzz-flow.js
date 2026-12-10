@@ -1,19 +1,13 @@
-/* ── A task, from picking it up to approved (11 Dec) ──
-   Who does what: the person on it (or anyone on its team) adds the work and sends it for review; the launch's owner
-   approves it or asks for changes, and moves a missed day; an admin can do all of it; everyone signed in comments.
-   Where: the Tasks page leads with Needs you (an owner's reviews from every launch they run, and each maker's next
-   step), Slack tells people and links straight to the task, and this panel holds the detail.
-   The panel ("Flow", the default; ⌘K › A launch › Touchpoint panel keeps Neat and the ones before):
-   - The header says where it goes, which team makes it and who's on it (the owner picks who from there).
-   - No step track: Linear's states were why it was there. One Next step card says what's true and holds only the
-     buttons you can press; missed or late sits in that same card, so nothing above it moves.
-   - Ready by, Goes out, Who sees it.
-   - The work: every link with who added it and when. Your own link can go until the task is approved; the approved
-     one is marked. The first link starts the task, so there's no Start button.
-   - History: comments and every step, by name and time, in one list, with a box to comment at the foot.
-   Saving: each change is saved at once to the launch's shared record (v1sync.js), with the name and the time.
-   Each step can be undone for six seconds from its message; after that, it's a step of its own (take it back,
-   reopen with a reason), and History keeps both. */
+/* ── A task, simply (11 Dec, second pass) ──
+   One task, four states, one button. The maker reads what to make, presses Start (In progress), adds links to the
+   work, and presses Send for review (In review). The launch's owner approves it (Done) or asks for changes, with a
+   reason that shows on top of the task until it's sent again. Late is the ready-by date in red, not a state.
+   The panel, top to bottom: the launch and where it goes, the four steps, what to make, the dates, the work, and a
+   footer with who's on it and the one button for whoever's looking (anyone else sees whose move it is).
+   No history list, comment box or ⋯ menu: the steps are still written down (who, when, why) for the shared record
+   and the Undo, but the panel doesn't list them. Moving a missed day is the owner's, from the launch's plan.
+   Where people find their tasks: Tasks › My tasks (yours, and your team's nobody has picked up) and Tasks › To review
+   (work sent on launches you run). Slack messages will link to #/mine/mine and #/mine/review. */
 (() => {
   if (typeof V1 === "undefined" || !V1.tpLinear) return;
   const was = store.get("tpLook");
@@ -71,87 +65,66 @@
   };
   const linkSrc = (host) => (/figma/.test(host) ? "Figma" : /docs\.google/.test(host) ? "Google Docs" : /notion/.test(host) ? "Notion" : /loom/.test(host) ? "Loom" : host);
 
+  /* The four states (and Changes asked, which is In progress with the owner's note on it). */
+  const WORDS = ["To do", "In progress", "In review", "Done"];
+  const stateOf = (l, k) => { const key = `${l.id}:${k.id}`; if (S.tpRemoved && S.tpRemoved[key]) return "Removed"; const si = stepOf(k); return si === 1 && openAsk(key) ? "Changes asked" : WORDS[si]; };
+  const TONES = { "To do": "quiet", "In progress": "ink", "Changes asked": "warn", "In review": "ink", Done: "good", Removed: "quiet" };
+  V1.taskState = stateOf;
+  const st0 = V1.itemSt;
+  V1.itemSt = (k) => { const l = k.launch || k.l; if (S.tpLook !== "flow" || !l || (typeof isV1 === "function" && !isV1())) return st0(k); const w = stateOf(l, k); return V1.st(w, TONES[w]); };
+
   const prev = V1.itemPanel;
   V1.itemPanel = (l, k) => {
     if (S.tpLook !== "flow" || (typeof isV1 === "function" && !isV1())) return prev(l, k);
     const cat = V1.cat(k), w = V1.WHERE[cat.where], L = V1.tpLinear(l, k), key = L.key, si = stepOf(k), out = V1.outDate(l, k);
-    const missed = V1.isMissed ? V1.isMissed(l, k) : false, late = k.late && k.status !== "approved", gone = S.tpRemoved[key], ask = S.tpAsk && S.tpAsk.key === key ? S.tpAsk : null;
-    const due = k.due ? fmtDay(k.due) : `${k.before} days before`, lateBy = k.due ? daysFrom(k.due, TODAY) : 0, mine = !!(V1.onIt && V1.onIt(key));
-    const c = can(l, key), owner = L.owner, chg = si < 2 ? openAsk(key) : null, work = L.att.length > 0;
+    const late = k.late && si < 3, gone = S.tpRemoved[key], ask = S.tpAsk && S.tpAsk.key === key ? S.tpAsk : null;
+    const lateBy = k.due ? daysFrom(k.due, TODAY) : 0, c = can(l, key), owner = L.owner, chg = si === 1 ? openAsk(key) : null, work = L.att.length > 0;
+    const state = stateOf(l, k), mine = L.assigned !== false && L.who === me(), who = L.assigned === false ? "" : L.who;
     const D = `data-key="${key}" data-name="${esc(k.name)}" data-lin="${esc(k.linear || "")}"`;
-    const btn = (label, act, cls = "", extra = "") => `<button class="btn sm ${cls}" data-act="${act}" ${D} ${extra}>${label}</button>`;
-    const lateTag = late ? `<span class="late-ink">${plural(lateBy, "day")} late</span> · ` : "";
+    const btn = (label, act, cls = "", extra = "") => `<button class="btn ${cls}" data-act="${act}" ${D} ${extra}>${label}</button>`;
 
-    /* Next step: what's true now, and only what you can press */
-    let ic = "", tone = "", line = "", fact = "", acts = "";
-    if (gone) { ic = "x"; line = "Removed from the plan"; fact = `${esc(gone.by)}: “${esc(gone.why)}”`; acts = c.own ? btn("Restore", "lh4Restore") : ""; }
-    else if (missed && si < 3) { ic = "alert"; tone = "bad"; line = `Missed ${fmtDay(out)}`; fact = "It wasn't ready in time";
-      acts = c.own ? (S.wkMove !== key ? `<button class="btn sm primary" data-act="v1MissMove" data-key="${key}">Move to a new day</button>${btn("Send late", "v1MissLate")}` : "")
-        : c.work ? btn(`Ask ${esc(first(owner))} for more time`, "tfAskTime", "", `data-owner="${esc(owner)}"`) : `<span class="tn-wait">${esc(owner)} decides</span>`; }
-    else if (si === 2) { ic = "eye"; tone = "go"; const s = sentAt(key);
-      line = "In review";
-      fact = c.own ? (work ? `${esc(s ? s.by : L.who)} sent ${esc(L.att[0].title)}. Approve it or ask for changes` : "No work is attached, so it can't be approved") : `With ${esc(owner)}${s ? ` since ${when(s).toLowerCase()}` : ""}`;
-      acts = c.own ? `${work ? btn("Approve", "lh4Approve", "primary") : ""}${btn("Ask for changes", "lh4Ask", work ? "" : "primary", 'data-kind="changes"')}` : c.work ? btn("Take it back", "tfTake", "ghost") : ""; }
-    else if (si === 3) { ic = "check"; tone = "ok"; line = "Approved"; fact = out && daysFrom(TODAY, out) < 0 ? `Went out ${fmtDay(out)}` : `Goes out ${out ? fmtDay(out) : "on its day"}`; }
-    else {
-      if (chg) { ic = "chat"; tone = "bad"; line = `${esc(chg.by === me() ? "You" : first(chg.by))} asked for changes`; fact = `${lateTag}“${esc(chg.why || "")}”`; }
-      else if (si === 1) { line = mine ? "You're on it" : `${esc(L.who)} is on it`; fact = lateTag + (c.work ? (work ? "Send it for review when it's ready" : "Add a link to the work, then send it for review") : `Ready by ${due}`); }
-      else { line = "Not started"; fact = lateTag + (c.work ? "Add a link to the work to start it" : `${esc(mine ? "You start" : `${first(L.who)} starts`)} it by ${due}`); }
-      if (c.work && !fold(key, "add")) acts = work && si === 1 ? `<button class="btn sm primary" data-act="v1SendReview" ${D}>Send for review</button>` : `<button class="btn sm primary" data-act="tfAddX" data-key="${key}">Add the work</button>`;
-      if (late && c.own && !mine) acts += btn(`Nudge ${esc(first(L.who))}`, "tpNudge", "", `data-who="${esc(L.who)}"`);
-    }
-    const form = ask ? `<div class="tn-form"><input class="input" data-in="lh4Why" value="${esc(ask.why || "")}" placeholder="${ask.kind === "remove" ? "Why skip it? It goes to the launch's Slack channel" : `What needs to change? ${esc(first(L.who))} gets it in Slack`}" aria-label="Why"><button class="btn sm primary" data-act="lh4Do" ${D}>${ask.kind === "remove" ? "Skip it" : ask.kind === "changes" ? "Send back" : "Reopen"}</button>${btn("Cancel", "lh4Cancel", "ghost")}</div>`
-      : missed && c.own && S.wkMove === key ? `<div class="tn-form"><input class="input" type="date" min="${toISO(TODAY)}" value="${esc(S.wkMoveDay || toISO(addDays(TODAY, 2)))}" data-in="v1MissDay" aria-label="New day it reaches people"><button class="btn sm primary" data-act="v1MissMoveDo" data-key="${key}">Move it</button><button class="btn sm ghost" data-act="tfMoveCancel">Cancel</button></div>` : "";
-    const card = `<section class="tp-card tn fl-next ${tone}">${form || `<div class="tn-row ${tone}">${ic ? `<span class="tn-ic">${icon(ic, 16)}</span>` : ""}<span class="grow tn-tx"><b>${line}</b><span>${fact}</span></span>${acts ? `<span class="tn-acts">${acts}</span>` : ""}</div>`}</section>`;
+    /* The four steps */
+    const track = `<div class="ft-track" aria-label="${esc(state)}">${WORDS.map((x, i) => `<span class="ft-s ${i <= si && !gone ? "on" : ""} ${i === si && !gone ? "now" : ""}"><i></i><span>${i === 1 && chg ? "Changes asked" : x}</span></span>`).join("")}</div>`;
+    const note = gone ? `<div class="ft-note">${icon("x", 16)}<span><b>Removed from the plan</b>${esc(gone.by)}: “${esc(gone.why)}”</span></div>`
+      : chg ? `<div class="ft-note warn">${icon("chat", 16)}<span><b>${esc(c.own && chg.by === me() ? "You" : first(chg.by))} asked for changes</b>“${esc(chg.why || "")}”</span></div>` : "";
 
-    /* Ready by, Goes out, Who sees it */
-    const sb = !late && !si && k.status !== "approved" && V1.startBy ? V1.startBy(k) : null, behind = sb && daysFrom(sb, TODAY) > 0;
+    /* What to make, and the dates */
     const t = V1.target ? V1.targetLine(V1.target(l)).split(" · ") : ["All users"];
-    const cell = (label, val, sub = "", cls = "") => `<div class="lo-c"><span class="lo-cl">${label}</span><b class="${cls}">${val}</b>${sub ? `<span class="lo-cs ${cls}">${sub}</span>` : ""}</div>`;
-    const facts = `<div class="lo-cells tp-cells fl-cells">${cell("Ready by", due, k.status === "approved" ? "Approved" : late ? `${plural(lateBy, "day")} late` : behind ? `Start was ${fmtDay(sb)}` : sb ? `Start by ${fmtDay(sb)}` : "", late || behind ? "late-ink" : "")}${cell("Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)), esc(w.name), missed && si < 3 ? "late-ink" : "")}${cell("Who sees it", cat.team ? "The team" : esc(t[0]), cat.team ? "Before it goes out" : esc(t.slice(1, 3).join(" · ")))}</div>`;
+    const what = `<section class="ft-sec"><h3 class="ft-h">What to make</h3><p class="ft-what">${esc(cat.what || k.name)}</p>
+      <div class="ft-facts"><span><span class="faint">Ready by</span> <b class="${late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : `${k.before} days before`}</b>${late ? ` <span class="late-ink">· ${plural(lateBy, "day")} late</span>` : ""}</span>
+        <span><span class="faint">Goes out</span> <b>${out ? fmtDay(out) : esc(V1.outLabel(l, k))}</b></span>
+        <span><span class="faint">Who sees it</span> <b>${cat.team ? "The team" : esc(t.slice(0, 2).join(" · "))}</b></span></div></section>`;
 
-    /* The work: every link, who added it and when */
-    const ownLinks = S.tpLinks[key] || [], all = fold(key, "work");
-    const att = (a, i) => { const id = a.id != null ? a.id : null, rm = c.work && si < 3 && !gone && id != null && a.by === me();
-      const tag = i === 0 && si === 3 ? `<span class="fl-tag ok">Approved version</span>` : i === 0 && L.att.length > 1 ? `<span class="fl-tag">Latest</span>` : "";
+    /* The work */
+    const adding = (fold(key, "add") || (si === 1 && !work)) && c.work && !gone && si < 2;
+    const att = (a, i) => { const id = a.id != null ? a.id : null, rm = c.work && si < 2 && !gone && id != null && a.by === me();
+      const tag = i === 0 && si === 3 ? `<span class="fl-tag ok">Approved</span>` : "";
       const inner = `<span class="tf-ai">${icon(a.kind === "figma" ? "image" : "link", 14)}</span><span class="grow"><b class="ellipsis">${esc(a.title)}</b><span>${esc(a.src)} · ${esc(a.by === me() ? "You" : a.by)} · ${when(a)}</span></span>${tag}`;
       const open = a.url && a.id != null ? `<a class="fl-open" href="${esc(/^https?:/.test(a.url) ? a.url : `https://${a.url}`)}" target="_blank" rel="noopener noreferrer">${inner}${icon("arrowR", 14)}</a>` : `<a class="fl-open" href="#" data-act="lh4Open" data-src="${esc(a.src)}">${inner}${icon("arrowR", 14)}</a>`;
-      return `<div class="tf-att fl-att">${open}${rm ? `<button class="btn icon sm ghost fl-rm" data-act="tfRmLink" data-key="${key}" data-id="${id}" aria-label="Remove ${esc(a.title)}">${icon("x", 14)}<span class="rb-tipl" aria-hidden="true">Remove</span></button>` : ""}</div>`; };
-    const list = all ? L.att : L.att.slice(0, 3);
-    const adding = fold(key, "add") && c.work && !gone && si < 3;
-    const workSec = `<section class="tn-sec fl-work"><div class="tn-sh"><b>The work</b>${L.att.length ? `<span class="tf-n">${L.att.length}</span>` : ""}<span class="grow"></span>${c.work && !gone && si < 3 && !adding ? `<button class="tn-lk" data-act="tfAddX" data-key="${key}">${icon("plus", 12)}Add link</button>` : ""}</div>
-      ${adding ? `<div class="tf-add"><input class="input" data-in="lh4Url" data-key="${key}" value="${esc(S.lh4Url && S.lh4Url.key === key ? S.lh4Url.v : "")}" placeholder="Paste a link: a Figma file, a doc, a draft" aria-label="Link to the work"><button class="btn sm primary" data-act="lh4Link" data-key="${key}">Add</button><button class="btn sm ghost" data-act="tfAddX" data-key="${key}" data-off="1">Cancel</button></div>` : ""}
-      ${L.att.length ? list.map(att).join("") : `<p class="tf-none">${c.work ? "Nothing yet. Add a link to the Figma file or doc you're working in" : "Nothing yet"}</p>`}
-      ${L.att.length > 3 ? `<button class="tn-lk fl-more" data-act="tfAll" data-key="${key}" data-f="work">${all ? "Show fewer" : `Show all ${L.att.length}`}</button>` : ""}</section>`;
-    void ownLinks;
+      return `<div class="tf-att fl-att">${open}${rm ? `<button class="btn icon sm ghost fl-rm" data-act="tfRmLink" data-key="${key}" data-id="${id}" aria-label="Remove ${esc(a.title)}">${icon("x", 14)}</button>` : ""}</div>`; };
+    const workSec = `<section class="ft-sec"><div class="ft-hr"><h3 class="ft-h">The work</h3><span class="grow"></span>${c.work && !gone && si === 1 && !adding ? `<button class="tn-lk" data-act="tfAddX" data-key="${key}">${icon("plus", 12)}Add a link</button>` : ""}</div>
+      ${L.att.length ? L.att.map(att).join("") : !adding ? `<p class="tf-none">${si === 0 ? (c.work ? "Start it, then add a link to the Figma file or doc you're working in" : "Nothing yet") : "Nothing yet"}</p>` : ""}
+      ${adding ? `<div class="tf-add"><input class="input" data-in="lh4Url" data-key="${key}" value="${esc(S.lh4Url && S.lh4Url.key === key ? S.lh4Url.v : "")}" placeholder="Paste a link: a Figma file, a doc, a draft" aria-label="Link to the work"><button class="btn sm" data-act="lh4Link" data-key="${key}">Add</button>${fold(key, "add") ? `<button class="btn sm ghost" data-act="tfAddX" data-key="${key}" data-off="1">Cancel</button>` : ""}</div>` : ""}</section>`;
 
-    /* History: comments and steps, oldest first, the newest at the foot by the comment box */
-    const items = [
-      ...L.notes.map((n) => ({ ...n, kind: "comment" })),
-      ...L.log.filter((x) => x.kind !== "comment"),
-    ].sort((a, b) => atOf(a) - atOf(b));
-    const showAll = fold(key, "hist"), shown = showAll ? items : items.slice(-4);
-    const row = (x) => x.kind === "comment"
-      ? `<li class="fl-c"><span class="ap-av sm">${ini(x.by)}</span><div class="grow"><div class="tf-ch"><b>${esc(x.by === me() ? "You" : x.by)}</b><span>${when(x)}</span></div><p>${esc(x.t)}</p></div></li>`
-      : `<li class="fl-e ${x.kind === "changes" ? "bad" : x.kind === "approved" ? "ok" : ""}"><i></i><span class="grow"><span>${esc(x.t)}${x.why ? `: “${esc(x.why)}”` : ""}</span><span class="faint">${x.by ? `${esc(x.by === me() ? "You" : x.by)} · ` : ""}${when(x)}</span></span></li>`;
-    const hist = `<section class="tn-sec fl-hist"><div class="tn-sh"><b>History</b><span class="tf-n">${items.length}</span><span class="grow"></span></div>
-      ${items.length > 4 ? `<button class="tn-lk fl-more" data-act="tfAll" data-key="${key}" data-f="hist">${showAll ? "Show fewer" : `Show ${items.length - 4} earlier`}</button>` : ""}
-      <ol class="fl-list">${shown.map(row).join("")}</ol>
-      <div class="tf-add fl-say"><input class="input" data-in="lh4Note" data-key="${key}" value="${esc(S.lh4Note && S.lh4Note.key === key ? S.lh4Note.v : "")}" placeholder="Comment; the people on it hear in Slack" aria-label="Comment"><button class="btn sm" data-act="lh4Comment" data-key="${key}">Post</button></div></section>`;
+    /* The footer: who's on it, and the one button for you */
+    const whoEl = c.own && !gone && V1.whoPick ? V1.whoPick(key, who || "No one yet", L.team) : `<b>${esc(mine ? "You" : who || "No one yet")}</b>`;
+    const started = (S.tpLog[key] || []).filter((x) => x.kind === "started").pop(), sent = sentAt(key);
+    const since = si === 2 && sent ? ` · sent ${when(sent).toLowerCase()}` : si === 1 && started ? ` · started ${when(started).toLowerCase()}` : "";
+    let acts = "";
+    if (ask) acts = `<div class="ft-ask"><input class="input" data-in="lh4Why" value="${esc(ask.why || "")}" placeholder="What needs to change? ${esc(first(who) || "They")} sees it on the task" aria-label="What needs to change"><button class="btn primary" data-act="lh4Do" ${D}>Send back</button>${btn("Cancel", "lh4Cancel", "ghost")}</div>`;
+    else if (gone) acts = c.own ? btn("Restore", "lh4Restore") : "";
+    else if (si === 0) acts = c.work ? btn("Start", "tfStart", "primary") : `<span class="ft-wait">${esc(who ? `${first(who)} starts it` : `${L.team} picks it up`)}</span>`;
+    else if (si === 1) acts = c.work ? btn("Send for review", "v1SendReview", "primary") : `<span class="ft-wait">${esc(who ? `${first(who)} is on it` : "In progress")}</span>`;
+    else if (si === 2) acts = c.own ? `${btn("Ask for changes", "lh4Ask", "", 'data-kind="changes"')}${btn("Approve", "lh4Approve", "primary")}` : `<span class="ft-wait">With ${esc(first(owner))} for review</span>`;
+    else acts = `<span class="ft-wait">Approved${out ? ` · goes out ${fmtDay(out)}` : ""}</span>`;
+    const foot = `<div class="pp-foot ft-foot">${ask ? acts : `<div class="ft-fr"><span class="ft-who"><span class="faint">On it</span>${whoEl}<span class="faint">${since}</span></span><span class="grow"></span>${acts}</div>`}</div>`;
 
-    /* The header: where it goes, which team, who's on it */
-    const whoEl = c.own && !gone && V1.whoPick ? V1.whoPick(key, L.who, L.team) : `<span>${esc(mine ? "You" : L.who)}</span>`;
-    const more = V1.menu(`tp:${key}`, [
-      ...(c.own && !gone ? [
-        ...(si === 3 && !missed ? [{ label: "Reopen", act: "lh4Ask", data: { key, kind: "reopen", name: k.name, lin: k.linear || "" } }] : []),
-        { label: missed ? "Skip it (remove from plan)" : "Remove from plan", act: "lh4Ask", data: { key, kind: "remove", name: k.name, lin: k.linear || "" } }] : []),
-      { label: "Copy link to this task", act: "tfCopy", data: { key } },
-    ], `More for ${k.name}`);
     return `<a class="pp-scrim" href="#/l/${l.id}/plan" aria-label="Close"></a>
-      <aside class="drawer pp tp tp3 lh4 tn-p fl-p ${gone ? "gone" : ""}" role="dialog" aria-label="${esc(k.name)}">
-        <div class="pp-head tp-head"><span class="tile">${icon(w.icon, 18)}</span><div class="grow"><b>${esc(k.name)}</b><div class="tp-sub fl-sub">${gone ? V1.st("Removed", "quiet") : V1.itemSt(k)}<span class="faint">${esc(w.name)} · ${esc(L.team)} ·</span>${whoEl}</div></div>
-          <span class="tn-hr">${more}<a class="btn sm" href="#/l/${l.id}/plan">Close</a></span></div>
-        <div class="pp-body tp-body tn-body fl-body" data-scroll="pp">${card}${facts}${workSec}${hist}</div>
+      <aside class="drawer pp tp tp3 lh4 tn-p fl-p ft-p ${gone ? "gone" : ""}" role="dialog" aria-label="${esc(k.name)}">
+        <div class="pp-head tp-head"><span class="tile">${icon(w.icon, 18)}</span><div class="grow"><b>${esc(k.name)}</b><div class="ft-sub">${esc(l.name)} · ${esc(w.name)} · ${esc(k.owner)}</div></div>
+          <a class="btn sm" href="#/l/${l.id}/plan">Close</a></div>
+        <div class="pp-body tp-body tn-body fl-body ft-body" data-scroll="pp">${track}${note}${what}${workSec}</div>
+        ${foot}
       </aside>`;
   };
 
@@ -178,24 +151,29 @@
     const a = list[i]; if (a.by !== me()) { toast("Only the person who added it can remove it"); return false; }
     undoable(key, `Removed ${a.title}`, () => { list.splice(i, 1); say(key, "unlink", `Removed ${a.title}`); });
   };
+  ACT.tfStart = (el) => {
+    const key = el.dataset.key; if (!key) return false;
+    const { l, k } = parts(key), L = l && k ? V1.tpLinear(l, k) : null, take = !L || L.assigned === false || !L.who;
+    undoable(key, "Started. Add a link to the work, then send it for review", () => { S.linear[key] = "In progress"; if (take) { S.tpWho[key] = me(); store.set("tpWho", S.tpWho); } say(key, "started", "Started it"); });
+  };
   ACT.v1SendReview = (el) => {
     const key = el.dataset.key; if (!key) return false;
     if (!hasWork(key)) { toast("Add a link to the work first, so there's something to review"); return false; }
     const { l } = parts(key), owner = l && V1.leadOf ? V1.leadOf(l) || "the owner" : "the owner";
-    undoable(key, `Sent to ${first(owner)} for review. They hear in Slack`, () => { S.linear[key] = "In review"; say(key, "sent", "Sent it for review"); });
+    undoable(key, `Sent to ${first(owner)} for review. It's in their To review`, () => { S.linear[key] = "In review"; say(key, "sent", "Sent it for review"); });
   };
   ACT.tfTake = (el) => { const key = el.dataset.key; undoable(key, "Taken back. It's yours to change, then send again", () => { S.linear[key] = "In progress"; say(key, "back", "Took it back from review"); }); };
   ACT.lh4Approve = (el) => {
     const key = el.dataset.key; if (!hasWork(key)) { toast("There's no work to approve yet. Ask for changes instead"); return false; }
     const { l, k } = parts(key), who = l && k ? V1.tpLinear(l, k).who : "";
-    undoable(key, `${nameOf(el)} approved. ${first(who) || "The person on it"} hears in Slack`, () => { S.linear[key] = "Done"; S.tpOk[key] = 1; say(key, "approved", "Approved it"); if (l) HOOKS.log(l.id, "approve", `Approved ${nameOf(el)}`, ""); });
+    undoable(key, `${nameOf(el)} approved. It's done`, () => { S.linear[key] = "Done"; S.tpOk[key] = 1; say(key, "approved", "Approved it"); if (l) HOOKS.log(l.id, "approve", `Approved ${nameOf(el)}`, ""); });
   };
   ACT.lh4Do = (el) => {
     const a = S.tpAsk; if (!a) return;
-    const why = (a.why || "").trim(); if (!why) { toast("Say why first: it goes to them with the change"); return false; }
+    const why = (a.why || "").trim(); if (!why) { toast("Say what needs to change first"); return false; }
     const key = a.key;
     if (a.kind === "remove") undoable(key, `${nameOf(el)} removed. The reason went to the launch's Slack channel`, () => { S.tpRemoved[key] = { why, by: me(), at: fmtDay(TODAY) }; say(key, "removed", "Removed it from the plan", why); });
-    else undoable(key, a.kind === "changes" ? "Sent back with your note. They hear in Slack" : "Reopened. They hear in Slack", () => { S.linear[key] = "In progress"; delete S.tpOk[key]; say(key, a.kind === "changes" ? "changes" : "reopen", a.kind === "changes" ? "Asked for changes" : "Reopened it", why); });
+    else undoable(key, a.kind === "changes" ? "Sent back. Your note shows on the task" : "Reopened", () => { S.linear[key] = "In progress"; delete S.tpOk[key]; say(key, a.kind === "changes" ? "changes" : "reopen", a.kind === "changes" ? "Asked for changes" : "Reopened it", why); });
     S.tpAsk = null;
   };
   ACT.lh4Restore = (el) => { const key = el.dataset.key; undoable(key, `${nameOf(el)} is back on the plan`, () => { delete S.tpRemoved[key]; say(key, "restored", "Put it back on the plan"); }); };
@@ -215,35 +193,4 @@
   // A removed task stays on the plan, greyed out, so nobody wonders where it went.
   AFTER.push(() => { if (S.tpLook !== "flow") return; for (const key of Object.keys(S.tpRemoved || {})) { const [lid, kid] = key.split(":"); document.querySelectorAll(`[data-go="#/l/${lid}/plan/${kid}"]`).forEach((r) => r.classList.add("lh4-gone")); } });
 
-  /* ── Tasks: Needs you leads ──
-     An owner's reviews from every launch they run, with Approve on the row; then each maker's next step on the tasks
-     they're on (add the work, send it, answer changes); missed days on your launches, to decide. The rest of the page
-     (Late, This week, Later) stays as it is. */
-  const mine0 = SCREENS.mine;
-  SCREENS.mine = (r) => {
-    const out = mine0(r);
-    if (typeof out !== "string" || S.mtLook !== "new" || !out.includes("mt-page")) return out;
-    const role = V1.role ? V1.role() : "admin", meN = me(), rows = [];
-    for (const l of LAUNCHES.filter((x) => !x.example)) {
-      const own = V1.mineLaunch && V1.mineLaunch(l);
-      for (const k of kitFor(l).filter((x) => !x.removed)) {
-        const key = `${l.id}:${k.id}`; if (S.tpRemoved && S.tpRemoved[key]) continue;
-        const si = stepOf(k), L = V1.tpLinear(l, k), missed = V1.isMissed && V1.isMissed(l, k) && si < 3, work = L.att.length > 0;
-        const D = `data-key="${key}" data-name="${esc(k.name)}"`;
-        if (own && si === 2) rows.push({ o: 0, l, k, key, line: `${esc(first(sentAt(key) ? sentAt(key).by : L.who))} sent it for review`, sub: work ? esc(L.att[0].title) : "No work attached",
-          acts: `${work ? `<button class="btn sm primary" data-act="lh4Approve" ${D}>Approve</button>` : ""}<button class="btn sm" data-act="tfGoAsk" ${D}>Ask for changes</button>` });
-        else if (own && missed) rows.push({ o: 1, l, k, key, line: `Missed ${fmtDay(V1.outDate(l, k))}`, sub: `${esc(L.who === meN ? "You" : L.who)} · it wasn't ready in time`, bad: true, acts: `<button class="btn sm" data-act="tfGo" ${D}>Decide</button>` });
-        else if (role !== "member" && L.who === meN && si < 2) { const chg = openAsk(key);
-          rows.push({ o: 2, l, k, key, line: chg ? `${esc(first(chg.by))} asked for changes` : work ? "Ready to send?" : si ? "Add the work" : "Not started", sub: chg ? `“${esc(chg.why || "")}”` : k.due ? `Ready by ${fmtDay(k.due)}${k.late ? ` · ${plural(daysFrom(k.due, TODAY), "day")} late` : ""}` : "", bad: !!chg || k.late,
-            acts: work && si === 1 && !chg ? `<button class="btn sm primary" data-act="v1SendReview" ${D}>Send for review</button>` : `<button class="btn sm" data-act="tfGoAdd" ${D}>Add the work</button>` }); }
-      }
-    }
-    if (!rows.length) return out;
-    rows.sort((a, b) => a.o - b.o || (a.k.due || 0) - (b.k.due || 0));
-    const shown = S.mtNeedAll ? rows : rows.slice(0, 5);
-    const sec = `<section class="card fl-need" aria-label="Needs you"><div class="fl-nh"><b>Needs you</b><span class="tf-n">${rows.length}</span><span class="grow"></span>${rows.length > 5 ? `<button class="tn-lk" data-act="tfNeedAll">${S.mtNeedAll ? "Show fewer" : `Show all ${rows.length}`}</button>` : ""}</div>
-      ${shown.map((x) => `<div class="fl-nr" data-id="${x.l.id}"><a class="fl-nn" href="#/l/${x.l.id}/plan/${x.k.id}"><span class="tile">${x.l.icon}</span><span class="lx-tx"><b class="ellipsis">${esc(x.k.name)}</b><span class="ellipsis">${esc(x.l.name)}</span></span></a><span class="fl-nw grow"><b class="${x.bad ? "late-ink" : ""}">${x.line}</b><span class="ellipsis">${x.sub}</span></span><span class="fl-na">${x.acts}</span></div>`).join("")}</section>`;
-    return out.replace(/(<section class="card lx-card">)/, `${sec}$1`);
-  };
-  ACT.tfNeedAll = () => { S.mtNeedAll = !S.mtNeedAll; };
 })();
