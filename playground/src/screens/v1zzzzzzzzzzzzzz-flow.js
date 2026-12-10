@@ -83,47 +83,62 @@
     const D = `data-key="${key}" data-name="${esc(k.name)}" data-lin="${esc(k.linear || "")}"`;
     const btn = (label, act, cls = "", extra = "") => `<button class="btn ${cls}" data-act="${act}" ${D} ${extra}>${label}</button>`;
 
-    /* The four steps */
-    const track = `<div class="ft-track" aria-label="${esc(state)}">${WORDS.map((x, i) => `<span class="ft-s ${i <= si && !gone ? "on" : ""} ${i === si && !gone ? "now" : ""}"><i></i><span>${i === 1 && chg ? "Changes asked" : x}</span></span>`).join("")}</div>`;
-    const note = gone ? `<div class="ft-note">${icon("x", 16)}<span><b>Removed from the plan</b>${esc(gone.by)}: “${esc(gone.why)}”</span></div>`
-      : chg ? `<div class="ft-note warn">${icon("chat", 16)}<span><b>${esc(c.own && chg.by === me() ? "You" : first(chg.by))} asked for changes</b>“${esc(chg.why || "")}”</span></div>` : "";
-
-    /* What to make, and the dates */
+    /* A side peek, as a Notion database row opens (12 Dec): the title, a list of properties, what to make, the work,
+       and the one thing to do. Status is a property you can change; the button at the foot is the usual next step. */
+    const note = gone ? `<div class="pk-note">${icon("x", 16)}<span><b>Removed from the plan</b><span>${esc(gone.by)}: “${esc(gone.why)}”</span></span></div>`
+      : chg ? `<div class="pk-note warn">${icon("chat", 16)}<span><b>${esc(c.own && chg.by === me() ? "You" : first(chg.by))} asked for changes</b><span>“${esc(chg.why || "")}”</span></span></div>` : "";
+    // Who may set which state: the maker moves it up to review; the owner can set any, Done included.
+    const opts = gone ? [] : c.own ? WORDS : c.work ? WORDS.slice(0, 3) : [];
+    const word = gone ? "Removed" : WORDS[si];
+    const stEl = opts.length && !ask
+      ? `<span class="pp-sel pk-st pk-t-${(TONES[state] || "quiet")}"><i></i><select data-in="tfState" ${D} aria-label="Status">${(opts.includes(word) ? opts : [word, ...opts]).map((x) => `<option ${x === word ? "selected" : ""}>${x === "In progress" && chg ? "Changes asked" : x}</option>`).join("")}</select>${icon("chevD", 12)}</span>`
+      : `<span class="pk-st pk-t-${TONES[state] || "quiet"}"><i></i>${esc(state)}</span>`;
+    const whoEl = c.own && !gone && V1.whoPick ? V1.whoPick(key, who || "No one yet", L.team) : `<span>${esc(mine ? "You" : who || `No one yet · ${L.team} picks it up`)}</span>`;
     const t = V1.target ? V1.targetLine(V1.target(l)).split(" · ") : ["All users"];
-    const what = `<section class="ft-sec"><h3 class="ft-h">What to make</h3><p class="ft-what">${esc(cat.what || k.name)}</p>
-      <div class="ft-facts"><span><span class="faint">Ready by</span> <b class="${late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : `${k.before} days before`}</b>${late ? ` <span class="late-ink">· ${plural(lateBy, "day")} late</span>` : ""}</span>
-        <span><span class="faint">Goes out</span> <b>${out ? fmtDay(out) : esc(V1.outLabel(l, k))}</b></span>
-        <span><span class="faint">Who sees it</span> <b>${cat.team ? "The team" : esc(t.slice(0, 2).join(" · "))}</b></span></div></section>`;
+    const prop = (ic, name, val) => `<div class="pk-k">${icon(ic, 14)}<span>${name}</span></div><div class="pk-v">${val}</div>`;
+    const props = `<div class="pk-props">
+        ${prop("check", "Status", stEl)}
+        ${prop("user", "On it", whoEl)}
+        ${prop("flag", "Launch", `<a href="#/l/${l.id}">${esc(l.name)}</a>`)}
+        ${prop(w.icon, "Where", esc(w.name))}
+        ${prop("users", "Team", esc(k.owner))}
+        ${prop("clock", "Ready by", `<span class="${late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : `${k.before} days before`}${late ? ` · ${plural(lateBy, "day")} late` : ""}</span>`)}
+        ${prop("calendar", "Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)))}
+        ${prop("eye", "Who sees it", cat.team ? "The team" : esc(t.slice(0, 2).join(" · ")))}
+      </div>`;
+    const what = `<section class="pk-sec"><h3 class="t-title">What to make</h3><p class="t-body">${esc(cat.what || k.name)}</p></section>`;
 
     /* The work */
     const adding = (fold(key, "add") || (si === 1 && !work)) && c.work && !gone && si < 2;
     const att = (a, i) => { const id = a.id != null ? a.id : null, rm = c.work && si < 2 && !gone && id != null && a.by === me();
-      const tag = i === 0 && si === 3 ? `<span class="fl-tag ok">Approved</span>` : "";
-      const inner = `<span class="tf-ai">${icon(a.kind === "figma" ? "image" : "link", 14)}</span><span class="grow"><b class="ellipsis">${esc(a.title)}</b><span>${esc(a.src)} · ${esc(a.by === me() ? "You" : a.by)} · ${when(a)}</span></span>${tag}`;
-      const open = a.url && a.id != null ? `<a class="fl-open" href="${esc(/^https?:/.test(a.url) ? a.url : `https://${a.url}`)}" target="_blank" rel="noopener noreferrer">${inner}${icon("arrowR", 14)}</a>` : `<a class="fl-open" href="#" data-act="lh4Open" data-src="${esc(a.src)}">${inner}${icon("arrowR", 14)}</a>`;
-      return `<div class="tf-att fl-att">${open}${rm ? `<button class="btn icon sm ghost fl-rm" data-act="tfRmLink" data-key="${key}" data-id="${id}" aria-label="Remove ${esc(a.title)}">${icon("x", 14)}</button>` : ""}</div>`; };
-    const workSec = `<section class="ft-sec"><div class="ft-hr"><h3 class="ft-h">The work</h3><span class="grow"></span>${c.work && !gone && si === 1 && !adding ? `<button class="tn-lk" data-act="tfAddX" data-key="${key}">${icon("plus", 12)}Add a link</button>` : ""}</div>
-      ${L.att.length ? L.att.map(att).join("") : !adding ? `<p class="tf-none">${si === 0 ? (c.work ? "Start it, then add a link to the Figma file or doc you're working in" : "Nothing yet") : "Nothing yet"}</p>` : ""}
-      ${adding ? `<div class="tf-add"><input class="input" data-in="lh4Url" data-key="${key}" value="${esc(S.lh4Url && S.lh4Url.key === key ? S.lh4Url.v : "")}" placeholder="Paste a link: a Figma file, a doc, a draft" aria-label="Link to the work"><button class="btn sm" data-act="lh4Link" data-key="${key}">Add</button>${fold(key, "add") ? `<button class="btn sm ghost" data-act="tfAddX" data-key="${key}" data-off="1">Cancel</button>` : ""}</div>` : ""}</section>`;
+      const tag = i === 0 && si === 3 ? `<span class="ds-tag on">Approved</span>` : "";
+      const inner = `<span class="pk-ai">${icon(a.kind === "figma" ? "image" : "link", 14)}</span><span class="grow pk-at"><span class="t-title ellipsis">${esc(a.title)}</span><span class="t-meta ellipsis">${esc(a.src)} · ${esc(a.by === me() ? "You" : a.by)} · ${when(a)}</span></span>${tag}`;
+      const href = a.url && a.id != null ? `href="${esc(/^https?:/.test(a.url) ? a.url : `https://${a.url}`)}" target="_blank" rel="noopener noreferrer"` : `href="#" data-act="lh4Open" data-src="${esc(a.src)}"`;
+      return `<div class="pk-att"><a class="pk-open" ${href}>${inner}${icon("arrowR", 14)}</a>${rm ? `<button class="btn icon sm ghost pk-rm" data-act="tfRmLink" data-key="${key}" data-id="${id}" aria-label="Remove ${esc(a.title)}">${icon("x", 14)}</button>` : ""}</div>`; };
+    const workSec = `<section class="pk-sec"><div class="pk-hr"><h3 class="t-title">The work</h3><span class="grow"></span>${c.work && !gone && si === 1 && !adding ? `<button class="btn sm ghost" data-act="tfAddX" data-key="${key}">${icon("plus", 14)}Add a link</button>` : ""}</div>
+      ${L.att.length ? L.att.map(att).join("") : !adding ? `<p class="t-body-sm pk-none">${si === 0 && c.work ? "Start it, then add a link to the Figma file or doc you're working in." : "Nothing yet."}</p>` : ""}
+      ${adding ? `<div class="pk-add"><input class="input" data-in="lh4Url" data-key="${key}" value="${esc(S.lh4Url && S.lh4Url.key === key ? S.lh4Url.v : "")}" placeholder="Paste a link: a Figma file, a doc, a draft" aria-label="Link to the work"><button class="btn" data-act="lh4Link" data-key="${key}">Add</button>${fold(key, "add") ? `<button class="btn ghost" data-act="tfAddX" data-key="${key}">Cancel</button>` : ""}</div>` : ""}
+    </section>`;
 
-    /* The footer: who's on it, and the one button for you */
-    const whoEl = c.own && !gone && V1.whoPick ? V1.whoPick(key, who || "No one yet", L.team) : `<b>${esc(mine ? "You" : who || "No one yet")}</b>`;
+    /* The foot: when it moved, and the one button for whoever's looking */
     const started = (S.tpLog[key] || []).filter((x) => x.kind === "started").pop(), sent = sentAt(key);
-    const since = si === 2 && sent ? ` · sent ${when(sent).toLowerCase()}` : si === 1 && started ? ` · started ${when(started).toLowerCase()}` : "";
-    let acts = "";
-    if (ask) acts = `<div class="ft-ask"><input class="input" data-in="lh4Why" value="${esc(ask.why || "")}" placeholder="What needs to change? ${esc(first(who) || "They")} sees it on the task" aria-label="What needs to change"><button class="btn primary" data-act="lh4Do" ${D}>Send back</button>${btn("Cancel", "lh4Cancel", "ghost")}</div>`;
+    const since = si === 2 && sent ? `Sent ${when(sent).toLowerCase()}` : si === 1 && started ? `Started ${when(started).toLowerCase()}` : "";
+    let acts = "", wait = "";
+    if (ask) acts = `<div class="pk-ask"><input class="input" data-in="lh4Why" value="${esc(ask.why || "")}" placeholder="What needs to change? ${esc(first(who) || "They")} sees it on the task" aria-label="What needs to change"><button class="btn primary" data-act="lh4Do" ${D}>Send back</button>${btn("Cancel", "lh4Cancel", "ghost")}</div>`;
     else if (gone) acts = c.own ? btn("Restore", "lh4Restore") : "";
-    else if (si === 0) acts = c.work ? btn("Start", "tfStart", "primary") : `<span class="ft-wait">${esc(who ? `${first(who)} starts it` : `${L.team} picks it up`)}</span>`;
-    else if (si === 1) acts = c.work ? btn("Send for review", "v1SendReview", "primary") : `<span class="ft-wait">${esc(who ? `${first(who)} is on it` : "In progress")}</span>`;
-    else if (si === 2) acts = c.own ? `${btn("Ask for changes", "lh4Ask", "", 'data-kind="changes"')}${btn("Approve", "lh4Approve", "primary")}` : `<span class="ft-wait">With ${esc(first(owner))} for review</span>`;
-    else acts = `<span class="ft-wait">Approved${out ? ` · goes out ${fmtDay(out)}` : ""}</span>`;
-    const foot = `<div class="pp-foot ft-foot">${ask ? acts : `<div class="ft-fr"><span class="ft-who"><span class="faint">On it</span>${whoEl}<span class="faint">${since}</span></span><span class="grow"></span>${acts}</div>`}</div>`;
+    else if (si === 0) c.work ? (acts = btn("Start", "tfStart", "primary")) : (wait = who ? `${first(who)} starts it` : `${L.team} picks it up`);
+    else if (si === 1) c.work ? (acts = btn("Send for review", "v1SendReview", "primary")) : (wait = who ? `${first(who)} is on it` : "In progress");
+    else if (si === 2) c.own ? (acts = `${btn("Ask for changes", "lh4Ask", "", 'data-kind="changes"')}${btn("Approve", "lh4Approve", "primary")}`) : (wait = `With ${first(owner)} for review`);
+    else wait = `Approved${out ? ` · goes out ${fmtDay(out)}` : ""}`;
+    const foot = `<div class="pp-foot pk-foot">${ask ? acts : `<span class="t-meta">${esc(wait || since)}</span><span class="grow"></span>${acts}`}</div>`;
 
     return `<a class="pp-scrim" href="#/l/${l.id}/plan" aria-label="Close"></a>
-      <aside class="drawer pp tp tp3 lh4 tn-p fl-p ft-p ${gone ? "gone" : ""}" role="dialog" aria-label="${esc(k.name)}">
-        <div class="pp-head tp-head"><span class="tile">${icon(w.icon, 18)}</span><div class="grow"><b>${esc(k.name)}</b><div class="ft-sub">${esc(l.name)} · ${esc(w.name)} · ${esc(k.owner)}</div></div>
-          <a class="btn sm" href="#/l/${l.id}/plan">Close</a></div>
-        <div class="pp-body tp-body tn-body fl-body ft-body" data-scroll="pp">${track}${note}${what}${workSec}</div>
+      <aside class="drawer pp ft-p pk ${gone ? "gone" : ""}" role="dialog" aria-label="${esc(k.name)}">
+        <div class="pk-top"><span class="t-meta pk-crumb">${esc(l.name)} / Tasks</span><span class="grow"></span><a class="btn icon sm ghost" href="#/l/${l.id}/plan" aria-label="Close">${icon("x", 16)}</a></div>
+        <div class="pp-body pk-body" data-scroll="pp">
+          <div class="pk-title"><span class="tile">${icon(w.icon, 18)}</span><h2 class="t-page">${esc(k.name)}</h2></div>
+          ${note}${props}${what}${workSec}
+        </div>
         ${foot}
       </aside>`;
   };
@@ -150,6 +165,22 @@
     const key = el.dataset.key, id = +el.dataset.id, list = S.tpLinks[key] || [], i = list.findIndex((x) => x.id === id); if (i < 0) return false;
     const a = list[i]; if (a.by !== me()) { toast("Only the person who added it can remove it"); return false; }
     undoable(key, `Removed ${a.title}`, () => { list.splice(i, 1); say(key, "unlink", `Removed ${a.title}`); });
+  };
+  // Status as a property (12 Dec): each choice runs the step it stands for, so the same checks hold (work before
+  // review, a note before sending back, only the owner approves).
+  // Two glyphs the panel's properties need (a person, a team), drawn like the rest of the set.
+  if (typeof ICONS !== "undefined") {
+    ICONS.user ||= '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 3.9-5.5 7-5.5s5.8 1.9 7 5.5"/>';
+    ICONS.users ||= '<circle cx="9" cy="9" r="3"/><path d="M3.5 19c.9-3 3-4.6 5.5-4.6s4.6 1.6 5.5 4.6"/><path d="M15 6.2a3 3 0 0 1 0 5.6M17 14.6c1.7.6 2.9 2.1 3.5 4.4"/>';
+  }
+  IN.tfState = (el) => {
+    const key = el.dataset.key, v = el.value.replace("Changes asked", "In progress"), { l, k } = parts(key); if (!l || !k) return true;
+    const si = stepOf(k), c = can(l, key), d = { dataset: { key, name: el.dataset.name } };
+    if (v === "In review") ACT.v1SendReview(d);
+    else if (v === "Done") { if (c.own) ACT.lh4Approve(d); }
+    else if (v === "In progress") { if (si === 2 && c.own) { S.tpAsk = { key, kind: "changes", why: "" }; } else if (si === 2) ACT.tfTake(d); else ACT.tfStart(d); }
+    else if (v === "To do") undoable(key, "Back to To do", () => { S.linear[key] = "Todo"; delete S.tpOk[key]; say(key, "todo", "Moved it back to To do"); });
+    return true;
   };
   ACT.tfStart = (el) => {
     const key = el.dataset.key; if (!key) return false;

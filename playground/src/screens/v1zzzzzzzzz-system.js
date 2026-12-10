@@ -522,7 +522,7 @@
     if (/^(lh4Comment|lh4Note|tfAll|tfUndo|tfCopy|tfNeedAll|tfGo\w*)$/.test(name)) return null; // 11 Dec: anyone signed in comments; looking and undoing your own step are free
     if (role === "member") return /^(lh4Comment|lh4Note)$/.test(name) ? null : "Viewers can look and comment, not change. Ask an admin to make you a Member.";
     // 10 Dec (no Linear): the person on a touchpoint works on it, even on a launch they don't run.
-    if (/^(tpStart|tfStart|v1SendReview|lh4Link|lh4Url|lh4Comment|lh4Note|tfFold|tfRmLink|tfTake|tfAskTime|tfAddX)$/.test(name) && (V1.mayWork || V1.onIt) && (V1.mayWork || V1.onIt)(el.dataset.key || ((el.closest(".drawer") || document).querySelector(".drawer [data-key]") || { dataset: {} }).dataset.key || "")) return null;
+    if (/^(tpStart|tfStart|tfState|v1SendReview|lh4Link|lh4Url|lh4Comment|lh4Note|tfFold|tfRmLink|tfTake|tfAskTime|tfAddX)$/.test(name) && (V1.mayWork || V1.onIt) && (V1.mayWork || V1.onIt)(el.dataset.key || ((el.closest(".drawer") || document).querySelector(".drawer [data-key]") || { dataset: {} }).dataset.key || "")) return null;
     if (/^ppAdd\w*$/.test(name)) return null; // 10 Dec: an editor adds people too (they join as Viewers); roles stay an admin's
     if (ADMIN.test(name)) return "Only admins can do this";
     if (r && r.name === "settings" && !PERSONAL_PAGES.test(r.sub || "profile")) return "Only admins can change this";
