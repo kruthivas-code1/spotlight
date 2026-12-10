@@ -14,12 +14,12 @@
   V1.firstRun = () => {
     const html = fr0();
     if (!(V1.canAdminPb && V1.canAdminPb())) return html;
-    const linOn = !(S.conn && S.conn.linear === "off"); // the same reading as Settings › Connections
-    const ppl = (V1.people ? V1.people().length : 1) + ((S.set && S.set.invites) || []).length;
+    const linOn = Object.keys((S.lin && S.lin.links) || {}).length > 0; // a launch really is linked
+    const ppl = V1.people ? V1.people().length : 1;
     const pbSeen = !!store.get("pbSeen") || (S.pbLog || []).length > 0;
     const steps = [
-      [linOn, "Connect Linear", "Each touchpoint becomes an issue for the team that makes it", "#/settings/connections", "Connect"],
-      [ppl > 1, "Invite your team", "Editors plan launches; Viewers make their team's part", "#/settings/people", "Invite"],
+      [linOn, "Link Linear, if you use it", "A linked launch shows its Linear issues' status", "#/settings/linear", "See how"],
+      [ppl > 1, "Share it with your team", "In claude.ai's Share menu; then list who leads launches", "#/settings/people", "See how"],
       [pbSeen, "Check the playbook", "What each launch size asks of each team, and when", "#/playbook", "Open"],
     ];
     const done = steps.filter((s) => s[0]).length;
@@ -64,7 +64,7 @@
     if (m && !wasModal) {
       opener = lastPress;
       if (!m.contains(document.activeElement)) {
-        const first = m.querySelector("[autofocus]") || [...m.querySelectorAll(FOCUSABLE)].find((el) => visible(el) && !el.matches('[data-act="closeModal"]')) || m.querySelector(FOCUSABLE);
+        const first = m.dataset.focus === "self" ? null : m.querySelector("[autofocus]") || [...m.querySelectorAll(FOCUSABLE)].find((el) => visible(el) && !el.matches('[data-act="closeModal"]')) || m.querySelector(FOCUSABLE);
         if (!m.hasAttribute("tabindex")) m.setAttribute("tabindex", "-1");
         (first || m).focus({ preventScroll: true });
       }

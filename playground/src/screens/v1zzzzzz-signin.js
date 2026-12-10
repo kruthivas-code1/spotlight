@@ -267,7 +267,8 @@ const wall = (() => {
   ACT.v1SignIn = (el, e) => {
     if (S.signLook !== "new") return signIn(el, e);
     wall.burst(); const r = signIn(el, e);
-    setTimeout(() => { if (S.auth === "in" && V1.onb) { store.set("onboarded", null); V1.onb(0); render(); } }, 950);
+    // 11 Dec: only someone new gets the onboarding; signing back in goes straight to Spotlight.
+    setTimeout(() => { if (S.auth === "in" && V1.onb && !store.get("onboarded")) { V1.onb(0); render(); } }, 950);
     return r;
   };
 })();

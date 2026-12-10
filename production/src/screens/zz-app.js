@@ -116,11 +116,12 @@
   const skWeek = (n) => { const on = [0, 2, 4, 6, 1, 3, 5].slice(0, Math.min(7, n)); return `<div class="sk-wk">${[...Array(7)].map((_, i) => `<i class="${on.includes(i) ? "on" : ""}"></i>`).join("")}</div>`; };
   MODALS.v1Onb = () => {
     const s = S.onb.step, last = s === STEPS.length - 1;
-    return `<div class="modal onb ${s === 0 ? "w0" : ""}" role="dialog" aria-modal="true" aria-label="Welcome to Spotlight">
+    // The welcome takes focus on itself, not its button, so Get started shows no focus ring until someone tabs to it (11 Dec).
+    return `<div class="modal onb ${s === 0 ? "w0" : ""}" ${s === 0 ? 'data-focus="self"' : ""} role="dialog" aria-modal="true" aria-label="Welcome to Spotlight">
       <div class="onb-body" data-step="${s}">${step(s)}</div>
       ${s === 0
         // The welcome: its one button, in the middle; no progress yet.
-        ? `<div class="onb-foot onb-foot0"><button class="btn primary" data-act="v1OnbNext" autofocus>Get started</button></div>`
+        ? `<div class="onb-foot onb-foot0"><button class="btn primary" data-act="v1OnbNext">Get started</button></div>`
         // The three steps after it: where you are, bottom left; Back and Next together on the right.
         : `<div class="onb-foot"><span class="onb-dots" aria-label="Step ${Math.max(1, shownSteps().indexOf(s) + 1)} of ${shownSteps().length}">${shownSteps().map((n) => `<i class="${n === s ? "on" : n < s ? "done" : ""}"></i>`).join("")}</span>${s === 3 && S.onb.tried && aboutMissing().length ? `<span class="onb-miss" role="alert">Still to fill: ${aboutMissing().join(", ")}</span>` : `<span class="grow"></span>`}<span class="onb-nav"><button class="btn" data-act="v1OnbBack">Back</button><button class="btn primary" data-act="v1OnbNext" autofocus>${last ? "Start planning" : "Next"}</button></span></div>`}
     </div>`;

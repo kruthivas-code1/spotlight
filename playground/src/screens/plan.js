@@ -124,7 +124,7 @@
           <button class="btn" data-act="planEdit" data-id="${l.id}">Edit day or level</button></div>
         <div class="lp-body pl-body" data-scroll="plan:${l.id}">
           <div class="box quiet pl-claude">${icon("wand", 16)}<div><b>Plan started by Claude</b>
-            <p>When it was prioritised in Sprint ${p.sprint} in Linear, ${esc(p.on)}. ${l.kind === "festival" ? "Festival kit and dates" : "Level, assets and briefing"} planned from it.</p></div></div>
+            <p>When it was planned, ${esc(p.on)}. ${l.kind === "festival" ? "Festival kit and dates" : "Level, assets and briefing"} planned from it.</p></div></div>
           ${noLevel ? `<div class="box warn"><h4>Level to decide</h4><ul><li>Take the level test: its level decides which touchpoints and kit items it gets. Until then it's planned as a Feature.</li></ul>
             <button class="btn sm" style="margin-top:10px" data-act="planEdit" data-id="${l.id}">Take the level test</button></div>` : ""}
           ${clashBox(l)}
@@ -153,7 +153,7 @@
     S.resolved[el.dataset.iso] = el.dataset.id; toast(`${l.name} goes first`);
     for (const x of LAUNCHES.filter((x) => launchDate(x) && toISO(launchDate(x)) === el.dataset.iso)) hook("log", x.id, "clash", `Kept both on ${fmtDay(parseISO(el.dataset.iso))}; ${l.name} goes first`, "");
   };
-  ACT.planBrief = (el) => { S.planX.sent[el.dataset.id] = true; toast("Brief sent to Support and Marketing"); hook("log", el.dataset.id, "brief", "Sent the brief to Support and Marketing", ""); };
+  ACT.planBrief = (el) => { S.planX.sent[el.dataset.id] = true; toast("Brief marked as sent"); hook("log", el.dataset.id, "brief", "Marked the brief to Support and Marketing as sent", ""); };
   ACT.planEdit = (el) => {
     const l = launchById(el.dataset.id);
     const d = launchDate(l);

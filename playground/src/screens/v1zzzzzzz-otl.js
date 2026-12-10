@@ -10,6 +10,15 @@
    launch day. Calendar | Timeline sits in the Overview's header (and ⌘K › Overview › View); the calendar is the default. */
 (() => {
   if (typeof V1 === "undefined" || !V1.calCard) return;
+  /* Festivals wear their emoji (11 Dec): a dot and a name were easy to miss beside the dates. Our own events and quiet
+     days keep their square, so a festival still reads apart from them. */
+  const FEST_E = [[/thanksgiving/i, "🦃"], [/black friday|cyber monday/i, "🛍️"], [/hanukkah/i, "🕎"], [/christmas eve/i, "🎄"], [/christmas/i, "🎅"], [/boxing day/i, "🎁"],
+    [/new year/i, "🎉"], [/sankranti|pongal|lohri/i, "🪁"], [/martin luther king/i, "🕊️"], [/republic day|independence day/i, "🇮🇳"], [/diwali|deepavali/i, "🪔"],
+    [/holi\b/i, "🎨"], [/eid|ramadan/i, "🌙"], [/valentine/i, "💝"], [/halloween/i, "🎃"], [/easter/i, "🐣"], [/mother's day|father's day/i, "💐"]];
+  V1.festEmoji = (f) => (f && !f.custom ? (FEST_E.find(([re]) => re.test(f.name)) || [])[1] || "" : "");
+  const fe = (f) => `<span class="fe" aria-hidden="true">${V1.festEmoji(f)}</span>`;
+  const chip0 = V1.datedChip;
+  if (chip0) V1.datedChip = (f, pick) => { const h = chip0(f, pick); return V1.festEmoji(f) ? h.replace("<i></i>", fe(f)) : h; };
   S.ovView ||= store.get("ovView") === "cal" ? "cal" : "timeline"; // the timeline is the Overview since 9 Dec; ⌘K brings back the calendar
   S.ovSwitch ||= store.get("ovSwitch") === "shown" ? "shown" : "hidden"; // the Calendar / Timeline switch on the page
   S.ovReport ||= store.get("ovReport") === "shown" ? "shown" : "hidden"; // the Weekly report button
@@ -87,7 +96,7 @@
         let info = "", dmOf = "";
         if (week) {
           const kind = ms.some((m) => m.custom && m.type === "quiet") ? "quiet" : ms.some((m) => m.custom) ? "ev" : "fest";
-          const dn = ms.length ? `<span class="otl-dn ${kind}" ${tip(fmtDay(d), ms.map((m) => (m.custom ? V1.EV_TYPES[m.type][0] : "Festival")).filter((x, j, a) => a.indexOf(x) === j).join(" · "), ms.map((m) => `${m.name}${m.pending ? " · waiting for review" : ""}`))}><i></i><span class="ellipsis">${esc(ms[0].name)}</span>${ms.length > 1 ? `<em class="tnum">+${ms.length - 1}</em>` : ""}</span>` : "";
+          const dn = ms.length ? `<span class="otl-dn ${kind}" ${tip(fmtDay(d), ms.map((m) => (m.custom ? V1.EV_TYPES[m.type][0] : "Festival")).filter((x, j, a) => a.indexOf(x) === j).join(" · "), ms.map((m) => `${m.name}${m.pending ? " · waiting for review" : ""}`))}>${kind === "fest" && V1.festEmoji(ms[0]) ? fe(ms[0]) : "<i></i>"}<span class="ellipsis">${esc(ms[0].name)}</span>${ms.length > 1 ? `<em class="tnum">+${ms.length - 1}</em>` : ""}</span>` : "";
           const x = L && L.days[i], dm = x && x.any ? `<span class="otl-dm ${x.worst || ""}" ${msgTip(x, d)} aria-label="${plural(x.total, "message")}">${icon("inbox", 12)}<b class="tnum">${x.total}</b></span>` : ""; // the total; the channels on hover
           info = `<span class="otl-di">${dn}</span>`; dmOf = S.ovMsgs === "shown" ? dm : "";
         }
@@ -99,7 +108,7 @@
     const marks = days.filter((x) => x.marks.length).map(({ d, i, marks: ms }) => {
       if (week) return `<div class="otl-mkd" style="grid-column:${i + 2}">${ms.map((m) => V1.datedChip(m)).join("")}</div>`;
       const kind = ms.some((m) => m.custom && m.type === "quiet") ? "quiet" : ms.some((m) => m.custom) ? "ev" : "fest";
-      return `<span class="otl-mk ${kind}" style="grid-column:${i + 2}" ${tip(fmtDay(d), ms.map((m) => (m.custom ? V1.EV_TYPES[m.type][0] : "Festival")).filter((x, j, a) => a.indexOf(x) === j).join(" · "), ms.map((m) => `${m.name}${m.pending ? " · waiting for review" : ""}`))}><i></i></span>`;
+      return `<span class="otl-mk ${kind}" style="grid-column:${i + 2}" ${tip(fmtDay(d), ms.map((m) => (m.custom ? V1.EV_TYPES[m.type][0] : "Festival")).filter((x, j, a) => a.indexOf(x) === j).join(" · "), ms.map((m) => `${m.name}${m.pending ? " · waiting for review" : ""}`))}>${kind === "fest" && !quarter && V1.festEmoji(ms[0]) ? fe(ms[0]) : "<i></i>"}</span>`;
     }).join("");
 
     // One launch. data-a / data-z say which days it spans, so the scroller can list only what is in view.
@@ -150,12 +159,14 @@
       const after = busy || week ? "" : `<span class="otl-w" style="grid-column:${col(d) + 1} / span ${room}">${when(d)}</span>`;
       // A tall lane (three cards or more on its busiest day) gets the full card; a short one, the one-line card.
       const most = Math.max(1, ...[...by].map(([iso, xs]) => Math.min(3, xs.length) + (iso === toISO(d) ? 1 : 0)));
-      return `<div class="otl-r${past ? " past" : ""}${week && most >= 3 ? " big" : ""}" data-a="${daysFrom(from, s)}" data-z="${daysFrom(from, d)}" data-d="${toISO(d)}" data-name="${esc(l.name)}">${left}${bar}${dots}${dayMark}${after}</div>`;
+      // A launch stays listed until its last touchpoint has gone out (follow-ups after launch day keep it in view).
+      const endD = new Date(Math.max(+d, ...ks.map((k) => +outOf(k))));
+      return `<div class="otl-r${past ? " past" : ""}${week && most >= 3 ? " big" : ""}" data-a="${daysFrom(from, s)}" data-z="${daysFrom(from, endD)}" data-d="${toISO(d)}" data-name="${esc(l.name)}">${left}${bar}${dots}${dayMark}${after}</div>`;
     };
 
-    const none = V1.none()
-      ? V1.blank({ ic: "calendar", title: "No launches yet", text: "Each launch shows here as a row: its plan across the days, every touchpoint on its due day, and launch day.", action: `<a class="btn primary" href="#/new">${icon("plus", 16)}New launch</a>` })
-      : V1.blank({ ic: "calendar", title: "Nothing planned in these days", text: "A launch shows here when its plan or launch day is in view. Scroll, or jump to the next one.", action: `<button class="btn" data-act="otlJump" data-to="">Next launch</button>` });
+    // 11 Dec (second pass): empty days stay empty. Festivals to plan for sit as small chips in the launch column,
+    // under the launches, so they're there when you look and never in the way.
+    const none = "";
     const seg = `<div class="seg">${[["week", "Week"], ["month", "Month"], ["quarter", "4 months"]].map(([k, v]) => `<button data-act="otlSpan" data-s="${k}" aria-pressed="${S.otl.span === k}">${v}</button>`).join("")}</div>`;
     const nav = `<div class="vc-nav"><button data-act="otlShift" data-by="-1" aria-label="Earlier">${icon("chevL", 16)}</button><button data-act="otlToday">Today</button><button data-act="otlShift" data-by="1" aria-label="Later">${icon("chevR", 16)}</button></div>`;
     return `<section class="card vc otl ${S.otl.span}" style="--n:${n};--pv:${perView()}" data-from="${toISO(from)}">
@@ -166,7 +177,7 @@
           <div class="otl-g otl-dhr"><div class="otl-corner otl-tzc">${V1.tz && S.otlTzAt !== "toolbar" ? `<button class="tz-b otl-tzb" data-act="otlTz" aria-haspopup="menu" aria-label="Time zone: ${esc(V1.tz.name())}">${icon("clock", 14)}<b>${V1.tz.code()}</b><span class="tnum">${esc(V1.tz.offset(toISO(TODAY)))}</span>${icon("chevD", 14)}</button>` : ""}</div>${heads}</div>
           ${week ? "" : `<div class="otl-g otl-mkr one"><div class="otl-corner otl-mkl">${S.ovMsgs === "shown" ? "Messages, dates" : "Dates"}</div>${clashes}${msgs}${marks}</div>`}
         </div>
-        <div class="otl-rows"><div class="otl-g otl-cols" aria-hidden="true"><div class="otl-corner"></div>${cols}</div>${rows.map(row).join("")}<div class="otl-none"${rows.length ? " hidden" : ""}>${none}</div></div>
+        <div class="otl-rows"><div class="otl-g otl-cols" aria-hidden="true"><div class="otl-corner"></div>${cols}</div>${rows.map(row).join("")}<div class="otl-none" hidden>${none}</div><div class="otl-fz" aria-label="Festivals coming up"></div></div>
       </div></div>
       <div class="vc-key">${week ? "" : `<span><i class="otl-k plan"></i>Plan, ready part filled</span>`}${week ? `<span><i class="otl-k tp"></i>Touchpoint, with the time it goes out</span>` : `<span><i class="otl-k dot"></i>Goes out</span><span><i class="otl-k dot n">3</i>Three that day</span>`}<span><i class="otl-k dot late"></i>Late</span><span><i class="kf"></i>Festival</span><span><i class="ke"></i>Our event</span><span><i class="kq"></i>Quiet day</span><span><i class="kc"></i>Two launches, one day</span><span class="vc-note">Point at anything for more</span></div>
     </section>`;
@@ -195,9 +206,35 @@
     });
     card.querySelector(".otl-count").textContent = plural(shown, "launch", "launches");
     const nn = card.querySelector(".otl-none"); nn.hidden = shown > 0;
-    const jump = nn.querySelector('[data-act="otlJump"]');
-    if (jump) { jump.hidden = !next; if (next) { jump.dataset.to = next.dataset.d; jump.textContent = `Next: ${next.dataset.name}, ${fmtDay(parseISO(next.dataset.d))}`; } }
+    nn.hidden = true;
+    chips(card, A, Z);
   }
+  /* Festival chips (11 Dec, second pass), how many by what you're looking at:
+     Week: the festivals in this week, three at most; none, then next week's, the week after's, then the next month's.
+     Month: every festival in the month in view. 4 months: five at most. Never one already past, never one with a
+     launch within two days of it (that launch is already there for it). A chip opens New launch on its day. */
+  function chips(card, A, Z) {
+    const box = card.querySelector(".otl-fz"); if (!box) return;
+    const span = S.otl.span, plan = V1.canPlan ? V1.canPlan() : true;
+    const near = (d) => LAUNCHES.some((l) => !l.example && launchDate(l) && Math.abs(daysFrom(d, launchDate(l))) <= 2);
+    const all = (typeof FESTIVALS !== "undefined" ? FESTIVALS : []).map((x) => ({ ...x, d: parseISO(x.date) })).filter((x) => daysFrom(TODAY, x.d) >= 0 && !near(x.d)).sort((x, y) => x.d - y.d);
+    const inR = (a, z) => all.filter((x) => daysFrom(a, x.d) >= 0 && daysFrom(x.d, z) >= 0);
+    let fs;
+    if (span === "week") {
+      const tries = [[A, Z], [addDays(Z, 1), addDays(Z, 7)], [addDays(Z, 8), addDays(Z, 14)], [addDays(Z, 15), addDays(Z, 45)]];
+      fs = []; for (const [a, z] of tries) { fs = inR(a, z); if (fs.length) break; }
+      fs = fs.slice(0, 3);
+    } else fs = span === "quarter" ? inR(A, Z).slice(0, 5) : inR(A, Z);
+    const html = fs.map((f) => {
+      const inner = `<span class="otl-fe" aria-hidden="true">${V1.festEmoji(f) || icon("calendar", 14)}</span><span class="otl-ft"><b class="ellipsis">${esc(f.name)}</b><span class="tnum">${fmtDay(f.d)} · ${when(f.d)}</span></span>`;
+      return plan ? `<button class="otl-fc" data-act="otlFest" data-d="${f.date}" ${tip(f.name, `${fmtDay(f.d)}${f.where ? ` · ${f.where}` : ""}`, ["Nothing planned for it yet", "Click to plan a launch for this day"])} aria-label="Plan a launch for ${esc(f.name)}, ${fmtDay(f.d)}">${inner}${icon("plus", 14)}</button>`
+        : `<span class="otl-fc" ${tip(f.name, fmtDay(f.d), [f.where || ""])}>${inner}</span>`;
+    }).join("");
+    if (box.innerHTML !== html) box.innerHTML = html;
+    box.hidden = !html;
+  }
+  ACT.otlFest = (el) => { V1.prefill = { date: el.dataset.d }; go("#/new"); return false; };
+
   AFTER.push(() => {
     const sc = document.querySelector(".otl .otl-sc"); if (!sc) return;
     if (S.otl.go) { const [iso, smooth] = S.otl.go; S.otl.go = null; goTo(sc, iso, smooth); }

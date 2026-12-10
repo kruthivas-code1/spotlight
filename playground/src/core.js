@@ -161,7 +161,7 @@ const copyOf = (l) => {
     line: `${l.name}: what it does for you, in one line.`,
     desc: `${l.name}, in two or three sentences: what it does and why it matters.`,
     button: "Try it",
-    who: "Users in the rollout; everyone at General Access.",
+    who: typeof V1 !== "undefined" && V1.targetLine && !l.kind?.startsWith("festival") ? V1.targetLine(V1.target(l)) : "Everyone", // who this launch is really for, until someone writes it
   };
   return { ...base, ...(S.copy[l.id] || {}) };
 };
@@ -184,7 +184,7 @@ function mkItem(l, k, before, d, n) {
   const st = S.kit[`${l.id}:${k.id}`] || {};
   const due = d ? addDays(d, -before) : null;
   const status = st.status || "draft";
-  const item = { ...k, launch: l, before, due, status, linear: `TOF-${n}`, late: !!due && daysFrom(due, TODAY) > 0 && status !== "approved" };
+  const item = { ...k, launch: l, before, due, status, linear: EMPTY ? "" : `TOF-${n}`, late: !!due && daysFrom(due, TODAY) > 0 && status !== "approved" };
   return hook("item", item) || item;
 }
 const lateItems = (l) => kitFor(l).filter((k) => k.late).sort((a, b) => a.due - b.due);

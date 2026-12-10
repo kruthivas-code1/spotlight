@@ -14,7 +14,6 @@ var V1 = {};
   S.v1why = null;
   S.budget = { cohort: "early", day: null, queued: false };
 
-  const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   const you = () => (S.role === "All teams" ? "You" : `You · ${S.role}`);
   /* Who did it: the viewer's id when there is one (names are resolved when shown, never stored), else "You". */
   V1.actor = () => { const id = V1.sync && V1.sync.me && V1.sync.me.id; return id ? { uid: id, at: toISO(TODAY) } : { who: you(), at: toISO(TODAY) }; };
@@ -26,7 +25,9 @@ var V1 = {};
     const key = `${item.launch.id}:${item.id}`;
     if ((S.kit[key] || {}).status === "approved") return "Done";
     if (item.launch.rollout) return "Done"; // it's out: its requests were delivered
-    const h = hash(key);
+    if (EMPTY) return "Todo"; // a real launch: until someone says otherwise here, or its Linear issue does (v1linear.js). Nothing made up (30 Nov).
+    // A sample launch shows a spread of states, so its screens have something in progress and in review (11 Dec).
+    const h = [...key].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);
     if (item.due && daysFrom(item.due, TODAY) > 0) return ["Todo", "In progress", "In progress"][h % 3];
     if (item.due && daysFrom(TODAY, item.due) <= 7) return ["Todo", "In progress", "In review"][h % 3];
     return ["Backlog", "Todo", "Todo"][h % 3];
@@ -36,7 +37,7 @@ var V1 = {};
     const lstate = S.linear[key] || (typeof SAMPLE_DONE !== "undefined" && SAMPLE_DONE.has(item.launch.id) ? "Done" : seedState(item)); // sample launches whose work is all done
     const status = lstate === "Done" ? "approved" : lstate === "In review" ? "review" : "draft";
     return {
-      ...item, status, lstate,
+      ...item, status, lstate, lstate0: typeof SAMPLE_DONE !== "undefined" && SAMPLE_DONE.has(item.launch.id) ? "Done" : seedState(item), // 11 Dec: the sample's own state, for its made-up files
       late: !!item.due && daysFrom(item.due, TODAY) > 0 && status !== "approved",
       assignee: item.owner,
     };
@@ -51,31 +52,31 @@ var V1 = {};
     const [to, label] = NEXT[k.lstate];
     return `<div class="lp-foot ke-foot v1-foot">
       <div class="v1-sync grow">
-        <span class="row" style="gap:6px;flex-wrap:wrap">${linearMark()}<b>${k.real ? "Synced from Linear" : "Linear (example)"}</b><span class="muted">· ${k.linear}</span></span>
+        <span class="row" style="gap:6px;flex-wrap:wrap">${linearMark()}<b>${k.real ? "From Linear" : "Not in Linear"}</b>${k.real ? `<span class="muted">· ${esc(k.linear)}</span>` : ""}</span>
         <span class="row" style="gap:8px;flex-wrap:wrap">${V1.itemSt(k)}<span class="muted">${esc(k.owner)}</span></span>
       </div>
-      <button class="btn ghost" data-act="v1OpenLinear" data-id="${k.linear}" data-url="${esc(k.linUrl || "")}">Open in Linear</button>
+      ${k.real ? `<button class="btn ghost" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">Open in Linear</button>` : ""}
       <button class="btn ${to === "Done" || to === "In review" ? "primary" : ""}" data-act="v1State" data-key="${l.id}:${k.id}" data-to="${to}" data-name="${esc(k.name)}" data-lin="${k.linear}">${label}</button>
     </div>`;
   };
   const linearMark = () => `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3.3 13.9 10.1 20.7A9 9 0 0 1 3.3 13.9zM3 11.2 12.8 21a9 9 0 0 0 1.9-.4L3.4 9.3a9 9 0 0 0-.4 1.9zM4.2 7.6l12.2 12.2a9 9 0 0 0 1.5-1L5.2 6.1a9 9 0 0 0-1 1.5zM6.6 4.9A9 9 0 1 1 19.1 17.4z"/></svg>`;
   ACT.v1State = (el) => {
     S.linear[el.dataset.key] = el.dataset.to;
-    toast(`${el.dataset.lin} moved to ${el.dataset.to}, in Linear`);
+    toast(`${el.dataset.name || "It"} moved to ${el.dataset.to}`); // here only; moving a real issue goes through v1linear.js and a confirm
     if (el.dataset.to === "Done") HOOKS.log(el.dataset.key.split(":")[0], "approve", `Approved ${el.dataset.name}`, "");
   };
   // A real issue opens in Linear; an example one says so.
   ACT.v1OpenLinear = (el) => {
     const url = el.dataset.url;
     if (url) { window.open(url, "_blank", "noopener"); return false; }
-    toast(`${el.dataset.id} is an example; link the launch to Linear for real issues`);
+    toast("Linear gave no link for this issue");
   };
 
   /* ── 3. My items ── */
   HOOKS.needsItems = (items) => (S.role === "All teams" ? items : items.filter((k) => k.owner === S.role));
   HOOKS.needsSub = () => (S.role === "All teams" ? "" : ` · ${esc(S.role)}`);
   HOOKS.needsRole = () => roleSelect();
-  HOOKS.needBadge = (k) => `<span class="v1-need-meta">${V1.itemSt(k)}<span class="muted">${k.linear}</span></span>`;
+  HOOKS.needBadge = (k) => `<span class="v1-need-meta">${V1.itemSt(k)}${k.real ? `<span class="muted">${esc(k.linear)}</span>` : ""}</span>`;
   const roleSelect = () => `<label class="v1-role"><span class="sr">Team</span><select data-in="v1Role" aria-label="Team">${ROLES.map((r) => `<option ${r === S.role ? "selected" : ""}>${r}</option>`).join("")}</select>${icon("chevD", 14)}</label>`;
   IN.v1Role = (el) => { S.role = el.value; store.set("role", S.role); return true; };
   ACT.v1RolePick = (el) => { S.role = el.dataset.role; store.set("role", S.role); };
@@ -98,14 +99,14 @@ var V1 = {};
       <span class="tile">${k.l.icon}</span>
       <span class="grow mi-main"><b>${esc(k.name)}</b><span class="muted ellipsis">${esc(k.l.name)} · ${esc(k.owner)}</span></span>
       <span class="mi-lin">${V1.itemSt(k)}</span>
-      <span class="chip mi-id">${k.linear}</span>
+      ${k.real ? `<span class="chip mi-id">${esc(k.linear)}</span>` : ""}
       <span class="tnum mi-due ${k.late ? "late-ink" : "muted"}">${k.due ? fmtDay(k.due) : `${k.before}d before`}</span></a>`;
     return `<div class="page v1p">
-      ${V1.head({ title: "My items", meta: S.role === "All teams" ? "Every team's requests and messages, from Linear" : `${esc(S.role)}'s requests and messages, from Linear` })}
+      ${V1.head({ title: "My items", meta: S.role === "All teams" ? "Every team's touchpoints, what's late and due first" : `${esc(S.role)}'s touchpoints, what's late and due first` })}
       ${`
       <div class="seg hscroll mi-roles" role="group" aria-label="Team">${ROLES.map((r) => `<button data-act="v1RolePick" data-role="${r}" aria-pressed="${r === S.role}">${r}</button>`).join("")}</div>
       <div class="pills mi-sum"><span class="pill">Late <b>${open.filter((k) => k.late).length}</b></span><span class="pill">Due this week <b>${open.filter((k) => !k.late && k.due && k.due <= soon).length}</b></span><span class="pill">Done <b>${items.length - open.length}</b></span></div>
-      <section class="card mi-card">${groups.map(([name, ks]) => `<h4 class="mi-group">${name} <span>${ks.length}</span></h4>${ks.map(row).join("")}`).join("") || (!all.length ? V1.blank({ ic: "inbox", title: "Nothing assigned yet", text: "When a launch is made, each team's requests and messages land here and in Linear, with their due dates." }) : "") || V1.blank({ ic: "check", title: `Nothing for ${S.role}`, text: "Every request for this team is done or not due yet. Their items show here when they are." })}</section>`}
+      <section class="card mi-card">${groups.map(([name, ks]) => `<h4 class="mi-group">${name} <span>${ks.length}</span></h4>${ks.map(row).join("")}`).join("") || (!all.length ? V1.blank({ ic: "inbox", title: "Nothing assigned yet", text: "When a launch is made, each team's touchpoints land here, with their ready-by dates." }) : "") || V1.blank({ ic: "check", title: `Nothing for ${S.role}`, text: "Every request for this team is done or not due yet. Their items show here when they are." })}</section>`}
     </div>`;
   };
 
@@ -242,7 +243,7 @@ var V1 = {};
   function seedLog(l) {
     const p = l.planned || {};
     const lv = l.level;
-    const out = [{ who: "Claude", when: p.on, what: p.sprint ? `Started the plan from Sprint ${p.sprint} in Linear` : "Started the plan", why: "Prioritised by the feature's product manager" }];
+    const out = [{ who: "Claude", when: p.on, what: "Started the plan", why: "Prioritised by the feature's product manager" }];
     if (l.kind !== "festival") out.push(lv ? { who: "Claude", when: p.on, what: `Set the level to ${LEVELS[lv].name}`, why: `The playbook means it when: ${LEVELS[lv].boxes.join("; ").toLowerCase()}` } : { who: "ToF pod", when: "10 Nov", what: "Left the level to decide", why: "The team hasn't agreed on its size yet" });
     if (l.id === "connectors") out.push({ who: "Feature's pod", when: "3 Nov", what: "Held the rollout at 1/16", why: "" });
     return out;

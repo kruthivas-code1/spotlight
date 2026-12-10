@@ -1,0 +1,50 @@
+/* A task, from picking it up to approved (11 Dec): the Flow panel and the Tasks page's Needs you. */
+/* The Next step card: one row, no step track above it, the same height whatever it says. */
+html[data-version="v1"] .fl-next .tn-row { border-top: 0; min-height: 72px; }
+html[data-version="v1"] .fl-next .tn-form { padding: 16px; min-height: 72px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; }
+html[data-version="v1"] .fl-next .tn-form .input { flex: 1; min-width: 0; }
+/* The header's line: where, which team, then who's on it (a picker for the owner). */
+html[data-version="v1"] .fl-sub { flex-wrap: wrap; row-gap: 4px; font-size: 14px; line-height: 16px; }
+html[data-version="v1"] .fl-sub > span:last-child { color: var(--ink); }
+html[data-version="v1"] .fl-sub .tp-who { height: 24px; }
+html[data-version="v1"] .fl-sub .tp-who select { font-weight: 500; }
+/* Three facts. */
+html[data-version="v1"] .fl-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container main (max-width: 640px) { html[data-version="v1"] .fl-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); } html[data-version="v1"] .fl-cells .lo-c:nth-child(3) { border-left: 1px solid var(--border-subtle); } html[data-version="v1"] .fl-cells .lo-c:nth-child(n+3) { border-top: 0; } }
+/* The work: the row opens the link; your own link has a quiet remove beside it. */
+html[data-version="v1"] .fl-att { padding: 0; gap: 0; }
+html[data-version="v1"] .fl-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px; color: inherit; text-decoration: none; border-radius: 12px; }
+html[data-version="v1"] .fl-att:hover { background: none; }
+html[data-version="v1"] .fl-open:hover { background: var(--surface-fill-subtle); }
+html[data-version="v1"] .fl-rm { margin-right: 8px; flex: none; position: relative; }
+html[data-version="v1"] .fl-tag { flex: none; padding: 4px 8px; border-radius: 8px; background: var(--surface-fill-subtle); font-size: 12px; line-height: 16px; color: var(--muted); }
+html[data-version="v1"] .fl-tag.ok { color: var(--positive); }
+html[data-version="v1"] .fl-more { align-self: flex-start; }
+/* History: steps are quiet lines with a dot; comments carry the person. */
+html[data-version="v1"] .fl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+html[data-version="v1"] .fl-c { display: flex; gap: 12px; }
+html[data-version="v1"] .fl-c p { margin: 0; font-size: 14px; line-height: 24px; color: var(--ink); overflow-wrap: anywhere; }
+html[data-version="v1"] .fl-e { display: flex; gap: 12px; align-items: flex-start; font-size: 13px; line-height: 18px; color: var(--muted); }
+html[data-version="v1"] .fl-e > i { flex: none; width: 8px; height: 8px; margin: 4px 8px 0; border-radius: 50%; background: var(--muted); }
+html[data-version="v1"] .fl-e.bad > i { background: var(--late); }
+html[data-version="v1"] .fl-e.ok > i { background: var(--positive); }
+html[data-version="v1"] .fl-e .grow { display: flex; flex-direction: column; min-width: 0; }
+html[data-version="v1"] .fl-e .grow > span:first-child { color: var(--ink); overflow-wrap: anywhere; }
+html[data-version="v1"] .fl-e .faint { font-size: 12px; line-height: 16px; }
+html[data-version="v1"] .fl-say { margin-top: 4px; }
+/* Tasks: Needs you, above the table. */
+html[data-version="v1"] .fl-need { margin-bottom: 16px; padding: 8px 0; }
+html[data-version="v1"] .fl-nh { display: flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 14px; line-height: 24px; color: var(--ink); }
+html[data-version="v1"] .fl-nh b { font-weight: 600; }
+html[data-version="v1"] .fl-nr { display: flex; align-items: center; gap: 16px; padding: 8px 16px; min-height: 64px; box-sizing: border-box; border-top: 1px solid var(--line); }
+html[data-version="v1"] .fl-nn { display: flex; align-items: center; gap: 12px; width: 280px; flex: none; min-width: 0; color: inherit; text-decoration: none; }
+html[data-version="v1"] .fl-nn:hover b { text-decoration: underline; }
+html[data-version="v1"] .fl-nw { display: flex; flex-direction: column; min-width: 0; font-size: 12px; line-height: 16px; color: var(--muted); }
+html[data-version="v1"] .fl-nw b { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--ink); }
+html[data-version="v1"] .fl-nw b.late-ink { color: var(--late); }
+html[data-version="v1"] .fl-na { display: flex; gap: 8px; flex: none; }
+@media (max-width: 767px) {
+  html[data-version="v1"] .fl-nr { flex-wrap: wrap; gap: 8px 12px; }
+  html[data-version="v1"] .fl-nn { width: 100%; }
+  html[data-version="v1"] .fl-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

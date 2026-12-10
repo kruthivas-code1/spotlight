@@ -1,0 +1,10 @@
+/* A launch's View as (11 Dec): the ⋯ menu's look, each role with a line on what it can do. */
+.lv-w { position: relative; display: inline-flex; }
+.lv-b { gap: 8px; }
+.lv-b.on { background: var(--inverse); color: var(--on-inverse); border-color: transparent; }
+.lv-pop { min-width: 300px; }
+.lv-pop button { height: auto; min-height: 36px; gap: 12px; padding: 8px; text-align: left; }
+.lv-pop button > svg { flex: none; margin-left: auto; color: var(--ink); }
+.lv-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lv-tx b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--ink); }
+.lv-tx span { font-size: 12px; line-height: 16px; color: var(--muted); }

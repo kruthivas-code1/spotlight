@@ -21,8 +21,8 @@
       ${V1.head({
         icon: l.icon, title: l.name, status: V1.healthSt(h),
         meta: `${esc(when)} · ${esc(levelName(levelOf(l)))} · ${esc(V1.prioLabel ? V1.prioLabel(l) : V1.prioOf(l))}${l.example ? " · Example" : ""}`,
-        // Share update only wrote to a log nothing else read, so it's gone (26 Nov); Linear is where the requests are.
-        action: `<button class="btn" data-act="v1LinOpen" data-id="${l.id}" aria-label="Open in Linear">${icon("link", 16)}<span class="lbl">Open in Linear</span></button>`,
+        // 10 Dec: no Linear. The header's one button copies the launch's link, to drop in Slack.
+        action: `<button class="btn" data-act="v1LaunchLink" data-id="${l.id}" aria-label="Copy link">${icon("link", 16)}<span class="lbl">Copy link</span></button>`,
         menu: V1.menu("launch", [
           { label: "Change day or level", act: "planEdit", data: { id: l.id } },
           { label: "Change who it's for", act: "v1Target", data: { id: l.id } },
@@ -45,7 +45,7 @@
     kit.filter((k) => k.late).forEach((k) => (lateBy[k.owner] ||= []).push(k));
     // One row for everything late; the Teams card says who, with a Nudge each, so the list isn't repeated.
     const lateTeams = Object.keys(lateBy), lateN = kit.filter((k) => k.late).length;
-    if (lateN) out.push({ t: `${lateN} touchpoint${lateN > 1 ? "s" : ""} late across ${lateTeams.length} team${lateTeams.length > 1 ? "s" : ""}`, tone: "bad", sub: "Who's late is in Teams", btn: `<button class="btn sm" data-act="v1Nudge" data-team="${esc(lateTeams.length > 1 ? "every late team" : lateTeams[0])}">Nudge all</button>`, owner: true });
+    if (lateN) out.push({ t: `${lateN} touchpoint${lateN > 1 ? "s" : ""} late across ${lateTeams.length} team${lateTeams.length > 1 ? "s" : ""}`, tone: "bad", sub: "Who's late is in Teams", btn: !EMPTY || kit.some((k) => k.late && k.real) ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(lateTeams.length > 1 ? "every late team" : lateTeams[0])}">Nudge all</button>` : "", owner: true });
     const brief = kit.find((k) => k.id === "support-brief");
     if (brief && brief.due && daysFrom(brief.due, TODAY) > 0 && !S.planX.sent[l.id]) out.push({ t: "The brief to Support and Marketing hasn't gone", btn: `<a class="btn sm" href="#/l/${l.id}/plan/brief">See brief</a>`, owner: true });
     // Below-target results are marked in the Results card, so To do doesn't list them again.
@@ -60,7 +60,7 @@
   function overview(l) {
     const t = V1.target(l), d = launchDate(l), kit = kitFor(l), list = todos(l);
     const teams = {};
-    kit.forEach((k) => { const x = (teams[k.owner] ||= { n: 0, ready: 0, late: 0 }); x.n++; if (k.status === "approved") x.ready++; if (k.late) x.late++; });
+    kit.forEach((k) => { const x = (teams[k.owner] ||= { n: 0, ready: 0, late: 0 }); x.n++; if (k.status === "approved") x.ready++; if (k.late) x.late++; if (k.late && (!EMPTY || k.real)) x.nudge = 1; });
     const facts = [
       ["Audience", t.aud === "rollout" ? `Rollout ${t.rollout}` : "All users"],
       ["Plans", t.plans.length === 3 ? "Every plan" : t.plans.map((p) => V1.PLANS[p]).join(", ")],
@@ -105,7 +105,7 @@
         <section class="card"><div class="ch"><h2>Facts</h2><button class="btn sm ghost" data-act="v1Target" data-id="${l.id}">Edit</button></div>
           <dl class="kv">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></section>
         <section class="card"><div class="ch"><h2>Teams</h2></div>
-          <div class="tm">${Object.entries(teams).filter(([name]) => !(V1.isMember && V1.isMember()) || S.allTeams || name === S.role || !teams[S.role]).map(([name, x]) => `<div class="tm-row"><span class="grow ellipsis">${esc(name)}</span>${x.late ? `<span class="late-ink tnum">${x.late} late</span>` : ""}<span class="bar"><i style="width:${Math.round((x.ready / x.n) * 100)}%"></i></span><span class="tnum faint">${x.ready}/${x.n}</span>${x.late ? `<button class="btn sm ghost tm-nudge" data-act="v1Nudge" data-team="${esc(name)}">Nudge</button>` : `<span class="tm-nudge"></span>`}</div>`).join("")}</div>${V1.isMember && V1.isMember() && teams[S.role] ? `<button class="linkish tm-all" data-act="v1AllTeams">${S.allTeams ? `Only ${esc(S.role)}` : "All teams"}</button>` : ""}</section>
+          <div class="tm">${Object.entries(teams).filter(([name]) => !(V1.isMember && V1.isMember()) || S.allTeams || name === S.role || !teams[S.role]).map(([name, x]) => `<div class="tm-row"><span class="grow ellipsis">${esc(name)}</span>${x.late ? `<span class="late-ink tnum">${x.late} late</span>` : ""}<span class="bar"><i style="width:${Math.round((x.ready / x.n) * 100)}%"></i></span><span class="tnum faint">${x.ready}/${x.n}</span>${x.nudge ? `<button class="btn sm ghost tm-nudge" data-act="v1Nudge" data-team="${esc(name)}">Nudge</button>` : `<span class="tm-nudge"></span>`}</div>`).join("")}</div>${V1.isMember && V1.isMember() && teams[S.role] ? `<button class="linkish tm-all" data-act="v1AllTeams">${S.allTeams ? `Only ${esc(S.role)}` : "All teams"}</button>` : ""}</section>
       </div>
     </div>`;
   }
@@ -133,7 +133,7 @@
     if (V1.isMember && V1.isMember()) decide.length = 0; // the day and the level are the owner's decisions
     return `${decide.length ? `<section class="card dc-card">${decide.join("")}</section>` : ""}
       <section class="card">
-        <div class="ch"><h2>${plural(kit.length, "touchpoint")}</h2><div class="row" style="gap:6px">${V1.syncChip ? V1.syncChip() : ""}<span class="faint tnum" style="margin-right:6px">${ok} approved</span><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button></div></div>
+        <div class="ch"><h2>${plural(kit.length, "touchpoint")}</h2><div class="row" style="gap:6px">${V1.syncChip ? V1.syncChip(l) : ""}<span class="faint tnum" style="margin-right:6px">${ok} approved</span><button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button></div></div>
         ${V1.linLine ? V1.linLine(l) : ""}
         ${V1.tlNew && V1.tlNew() ? planTl(l, kit, sub, brief, pvId) : `${V1.planStrip(l, kit)}
         <div class="pk4s">${groups || `<p class="empty">No touchpoints yet. Add some to start the plan.</p>`}</div>`}
@@ -148,7 +148,7 @@
     const rows = kit.map((k) => { const c = V1.cat(k), w = V1.WHERE[c.where];
       return { id: k.id, name: k.name, out: c.out, date: V1.outDate(l, k), rel: V1.outLabel(l, k), late: !!k.late, lateNote: false, sel: sub === k.id, go: `#/l/${l.id}/plan/${k.id}`,
         meta: `${icon(w.icon, 12)} ${esc(w.name)} · ${esc(k.owner)} · ready ${k.due ? fmtDay(k.due) : `${k.before}d before`}`,
-        side: `${V1.itemSt(k)}${k.late ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}${c.team ? "" : `<button class="btn sm ghost" data-act="go" data-href="#/l/${l.id}/preview/${pvId(k)}">Preview</button>`}`, ask: k.late ? k.owner : "" }; });
+        side: `${V1.itemSt(k)}${k.late && (!EMPTY || k.real) ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}${c.team ? "" : `<button class="btn sm ghost" data-act="go" data-href="#/l/${l.id}/preview/${pvId(k)}">Preview</button>`}`, ask: k.late ? k.owner : "" }; });
     if (brief) rows.push({ id: "brief", name: "Brief Support and Marketing", out: -99, date: brief.due || null, rel: "Before launch", sel: sub === "brief", go: `#/l/${l.id}/plan/brief`,
       meta: `${icon("inbox", 12)} Email · ${esc(POD)} · what's coming and what they do`, side: S.planX.sent[l.id] ? V1.st("Sent", "good") : brief.late ? V1.st("Late", "bad") : V1.st("Not sent", "quiet") });
     const time = l.time && V1.clock ? `${V1.clock(l.time)} ${l.tz || "IST"}` : "";

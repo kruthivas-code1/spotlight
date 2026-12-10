@@ -41,7 +41,7 @@
     const INTRO = {
       what: ["What are you launching?", "Name it, choose who gets it and how big it is. Together they set the plan."],
       when: ["When does it launch?", "Pick the day users get it. Every touchpoint's date counts back from here."],
-      plan: ["What will users see?", `The playbook's touchpoints for a ${r.kind === "festival" ? "festival" : lvName.toLowerCase()}, on the day each reaches users. Keep what you need; each becomes a request for its team in Linear.`],
+      plan: ["What will users see?", `The playbook's touchpoints for a ${r.kind === "festival" ? "festival" : lvName.toLowerCase()}, on the day each reaches users. Keep what you need; each goes to the team that makes it.`],
       content: ["What will it say?", "Write it once and every touchpoint starts from it. You can finish this after creating the launch."],
     };
     const nav = `<nav class="nl-steps" aria-label="Steps">${STEPS.map(([k, name], i) => `<button class="nl-step ${i === r.step ? "on" : ""} ${i < r.step ? "done" : ""}" data-act="v1Step" data-s="${i}" ${i > Math.max(r.step + 1, r.reached || 0) ? "disabled" : ""} aria-current="${i === r.step ? "step" : "false"}">
@@ -277,7 +277,7 @@
     if (V1.levelLog) V1.levelLog(r, l);
     if (r.sameDay) V1.logOf(l).push({ ...V1.actor(), what: `Kept ${fmtDay(parseISO(r.date))}, the same day as another launch`, why: "" });
     S.req = fresh(); delete S.copy.__req; delete S.pics.__req; delete S.pick.__req;
-    toast(`${l.name} created · ${n} touchpoints sent to their teams in Linear`);
+    toast(`${l.name} created · ${plural(n, "touchpoint")} in its plan`);
     go(`#/l/${id}/plan`);
     return false;
   };

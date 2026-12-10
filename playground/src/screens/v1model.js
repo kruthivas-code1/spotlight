@@ -67,7 +67,7 @@
   V1.health = (l) => {
     const d = launchDate(l), kit = kitFor(l), late = kit.filter((k) => k.late);
     const reasons = [];
-    if (late.length) reasons.push({ t: `${plural(late.length, "request")} late in Linear`, href: `#/l/${l.id}/plan` });
+    if (late.length) reasons.push({ t: `${plural(late.length, "touchpoint")} late`, href: `#/l/${l.id}/plan` });
     const c = conflictFor(l);
     if (c && !c.resolved) reasons.push({ t: `${c.launches.length} launches on ${fmtDay(c.date)}`, href: `#/l/${l.id}/plan` });
     if (l.kind !== "festival" && !levelOf(l)) reasons.push({ t: "Level to decide", href: `#/l/${l.id}/plan` });

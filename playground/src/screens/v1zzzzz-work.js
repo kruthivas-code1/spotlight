@@ -18,7 +18,10 @@
   const member = () => !!(V1.isMember && V1.isMember());
   const who = () => (V1.me ? V1.me().name : "You");
   // Who can act on a touchpoint: whoever runs launches, or a Viewer on the team that makes it.
-  const canWork = (k) => !member() || (S.role && S.role !== "All teams" && k.owner === S.role);
+  // Someone whose account can't save gets no control that would look saved and not be (30 Nov).
+  const viewOnly = () => !!(V1.sync && V1.sync.db && V1.sync.canWrite === false);
+  V1.viewOnly = viewOnly;
+  const canWork = (k) => !viewOnly() && (!member() || (S.role && S.role !== "All teams" && k.owner === S.role));
   V1.canWork = canWork;
 
   /* ── Dates: more time and moved touchpoints ── */
@@ -55,12 +58,16 @@
       bits.push(`<div class="wk-card"><span class="grow"><b>${esc(k.owner)} asked for more time: ready by ${fmtDay(parseISO(ask.to))}</b><span>${esc(ask.by)} · instead of ${k.due ? fmtDay(k.due) : "its day"}${ask.why ? ` · “${esc(ask.why)}”` : ""}</span></span>
         ${runs ? `<span class="wk-acts"><button class="btn sm primary" data-act="v1AskOk" data-key="${key}">Give the time</button><button class="btn sm ghost" data-act="v1AskNo" data-key="${key}">Decline</button></span>` : `<span class="faint">Waiting for the launch's editors</span>`}</div>`);
     }
-    const lin = `<div class="wk-row"><span class="wk-l">In Linear</span><span class="grow wk-v"><b>${esc(k.linear)}</b><span class="faint">${esc(k.lstate || "")}</span></span><button class="btn sm ghost" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">Open in Linear</button></div>`;
+    // Linear's row says what is there: the touchpoint's issue, or that there is none and, for whoever runs the launch, where to link it.
+    const linked = !!(S.lin && S.lin.links && S.lin.links[l.id]);
+    const lin = k.real ? `<div class="wk-row"><span class="wk-l">In Linear</span><span class="grow wk-v"><b>${esc(k.linear)}</b><span class="faint">${esc(k.lstate || "")}</span></span><button class="btn sm ghost" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">Open in Linear</button></div>`
+      : `<div class="wk-row"><span class="wk-l">Linear</span><span class="grow faint">${!linked ? "This launch isn't linked to Linear" : !(V1.sync && V1.sync.mcp) ? "Its issue shows in claude.ai, with your Linear connector" : V1.lin.err[l.id] ? "Linear can't be read right now" : !V1.lin.live[l.id] ? "Reading Linear…" : "No issue matches this touchpoint"}</span>${runs ? `<button class="btn sm ghost" data-act="v1LinOpen" data-id="${l.id}">${linked ? "Linear settings" : "Link to Linear"}</button>` : ""}</div>`;
     let host = ""; try { host = work ? new URL(work.url).host.replace(/^www\./, "") : ""; } catch (e) { host = ""; }
     const wl = work
       ? `<div class="wk-row"><span class="wk-l">The work</span><span class="grow wk-v"><a class="wk-link" href="${esc(work.url)}" target="_blank" rel="noopener noreferrer">${icon("link", 13)}<span class="ellipsis">${esc(host || work.url)}</span></a><span class="faint">${esc(work.by)} · ${fmtDay(parseISO(work.at))}</span></span>${can ? `<button class="btn sm ghost" data-act="v1WorkDel" data-key="${key}">Remove</button>` : ""}</div>`
       : can ? `<div class="wk-row"><span class="wk-l">The work</span><span class="grow wk-add"><span class="nl-namef ev-in ap-in wk"><input class="nl-namei" data-in="v1WorkUrl" value="${esc(S.wkUrl && S.wkUrl.key === key ? S.wkUrl.v : "")}" data-key="${key}" placeholder="Paste a link: a Figma frame, a doc, a draft" aria-label="Link to the work"></span><button class="btn sm" data-act="v1WorkAdd" data-key="${key}">Add</button></span></div>`
       : `<div class="wk-row"><span class="wk-l">The work</span><span class="grow faint">No link yet. ${esc(k.owner)} adds it here.</span></div>`;
+    const ro = viewOnly() && S.role && k.owner === S.role && k.status !== "approved" ? `<div class="wk-row"><span class="wk-l">Your part</span><span class="grow faint">Your access is view only. Ask the page's owner for access that can save, to update it here.</span></div>` : "";
     const next = { Backlog: ["In progress", "Mark as started"], Todo: ["In progress", "Mark as started"], "In progress": ["In review", "Send for review"] }[k.lstate];
     const doRow = can && k.status !== "approved" ? `<div class="wk-row wk-do"><span class="wk-l">Your part</span><span class="grow wk-acts">
         ${member() && next ? `<button class="btn sm primary" data-act="v1WorkState" data-key="${key}" data-to="${next[0]}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}">${next[1]}</button>` : member() && k.lstate === "In review" ? `<span class="faint">Sent for review · the launch's editors approve it</span>` : ""}
@@ -70,7 +77,7 @@
         <span class="wk-form"><label class="wk-f"><span class="ap-fl">Ready by</span><input class="input" type="date" min="${toISO(addDays(TODAY, 1))}" ${max ? `max="${max}"` : ""} value="${esc((S.wkAskV || {}).to || "")}" data-in="v1AskTo" aria-label="New ready-by day"></label>
           <label class="wk-f grow"><span class="ap-fl">Why</span><span class="nl-namef ev-in ap-in wk"><input class="nl-namei" data-in="v1AskWhy" value="${esc((S.wkAskV || {}).why || "")}" placeholder="e.g. waiting on the final copy" aria-label="Why"></span></label></span></span>
         <span class="wk-acts"><button class="btn sm primary" data-act="v1AskSend" data-key="${key}" ${(S.wkAskV || {}).to ? "" : "disabled"}>Send</button><button class="btn sm ghost" data-act="v1AskOpen" data-key="">Cancel</button></span></div>` : "";
-    const sec = `<section class="wk-sec">${bits.join("")}${lin}${wl}${doRow}${form}</section>`;
+    const sec = `<section class="wk-sec">${bits.join("")}${lin}${wl}${doRow}${ro}${form}</section>`;
     html = html.replace(/(<p class="pp-what">[\s\S]*?<\/p>)/, `$1${sec}`);
     // The old line about Linear says the same as the row above.
     html = html.replace(/<p class="faint pp-lin">[\s\S]*?<\/p>/, "");

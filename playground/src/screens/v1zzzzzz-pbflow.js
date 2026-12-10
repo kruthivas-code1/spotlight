@@ -150,7 +150,7 @@
     const addCp = V1.canEditRules() ? `<button class="pbt-addcp" data-act="v1CpNew">${icon("plus", 14)} Add checkpoint</button>` : "";
     const out = `${sizes()}${meta(all.length, teams.size, first)}<div class="pbt">${secs.map(checkpoint).join("")}${addCp}</div>${mine || dw}`;
     return touch.replace(body, () => out).replace(/<nav class="pb5-nav"[\s\S]*?<\/nav>/, "")
-      .replace("Every launch's plan starts here: its size picks the touchpoints, and each one becomes a request for its team.", "What each launch size gets, and when.")
+      .replace("Every launch's plan starts here: its size picks the touchpoints, and each one goes to the team that makes it.", "What each launch size gets, and when.")
       .replace('class="page v1p pb5p"', 'class="page v1p pb5p pbtp"');
   };
 })();

@@ -294,32 +294,35 @@
   // Production: only what Linear really sent and what people added here; nothing made up. No assignee yet → the
   // team's name stands in on the panel's sentences, and the row says "Not assigned" (assigned: false).
   function real(l, k) {
-    const key = `${l.id}:${k.id}`, iss = V1.linIssue ? V1.linIssue(l, k) : null, a = iss && iss.assignee;
-    const name = (a && (a.name || a.displayName || (typeof a === "string" ? a : ""))) || "";
-    const team = (iss && iss.team && (iss.team.name || iss.team)) || V1.teamOf(k);
+    // 10 Dec (no Linear): who's on it is whoever an owner picked in Spotlight; nobody until then.
+    const key = `${l.id}:${k.id}`, name = (S.tpWho && S.tpWho[key]) || "";
+    const team = V1.teamOf(k);
     const owner = V1.leadOf ? V1.leadOf(l) || "The owner" : "The owner";
-    return { key, team: String(team), who: name || String(team), assigned: !!name, owner, att: [...(S.tpLinks[key] || [])], notes: [...(S.tpNotes[key] || [])],
-      log: [{ d: "", t: "Created by Spotlight when the launch was planned" }, ...(S.tpLog[key] || [])], doneInLinear: false, updated: "" };
+    return { key, team: String(team), who: name || "No one yet", assigned: !!name, owner, att: [...(S.tpLinks[key] || [])], notes: [...(S.tpNotes[key] || [])],
+      log: [{ d: "", t: "Created when the launch was planned" }, ...(S.tpLog[key] || [])], doneInLinear: false, updated: "" };
   }
   function linear(l, k) {
     if (EMPTY) return real(l, k);
-    const key = `${l.id}:${k.id}`, r = seed(key), team = V1.teamOf(k), names = PEOPLE[team], who = names[Math.floor(r() * names.length)], si = stepOf(k);
+    const key = `${l.id}:${k.id}`, r = seed(key), team = V1.teamOf(k), names = PEOPLE[team], who0 = names[Math.floor(r() * names.length)], who = (S.tpWho && S.tpWho[key]) || who0, si = stepOf(k);
     const owner = V1.leadOf ? V1.leadOf(l) || "The owner" : "The owner", slug = k.name.replace(/[^A-Za-z0-9]+/g, "-").toLowerCase();
     const att = [];
-    if (si >= 1) att.push({ kind: "doc", title: `${k.name}: draft`, src: "Google Docs", by: who, d: 6 });
-    if (si >= 2 && !V1.cat(k).team) att.unshift({ kind: "figma", title: `${k.name}: final`, src: "Figma", by: who, d: 2, url: `figma.com/design/${slug}` });
+    // Made-up files only for the sample's own states; a touchpoint someone moved here has only the links they added.
+    // 11 Dec: the sample's made-up files and comments follow its own starting state, so moving it on keeps them; a real launch has only what people add.
+    const s0 = l.custom || k.real ? -1 : k.lstate0 ? stepOf({ lstate: k.lstate0 }) : si;
+    if (s0 >= 1) att.push({ kind: "doc", title: `${k.name}: draft`, src: "Google Docs", by: who, d: 6 });
+    if (s0 >= 2 && !V1.cat(k).team) att.unshift({ kind: "figma", title: `${k.name}: final`, src: "Figma", by: who, d: 2, url: `figma.com/design/${slug}` });
     (S.tpLinks[key] || []).forEach((x) => att.unshift(x));
     const notes = [];
-    if (si >= 1) notes.push({ by: who, d: 5, t: "Picked this up. First draft by end of week." });
-    if (si >= 2) notes.push({ by: who, d: 2, t: "Final is attached. Ready for a look." });
-    if (si >= 3) notes.push({ by: owner, d: 1, t: "Approved. Thanks!" });
+    if (s0 >= 1) notes.push({ by: who, d: 5, t: "Picked this up. First draft by end of week." });
+    if (s0 >= 2) notes.push({ by: who, d: 2, t: "Final is attached. Ready for a look." });
+    if (s0 >= 3) notes.push({ by: owner, d: 1, t: "Approved. Thanks!" });
     (S.tpNotes[key] || []).forEach((x) => notes.push(x));
-    const log = [{ d: 14, t: "Created by Spotlight when the launch was planned" }, { d: 13, t: `Assigned to ${who}` }];
-    if (si >= 1) log.push({ d: 6, t: `${who} moved it to In progress` });
-    if (si >= 2) log.push({ d: 2, t: `${who} moved it to In review` });
-    if (si >= 3) log.push({ d: 1, t: `${owner} approved it` });
+    const log = [{ d: 14, t: "Created when the launch was planned" }, { d: 13, t: `Assigned to ${who}` }];
+    if (s0 >= 1) log.push({ d: 6, t: `${who} moved it to In progress` });
+    if (s0 >= 2) log.push({ d: 2, t: `${who} moved it to In review` });
+    if (s0 >= 3) log.push({ d: 1, t: `${owner} approved it` });
     (S.tpLog[key] || []).forEach((x) => log.push(x));
-    const doneInLinear = si === 2 && r() < 0.5 && !S.tpOk[key]; // someone marked it Done in Linear; it counts once the owner approves
+    const doneInLinear = false; // 10 Dec: no Linear. Only the person on it sends it for review, only the owner approves.
     return { key, team, who, owner, att, notes, log, doneInLinear, updated: si ? `${Math.max(1, Math.round(r() * 5))} hours ago` : "2 days ago" };
   }
 
@@ -385,16 +388,16 @@
   ACT.lh4Do = (el) => {
     const a = S.tpAsk; if (!a) return;
     if (!a.why.trim()) { toast("Say why first: it goes to the team with the change"); return false; }
-    if (a.kind === "remove") { S.tpRemoved[a.key] = { why: a.why.trim(), by: "You", at: fmtDay(TODAY) }; say(a.key, `You removed it: “${a.why.trim()}”`); toast(`${el.dataset.lin} cancelled in Linear, with your reason`); }
-    else { S.linear[a.key] = "In progress"; delete S.tpOk[a.key]; say(a.key, `You ${a.kind === "changes" ? "asked for changes" : "reopened it"}: “${a.why.trim()}”`); toast(`${el.dataset.lin} back to In progress in Linear; your reason is a comment there`); }
+    if (a.kind === "remove") { S.tpRemoved[a.key] = { why: a.why.trim(), by: "You", at: fmtDay(TODAY) }; say(a.key, `You removed it: “${a.why.trim()}”`); toast(`${el.dataset.name} removed; the reason went to the launch's Slack channel`); }
+    else { S.linear[a.key] = "In progress"; delete S.tpOk[a.key]; say(a.key, `You ${a.kind === "changes" ? "asked for changes" : "reopened it"}: “${a.why.trim()}”`); toast(`${el.dataset.name} is back in progress; the reason went to them in Slack`); }
     S.tpAsk = null;
   };
-  ACT.lh4Restore = (el) => { delete S.tpRemoved[el.dataset.key]; say(el.dataset.key, "You restored it"); toast(el.dataset.lin ? `${el.dataset.lin} reopened in Linear` : "Reopened"); };
-  ACT.lh4Approve = (el) => { S.linear[el.dataset.key] = "Done"; S.tpOk[el.dataset.key] = 1; say(el.dataset.key, "You approved it"); HOOKS.log(el.dataset.key.split(":")[0], "approve", `Approved ${el.dataset.name}`, ""); toast(`${el.dataset.name} approved; ${el.dataset.lin} is Done in Linear`); };
+  ACT.lh4Restore = (el) => { delete S.tpRemoved[el.dataset.key]; say(el.dataset.key, "You restored it"); toast(`${el.dataset.name} is back on the plan`); };
+  ACT.lh4Approve = (el) => { S.linear[el.dataset.key] = "Done"; S.tpOk[el.dataset.key] = 1; say(el.dataset.key, "You approved it"); HOOKS.log(el.dataset.key.split(":")[0], "approve", `Approved ${el.dataset.name}`, ""); toast(`${el.dataset.name} approved; the person on it hears in Slack`); };
   IN.lh4Url = (el) => { S.lh4Url = { key: (document.querySelector(".lh4 [data-act=lh4Link]") || {}).dataset?.key, v: el.value }; return false; };
-  ACT.lh4Link = (el) => { const v = (S.lh4Url && S.lh4Url.v || "").trim(); if (!/^https?:\/\/|\./.test(v)) { toast("Paste a link: a Figma file, a doc, a draft"); return false; } let host = v; try { host = new URL(/^https?:/.test(v) ? v : `https://${v}`).host.replace(/^www\./, ""); } catch (e) { /* keep */ } (S.tpLinks[el.dataset.key] ||= []).push({ kind: /figma/.test(host) ? "figma" : "doc", title: host, src: /figma/.test(host) ? "Figma" : host, by: "You", d: 0 }); say(el.dataset.key, "You added a link"); S.lh4Url = null; toast("Added here and to the Linear issue"); };
+  ACT.lh4Link = (el) => { const v = (S.lh4Url && S.lh4Url.v || "").trim(); if (!/^https?:\/\/|\./.test(v)) { toast("Paste a link: a Figma file, a doc, a draft"); return false; } let host = v; try { host = new URL(/^https?:/.test(v) ? v : `https://${v}`).host.replace(/^www\./, ""); } catch (e) { /* keep */ } (S.tpLinks[el.dataset.key] ||= []).push({ kind: /figma/.test(host) ? "figma" : "doc", title: host, src: /figma/.test(host) ? "Figma" : host, by: "You", d: 0 }); say(el.dataset.key, "You added a link"); S.lh4Url = null; toast("Link added. Send it for review when it\'s ready"); };
   IN.lh4Note = (el) => { S.lh4Note = { key: (document.querySelector(".lh4 [data-act=lh4Comment]") || {}).dataset?.key, v: el.value }; return false; };
-  ACT.lh4Comment = (el) => { const v = (S.lh4Note && S.lh4Note.v || "").trim(); if (!v) return false; (S.tpNotes[el.dataset.key] ||= []).push({ by: "You", d: 0, t: v }); S.lh4Note = null; toast("Posted to Linear as you"); };
+  ACT.lh4Comment = (el) => { const v = (S.lh4Note && S.lh4Note.v || "").trim(); if (!v) return false; (S.tpNotes[el.dataset.key] ||= []).push({ by: "You", d: 0, t: v }); S.lh4Note = null; toast("Comment posted; the people on it hear in Slack"); };
   ACT.lh4Open = (el) => { toast(`Opens it in ${el.dataset.src}. These are example links.`); return false; };
 
   // A removed touchpoint stays on the plan, greyed out, so nobody wonders where it went.
@@ -425,10 +428,7 @@
     return `<div class="ppl ${cls || ""}" id="${id === "__req" ? "n3a-people" : ""}">
       <div class="ppl-r own"><span class="ap-av sm">${ini(own)}</span><span class="grow"><b>${esc(own)}${own === me() ? " (you)" : ""}</b><span>Owner${op ? ` · ${esc(op.t)}` : ""}</span></span>
         <label class="ppl-sel"><span class="sr">Change the owner</span><select data-in="pplOwner" data-id="${id}" aria-label="Owner">${owners.map((p) => `<option value="${esc(p.n)}" ${p.n === own ? "selected" : ""}>${esc(p.n)}</option>`).join("")}</select></label></div>
-      ${list.map(row).join("")}
-      <div class="ppl-add"><input class="input" list="ppl-dir" data-in="pplQ" data-id="${id}" value="${esc(q)}" placeholder="Add a collaborator: a name, or an email if they're new" aria-label="Add a collaborator"><button class="btn" data-act="pplAdd" data-id="${id}">Add</button></div>
-      <datalist id="ppl-dir">${dir().filter((p) => p.n !== own && !list.some((x) => x.n === p.n)).map((p) => `<option value="${esc(p.n)}">${esc(p.t)}</option>`).join("")}</datalist>
-      <p class="ppl-note">Collaborators share the owner's say on this launch. Anyone new gets a Slack message and joins the launch's channel.</p></div>`;
+      <p class="ppl-note">The owner runs this launch and approves its work. Each touchpoint's team picks it up and sends it for review.</p></div>`;
   }
   IN.pplOwner = (el) => { const id = el.dataset.id, v = el.value; if (id === "__req") S.req.owner = v; else { const l = launchById(id), from = V1.leadOf(l); S.lead[id] = v; HOOKS.log(id, "lead", `${from} handed ownership to ${v}`, ""); toast(`${v} owns ${l.name} now`); } const c = collabOf(id), i = c.findIndex((x) => x.n === v); if (i >= 0) c.splice(i, 1); return true; };
   IN.pplQ = (el) => { S.pplQ = { id: el.dataset.id, v: el.value }; return false; };
@@ -465,14 +465,14 @@
     return res;
   };
   // The launch's header: the owner, then who works with them; either opens the list.
-  MODALS.pplLaunch = (m) => { const l = launchById(m.id); return l ? `<div class="modal he-m ppl-m" role="dialog" aria-modal="true" aria-label="Who's running ${esc(l.name)}"><div class="modal-head"><div><b>Who's running ${esc(l.name)}</b><span>The owner and collaborators approve, reopen and remove its touchpoints.</span></div><button class="btn sm" data-act="closeModal">Done</button></div>${box(l.id, "in-modal")}</div>` : ""; };
+  MODALS.pplLaunch = (m) => { const l = launchById(m.id); return l ? `<div class="modal he-m ppl-m" role="dialog" aria-modal="true" aria-label="Who's running ${esc(l.name)}"><div class="modal-head"><div><b>Who's running ${esc(l.name)}</b><span>The owner runs it and approves its work; admins can too.</span></div><button class="btn sm" data-act="closeModal">Done</button></div>${box(l.id, "in-modal")}</div>` : ""; };
   ACT.pplOpen = (el) => { S.modal = { kind: "pplLaunch", id: el.dataset.id }; };
   const launch2 = SCREENS.launch;
   SCREENS.launch = (r) => {
     let out = launch2(r); const l = r && launchById(r.id);
     if (!l || typeof out !== "string" || !out.includes("lh2-meta")) return out;
     const c = collabOf(l.id), mem = V1.isMember && V1.isMember();
-    return out.replace(/<span>(Owner <b>[^<]*<\/b>|<span class="lx-q">No owner<\/span>)<\/span>/, (m0, inner) => `<span>${mem ? inner : `<button class="lh2-ppl" data-act="pplOpen" data-id="${l.id}">${inner}${c.length ? ` <span class="lh2-with">with ${c.slice(0, 2).map((x) => esc(x.n.split(" ")[0])).join(", ")}${c.length > 2 ? ` +${c.length - 2}` : ""}</span>` : ` <span class="lh2-with">· Add collaborators</span>`}</button>`}</span>`);
+    return out.replace(/<span>(Owner <b>[^<]*<\/b>|<span class="lx-q">No owner<\/span>)<\/span>/, (m0, inner) => `<span>${mem ? inner : `<button class="lh2-ppl" data-act="pplOpen" data-id="${l.id}">${inner}</button>`}</span>`);
   };
 })();
 
@@ -488,22 +488,23 @@
    Invites join as viewers. */
 (() => {
   if (typeof V1 === "undefined") return;
-  const NAME = { admin: "Admin", editor: "Editor", member: "Viewer" };
+  const NAME = { admin: "Admin", editor: "Member", member: "Viewer" }; // 11 Dec: "Editor" reads as Member
   S.viewAs = store.get("viewAs") || null;
   let drawing = false, realNow = null;
   const real = () => (drawing ? realNow : S.pbRole); // while a page draws as an admin's, the real role is kept aside
-  const eff = () => (real() === "admin" && S.viewAs && S.viewAs !== "admin" ? S.viewAs : real());
+  // 11 Dec: a launch's View as (v1zzzzzzzzzzzzz-roles.js) overrides it on that launch only.
+  const eff = () => { const p = real() === "admin" && V1.previewRole ? V1.previewRole() : null; return p || (real() === "admin" && S.viewAs && S.viewAs !== "admin" ? S.viewAs : real()); };
   V1.role = eff; V1.realRole = real;
   const me = () => (V1.me ? V1.me().name : "You");
   const ownerOf = (l) => (V1.leadOf ? V1.leadOf(l) : "");
-  const isOwner = (l) => !!l && ownerOf(l) === me();
+  const isOwner = (l) => { const p = l && V1.previewOwner ? V1.previewOwner(l) : null; return p != null ? p : !!l && ownerOf(l) === me(); };
   const isCollab = (l) => !!l && ((S.collab && S.collab[l.id]) || []).some((x) => x.n === me());
-  V1.mineLaunch = (l) => isOwner(l) || isCollab(l);
+  V1.mineLaunch = (l) => isOwner(l); // 11 Dec: no collaborators; the owner runs the launch, each touchpoint's team does it
 
   // Looking, never changing: moving around, opening, filtering, switching views, copying, signing in or out.
-  const READ = /^(v1OpenLinear|resF|resFaq|resSize|closeModal|ctl\w*|go|view|week|today|shift|nav|lpSort|mbWeek|ovView|tlMode|pvTimes|lh4Open|n3Rail|n3RGo|n3Go|n3Back|n3RBack|n3PvTab|n3SzOpen|n3QzOpen|n3QzBack|n3DesOpen|n3More|nlFaq|otl\w*|v1Acct|v1ApCopy|v1ApOpen|v1ApSyncOpen|v1Ask\w*|v1Cal\w*|v1Cmd\w*|v1Cohort|v1GoWeek|v1Hf|v1KitOpen|v1LinOpen|v1LinBack|v1LpView2|v1Menu|v1Mb2\w*|v1Mb3Wk|v1OpenLinear|v1PbView|v1PbPv|v1PkPv|v1PkPvM|v1PbLevel|v1PhCal|v1RepCopy|v1RepDl|v1RepSum|v1RolePick|v1Sb|v1SbMini|v1SignIn|v1SignOut|v1Theme|v1TlScroll|v1UsedIn|v1Cpv|v1CpvStep|v1EvOpen|v1Onb\w*|v1NlCancel|v1NlKeep|v1NlDiscard|tfFold|tfMoveCancel|lhInfo|mtScope|mtDone|mtTeam|pplOpen|rb\w*|v1EmoJump)$/;
+  const READ = /^(lvPick|v1LaunchLink|ppF|ppTeamF|ppClear|v1ApLink|msRefresh|v1OpenLinear|resF|resFaq|resSize|closeModal|ctl\w*|go|view|week|today|shift|nav|lpSort|mbWeek|ovView|tlMode|pvTimes|lh4Open|n3Rail|n3RGo|n3Go|n3Back|n3RBack|n3PvTab|n3SzOpen|n3QzOpen|n3QzBack|n3DesOpen|n3More|nlFaq|otl\w*|v1Acct|v1ApCopy|v1ApOpen|v1ApSyncOpen|v1Ask\w*|v1Cal\w*|v1Cmd\w*|v1Cohort|v1GoWeek|v1Hf|v1KitOpen|v1LinOpen|v1LinBack|v1LpView2|v1Menu|v1Mb2\w*|v1Mb3Wk|v1OpenLinear|v1PbView|v1PbPv|v1PkPv|v1PkPvM|v1PbLevel|v1PhCal|v1RepCopy|v1RepDl|v1RepSum|v1RolePick|v1Sb|v1SbMini|v1SignIn|v1SignOut|v1Theme|v1TlScroll|v1UsedIn|v1Cpv|v1CpvStep|v1EvOpen|v1Onb\w*|v1NlCancel|v1NlKeep|v1NlDiscard|tfFold|tfMoveCancel|lhInfo|mtScope|mtDone|mtTeam|pplOpen|rb\w*|v1EmoJump)$/;
   // Your own things: profile, preferences, notifications.
-  const OWN = /^(v1ApName|v1Team|v1ApNotif|v1OnbDoes)$/;
+  const OWN = /^(v1ApName|v1Team|v1ApNotif|v1OnbDoes|v1PrefTz)$/;
   const SEARCH = /(Q|Search|Pq|Find|Filter)$/;
   // The admins' alone, wherever they appear.
   const ADMIN = /^(v1Add|v1AddSave|v1TpAdd\w*|v1TpNew|v1TpDelete|pbMode|v1Pb(?!View|Pv|Level)\w*|v1Rule\w*|v1Tf\w*|v1EvRev|v1EvYes|v1EvNo|v1Ap(?!Copy|Open|SyncOpen|Name|Notif)\w*|v1LinMap\w*|v1Cap\w*|v1Dr\w*|v1Lv\w*|kitReset)$/;
@@ -518,7 +519,11 @@
     const name = el.dataset.act || el.dataset.in || "", role = eff();
     if (role === "admin" || READ.test(name) || OWN.test(name)) return null;
     if (el.dataset.in && SEARCH.test(name) && name !== "pplQ") return null;
-    if (role === "member") return "Viewers can look, not change. Ask an admin for Editor.";
+    if (/^(lh4Comment|lh4Note|tfAll|tfUndo|tfCopy|tfNeedAll|tfGo\w*)$/.test(name)) return null; // 11 Dec: anyone signed in comments; looking and undoing your own step are free
+    if (role === "member") return /^(lh4Comment|lh4Note)$/.test(name) ? null : "Viewers can look and comment, not change. Ask an admin to make you a Member.";
+    // 10 Dec (no Linear): the person on a touchpoint works on it, even on a launch they don't run.
+    if (/^(tpStart|v1SendReview|lh4Link|lh4Url|lh4Comment|lh4Note|tfFold|tfRmLink|tfTake|tfAskTime|tfAddX)$/.test(name) && (V1.mayWork || V1.onIt) && (V1.mayWork || V1.onIt)(el.dataset.key || ((el.closest(".drawer") || document).querySelector(".drawer [data-key]") || { dataset: {} }).dataset.key || "")) return null;
+    if (/^ppAdd\w*$/.test(name)) return null; // 10 Dec: an editor adds people too (they join as Viewers); roles stay an admin's
     if (ADMIN.test(name)) return "Only admins can do this";
     if (r && r.name === "settings" && !PERSONAL_PAGES.test(r.sub || "profile")) return "Only admins can change this";
     if (r && r.name === "playbook") return "Only admins edit the playbook";
@@ -527,7 +532,7 @@
     if (!l) return null;
     if (name === "pplDel") return "Only admins can remove a person"; // 10 Dec: removing anyone is an admin's call
     if (/^ppl(Owner|Add)$/.test(name)) return isOwner(l) ? null : `Only ${ownerOf(l) || "the owner"} (the owner) or an admin can change this`;
-    return V1.mineLaunch(l) ? null : `You're not on ${l.name}. Its owner (${ownerOf(l) || "not set"}) or a collaborator can change this.`;
+    return V1.mineLaunch(l) ? null : `Only ${l.name}'s owner (${ownerOf(l) || "not set yet"}) or an admin can change this.`;
   }
   V1.canDo = (el) => !who(el, parseRoute());
 
@@ -555,12 +560,12 @@
     const acct = document.querySelector(".ap-acctw");
     if (acct) {
       const label = NAME[eff()];
-      acct.querySelectorAll(".ap-acct .grow > span, .ap-who .grow > span:last-child").forEach((s) => { s.textContent = s.textContent.replace(/· (Admin|Editor|Viewer)( \(viewing as\))?$/, `· ${label}`); });
+      acct.querySelectorAll(".ap-acct .grow > span, .ap-who .grow > span:last-child").forEach((s) => { s.textContent = s.textContent.replace(/· (Admin|Editor|Member|Viewer)( \(viewing as\))?$/, `· ${label}`); });
       const who0 = acct.querySelector(".ap-who");
       if (who0 && real() === "admin" && !acct.querySelector(".rb-as")) who0.insertAdjacentHTML("afterend", `<div class="ap-mrow rb-as"><span>View as</span><span class="seg ap-seg">${["admin", "editor", "member"].map((k) => `<button data-act="rbAs" data-v="${k}" aria-pressed="${eff() === k}">${NAME[k]}</button>`).join("")}</span></div>`);
     }
     const main = document.querySelector(".main");
-    if (main && real() === "admin" && eff() !== "admin" && !main.querySelector(".rb-bar")) main.insertAdjacentHTML("afterbegin", `<div class="rb-bar">${icon("eye", 14)}<span class="grow">Viewing as ${eff() === "member" ? "a Viewer" : "an Editor"}. What they can't change is greyed out.</span><button class="btn sm" data-act="rbAs" data-v="admin">Back to Admin</button></div>`);
+    if (main && real() === "admin" && eff() !== "admin" && !main.querySelector(".rb-bar")) main.insertAdjacentHTML("afterbegin", `<div class="rb-bar">${icon("eye", 14)}<span class="grow">Viewing as ${eff() === "member" ? "a Viewer" : "a Member"}. What they can't change is greyed out.</span><button class="btn sm" data-act="rbAs" data-v="admin">Back to Admin</button></div>`);
   });
   ACT.rbAs = (el) => { const v = el.dataset.v; S.viewAs = v === "admin" ? null : v; store.set("viewAs", S.viewAs || ""); S.acct = false; toast(v === "admin" ? "Back to Admin" : `Viewing as ${NAME[v]}`); };
 
@@ -606,12 +611,16 @@
       who: "A PostHog personal API key with read access", can: ["Count the people who did a launch's event after launch day", "Read only: it can't change anything in PostHog"],
       fields: [["proj", "Project ID", "e.g. 12345"], ["key", "Personal API key", "phx_…", true], ["region", "Region", ["US cloud", "EU cloud"]]],
       steps: ["Paste the key", "Check"] },
-    moengage: { name: "MoEngage", ic: "bell", kind: "key", why: "Sent, opened and clicked, for campaigns tagged with a launch.",
-      who: "MoEngage's App ID and Data API key (MoEngage › Settings › APIs)", can: ["Read campaign stats for campaigns tagged spotlight:<launch>", "Read only: it can't send or change campaigns"],
+    moengage: { name: "MoEngage", ic: "bell", kind: "key", why: "Sent, opened and clicked, for the campaign linked to each touchpoint.",
+      who: "MoEngage's App ID and Data API key (MoEngage › Settings › APIs)", can: ["Find campaigns by name, and read the stats of the ones linked to a touchpoint", "Read only: it can't send or change campaigns"],
       fields: [["app", "App ID", "e.g. ABCD1234EFGH"], ["key", "Data API key", "Paste the key", true], ["dc", "Data centre", ["DC-01", "DC-02", "DC-03", "DC-04"]]],
       steps: ["Paste the key", "Check"] },
+    redash: { name: "Redash", ic: "chart", kind: "key", why: "A saved query's first number on a launch's Results, like paid users.",
+      who: "A Redash user API key (Redash › your profile › API key)", can: ["Run the saved queries a launch points at, and read their first row", "Read only: it can't change queries or dashboards"],
+      fields: [["url", "Redash address", "https://redash.example.com"], ["key", "User API key", "Paste the key", true]],
+      steps: ["Paste the key", "Check"] },
   };
-  const ORDER = ["linear", "slack", "email", "posthog", "moengage"];
+  const ORDER = ["slack", "email", "posthog", "moengage", "redash"]; // 10 Dec: no Linear; Spotlight keeps the status itself
   S.cx = store.get("cx") || {};
   const save = () => store.set("cx", S.cx);
   const st = (k) => (S.cx[k] ||= { st: "off" });
@@ -649,7 +658,8 @@
     slack: ["Spotlight is in emergent.slack.com", "Can post in #launches", "Can make channels and invite people"],
     email: ["Google approved spotlight@emergent.sh", "A test email reached you"],
     posthog: ["The key works", "Found the project and its events"],
-    moengage: ["The key works", "Found campaigns tagged spotlight:"],
+    moengage: ["The key works", "Found the account's campaigns"],
+    redash: ["The key works", "Can run a saved query"],
   };
 
   function body(k) {
@@ -753,7 +763,8 @@
     const ks = (() => { try { return kitFor({ ...S.req, id: "__req" }); } catch { return []; } })(), teams = new Set(ks.filter((k) => !S.pick.__req || S.pick.__req.has(k.id)).map((k) => k.owner));
     const ppl = 1 + ((S.req.collab || []).length);
     const lines = [
-      [onL, onL ? `A Linear project, and ${plural(ks.length || 0, "issue")} for ${plural(teams.size, "team")}` : "Linear isn't connected yet: the issues are made once an admin connects it"],
+      [true, `${plural(ks.length || 0, "touchpoint")} for ${plural(teams.size, "team")}, each with someone on it and a ready-by day`],
+      [onS, onS ? "Each person on one hears in Slack, with a link to it" : null],
       [onS, onS ? `${slug} in Slack, with ${plural(ppl, "person", "people")} and each team invited` : "Slack isn't connected yet: no channel or posts until it is"],
       [onS, onS ? `A post in ${(cx.slack.cfg && cx.slack.cfg.gen) || "#launches"}` : null],
     ].filter((x) => x[1]);
@@ -970,7 +981,7 @@
   const me = () => (V1.me ? V1.me().name : "You");
   const myTeam = () => { const p = (V1.people ? V1.people() : []).find((x) => (x.n || x[0]) === me()); return (p && (p.t || p[2])) || (S.role && S.role !== "All teams" ? S.role : V1.ROLES ? V1.ROLES[1] : "Marketing"); };
   V1.myTeam = myTeam;
-  const who = (l, k) => { try { const L = V1.tpLinear(l, k); return V1.tpStep(k) && L.assigned !== false ? L.who : ""; } catch (e) { return ""; } };
+  const who = (l, k) => { try { const L = V1.tpLinear(l, k); return L.assigned !== false ? L.who : ""; } catch (e) { return ""; } };
   const prev = SCREENS.mine;
   SCREENS.mine = (r) => {
     if (S.mtLook !== "new" || (typeof isV1 === "function" && !isV1())) return prev(r);
@@ -992,23 +1003,21 @@
       <div role="cell" class="lx-c">${V1.itemSt(k)}</div>
       <div role="cell" class="lx-c"><span class="lx-tx"><b class="tnum ${k.late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : "No date"}</b><span>${k.late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : k.due ? (daysFrom(TODAY, k.due) === 0 ? "Today" : daysFrom(TODAY, k.due) > 0 ? `in ${plural(daysFrom(TODAY, k.due), "day")}` : "") : `${k.before} days before`}</span></span></div>
       <div role="cell" class="lx-c"><span class="tnum">${out ? fmtDay(out) : "—"}</span></div>
-      <div role="cell" class="lx-c"><span class="lx-tx"><b class="ellipsis">${esc(k.owner)}</b><span class="ellipsis">${k.as ? (k.as === me() ? "You" : esc(k.as)) : "Not assigned"}</span></span></div>
-      <div role="cell" class="lx-c mt-lin">${k.linear ? (k.late || (V1.isMissed && V1.isMissed(k.l, k))
-        ? `<button class="mt-lb up" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}" aria-label="Update ${esc(k.linear)} in Linear">Update<span class="tnum">${esc(k.linear)}</span>${icon("arrowR", 12)}</button>`
-        : `<button class="mt-lb" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}" aria-label="Open ${esc(k.linear)} in Linear"><span class="tnum">${esc(k.linear)}</span>${icon("arrowR", 12)}</button>`) : ""}</div></div>`; };
+      <div role="cell" class="lx-c"><span class="ellipsis">${esc(k.owner)}</span></div>
+      <div role="cell" class="lx-c"><span class="ellipsis ${k.as === me() ? "mt-you" : ""}">${k.as ? (k.as === me() ? "You" : esc(k.as)) : "No one yet"}</span></div></div>`; };
     const body = groups.map(([id, name, ks]) => { const shut = id === "done" && !S.mtDone;
       return `<div class="mt-g" role="row"><button class="mt-gh" ${id === "done" ? `data-act="mtDone" aria-expanded="${!shut}"` : "disabled"}><b>${name}</b><span class="tnum">${ks.length}</span>${id === "done" ? icon("chevD", 14) : ""}</button></div>${shut ? "" : ks.map(row).join("")}`; }).join("");
     const empty = scopeNow === "mine"
-      ? V1.blank({ ic: "check", title: "Nothing's yours yet", text: "Touchpoints assigned to you in Linear, and every touchpoint on a launch you run, show here.", action: `<button class="btn" data-act="mtScope" data-v="all">See all items</button>` })
-      : V1.blank({ ic: "inbox", title: "Nothing here", text: "When a launch is planned, each team's touchpoints land here and in Linear." });
+      ? V1.blank({ ic: "check", title: "Nothing's yours yet", text: "Touchpoints you're on, and every touchpoint on a launch you run, show here.", action: `<button class="btn" data-act="mtScope" data-v="all">See all items</button>` })
+      : V1.blank({ ic: "inbox", title: "Nothing here", text: "When a launch is planned, each team's touchpoints land here." });
     const note = auto && scopeNow !== "mine" ? " · nothing of yours yet" : "";
-    const meta = (scopeNow === "mine" ? "Assigned to you, and everything on the launches you run" : team ? `${esc(team)}'s touchpoints across launches, from Linear` : "Every team's touchpoints across launches, from Linear") + note;
+    const meta = (scopeNow === "mine" ? "Assigned to you, and everything on the launches you run" : team ? `${esc(team)}'s touchpoints across launches` : "Every team's touchpoints across launches") + note;
     return `<div class="page v1p lp-page mt-page">
       <div class="lx-top mt-top">${V1.head({ title: "Tasks", meta })}
         <div class="mt-bar"><div class="seg" role="group" aria-label="Whose">${scope("mine", "My tasks", pick.mine.filter((k) => k.status !== "approved").length)}${scope("all", "All tasks", pick.all.filter((k) => k.status !== "approved").length)}</div>${teamSel}
         <span class="grow"></span><span class="mt-sum">${sum.map(([t, n, c]) => `<span class="${c && n ? "late-ink" : ""}">${t} <b class="tnum">${n}</b></span>`).join("")}</span></div></div>
       <section class="card lx-card">${groups.length ? `<div class="lx-sc hscroll"><div class="lx mt" role="table" aria-label="Touchpoints">
-        <div class="lx-r lx-h" role="row"><div role="columnheader" class="lx-name">Touchpoint</div><div role="columnheader">Status</div><div role="columnheader">Ready by</div><div role="columnheader">Goes out</div><div role="columnheader">Team</div><div role="columnheader">Linear</div></div>
+        <div class="lx-r lx-h" role="row"><div role="columnheader" class="lx-name">Touchpoint</div><div role="columnheader">Status</div><div role="columnheader">Ready by</div><div role="columnheader">Goes out</div><div role="columnheader">Team</div><div role="columnheader">On it</div></div>
         <div role="rowgroup">${body}</div></div></div>` : empty}</section>
     </div>`;
   };
@@ -1040,7 +1049,7 @@
     if (S.tpLook !== "neat" || (typeof isV1 === "function" && !isV1())) return prev(l, k);
     const cat = V1.cat(k), w = V1.WHERE[cat.where], L = V1.tpLinear(l, k), key = L.key, si = V1.tpStep(k), out = V1.outDate(l, k);
     const missed = V1.isMissed ? V1.isMissed(l, k) : false, late = k.late && k.status !== "approved", gone = S.tpRemoved[key], ask = S.tpAsk && S.tpAsk.key === key ? S.tpAsk : null;
-    const due = k.due ? fmtDay(k.due) : `${k.before} days before`, lateBy = k.due ? daysFrom(k.due, TODAY) : 0, first = L.who.split(" ")[0];
+    const due = k.due ? fmtDay(k.due) : `${k.before} days before`, lateBy = k.due ? daysFrom(k.due, TODAY) : 0, first = L.who.split(" ")[0], sb0 = V1.startBy ? V1.startBy(k) : null, mine = !!(V1.onIt && V1.onIt(L.key));
     const D = `data-key="${key}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}"`;
     const btn = (label, act, cls = "", extra = "") => `<button class="btn sm ${cls}" data-act="${act}" ${D} ${extra}>${label}</button>`;
     const fold = (f) => !!(S.tpFold[key] && S.tpFold[key][f]);
@@ -1051,16 +1060,24 @@
     else if (missed) { ic = "alert"; tone = "bad"; line = `Missed ${fmtDay(out)}`; fact = "It wasn't ready in time";
       acts = power() && S.wkMove !== key ? `<button class="btn sm primary" data-act="v1MissMove" data-key="${key}">Move to a new day</button>${btn("Send late", "v1MissLate")}` : power() ? "" : `<span class="tn-wait">${esc(L.owner)} decides</span>`; }
     else if (L.doneInLinear) { ic = "check"; tone = "go"; line = "Marked Done in Linear"; fact = `by ${esc(L.who)}`; acts = power() ? `${btn("Approve", "lh4Approve", "primary")}${btn("Ask for changes", "lh4Ask", "", 'data-kind="changes"')}` : ""; }
-    else if (si === 2) { ic = "eye"; tone = "go"; line = "Ready for review"; fact = `${esc(first)} shared the final`; acts = power() ? `${btn("Approve", "lh4Approve", "primary")}${btn("Ask for changes", "lh4Ask", "", 'data-kind="changes"')}` : `<span class="tn-wait">With ${esc(L.owner)}</span>`; }
-    else if (si === 1) { line = `${esc(L.who)} is on it`; fact = late ? `<span class="late-ink">${plural(lateBy, "day")} late</span> · add the work below, then send it` : "Add the work below, then send it for review";
-      // 10 Dec: the person doing it sends it for review here; it moves to In review in Linear and the owner gets Approve / Ask for changes.
-      if (worker()) acts = `<button class="btn sm primary" data-act="v1SendReview" ${D}>Send for review</button>`; }
-    else if (si === 0) { line = "Not started"; fact = late ? `<span class="late-ink">${plural(lateBy, "day")} late</span>` : EMPTY && !k.real ? `${esc(L.team)} hasn't started` : `${esc(L.team)} picks it up in Linear`; }
+    else if (si === 2) { ic = "eye"; tone = "go"; line = "Ready for review";
+      // 10 Dec: nothing is approved without the work to look at. No link: the owner can only send it back.
+      fact = L.att.length ? `${mine ? "You" : esc(first)} shared ${esc(L.att[0].title)}` : "No work is attached, so it can't be approved";
+      // Only someone who can approve sees the buttons; the person who sent it sees who has it.
+      acts = power() && (!V1.role || V1.role() === "admin" || V1.mineLaunch(l)) ? `${L.att.length ? btn("Approve", "lh4Approve", "primary") : ""}${btn("Ask for changes", "lh4Ask", L.att.length ? "" : "primary", 'data-kind="changes"')}` : `<span class="tn-wait">With ${esc(L.owner)}</span>`; }
+    else if (si === 1) { line = mine ? "You're on it" : `${esc(L.who)} is on it`;
+      // 10 Dec: one next step at a time. No link yet: add the work. A link: send it for review.
+      const step = L.att.length ? "Send it for review when it's ready" : "Add a link to the work (Figma, a doc), then send it for review";
+      fact = late ? `<span class="late-ink">${plural(lateBy, "day")} late</span> · ${step.charAt(0).toLowerCase() + step.slice(1)}` : step;
+      // 10 Dec: the person doing it sends it for review here; the owner hears in Slack and gets Approve / Ask for changes.
+      if (worker()) acts = L.att.length ? `<button class="btn sm primary" data-act="v1SendReview" ${D}>Send for review</button>`
+        : fold("add") ? "" : `<button class="btn sm primary" data-act="tfFold" data-key="${key}" data-f="add">Add the work</button>`; }
+    else if (si === 0) { line = "Not started"; fact = late ? `<span class="late-ink">${plural(lateBy, "day")} late</span> · ${esc(first)} hasn't started` : (L.assigned === false ? (power() ? "No one is on it yet. Pick someone under On it" : "No one is on it yet") : (mine ? `Start by ${sb0 ? fmtDay(sb0) : due}` : `${esc(L.who)} starts it by ${sb0 ? fmtDay(sb0) : due}`));
+      if (worker()) acts = `<button class="btn sm primary" data-act="tpStart" ${D}>Start</button>`; }
     else { ic = "check"; tone = "ok"; line = "Approved"; fact = out && daysFrom(TODAY, out) < 0 ? `Went out ${fmtDay(out)}` : `Goes out ${out ? fmtDay(out) : "on its day"}`; }
-    // Late and nothing new in Linear: the way to fix it is one click away.
-    if ((!EMPTY || k.real) && !gone && !missed && !L.doneInLinear && si < 2 && late && !acts) acts = `<button class="btn sm" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">Update in Linear${icon("arrowR", 12)}</button>`;
-    if ((!EMPTY || k.real) && !gone && missed && !power() && worker()) acts = `<button class="btn sm" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">Update in Linear${icon("arrowR", 12)}</button>`;
-    const form = ask ? `<div class="tn-form"><input class="input" data-in="lh4Why" value="${esc(ask.why || "")}" placeholder="${ask.kind === "remove" ? "Why skip it? Goes to Linear and Slack" : `Why? ${esc(first)} gets it in Linear`}" aria-label="Why"><button class="btn sm primary" data-act="lh4Do" ${D}>${ask.kind === "remove" ? "Skip it" : ask.kind === "changes" ? "Send back" : "Reopen"}</button>${btn("Cancel", "lh4Cancel", "ghost")}</div>`
+    // Late: the owner can nudge the person on it, in Slack, in one click.
+    if (!gone && !missed && si < 2 && late && power()) acts += `<button class="btn sm" data-act="tpNudge" ${D} data-who="${esc(L.who)}">Nudge ${esc(first)}</button>`;
+    const form = ask ? `<div class="tn-form"><input class="input" data-in="lh4Why" value="${esc(ask.why || "")}" placeholder="${ask.kind === "remove" ? "Why skip it? It goes to the launch's Slack channel" : `Why? ${esc(first)} gets it in Slack`}" aria-label="Why"><button class="btn sm primary" data-act="lh4Do" ${D}>${ask.kind === "remove" ? "Skip it" : ask.kind === "changes" ? "Send back" : "Reopen"}</button>${btn("Cancel", "lh4Cancel", "ghost")}</div>`
       : missed && power() && S.wkMove === key ? `<div class="tn-form"><input class="input" type="date" min="${toISO(TODAY)}" value="${esc(S.wkMoveDay || toISO(addDays(TODAY, 2)))}" data-in="v1MissDay" aria-label="New day it reaches people"><button class="btn sm primary" data-act="v1MissMoveDo" data-key="${key}">Move it</button><button class="btn sm ghost" data-act="tfMoveCancel">Cancel</button></div>` : "";
     const steps = `<ol class="tp-steps" aria-label="Where it's at: ${STEPS[si]}">${STEPS.map((s, i) => `<li class="${gone ? "" : i < si || (i === 3 && si === 3) ? "done" : i === si ? "now" : ""}"><i>${!gone && (i < si || (i === 3 && si === 3)) ? icon("check", 12) : ""}</i><span>${s}</span></li>`).join("")}</ol>`;
     const card = `<section class="tp-card tp-now tn">${steps}
@@ -1069,13 +1086,13 @@
     /* The four facts, as before */
     const sb = !late && !si && k.status !== "approved" && V1.startBy ? V1.startBy(k) : null, behind = sb && daysFrom(sb, TODAY) > 0;
     const cell = (label, val, sub = "", cls = "") => `<div class="lo-c"><span class="lo-cl">${label}</span><b class="${cls}">${val}</b>${sub ? `<span class="lo-cs ${cls}">${sub}</span>` : ""}</div>`;
-    const facts = `<div class="lo-cells tp-cells">${cell("Ready by", due, k.status === "approved" ? "Approved" : late ? `${plural(lateBy, "day")} late` : behind ? `Start was ${fmtDay(sb)}` : sb ? `Start by ${fmtDay(sb)}` : "", late || behind ? "late-ink" : "")}${cell("Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)), esc(w.name), missed ? "late-ink" : "")}${cell("Team", esc(L.team))}${cell("Assignee", si ? esc(L.who) : "Not yet")}</div>`;
+    const facts = `<div class="lo-cells tp-cells">${cell("Ready by", due, k.status === "approved" ? "Approved" : late ? `${plural(lateBy, "day")} late` : behind ? `Start was ${fmtDay(sb)}` : sb ? `Start by ${fmtDay(sb)}` : "", late || behind ? "late-ink" : "")}${cell("Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)), esc(w.name), missed ? "late-ink" : "")}${cell("Team", esc(L.team))}${cell("On it", power() && !gone ? V1.whoPick(key, L.who, L.team) : esc(L.who))}</div>`;
 
     /* The work: the latest file; the rest behind a click */
     const att = (a) => `<a class="tf-att" href="#" data-act="lh4Open" data-src="${esc(a.src)}"><span class="tf-ai">${icon(a.kind === "figma" ? "image" : "link", 14)}</span><span class="grow"><b class="ellipsis">${esc(a.title)}</b><span>${esc(a.src)} · ${ago(a.d)}</span></span>${icon("arrowR", 14)}</a>`;
     const adding = fold("add");
     const work = `<section class="tn-sec"><div class="tn-sh"><b>The work</b>${L.att.length > 1 ? `<button class="tn-lk" data-act="tfFold" data-key="${key}" data-f="work">${fold("work") ? "Latest only" : `All ${L.att.length}`}</button>` : ""}<span class="grow"></span>${worker() && !gone ? `<button class="tn-lk" data-act="tfFold" data-key="${key}" data-f="add">${icon("plus", 12)}Add link</button>` : ""}</div>
-      ${adding ? `<div class="tf-add"><input class="input" data-in="lh4Url" value="${esc(S.lh4Url && S.lh4Url.key === key ? S.lh4Url.v : "")}" placeholder="Paste a link; it goes to Linear too" aria-label="Link to the work"><button class="btn sm" data-act="lh4Link" data-key="${key}">Add</button></div>` : ""}
+      ${adding ? `<div class="tf-add"><input class="input" data-in="lh4Url" value="${esc(S.lh4Url && S.lh4Url.key === key ? S.lh4Url.v : "")}" placeholder="Paste a link: a Figma file, a doc, a draft" aria-label="Link to the work"><button class="btn sm" data-act="lh4Link" data-key="${key}">Add</button></div>` : ""}
       ${L.att.length ? (fold("work") ? L.att : L.att.slice(0, 1)).map(att).join("") : `<p class="tf-none">Nothing yet</p>`}</section>`;
 
     /* Comments and activity: one line each until opened */
@@ -1083,13 +1100,12 @@
     const people = [...new Set(L.notes.map((n) => n.by))].slice(0, 3);
     const notes = sec("notes", "Comments", L.notes.length || "None", "",
       `${L.notes.map((n) => `<div class="tf-c"><span class="ap-av sm">${ini(n.by)}</span><div class="grow"><div class="tf-ch"><b>${esc(n.by)}</b><span>${ago(n.d)}</span></div><p>${esc(n.t)}</p></div></div>`).join("")}
-       ${S.myRole !== "viewer" ? `<div class="tf-add"><input class="input" data-in="lh4Note" value="${esc(S.lh4Note && S.lh4Note.key === key ? S.lh4Note.v : "")}" placeholder="Comment; posts to Linear as you" aria-label="Comment"><button class="btn sm" data-act="lh4Comment" data-key="${key}">Post</button></div>` : ""}`);
+       ${S.myRole !== "viewer" ? `<div class="tf-add"><input class="input" data-in="lh4Note" value="${esc(S.lh4Note && S.lh4Note.key === key ? S.lh4Note.v : "")}" placeholder="Comment; the people on it hear in Slack" aria-label="Comment"><button class="btn sm" data-act="lh4Comment" data-key="${key}">Post</button></div>` : ""}`);
     const log = sec("log", "Activity", L.log.length, "", `<ol class="tf-log">${[...L.log].reverse().map((x) => `<li><span class="grow">${esc(x.t)}</span><span class="faint">${ago(x.d)}</span></li>`).join("")}</ol>`);
 
     /* The rarer moves, in one menu */
     const more = V1.menu(`tp:${key}`, [
-      { label: `Open ${k.linear} in Linear`, act: "v1OpenLinear", data: { id: k.linear, url: k.linUrl || "" } },
-      ...(power() && !gone ? [{ sep: true },
+      ...(power() && !gone ? [
         ...(si === 3 && !missed ? [{ label: "Reopen", act: "lh4Ask", data: { key, kind: "reopen", name: k.name, lin: k.linear } }] : []),
         { label: missed ? "Skip it (remove from plan)" : "Remove from plan", act: "lh4Ask", data: { key, kind: "remove", name: k.name, lin: k.linear } }] : []),
     ], `More for ${k.name}`);
@@ -1214,12 +1230,12 @@
    An old link to it opens the plan. A Viewer is never part of a launch, so New launch is greyed everywhere it shows, and
    its screen doesn't open for them. */
 (() => {
-  const noBrief = () => ["linear", "neat", "focus"].includes(S.tpLook);
+  const noBrief = () => ["linear", "neat", "focus", "flow"].includes(S.tpLook);
   const brief0 = V1.briefPanel;
   V1.briefPanel = (l) => (noBrief() ? "" : brief0(l));
   addEventListener("hashchange", () => { const m = /^#\/l\/([^/]+)\/plan\/brief$/.exec(location.hash); if (m && noBrief()) location.replace(`#/l/${m[1]}/plan`); });
   const viewer = () => V1.role && V1.role() === "member";
-  const WHY = "Viewers can't start a launch. Ask an admin for Editor.";
+  const WHY = "Viewers can't start a launch. Ask an admin to make you a Member.";
   AFTER.push(() => {
     if (!viewer()) return;
     document.querySelectorAll('a[href="#/new"]').forEach((a) => { a.classList.add("rb-off"); a.dataset.rbWhy = WHY; a.setAttribute("aria-disabled", "true"); });
@@ -1256,7 +1272,7 @@
 (() => {
   S.pbGuide = store.get("pbGuide") === "steps" ? "steps" : "guide";
   const on = () => isV1() && S.pbProc !== "built" && S.pbGuide !== "steps";
-  const FLOW = [["Pick a size", "Big launch, Feature or Improvement"], ["Set the day", "The plan counts back from it"], ["The plan is made", "Touchpoints with ready-by dates"], ["Teams make their parts", "One Linear issue each"], ["Launch day", "Within the message limits"], ["Results", "MoEngage and PostHog"]];
+  const FLOW = [["Pick a size", "Big launch, Feature or Improvement"], ["Set the day", "The plan counts back from it"], ["The plan is made", "Touchpoints with ready-by dates"], ["Teams make their parts", "Each with someone on it"], ["Launch day", "Within the message limits"], ["Results", "MoEngage and PostHog"]];
   const SIZES = [
     ["big", "Every stage in full: a teaser and early bird, email and SMS, public posts and PR"],
     ["feature", "Every stage; in the product and by email, posted publicly at General Access"],
@@ -1276,7 +1292,7 @@
     return `<div class="page v1p pg-page">
       ${V1.head({ title: "The playbook", status: V1.st ? V1.st("Work in progress", "warn") : "", meta: "One playbook for every launch, so what Emergent ships is noticed, tried and used" })}
       <section class="card pg-lead">
-        <p class="pg-say">Spotlight plans every launch the same way. A PM picks a size and a day, the playbook suggests every touchpoint, each team makes its part in Linear, and Spotlight shows how it did.</p>
+        <p class="pg-say">Spotlight plans every launch the same way. A PM picks a size and a day, the playbook suggests every touchpoint, each team makes its part and marks it here, and Spotlight shows how it did.</p>
         <ol class="pg-flow">${FLOW.map(([t, d], i) => `<li><span class="pg-n tnum">${i + 1}</span><span class="pg-ft"><b>${t}</b><span>${d}</span></span></li>`).join("")}</ol>
       </section>
       <section class="pg-sec"><h2 class="pg-h">Three sizes</h2><p class="pg-hs">The size decides how much of each stage a launch gets. Festivals use their own kit.</p>
@@ -1331,7 +1347,7 @@
   const name = (t, sub) => `<b>${t}</b>${sub ? `<span class="pa-chip tnum">${sub}</span>` : ""}`;
   const SECS = [
     ["intro", "Introduction", () => `<p>Emergent ships something new almost every week. Spotlight makes sure each of those launches is noticed, tried and used: it meets people where they already are, guides their first use, and points them to what comes next.</p>
-      <p>It does that with one playbook for every launch. A PM picks how big the launch is and the day it goes out. The playbook turns that into a plan: every touchpoint people will see, the team that makes it, and the day it has to be ready. Each team does its part in Linear, and Spotlight shows where everything stands and how the launch did.</p>`],
+      <p>It does that with one playbook for every launch. A PM picks how big the launch is and the day it goes out. The playbook turns that into a plan: every touchpoint people will see, the team that makes it, and the day it has to be ready. Each team does its part and marks it here, and Spotlight shows where everything stands and how the launch did.</p>`],
     ["problem", "The problem we're solving", () => `<p>Today most people find a new feature by chance. Each launch is announced its own way, or not at all, and nothing follows up after launch day. Someone who tries a feature once gets no help reaching real success with it, and nothing points them to the feature that builds on what they just did.</p>
       <p>Spotlight gives every launch the same care, so what we build reaches the people it was built for, at a moment they can use it.</p>`],
     ["sizes", "Three sizes", () => `<p>Every launch gets a size, and the size decides how much of the playbook it gets. Festivals, like Christmas or Black Friday, use a kit of their own.</p>
@@ -1352,7 +1368,7 @@
         <li><b>Pick a size.</b> The PM says what's launching and who it's for, and picks Big launch, Feature or Improvement.</li>
         <li><b>Set the day.</b> Launch day and its time. Everything in the plan counts back from it, and Spotlight warns when another launch already has that day.</li>
         <li><b>The plan is made.</b> Every touchpoint the size gets, each with its team and a ready-by date.</li>
-        <li><b>Teams make their parts.</b> Each touchpoint is an issue in Linear. Status comes back to Spotlight, so anything late shows up on Tasks and as a decision for the owner.</li>
+        <li><b>Teams make their parts.</b> Each touchpoint has someone on it. They start it, add the work and send it for review here; Slack tells the owner. Anything late shows up on Tasks and as a decision for the owner.</li>
         <li><b>Launch day.</b> Touchpoints go out at their times, within each channel's message limits.</li>
         <li><b>Results.</b> How the launch did against its targets, from MoEngage and PostHog, and which touchpoint worked best.</li>
       </ol>`],
@@ -1402,7 +1418,7 @@
     const key = el.dataset.key; if (!key) return;
     S.linear[key] = "In review";
     if (V1.tpSay) V1.tpSay(key, "Sent for review");
-    toast(`Sent for review${el.dataset.lin ? `; ${el.dataset.lin} moved to In review in Linear` : ""}. The owner can approve it now.`);
+    toast("Sent for review. The owner hears in Slack and can approve it now.");
   };
 })();
 
@@ -1433,3 +1449,4 @@
   ACT.pbSetOn = () => { if (!adm()) return false; S.pbSet = true; store.set("pbSet", true); S.pbMode = "edit"; store.set("pbMode", "edit"); };
   ACT.pbSetDone = () => { S.pbSet = false; store.set("pbSet", false); S.pbMode = "view"; store.set("pbMode", "view"); toast("Rules saved. New plans follow them"); };
 })();
+

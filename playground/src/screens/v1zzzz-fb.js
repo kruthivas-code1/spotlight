@@ -22,6 +22,7 @@
   const loadCaps = () => { const s = store.get("msgCaps") || {}, out = JSON.parse(JSON.stringify(CAPS_DEF)); for (const k of Object.keys(out)) if (s[k]) Object.assign(out[k], s[k]); return out; };
   S.caps = loadCaps();
   V1.caps = () => S.caps;
+  V1.capsDef = () => JSON.parse(JSON.stringify(CAPS_DEF));
   const capsEdited = () => JSON.stringify(S.caps) !== JSON.stringify(CAPS_DEF);
   ACT.v1CapNum = (el) => { const c = S.caps[el.dataset.k], f = el.dataset.f; c[f] = Math.max(1, Math.min(f === "day" ? 5 : 20, c[f] + Number(el.dataset.by))); if (c.week < c.day) c.week = c.day; store.set("msgCaps", S.caps); };
   ACT.v1CapReset = () => { S.caps = JSON.parse(JSON.stringify(CAPS_DEF)); store.set("msgCaps", S.caps); toast("Message limits are back to the defaults"); };
@@ -128,7 +129,7 @@
           <section class="card mb2-rec"><div class="ch"><span class="grow"><h2>What to change</h2><span class="faint">${rs.length ? "Each one moves a launch's messages to a day with room" : "Every day is within its limits"}</span></span>${rs.length ? `<span class="lo-n tnum">${rs.length}</span>` : ""}</div>
             ${rs.length ? `<ul class="mb2-rl">${rs.map((x) => `<li class="${x.tone}"><span class="mb2-ri">${icon(x.tone === "bad" ? "x" : "clock", 13)}</span><span class="grow"><b>${esc(x.title)}</b><span>${esc(x.text)}</span></span><a class="btn sm ghost" href="${x.href}">Open</a></li>`).join("")}</ul>` : `<p class="mb2-ok">${icon("check", 14)} ${esc(wkName)} fits every limit for ${esc(plan)} users. Nothing to change.</p>`}</section>
           <aside class="mb2-side"><section class="card mb2-cmp"><div class="ch"><span class="grow"><h2>By plan</h2><span class="faint">Messages each plan gets ${esc(wkName.toLowerCase())}</span></span></div>${plansCmp}</section>
-          <p class="mb2-src faint">Limits come from <a href="#/playbook/limits">the playbook › Message limits</a>. Who a sample launch is for is an example.</p></aside>
+          <p class="mb2-src faint">Limits come from <a href="#/playbook/limits">the playbook › Message limits</a>.${EMPTY ? "" : " Who a sample launch is for is an example."}</p></aside>
       </div>
     </div>`;
   };
@@ -157,7 +158,7 @@
   MODALS.v1HealthHow = () => `<div class="modal hh" role="dialog" aria-modal="true" aria-label="How health is decided" style="width:min(600px,100%)">
     <div class="modal-head"><div><b>How health is decided</b><span>Spotlight checks every launch each time the page draws</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
     <div class="modal-body hh-b">
-      <div class="hh-r"><span class="hb hb-off"><i></i>Off track</span><p>Requests are late in Linear close to launch: <b>any late within 7 days</b> of launch day, or <b>3 or more late within 14 days</b>.</p></div>
+      <div class="hh-r"><span class="hb hb-off"><i></i>Off track</span><p>Touchpoints are late close to launch: <b>any late within 7 days</b> of launch day, or <b>3 or more late within 14 days</b>.</p></div>
       <div class="hh-r"><span class="hb hb-risk"><i></i>At risk</span><p>Any one of these: something late further out, two launches on the same day not settled, the size not decided, results below target, early birds getting more than one launch message on a day near launch, or a touchpoint due in the next 2 days that hasn't started.</p></div>
       <div class="hh-r"><span class="hb hb-on"><i></i>On track</span><p>It has a day and none of the above. <b>Ready counts only approved touchpoints</b>, and one that isn't due yet doesn't change health: a plan 2 of 19 ready, three weeks out, is on track.</p></div>
       <div class="hh-r"><span class="hb hb-none"><i></i>Not scheduled</span><p>No launch day yet. It gets a health once it has one.</p></div>
@@ -207,7 +208,7 @@
   SCREENS.playbook = (r) => {
     const out = prevPb(r);
     if (!isV1() || typeof out !== "string") return out;
-    const meta = "Every launch's plan starts here: its size picks the touchpoints, and each one becomes a request for its team.";
+    const meta = "Every launch's plan starts here: its size picks the touchpoints, and each one goes to the team that makes it.";
     const head = V1.head({ title: "The playbook", meta, action: V1.pbModeBar() });
     const page = (on, body) => `<div class="page v1p pb5p">${head}<div class="pb5">${pbNav(on)}<div class="pb5-main">${body}</div></div></div>`;
     if (r.sub === "limits") return page("limits", V1.limitsPage());
@@ -262,7 +263,7 @@
     const l = launchById("github") || { id: "sample", name: "Your feature", icon: "✨", kind: "feature", level: "feature" };
     const pv = d.where && d.name.trim() && window.pvGeneric ? `<div class="tf-pv"><span class="tf-pvh">How it looks</span><div class="pbv-frame">${window.pvGeneric(l, d.where, { title: d.name, body: d.what })}</div></div>` : "";
     return `<div class="modal tf" role="dialog" aria-modal="true" aria-label="New touchpoint" style="width:min(640px,100%)">
-      <div class="modal-head"><div><b>New touchpoint</b><span>Teams get it as a request in Linear, for the sizes you pick</span></div><button class="btn sm" data-act="v1TfClose">Close</button></div>
+      <div class="modal-head"><div><b>New touchpoint</b><span>Its team finds it in My items, for the sizes you pick</span></div><button class="btn sm" data-act="v1TfClose">Close</button></div>
       <div class="modal-body tf-b">
         ${q("What is it?", `<input class="input" value="${esc(d.name)}" data-in="v1TfTxt" data-k="name" placeholder="e.g. Webinar invite" aria-label="Name" autofocus>`)}
         ${q("What do people get?", `<input class="input" value="${esc(d.what)}" data-in="v1TfTxt" data-k="what" placeholder="One line, e.g. An invite to a live walkthrough" aria-label="What people get">`, "Optional")}
@@ -297,40 +298,46 @@
   const isAdm = () => S.pbRole !== "member" && S.pbRole !== "editor";
   const sRow = (label, desc, ctl) => `<div class="st-r"><span class="st-l"><b>${label}</b>${desc ? `<span>${desc}</span>` : ""}</span><span class="st-c">${ctl}</span></div>`;
   const themeCards = () => `<div class="st-th" role="radiogroup" aria-label="Theme">${[["light", "Light", "sun"], ["dark", "Dark", "moon"]].map(([t, n, ic]) => `<button class="st-tc ${themeNow() === t ? "on" : ""}" role="radio" aria-checked="${themeNow() === t}" data-act="v1Theme" data-t="${t}"><span class="st-mini ${t}" aria-hidden="true"><i></i><i></i><i></i></span><span class="st-tn">${icon(ic, 14)}${n}</span></button>`).join("")}</div>`;
+  IN.v1PrefTz = (el) => { S.set ||= {}; S.set.tz = el.value; toast(`Times now in ${el.value}`); return true; };
   SCREENS.settings = (r) => {
     let sub = r.sub || "profile";
     if (sub === "notifications") sub = "preferences";
     if (sub === "general") sub = "people"; // its launch settings moved to the playbook; the workspace facts are on People and roles
     if (!isV1()) return prevSet(r);
-    const m = (V1.me && V1.me()) || { name: (S.me && S.me.name) || "Kruthivas", email: "kruthivas@emergent.sh" };
+    if (sub === "people" && !isAdm()) sub = "profile"; // 10 Dec: the page is admins' only, by link too
+    const m = V1.me();
     const nav = [["profile", "Profile", "user"], ["preferences", "Preferences", "gear"], ...(isAdm() ? [["people", "People and roles", "users"], ["connections", "Connections", "plug"]] : [])];
-    const conn = ["connections", "linear", "slack", "posthog", "moengage", "claude"].includes(sub);
+    const conn = ["connections", "linear", "slack", "email", "posthog", "moengage", "claude"].includes(sub);
     const onNav = conn ? "connections" : sub;
     const navH = `<nav class="lg-snav st-nav" aria-label="Settings">${nav.map(([k, n, ic]) => `<a class="lg-si ${onNav === k ? "on" : ""}" href="#/settings/${k}" ${onNav === k ? 'aria-current="page"' : ""}>${icon(ic, 16)}<span>${n}</span></a>`).join("")}</nav>`;
     let body;
     if (sub === "profile") {
       const ini = (m.name || "?").split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
-      body = `<section class="card st-card"><header class="st-h"><h2>Profile</h2></header>
+      // Profile (10 Dec): the rows a workspace's profile has, each a label with one line under it and its control on
+      // the right, no rule between rows; signing out sits apart, under a divider.
+      body = `<section class="card st-card st2"><header class="st-h"><h2>Profile</h2></header>
         ${sRow("Profile picture", "From your Google account", `<span class="ap-av xl">${esc(ini)}</span>`)}
-        ${sRow("Name", "How people see you on launches and events", `<span class="nl-namef ev-in ap-in"><input class="nl-namei" data-in="v1ApName" value="${esc(S.me ? S.me.name : "")}" placeholder="${esc(m.name)}" aria-label="Name"></span>`)}
-        ${sRow("Email", "The address you sign in with", `<span class="st-v">${esc(m.email || "kruthivas@emergent.sh")}</span>`)}
-        ${sRow("Team", "My items shows this team's work first", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1Team" aria-label="Team">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<option ${x === S.role ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span>`)}
-        ${sRow("Role", isAdm() ? "Change anyone's role in People and roles" : "Set by the admins", `<span class="chip">${esc({ admin: "Admin", editor: "Editor", member: "Viewer" }[S.pbRole] || "Admin")}</span>`)}
+        ${sRow("Name", "Your full name, as shown on launches and comments", `<span class="nl-namef ev-in ap-in"><input class="nl-namei" data-in="v1ApName" value="${esc(S.me ? S.me.name : "")}" placeholder="${esc(m.name)}" aria-label="Name"></span>`)}
+        ${sRow("Email", "The account you sign in with", `<span class="st-v st-mute">${esc(m.email || "Not signed in")}</span>`)}
+        ${sRow("Team", "Tasks shows this team's work first", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1Team" aria-label="Team">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<option ${x === S.role ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span>`)}
+        ${sRow("Role", isAdm() ? "You can change roles in People and roles" : "Set by an admin", `<span class="st-v">${esc({ admin: "Admin", editor: "Editor", member: "Viewer" }[S.pbRole] || "Admin")}</span>`)}
+        <div class="st-sep"></div>
         ${sRow("Sign out", "Of Spotlight on this device", `<button class="btn" data-act="v1SignOut">${icon("logout", 16)} Sign out</button>`)}
       </section>`;
     } else if (sub === "preferences") {
-      const notif = prevSet({ ...r, sub: "notifications" });
-      const nb = (notif.match(/<section class="nl-card[\s\S]*?<\/section>/) || [""])[0];
-      body = `<section class="card st-card"><header class="st-h"><h2>Preferences</h2></header>
-        ${sRow("Theme", "Light or dark", themeCards())}
-        ${sRow("What you mostly do", "Decides what you see first", `<div class="ap-chips">${(V1.DOES || []).map(([v, n]) => `<button class="n3-chip ${S.me && S.me.does === v ? "on" : ""}" data-act="v1OnbDoes" data-v="${v}">${n}</button>`).join("")}</div>`)}
-      </section>${nb.replace("<b>What you hear about</b>", "<b>Notifications</b>")}`; // one card per section, its name inside it, as on every other settings page
+      // Preferences (10 Dec), kept to the basics: how it looks and which clock the times are in.
+      const ZN = [["IST", "India time"], ["UTC", "UTC"], ["GMT", "London time"], ["ET", "New York time"], ["PT", "California time"]], tz = (S.set && S.set.tz) || "IST";
+      const cards = `<div class="st-th" role="radiogroup" aria-label="Appearance">${[["light", "Light"], ["dark", "Dark"], ["auto", "Same as computer"]].map(([t, n]) => `<button class="st-tc ${(S.theme || "light") === t ? "on" : ""}" role="radio" aria-checked="${(S.theme || "light") === t}" data-act="v1Theme" data-t="${t}"><span class="st-mini ${t}" aria-hidden="true"><i></i><i></i><i></i></span><span class="st-tn">${n}</span></button>`).join("")}</div>`;
+      body = `<section class="card st-card st2"><header class="st-h"><h2>Preferences</h2></header>
+        <div class="st-r st-stack"><span class="st-l"><b>Appearance</b><span>Light, dark, or the same as your computer</span></span>${cards}</div>
+        ${sRow("Time zone", "The clock times on the calendar and timeline", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1PrefTz" aria-label="Time zone">${ZN.map(([z, n]) => `<option value="${z}" ${z === tz ? "selected" : ""}>${n} (${z})</option>`).join("")}</select>${icon("chevD", 13)}</span>`)}
+      </section>`;
     } else {
       const out = prevSet({ ...r, sub });
       const i = out.indexOf('<div class="lg-setc">');
       body = i >= 0 ? out.slice(i + 21).replace(/<section class="lg-sec lg-faqs">[\s\S]*$/, "").replace(/(<\/div>\s*){2,3}$/, "") : out;
       body = body.replace('class="ap-back lg-hide"', 'class="ap-back"');
-      if (sub === "people") body = `<section class="card st-card st-ws"><header class="st-h"><h2>Workspace</h2></header>${sRow("Name", "Shown on sign in and in emails", `<span class="st-v">Emergent</span>`)}${sRow("Data", "Every launch's history is kept", `<span class="st-v">Removed launches can be restored for 30 days</span>`)}${(V1.parked || []).length ? `<div class="st-park"><span class="st-parkh">Cancelled and removed</span>${V1.parked.map((l) => { const x = (V1.lifeOf && V1.lifeOf(l.id)) || {}; return `<div class="st-pr"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${x.st === "removed" ? `Removed · can be restored until ${fmtDay(addDays(parseISO(x.at), 30))}` : "Cancelled"} · by ${esc(x.by || "someone")} on ${x.at ? fmtDay(parseISO(x.at)) : "an earlier day"}</span></span><button class="btn sm" data-act="v1LifeRestore" data-id="${l.id}">Restore</button></div>`; }).join("")}</div>` : ""}</section>${body}`;
+      if (sub === "people") body = `${body}${(V1.parked || []).length ? `<section class="card st-card st-ws"><div class="st-park"><span class="st-parkh">Cancelled and removed</span>${V1.parked.map((l) => { const x = (V1.lifeOf && V1.lifeOf(l.id)) || {}; return `<div class="st-pr"><span class="tile sm">${l.icon}</span><span class="grow"><b>${esc(l.name)}</b><span class="faint">${x.st === "removed" ? "Removed" : "Cancelled"} · by ${esc(x.by || "someone")} on ${x.at ? fmtDay(parseISO(x.at)) : "an earlier day"}</span></span><button class="btn sm" data-act="v1LifeRestore" data-id="${l.id}">Restore</button></div>`; }).join("")}</div></section>` : ""}`;
     }
     return `<div class="page v1p ap-set">${V1.head({ title: "Settings", meta: "Your profile and preferences" + (isAdm() ? ", and the team's people and connections" : "") })}<div class="lg-set st-set">${navH}<div class="lg-setc">${body}</div></div></div>`;
   };
@@ -381,7 +388,7 @@
   const acct = V1.acctMenu;
   if (acct) V1.acctMenu = () => acct()
     .replace(/<div class="ap-mrow">[\s\S]*?<\/div>/, "")
-    .replace(/(<button class="ap-acct")([^>]*)>[\s\S]*?<\/button>/, (_, a, attrs) => { const name = (V1.me ? V1.me().name : (S.me && S.me.name && S.me.name.trim())) || "Kruthivas"; const ini = name.split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
+    .replace(/(<button class="ap-acct")([^>]*)>[\s\S]*?<\/button>/, (_, a, attrs) => { const name = (V1.me ? V1.me().name : (S.me && S.me.name && S.me.name.trim())) || "You"; const ini = name.split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
       return `${a} sb3-av"${attrs.replace(/^ class="ap-acct"/, "")} aria-label="Account">${esc(ini)}<span class="sb-tip" role="tooltip">${esc(name)}</span></button>`; })
     .replace('<button class="ap-acct" sb3-av"', '<button class="ap-acct sb3-av"');
 })();

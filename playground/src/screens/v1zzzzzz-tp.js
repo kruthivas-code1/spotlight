@@ -42,12 +42,18 @@
         <span class="tp-form"><label class="tp-f"><span>Ready by</span><input class="input" type="date" min="${toISO(addDays(TODAY, 1))}" ${max ? `max="${max}"` : ""} value="${esc(v.to || "")}" data-in="v1AskTo" aria-label="New ready-by day"></label>
           <label class="tp-f grow"><span>Why</span><input class="input" data-in="v1AskWhy" value="${esc(v.why || "")}" placeholder="e.g. waiting on the final copy" aria-label="Why"></label>
           <button class="btn sm primary" data-act="v1AskSend" data-key="${key}" ${v.to ? "" : "disabled"}>Send</button><button class="btn sm ghost" data-act="v1AskOpen" data-key="">Cancel</button></span></span></div>`); }
+    const viewOnly = !!(V1.viewOnly && V1.viewOnly());
+    if (viewOnly && S.role && k.owner === S.role && k.status !== "approved") alerts.push(`<div class="tp-al"><span class="tp-ali">${icon("eye", 16)}</span><span class="grow"><b>Your access is view only</b><span>Ask the page's owner for access that can save, to update it here.</span></span></div>`);
     const decides = runs && (missed || asking);
 
     /* Where it's at: the steps, and its issue */
     const si = stepOf(k);
+    // Linear says what's there: the issue, or why there's none and, for whoever runs the launch, where to link it.
+    const linked = !!(S.lin && S.lin.links && S.lin.links[l.id]);
+    const linLine = k.real ? `<div class="tp-lin"><span class="grow">Tracked in Linear as <b>${esc(k.linear)}</b> · ${esc(k.lstate || "")}</span><button class="btn sm ghost" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">Open in Linear</button></div>`
+      : `<div class="tp-lin"><span class="grow">${!linked ? "This launch isn't linked to Linear" : !(V1.sync && V1.sync.mcp) ? "Its issue shows in claude.ai, with your Linear connector" : V1.lin && V1.lin.err[l.id] ? "Linear can't be read right now" : V1.lin && !V1.lin.live[l.id] ? "Reading Linear…" : "No issue matches this touchpoint"}</span>${runs ? `<button class="btn sm ghost" data-act="v1LinOpen" data-id="${l.id}">${linked ? "Linear settings" : "Link to Linear"}</button>` : ""}</div>`;
     const track = `<section class="tp-card tp-track"><ol class="tp-steps" aria-label="Where it's at: ${STEPS[si]}">${STEPS.map((s, i) => `<li class="${i < si ? "done" : i === si ? "now" : ""}" ${i === si ? 'aria-current="step"' : ""}><i>${i < si ? icon("check", 12) : ""}</i><span>${s}</span></li>`).join("")}</ol>
-      <div class="tp-lin"><span class="grow">Tracked in Linear as <b>${esc(k.linear)}</b>${k.real ? "" : " · an example issue"}</span><button class="btn sm ghost" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">Open in Linear</button></div></section>`;
+      ${linLine}</section>`;
 
     /* The four facts */
     const late = k.late && k.status !== "approved";

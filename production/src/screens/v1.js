@@ -25,14 +25,19 @@ var V1 = {};
     const key = `${item.launch.id}:${item.id}`;
     if ((S.kit[key] || {}).status === "approved") return "Done";
     if (item.launch.rollout) return "Done"; // it's out: its requests were delivered
-    return "Todo"; // until someone says otherwise here, or its Linear issue does (v1linear.js). It was made up from the name (30 Nov).
+    if (EMPTY) return "Todo"; // a real launch: until someone says otherwise here, or its Linear issue does (v1linear.js). Nothing made up (30 Nov).
+    // A sample launch shows a spread of states, so its screens have something in progress and in review (11 Dec).
+    const h = [...key].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);
+    if (item.due && daysFrom(item.due, TODAY) > 0) return ["Todo", "In progress", "In progress"][h % 3];
+    if (item.due && daysFrom(TODAY, item.due) <= 7) return ["Todo", "In progress", "In review"][h % 3];
+    return ["Backlog", "Todo", "Todo"][h % 3];
   }
   HOOKS.item = (item) => {
     const key = `${item.launch.id}:${item.id}`;
     const lstate = S.linear[key] || (typeof SAMPLE_DONE !== "undefined" && SAMPLE_DONE.has(item.launch.id) ? "Done" : seedState(item)); // sample launches whose work is all done
     const status = lstate === "Done" ? "approved" : lstate === "In review" ? "review" : "draft";
     return {
-      ...item, status, lstate,
+      ...item, status, lstate, lstate0: typeof SAMPLE_DONE !== "undefined" && SAMPLE_DONE.has(item.launch.id) ? "Done" : seedState(item), // 11 Dec: the sample's own state, for its made-up files
       late: !!item.due && daysFrom(item.due, TODAY) > 0 && status !== "approved",
       assignee: item.owner,
     };

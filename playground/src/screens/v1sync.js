@@ -60,10 +60,11 @@
     if (S.planX.sent[id]) o.briefSent = true;
     if (S.v1log[id]) o.log = S.v1log[id].slice(-200);
     if (S.camps && S.camps[id] && S.camps[id].length) o.camps = S.camps[id];
+    if (S.meas && S.meas[id] && (Object.keys(S.meas[id].links || {}).length || S.meas[id].event || S.meas[id].redash)) o.meas = S.meas[id]; // 10 Dec: what each touchpoint is linked to
     if (S.retro && S.retro[id]) o.retro = S.retro[id];
     if (S.life && S.life[id]) o.life = S.life[id];
     // The makers' part: links to the work, asks for time, given time, moved and send-late touchpoints.
-    for (const name of ["work", "dueX", "outX", "askX", "missX"]) { const x = sub(S[name] || {}); if (Object.keys(x).length) o[name] = x; }
+    for (const name of ["work", "dueX", "outX", "askX", "missX", "tpWho", "tpLinks", "tpNotes", "tpLog", "tpRemoved", "tpOk"]) { const x = sub(S[name] || {}); if (Object.keys(x).length) o[name] = x; }
     const pics = Object.fromEntries(Object.entries(S.pics[id] || {}).filter(([, u]) => !String(u).startsWith("blob:")));
     if (Object.keys(pics).length) o.pics = pics;
     return o;
@@ -84,9 +85,10 @@
     if (o.log) S.v1log[id] = o.log.map((e) => ({ ...e })); else delete S.v1log[id];
     if (o.pics) S.pics[id] = { ...(S.pics[id] || {}), ...o.pics };
     if (o.camps) (S.camps ||= {})[id] = o.camps.map((c) => ({ ...c }));
+    if (o.meas) (S.meas ||= {})[id] = JSON.parse(JSON.stringify(o.meas)); else if (S.meas) delete S.meas[id];
     if (o.retro) (S.retro ||= {})[id] = { ...o.retro };
     if (o.life) (S.life ||= {})[id] = { ...o.life }; else if (S.life) delete S.life[id];
-    for (const name of ["work", "dueX", "outX", "askX", "missX"]) put((S[name] ||= {}), o[name]);
+    for (const name of ["work", "dueX", "outX", "askX", "missX", "tpWho", "tpLinks", "tpNotes", "tpLog", "tpRemoved", "tpOk"]) put((S[name] ||= {}), o[name]);
   }
   function applyBoard(o) {
     if (o.prio && o.prio.order && o.prio.p) S.prio = { order: [...o.prio.order], p: { ...o.prio.p } };
@@ -107,6 +109,35 @@
     if (V1.applyRules) V1.applyRules();
   }
 
+  /* What the whole team shares besides launches (30 Nov): the message limits, the launch day rules, our own calendar
+     events, each launch's targets, and who can be picked to lead. They were kept on one person's device. A document
+     of its own, so a copy of Spotlight from before this never sees it and can't drop it. Only what differs from the
+     defaults is kept, so a reset clears it. */
+  const TEAM = "spotlight/team";
+  let teamRead = false; // nothing is written until the store's copy has been seen
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const differs = (v, d) => Object.fromEntries(Object.keys(d).filter((k) => canon(v[k]) !== canon(d[k])).map((k) => [k, clone(v[k])]));
+  const teamState = () => {
+    const o = {}, put = (k, v) => { if (Array.isArray(v) ? v.length : Object.keys(v || {}).length) o[k] = clone(v); };
+    if (V1.capsDef) put("caps", differs(S.caps, V1.capsDef()));
+    if (V1.dayRulesDef) put("dayRules", differs(S.dayRules, V1.dayRulesDef()));
+    put("events", (S.events || []).map(({ mine, ...e }) => e));
+    put("targets", Object.fromEntries(Object.entries(S.tgt || {}).map(([id, rows]) => [id, Object.fromEntries(rows.map(([n, t, by]) => [n, { t, by }]))])));
+    put("people", (S.set && S.set.roster) || []);
+    return o;
+  };
+  function applyTeam(o) {
+    if (V1.capsDef) S.caps = { ...V1.capsDef(), ...clone(o.caps || {}) };
+    if (V1.dayRulesDef) S.dayRules = { ...V1.dayRulesDef(), ...clone(o.dayRules || {}) };
+    S.events = clone(o.events || []);
+    S.tgt = Object.fromEntries(Object.entries(o.targets || {}).map(([id, t]) => [id, V1.tgtDef().map(([n, d, by]) => (t[n] ? [n, t[n].t, t[n].by] : [n, d, by]))]));
+    if (S.set) S.set.roster = clone(o.people || []);
+    // The copy on this device follows, for the next time the store can't be reached.
+    store.set("msgCaps", S.caps); store.set("dayRules", S.dayRules); store.set("events", S.events);
+  }
+  V1.teamState = teamState; // for the tests
+  const apply = (path, o) => (path === "spotlight/board" ? applyBoard(o) : path === TEAM ? applyTeam(o) : applyLaunch(path.slice("launches/".length), o));
+
   /* Save one document: read the store's latest copy, merge this tab's changes into it, write the result, and take
      in what others had changed. */
   const pending = new Set();
@@ -121,7 +152,15 @@
     const json = canon(merged);
     if (json !== canon(theirs)) await SY.db.doc(path).set(JSON.parse(json));
     last[path] = json;
-    if (json !== canon(mine)) { applying = true; try { if (path === "spotlight/board") applyBoard(merged); else applyLaunch(path.slice("launches/".length), merged); } finally { applying = false; } render(); }
+    if (json !== canon(mine)) { applying = true; try { apply(path, merged); } finally { applying = false; } render(); }
+  }
+  /* A change the store refused is put back to what everyone else has, and said: it never looks saved when it isn't. */
+  const REFUSED = ["invalid_argument", "not_granted", "permission_denied", "forbidden", "not_writer", "read_only", "unauthorized"];
+  function refused(path) {
+    SY.canWrite = false; SY.status = "readonly";
+    const was = last[path];
+    applying = true; try { if (was) apply(path, JSON.parse(was)); else if (path.startsWith("launches/")) applyLaunch(path.slice("launches/".length), {}); } finally { applying = false; }
+    toast("Not saved. Your access to Spotlight is view only"); render();
   }
 
   /* Write what changed, a moment after the change, one write at a time. */
@@ -129,14 +168,15 @@
     if (!SY.db || !SY.canWrite || !acted) return;
     const docs = { "spotlight/board": boardState() };
     for (const l of [...LAUNCHES, ...(V1.parked || [])]) if (!l.id.startsWith("__")) docs["launches/" + l.id] = launchState(l.id);
+    if (teamRead) docs[TEAM] = teamState();
     let n = 0;
     for (const [path, data] of Object.entries(docs)) {
       const json = canon(data);
       if (json === last[path] || pending.has(path) || (json === "{}" && !(path in last))) continue;
       n++; pending.add(path);
       chain = chain.then(() => save(path, data)).catch((e) => {
-        if (e && e.code === "invalid_argument") { SY.canWrite = false; SY.status = "readonly"; render(); }
-        else if (e && e.code === "quota_exceeded") toast("The shared store is full; changes stay on this device.");
+        if (e && REFUSED.includes(e.code)) refused(path);
+        else { SY.status = "offline"; toast(e && e.code === "quota_exceeded" ? "Not saved. The shared store is full" : "Not saved yet. Spotlight tries again with your next change"); applying = true; try { render(); } finally { applying = false; } } // drawn without setting off another save
       }).finally(() => pending.delete(path));
     }
     if (n) { SY.status = "saving"; paintLine(); chain.then(() => { if (SY.status === "saving") { SY.status = "live"; paintLine(); } }); }
@@ -308,6 +348,20 @@ Reply with only JSON: {"<field key>": "..."}`;
       last["spotlight/board"] = json;
       merge(() => applyBoard(base === undefined ? theirs : merge3(base, boardState(), theirs)));
     }, () => { clearTimeout(slow); SY.status = "offline"; paintLine(); });
+    db.doc(TEAM).onSnapshot((snap) => {
+      if (snap.metadata.fromCache && !snap.exists) return; // not answered yet
+      if (!snap.exists) {
+        // Nothing shared yet. What an admin set on this device becomes the team's with their next change; anyone else starts from the defaults.
+        if (!teamRead && S.pbRole !== "admin") merge(() => applyTeam({}));
+        teamRead = true; return;
+      }
+      const theirs = snap.data(), j = canon(theirs);
+      if (teamRead && j === last[TEAM]) return;
+      const base = last[TEAM] ? JSON.parse(last[TEAM]) : undefined;
+      last[TEAM] = j;
+      merge(() => applyTeam(base === undefined ? theirs : merge3(base, teamState(), theirs)));
+      teamRead = true;
+    }, () => { SY.status = "offline"; paintLine(); });
     db.collection("launches").onSnapshot((snap) => {
       settle(snap.metadata.fromCache);
       const fresh = [];

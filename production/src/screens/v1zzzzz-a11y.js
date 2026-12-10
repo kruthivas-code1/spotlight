@@ -64,7 +64,7 @@
     if (m && !wasModal) {
       opener = lastPress;
       if (!m.contains(document.activeElement)) {
-        const first = m.querySelector("[autofocus]") || [...m.querySelectorAll(FOCUSABLE)].find((el) => visible(el) && !el.matches('[data-act="closeModal"]')) || m.querySelector(FOCUSABLE);
+        const first = m.dataset.focus === "self" ? null : m.querySelector("[autofocus]") || [...m.querySelectorAll(FOCUSABLE)].find((el) => visible(el) && !el.matches('[data-act="closeModal"]')) || m.querySelector(FOCUSABLE);
         if (!m.hasAttribute("tabindex")) m.setAttribute("tabindex", "-1");
         (first || m).focus({ preventScroll: true });
       }

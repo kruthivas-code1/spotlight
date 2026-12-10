@@ -17,7 +17,7 @@
       ["What", "Name it, say what it is, and pick its size and who gets it"],
       ["When", "Pick a day. Other launches, festivals and quiet days are flagged"],
       ["How", "See the plan on a timeline and switch off what you don't need"],
-      ["Review", "Preview it all, then create. Teams get requests in Linear"],
+      ["Review", "Preview it all, then create. Each team finds its part in My items"],
     ];
     // A member who doesn't plan launches has nothing to start here; say where their part will show instead.
     if (V1.canPlan && !V1.canPlan()) return `<section class="card fr fr-mem"><div class="fr-body"><h2>No launches yet</h2><p class="muted">When one is planned, your team's part shows in Tasks, each with its due date.</p><a class="btn" href="#/mine">My items</a></div></section>`;

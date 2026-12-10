@@ -298,6 +298,7 @@
   const isAdm = () => S.pbRole !== "member" && S.pbRole !== "editor";
   const sRow = (label, desc, ctl) => `<div class="st-r"><span class="st-l"><b>${label}</b>${desc ? `<span>${desc}</span>` : ""}</span><span class="st-c">${ctl}</span></div>`;
   const themeCards = () => `<div class="st-th" role="radiogroup" aria-label="Theme">${[["light", "Light", "sun"], ["dark", "Dark", "moon"]].map(([t, n, ic]) => `<button class="st-tc ${themeNow() === t ? "on" : ""}" role="radio" aria-checked="${themeNow() === t}" data-act="v1Theme" data-t="${t}"><span class="st-mini ${t}" aria-hidden="true"><i></i><i></i><i></i></span><span class="st-tn">${icon(ic, 14)}${n}</span></button>`).join("")}</div>`;
+  IN.v1PrefTz = (el) => { S.set ||= {}; S.set.tz = el.value; toast(`Times now in ${el.value}`); return true; };
   SCREENS.settings = (r) => {
     let sub = r.sub || "profile";
     if (sub === "notifications") sub = "preferences";
@@ -312,20 +313,25 @@
     let body;
     if (sub === "profile") {
       const ini = (m.name || "?").split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
-      body = `<section class="card st-card"><header class="st-h"><h2>Profile</h2></header>
-        ${sRow("Profile picture", "Your initials", `<span class="ap-av xl">${esc(ini)}</span>`)}
-        ${sRow("Name", "How people see you on launches and events", `<span class="nl-namef ev-in ap-in"><input class="nl-namei" data-in="v1ApName" value="${esc(S.me ? S.me.name : "")}" placeholder="${esc(m.name)}" aria-label="Name"></span>`)}
-        ${sRow("Account", "Spotlight uses your claude.ai sign-in", `<span class="st-v">${esc(m.email || "Not signed in")}</span>`)}
-        ${sRow("Team", "My items shows this team's work first", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1Team" aria-label="Team">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<option ${x === S.role ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span>`)}
-        ${sRow("Role", isAdm() ? "You own this page" : "From your access to the page in claude.ai", `<span class="chip">${esc({ admin: "Admin", editor: "Editor", member: "Viewer" }[S.pbRole] || "Admin")}</span>`)}
+      // Profile (10 Dec): the rows a workspace's profile has, each a label with one line under it and its control on
+      // the right, no rule between rows; signing out sits apart, under a divider.
+      body = `<section class="card st-card st2"><header class="st-h"><h2>Profile</h2></header>
+        ${sRow("Profile picture", "From your Google account", `<span class="ap-av xl">${esc(ini)}</span>`)}
+        ${sRow("Name", "Your full name, as shown on launches and comments", `<span class="nl-namef ev-in ap-in"><input class="nl-namei" data-in="v1ApName" value="${esc(S.me ? S.me.name : "")}" placeholder="${esc(m.name)}" aria-label="Name"></span>`)}
+        ${sRow("Email", "The account you sign in with", `<span class="st-v st-mute">${esc(m.email || "Not signed in")}</span>`)}
+        ${sRow("Team", "Tasks shows this team's work first", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1Team" aria-label="Team">${V1.ROLES.filter((x) => x !== "All teams").map((x) => `<option ${x === S.role ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 13)}</span>`)}
+        ${sRow("Role", isAdm() ? "You can change roles in People and roles" : "Set by an admin", `<span class="st-v">${esc({ admin: "Admin", editor: "Editor", member: "Viewer" }[S.pbRole] || "Admin")}</span>`)}
+        <div class="st-sep"></div>
+        ${sRow("Sign out", "Of Spotlight on this device", `<button class="btn" data-act="v1SignOut">${icon("logout", 16)} Sign out</button>`)}
       </section>`;
     } else if (sub === "preferences") {
-      const notif = prevSet({ ...r, sub: "notifications" });
-      const nb = (notif.match(/<section class="nl-card[\s\S]*?<\/section>/) || [""])[0];
-      body = `<section class="card st-card"><header class="st-h"><h2>Preferences</h2></header>
-        ${sRow("Theme", "Light or dark", themeCards())}
-        ${sRow("What you mostly do", "Decides what you see first", `<div class="ap-chips">${(V1.DOES || []).map(([v, n]) => `<button class="n3-chip ${S.me && S.me.does === v ? "on" : ""}" data-act="v1OnbDoes" data-v="${v}">${n}</button>`).join("")}</div>`)}
-      </section>${nb.replace("<b>What you hear about</b>", "<b>Notifications</b>")}`; // one card per section, its name inside it, as on every other settings page
+      // Preferences (10 Dec), kept to the basics: how it looks and which clock the times are in.
+      const ZN = [["IST", "India time"], ["UTC", "UTC"], ["GMT", "London time"], ["ET", "New York time"], ["PT", "California time"]], tz = (S.set && S.set.tz) || "IST";
+      const cards = `<div class="st-th" role="radiogroup" aria-label="Appearance">${[["light", "Light"], ["dark", "Dark"], ["auto", "Same as computer"]].map(([t, n]) => `<button class="st-tc ${(S.theme || "light") === t ? "on" : ""}" role="radio" aria-checked="${(S.theme || "light") === t}" data-act="v1Theme" data-t="${t}"><span class="st-mini ${t}" aria-hidden="true"><i></i><i></i><i></i></span><span class="st-tn">${n}</span></button>`).join("")}</div>`;
+      body = `<section class="card st-card st2"><header class="st-h"><h2>Preferences</h2></header>
+        <div class="st-r st-stack"><span class="st-l"><b>Appearance</b><span>Light, dark, or the same as your computer</span></span>${cards}</div>
+        ${sRow("Time zone", "The clock times on the calendar and timeline", `<span class="nl-namef ev-in ap-in ap-sel"><select class="nl-namei" data-in="v1PrefTz" aria-label="Time zone">${ZN.map(([z, n]) => `<option value="${z}" ${z === tz ? "selected" : ""}>${n} (${z})</option>`).join("")}</select>${icon("chevD", 13)}</span>`)}
+      </section>`;
     } else {
       const out = prevSet({ ...r, sub });
       const i = out.indexOf('<div class="lg-setc">');

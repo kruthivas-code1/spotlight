@@ -192,6 +192,8 @@ a.ag-x:hover { background: var(--surface-hover); }
 /* Fields keep their own ring (the box lights up); the outline is for buttons, links and the rest. */
 :is(.main, .scrim, .drawer) :focus-visible:not(input, textarea, select) { outline: 2px solid var(--content-primary); outline-offset: 2px; }
 :is(.main, .scrim, .drawer) :is(input, textarea, select):focus-visible { outline: none; }
+/* A pop-up that holds focus on itself (the welcome, 11 Dec) shows no ring; Tab still rings the button inside it. */
+:is(.main, .scrim, .drawer) .modal[data-focus="self"]:focus-visible { outline: none; }
 
 /* New launch, steps on the left: Back and Continue sit at the foot of the window on every step, however long the
    step is, instead of following the content up and down. */

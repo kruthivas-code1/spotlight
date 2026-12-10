@@ -21,8 +21,8 @@
       ${V1.head({
         icon: l.icon, title: l.name, status: V1.healthSt(h),
         meta: `${esc(when)} · ${esc(levelName(levelOf(l)))} · ${esc(V1.prioLabel ? V1.prioLabel(l) : V1.prioOf(l))}${l.example ? " · Example" : ""}`,
-        // Share update only wrote to a log nothing else read, so it's gone (26 Nov); Linear is where the requests are.
-        action: (() => { const linked = !!(S.lin && S.lin.links && S.lin.links[l.id]), viewer = V1.isMember && V1.isMember(); return viewer && !linked ? "" : `<button class="btn" data-act="v1LinOpen" data-id="${l.id}" aria-label="${linked ? "Linear" : "Link to Linear"}">${icon("link", 16)}<span class="lbl">${linked ? "Linear" : "Link to Linear"}</span></button>`; })(),
+        // 10 Dec: no Linear. The header's one button copies the launch's link, to drop in Slack.
+        action: `<button class="btn" data-act="v1LaunchLink" data-id="${l.id}" aria-label="Copy link">${icon("link", 16)}<span class="lbl">Copy link</span></button>`,
         menu: V1.menu("launch", [
           { label: "Change day or level", act: "planEdit", data: { id: l.id } },
           { label: "Change who it's for", act: "v1Target", data: { id: l.id } },

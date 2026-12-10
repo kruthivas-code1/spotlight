@@ -431,3 +431,38 @@ body:has(.tz-pop) #tlo-tip { display: none; }
    The system sheet paints the card later and more specifically, so both its forms are named here. */
 :root[data-theme="dark"] .otl-lc, :root[data-theme="dark"] .otl-r.big .otl-lc, :root[data-theme="dark"] .otl-l:hover .otl-lc { background: var(--surface-fill-strong); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .otl-lc, :root:not([data-theme="light"]) .otl-r.big .otl-lc, :root:not([data-theme="light"]) .otl-l:hover .otl-lc { background: var(--surface-fill-strong); } }
+
+/* The empty card (10 Dec): over the launch area when no launch is in view, it suggests the next festival to plan for. */
+.otl-sug { margin: 24px auto; width: min(440px, calc(100cqw - 48px)); padding: 32px 24px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+.otl-sf { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 8px; padding: 12px 16px; border-radius: 12px; background: var(--fill); text-align: left; }
+.otl-sf[hidden], .otl-sug [hidden] { display: none; }
+.otl-sf .kf { flex: none; }
+.otl-sft { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.otl-sft b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--ink); }
+.otl-sft span { font-size: 12px; line-height: 16px; color: var(--muted); }
+.otl-sug .blank-cta { flex-wrap: wrap; justify-content: center; }
+/* The launch area keeps the whole run of days wide even when every row is folded away, so the card stays in view
+   however far the days are scrolled. It sits over the days, beside the launch column; on a phone, over both. */
+.otl-rows { min-width: calc(var(--lw) + var(--n) * var(--dw)); }
+.otl-none { left: var(--lw); width: calc(100cqw - var(--lw)); z-index: 6; }
+@media (max-width: 767px) { .otl-none { left: 0; width: 100cqw; } }
+
+/* Festival chips (11 Dec, second pass): small cards in the launch column, under the launches. They keep to the column
+   (sticky on the left like the launch cards) so the days stay clear. A flat tint on hover, no lift. */
+.otl-fz { position: sticky; left: 0; z-index: 6; display: flex; flex-direction: column; gap: 8px; width: var(--lw); padding: 12px 16px; box-sizing: border-box; }
+.otl-fz[hidden] { display: none; }
+.otl-fc { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px 8px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); text-align: left; font: inherit; }
+button.otl-fc { cursor: pointer; }
+button.otl-fc:hover { background: var(--fill); }
+.otl-fc > svg { flex: none; margin-left: auto; color: var(--muted); opacity: 0; transition: opacity .15s ease; }
+button.otl-fc:hover > svg, button.otl-fc:focus-visible > svg { opacity: 1; }
+.otl-fe { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--fill); font-size: 16px; line-height: 1; color: var(--muted); } /* tokens: literal — an emoji, set as a picture, not text */
+.otl-ft { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.otl-ft b { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink); }
+.otl-ft span { font-size: 12px; line-height: 16px; color: var(--muted); }
+@media (max-width: 767px) { .otl-fz { padding: 8px; } .otl-ft span { display: none; } }
+
+/* A festival's emoji where its dot was: on the day's chip in Week, and as the mark in the Dates row zoomed out. */
+.fe { flex: none; font-size: 12px; line-height: 1; } /* tokens: literal — an emoji, set as a picture, not text */
+.otl-mk .fe { font-size: 14px; }
+.otl-dn .fe, .mg-chip .fe { margin-right: 2px; }

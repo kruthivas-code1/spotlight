@@ -1,0 +1,94 @@
+/* People (10 Dec, second pass): the same card, header and 20px sides as every Settings page. One line of filters, a
+   table whose columns line up with its header, quiet pickers that only fill on hover. No tiles, no lifts. */
+.pp-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pp-h .grow { display: flex; flex-direction: column; gap: 4px; min-width: 240px; }
+.pp-h .grow > span { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+
+.pp-bar { display: flex; align-items: center; gap: 8px; padding: 16px 20px; flex-wrap: wrap; }
+.pp-seg button { gap: 8px; }
+.pp-seg button span { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-tertiary); }
+.pp-q { flex: 1 1 160px; max-width: 240px; height: 36px; padding: 0 12px; }
+.pp-q .nl-namei { font-size: 14px; line-height: 16px; }
+
+/* Quiet picker: text and a chevron; a tint on hover and focus. */
+.pp-sel { position: relative; display: inline-flex; align-items: center; max-width: 100%; min-width: 0; overflow: hidden; height: 32px; border-radius: 8px; transition: background-color .15s ease; }
+.pp-sel:hover, .pp-sel:focus-within { background: var(--surface-fill-subtle); }
+.pp-sel select { appearance: none; -webkit-appearance: none; width: auto; max-width: none; height: 100%; padding: 0 28px 0 8px; margin-left: -8px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; line-height: 16px; color: var(--content-primary); cursor: pointer; text-overflow: ellipsis; }
+.pp-sel select:focus-visible { outline: 2px solid var(--content-primary); outline-offset: -2px; }
+.pp-sel svg { position: absolute; right: 8px; pointer-events: none; color: var(--content-tertiary); }
+.pp-fsel { height: 36px; padding-left: 8px; box-shadow: inset 0 0 0 1px var(--border-default); }
+.pp-fsel select { margin-left: -8px; padding-left: 16px; }
+
+/* The table: Name | Team | Role | Last active | action, the same grid on the header and every row. */
+.pp-t { --pp-cols: minmax(184px, 2fr) minmax(144px, 1.1fr) minmax(104px, .8fr) minmax(88px, .8fr) 72px; }
+.pp-r { display: grid; grid-template-columns: var(--pp-cols); align-items: center; gap: 16px; min-height: 56px; margin: 0 20px; border-top: 1px solid var(--border-subtle); }
+.pp-th { min-height: 32px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-tertiary); }
+.pp-th > span { white-space: nowrap; }
+.pp-c { min-width: 0; display: flex; align-items: center; }
+.pp-who { gap: 12px; }
+.pp-nm { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pp-nm b { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; line-height: 16px; font-weight: 500; color: var(--content-primary); }
+.pp-nm > span { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.pp-rv { font-size: 14px; line-height: 16px; color: var(--content-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-last, .pp-wait { font-size: 12px; line-height: 16px; color: var(--content-tertiary); white-space: nowrap; }
+.pp-wait { color: var(--content-secondary); }
+.pp-act { justify-content: flex-end; }
+/* Remove stays out of the way until you point at the row (always there for the keyboard and on touch). */
+@media (hover: hover) { .pp-r .pp-rm { opacity: 0; transition: opacity .15s ease; } .pp-r:hover .pp-rm, .pp-rm:focus-visible { opacity: 1; } }
+
+/* What each role can do: a tip on the Role heading. */
+.pp-rh { display: inline-flex; align-items: center; gap: 4px; }
+.pp-tip { position: relative; display: inline-grid; place-items: center; color: var(--content-tertiary); cursor: help; border-radius: 6px; }
+.pp-tipb { position: absolute; top: calc(100% + 8px); left: -12px; z-index: 30; display: none; flex-direction: column; gap: 8px; width: 280px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); white-space: normal; }
+.pp-tipb span { display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+.pp-tipb b { font-weight: 600; color: var(--content-primary); }
+.pp-tip:hover .pp-tipb, .pp-tip:focus-visible .pp-tipb { display: flex; }
+
+.pp-none { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 20px; padding: 40px 0; border-top: 1px solid var(--border-subtle); text-align: center; }
+.pp-none b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+.pp-none span { font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
+.pp .pp-t > :last-child { margin-bottom: 8px; }
+
+/* A phone: the filters swipe sideways; each person is two lines, team and role under the name. */
+@media (max-width: 767px) {
+  .pp-bar { padding: 16px; }
+  .pp-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .pp-seg button { flex: none; }
+  .pp-q { width: 100%; flex: 1 1 100%; }
+  .pp-th { display: none; }
+  .pp-r { grid-template-columns: auto auto 1fr; gap: 4px 12px; margin: 0 16px; padding: 12px 0; }
+  .pp-who { grid-column: 1 / -1; }
+  .pp-c:nth-child(4) { justify-content: flex-end; }
+  .pp-act { grid-column: 1 / -1; justify-content: flex-start; }
+  .pp-act:empty { display: none; }
+  .pp-none { margin: 0 16px; }
+}
+
+/* Profile and Preferences (10 Dec): rows without rules between them, more air; a divider sets signing out apart. */
+.st2 .st-r { border-top: 0; padding: 16px 0; }
+.st2 .st-h + .st-r { padding-top: 20px; }
+.st2 .st-r:last-child { padding-bottom: 20px; }
+.st2 .st-sep { margin: 8px 20px; border-top: 1px solid var(--border-subtle); }
+.st2 .st-mute { color: var(--content-tertiary); }
+.st2 .st-stack { flex-direction: column; align-items: flex-start; gap: 16px; }
+.st2 .st-tc { padding: 8px 8px 12px; }
+.st2 .st-tn { justify-content: center; width: 100%; }
+@media (max-width: 767px) { .st2 .st-sep { margin: 8px 16px; } }
+
+/* The Team heading is the team filter: it reads "Team" until a team is picked, then names it, bold. */
+.pp-hsel { height: 24px; }
+.pp-hsel select { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--content-tertiary); padding-right: 24px; }
+.pp-hsel svg { right: 6px; }
+.pp-hsel.on select { color: var(--content-primary); font-weight: 600; }
+.st2 .st-tc { width: 128px; }
+.st2 .st-mini { width: 100%; }
+
+/* In a row a picker fills its cell, so a long team ends in an ellipsis instead of running into the next column. */
+.pp-r:not(.pp-th) .pp-sel { width: calc(100% + 8px); margin-left: -8px; }
+.pp-r:not(.pp-th) .pp-sel select { width: 100%; margin-left: 0; }
+@media (min-width: 768px) { .pp-bar { flex-wrap: nowrap; } .pp-bar .pp-q { flex: 0 1 220px; min-width: 120px; } .pp-seg { flex: none; } }
+/* The touchpoint panel's "On it" cell and the Tasks list's name (10 Dec, no Linear). */
+.tp-cells .tp-who { height: 24px; margin-left: -8px; max-width: calc(100% + 8px); }
+.tp-cells .tp-who select { margin-left: 0; font-weight: 600; }
+.mt-you { font-weight: 600; color: var(--content-primary); }
+@media (max-width: 767px) { html[data-version="v1"] .tn-row:not(:has(.tn-ic)) .tn-acts { padding-left: 0; } }

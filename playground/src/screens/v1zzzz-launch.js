@@ -48,7 +48,7 @@
         ${cell(l.rollout ? "Rolling out" : "Launch day", l.rollout ? `At ${esc(l.rollout)}` : d ? fmtDay(d) : "Not set", l.rollout ? "To the rest after results" : d ? esc(inDays(d)) : "")}
         ${cell("People see next", next ? esc(next.k.name) : !d && !l.rollout ? "Not yet" : "Everything's out", next ? `${fmtDay(next.t)} · ${esc(inDays(next.t))}` : !d && !l.rollout ? "Dates come with the launch day" : "")}
         ${cell("Ready", `${ok} of ${kit.length}`, "", ok === kit.length ? "good-ink" : "")}
-        ${cell("Late", late ? String(late) : "None", late ? "Their teams see it in Linear" : "", late ? "late-ink" : "")}
+        ${cell("Late", late ? String(late) : "None", late ? "See them in the plan" : "", late ? "late-ink" : "")}
       </div>
     </section>`;
     // The day before and the day itself: what goes out, and whether it's ready.
@@ -75,7 +75,7 @@
     const needRow = (x) => `<div class="td-row"><span class="grow"><b>${esc(x.t)}</b>${x.sub ? `<span class="faint">${esc(x.sub)}</span>` : ""}</span>${viewer ? "" : x.btn || ""}</div>`;
     const actState = viewer ? state("check", "good", "Nothing waiting on you", `Nothing of ${team ? esc(team) : "your team"}'s is late or waiting.`)
       : l.rollout ? state("flag", "good", `Out to ${esc(l.rollout)} of users`, "Nothing to decide. Widen the rollout once results reach their targets.")
-      : isOut ? state("flag", "good", `Launched ${fmtDay(d)}`, "Every touchpoint has gone out. Nothing to decide; results come in daily.")
+      : isOut ? state("flag", "good", `Launched ${fmtDay(d)}`, "Every touchpoint has gone out. Nothing to decide.")
       : !d ? state("calendar", "", "Waiting on a launch day", "Teams plan their dates from it.")
       : state("check", "good", "Nothing needs a decision", late ? `${plural(late, "late item")} ${late > 1 ? "are" : "is"} with ${late > 1 ? "their teams" : "its team"} in Linear; no clash, no missed day.` : "Nothing is late, no clash, and every team has its usual time.");
     const soonList = soon.length ? `<div class="lo-sub">Coming up</div>${soon.map(soonRow).join("")}` : "";
@@ -90,8 +90,9 @@
     const got = rows.filter((m) => m.value != null), below = got.filter((m) => m.value < m.target).length;
     const tgtBtn = viewer ? "" : `<button class="btn sm" data-act="v1ApTgt" data-id="${l.id}">Set targets</button>`;
     const resState = got.length ? (below ? "" : state("check", "good", "Every result on target", `Day ${res.day}${got.length < rows.length ? `; ${plural(rows.length - got.length, "result")} still collecting` : ""}.`))
+      : EMPTY ? state("chart", "", "Results aren't measured yet", "Its targets, for who heard about it, tried it and came back.", tgtBtn)
       : isOut && !l.rollout && !(V1.lifeLaunched && V1.lifeLaunched(l)) ? state("clock", "", "Waiting to hear it went out", `${fmtDay(d)} has passed. Results start once someone confirms it went out.`)
-      : isOut ? state("clock", "", "Collecting", `Out since ${fmtDay(d)}. The first numbers come in a day after launch.`)
+      : isOut ? state("clock", "", "Collecting", `Out since ${fmtDay(d)}.`)
       : d ? state("chart", "", `Starts ${fmtDay(d)}`, `In ${plural(until, "day")}. Each result is measured against its target.`, tgtBtn)
       : state("chart", "", "Starts on launch day", "Each result is measured against its target.", tgtBtn);
     const results = box("lo-res", "Results",
@@ -149,7 +150,7 @@
       const hasCal = d && V1.launchCal && S.lpCal !== "timeline", hasTl = d && (!hasCal || S.lpCal === "both");
       const view = !d || !["overview", "cal"].includes(S.tlMode[key]) ? "list" : S.tlMode[key] === "overview" ? (hasTl ? "timeline" : "cal") : hasCal ? "cal" : "timeline";
       const seg = `<span class="seg" role="group" aria-label="View">${[["list", "List"], ...(hasTl ? [["timeline", "With other launches"]] : []), ...(hasCal ? [["cal", "Calendar"]] : [])].map(([v, t]) => `<button data-act="v1LpView2" data-id="${l.id}" data-v="${v}" aria-pressed="${view === v}">${t}</button>`).join("")}</span>`;
-      const tools = `<div class="lp-bar">${seg}<span class="grow"></span>${V1.syncChip ? V1.syncChip() : ""}${isAdm ? `<button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button>` : ""}</div>`; // 10 Dec: Words moved into each touchpoint's panel; adding one is for admins
+      const tools = `<div class="lp-bar">${seg}<span class="grow"></span>${V1.syncChip ? V1.syncChip(l) : ""}${isAdm ? `<button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button>` : ""}</div>`; // 10 Dec: Words moved into each touchpoint's panel; adding one is for admins
       const c = conflictFor(l), decide = [];
       if (canEdit && c && !c.resolved) { const to = addDays(c.date, 1);
         decide.push(`<details class="lp-ask"><summary class="btn sm lp-askb"><span class="td-dot bad"></span>${c.launches.length} launches on ${fmtDay(c.date)}${icon("chevD", 14)}</summary><section class="lp-askp"><div class="lp-dch"><span class="grow"><b>${c.launches.length} launches on ${fmtDay(c.date)}</b><span>Each person sees one launch a day. Move one to ${fmtDay(to)}, or keep both and say who goes first.</span></span></div>
@@ -165,12 +166,12 @@
           return { id: k.id, name: k.name, out: cc.out, date: V1.outDate(l, k), rel: V1.outLabel(l, k), late: !!k.late, lateNote: false, sel: sub === k.id, go: `#/l/${l.id}/plan/${k.id}`, thumb: !cc.team && !PV_SKIP.includes(k.id) ? KIT.preview(l, k) : "",
             meta: (() => { // 10 Dec: where it shows and when it's due on the sub line; who has it as an avatar with their team, beside the status
               const team = S.tpLook === "linear" && V1.teamOf ? V1.teamOf(k) : k.owner;
-              let who = ""; try { who = V1.tpStep && V1.tpStep(k) ? V1.tpLinear(l, k).who : ""; } catch (e) {}
+              let who = ""; try { const L = V1.tpStep && V1.tpStep(k) ? V1.tpLinear(l, k) : null; who = L && L.assigned !== false ? L.who : ""; } catch (e) {}
               const due = k.due ? `Ready ${fmtDay(k.due)}` : `${k.before}d before`;
               return `<span class="tvm"><span class="tvm-w">${icon(w.icon || "home", 12)}${esc(w.name)}</span><span class="tvm-d ${k.late ? "late-ink" : ""}">${icon("clock", 12)}${due}</span></span><span class="tv-own ${who ? "" : "none"}" title=""><span class="tv-av" aria-hidden="true">${who ? esc(who.trim()[0].toUpperCase()) : ""}</span><span class="tv-ot"><b>${who ? esc(who) : "Not assigned"}</b><i>${esc(team)}</i></span></span>`;
             })(),
-            side: `${V1.itemSt(k)}${k.late && canEdit ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}` }; });
-        if (brief && !["linear", "neat", "focus"].includes(S.tpLook)) rows.push({ id: "brief", name: "Brief Support and Marketing", out: -99, date: brief.due || null, rel: "Before launch", sel: sub === "brief", go: `#/l/${l.id}/plan/brief`,
+            side: `${V1.itemSt(k)}${k.late && canEdit && (!EMPTY || k.real) ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}` }; });
+        if (brief && !["linear", "neat", "focus", "flow"].includes(S.tpLook)) rows.push({ id: "brief", name: "Brief Support and Marketing", out: -99, date: brief.due || null, rel: "Before launch", sel: sub === "brief", go: `#/l/${l.id}/plan/brief`,
           meta: `Email · ${esc(POD)} · what's coming and what they do`, side: S.planX.sent[l.id] ? V1.st("Sent", "good") : brief.late ? V1.st("Late", "bad") : V1.st("Not sent", "quiet") });
         main = view === "cal" ? V1.launchCal(l, rows) : V1.tlView({ key, l, d, time: l.time && V1.clock ? `${V1.clock(l.time)} ${l.tz || "IST"}` : "", rows, mode: view === "timeline" ? "overview" : "list" });
       }

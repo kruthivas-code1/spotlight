@@ -35,10 +35,10 @@
   ACT.v1LeadAsk = (el) => { S.menu = null; S.modal = { kind: "v1Lead", id: el.dataset.id }; };
   MODALS.v1Lead = (m) => {
     const l = launchById(m.id); if (!l) return "";
-    const cur = V1.leadOf(l), ps = people().filter((p) => p.r !== "member");
+    const cur = V1.leadOf(l), ps = people().filter((p) => p.r !== "member"); // someone from the list, or whoever has changed something; a Viewer looking isn't offered
     return `<div class="modal he-m ld-m" role="dialog" aria-modal="true" aria-label="Who leads ${esc(l.name)}"><div class="modal-head"><div><b>Who leads ${esc(l.name)}?</b><span>The person to ask about it. They're named on the launch, on the Overview and in the weekly report.</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
-      <div class="ld-list">${ps.map((p) => `<button class="ld-p ${p.n === cur ? "on" : ""}" data-act="v1LeadSet" data-id="${l.id}" data-n="${esc(p.n)}" aria-pressed="${p.n === cur}"><span class="ap-av">${p.n.split(" ").map((x) => x[0]).join("").slice(0, 2)}</span><span class="grow"><b>${esc(p.n)}</b><span class="faint">${esc(p.t)} · ${p.r === "admin" ? "Admin" : "Editor"}</span></span>${p.n === cur ? icon("check", 16) : ""}</button>`).join("")}</div>
-      <p class="ld-note faint">Only Editors and Admins can lead a launch.</p></div>`;
+      <div class="ld-list">${ps.map((p) => `<button class="ld-p ${p.n === cur ? "on" : ""}" data-act="v1LeadSet" data-id="${l.id}" data-n="${esc(p.n)}" aria-pressed="${p.n === cur}"><span class="ap-av">${p.n.split(" ").map((x) => x[0]).join("").slice(0, 2)}</span><span class="grow"><b>${esc(p.n)}</b><span class="faint">${esc([p.t, { admin: "Admin", editor: "Editor" }[p.r]].filter(Boolean).join(" · ") || "Has changed something here")}</span></span>${p.n === cur ? icon("check", 16) : ""}</button>`).join("")}</div>
+      <p class="ld-note faint">Someone missing? An admin adds them in Settings › People and roles.</p></div>`;
   };
   ACT.v1LeadSet = (el) => {
     const l = launchById(el.dataset.id), from = V1.leadOf(l), to = el.dataset.n; S.modal = null;
@@ -78,7 +78,7 @@
     for (const [team, xs] of lateBy()) sec(`Late · ${team} (${xs.length})`, xs.map((x) => `${x.k.name} · ${x.k.launch.name} · ${late(x)}`));
     sec("Coming in the next two weeks", comingSoon().map((l) => `${l.name}, ${fmtDay(launchDate(l))} · ${V1.health(l).label} · ${V1.leadOf(l)}`));
     sec("Out now", outNow().map((l) => `${l.name}${l.rollout ? `, rolling out at ${l.rollout}` : ""}`));
-    L.push(`Goes out Monday ${fmtDM(rep)}. Full plan in Spotlight.`);
+    L.push("Full plan in Spotlight.");
     return L.join("\n");
   };
   MODALS.report = () => {
@@ -90,14 +90,14 @@
     const row = (main, sub, side = "") => `<div class="wr-r"><span class="grow"><b>${main}</b>${sub ? `<span class="faint">${sub}</span>` : ""}</span>${side}</div>`;
     const empty = (t) => `<p class="wr-e faint">${t}</p>`;
     return `<div class="modal wr-m" role="dialog" aria-modal="true" aria-label="Weekly report">
-      <div class="modal-head"><div><b>Spotlight weekly · as of ${fmtDay(TODAY)}</b><span>Goes out Monday ${fmtDM(rep)} to ${esc(REPORT_TO.join(", "))}</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
+      <div class="modal-head"><div><b>Spotlight weekly · as of ${fmtDay(TODAY)}</b><span>For ${esc(REPORT_TO.join(", "))}. Nothing sends it: copy it from here</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
       <div class="modal-body wr-b">${hook("reportActions") || ""}
         <div class="lo-cells wr-cells">${cell("Need attention", nd.length, nd.length ? "late-ink" : "")}${cell("Late items", nLate, nLate ? "late-ink" : "")}${cell("Coming in 2 weeks", soon.length)}${cell("Out now", out.length)}</div>
         ${sec("Needs attention", nd.length ? "Off track or at risk, most important first" : "", nd.length ? nd.map((l) => { const h = V1.health(l); return row(`${l.icon} ${esc(l.name)}`, `Led by ${esc(V1.leadOf(l) || "nobody yet")} · ${esc(h.reasons.slice(0, 2).map((r) => r.t).join("; "))}`, V1.healthSt(h)); }).join("") : empty("Every launch is on track."))}
         ${sec("Late, by team", nLate ? "Who needs help, most late first" : "", groups.length ? groups.map(([team, xs]) => `<div class="wr-team"><div class="wr-th"><b>${esc(team)}</b><span class="lo-n tnum">${xs.length}</span></div>${xs.map((x) => row(esc(x.k.name), `${esc(x.k.launch.name)} · was ready by ${fmtDay(x.k.due)}`, `<span class="tnum late-ink wr-d">${late(x)}</span>`)).join("")}</div>`).join("") : empty("Nothing is late."))}
         ${sec("Coming in the next two weeks", "", soon.length ? soon.map((l) => row(`${l.icon} ${esc(l.name)}`, `${fmtDay(launchDate(l))} · led by ${esc(V1.leadOf(l) || "nobody yet")}`, V1.healthSt(V1.health(l)))).join("") : empty("Nothing in the next two weeks."))}
         ${sec("Out now", "", out.length ? out.map((l) => row(`${l.icon} ${esc(l.name)}`, l.rollout ? `Rolling out, at ${esc(l.rollout)}` : `Since ${fmtDay(launchDate(l))}`)).join("") : empty("Nothing new is out."))}
-        ${sec("Below target", "Example numbers until analytics is connected", below.length ? below.map((m) => row(esc(m.launch.name), `${esc(m.name)}`, `<span class="tnum late-ink">${m.value}% of ${m.target}%</span>`)).join("") : empty("Everything is on target."))}
+        ${sec("Below target", EMPTY ? "Not measured until PostHog is connected" : "Example numbers until analytics is connected", below.length ? below.map((m) => row(esc(m.launch.name), `${esc(m.name)}`, `<span class="tnum late-ink">${m.value}% of ${m.target}%</span>`)).join("") : empty(EMPTY ? "Nothing to show yet." : "Everything is on target."))}
       </div></div>`;
   };
 

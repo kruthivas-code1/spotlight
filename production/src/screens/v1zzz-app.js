@@ -127,10 +127,11 @@
   const linLinks = () => Object.keys((S.lin && S.lin.links) || {}).map((id) => ({ l: launchById(id), x: S.lin.links[id] })).filter((y) => y.l);
   const CONNS = () => ({
     linear: { name: "Linear", ic: "link", what: "Link a launch to its Linear project, or create its issues from its Plan.", st: linLinks().length ? [`${plural(linLinks().length, "launch", "launches")} linked`, "good"] : ["No launch linked", ""], by: "" },
-    moengage: { name: "MoEngage", ic: "inbox", what: "Sent, delivered, opened and clicked, for a launch's campaigns.", st: ["Not on a page yet", ""], by: "" },
+    moengage: { name: "MoEngage", ic: "inbox", what: "Sent, opened and clicked, for the campaign linked to each touchpoint.", st: ((n) => (n ? [`${plural(n, "launch", "launches")} linked`, "good"] : ["Nothing linked yet", ""]))(Object.values(S.meas || {}).filter((m) => Object.keys((m && m.links) || {}).length).length), by: "" }, // 10 Dec: linked from a launch's Results
     claude: { name: "Claude", ic: "sparkle", what: "Rewrites a touchpoint's words and sums up the weekly report.", st: V1.sync && V1.sync.ai ? ["Available", "good"] : ["Not available here", ""], by: "" },
     slack: { name: "Slack", ic: "chat", what: "Launch day posts and the weekly report.", st: ["Not built yet", ""], by: "" },
-    posthog: { name: "PostHog", ic: "chart", what: "Who tried a feature and who came back.", st: ["Not built yet", ""], by: "" },
+    posthog: { name: "PostHog", ic: "chart", what: "Who tried a feature, from the event picked on a launch's Results.", st: ["Works in the Emergent app", ""], by: "" },
+    redash: { name: "Redash", ic: "chart", what: "A saved query's first number on a launch's Results.", st: ["Works in the Emergent app", ""], by: "" },
   });
   V1.connSt = () => CONNS(); // what each connection really is, for the new Connections list
   PAGES.connections = () => `<div class="ap-grid">${Object.entries(CONNS()).map(([k, c]) => `<a class="nl-card ap-conn" href="#/settings/${k}"><span class="ap-cic">${icon(c.ic, 18)}</span><span class="grow"><b>${c.name}</b><span>${esc(c.what)}</span></span>${chip(c.st[0], c.st[1])}${c.by ? `<span class="ap-by">${esc(c.by)}</span>` : ""}</a>`).join("")}</div>`;

@@ -399,7 +399,7 @@
         <div class="n3-qh"><h2>What happens when you create it</h2></div>
         <ol class="n3-steps3">
           <li><span class="nl-n">1</span><span>It goes on the calendar${dayKnown ? ` for <b>${fmtLong(parseISO(r.date))}</b>` : " with no date yet"}.</span></li>
-          <li><span class="nl-n">2</span><span><b>${plural(nTeams, "team")}</b> get <b>${plural(picked.length, "request")}</b> in Linear, each due when it has to be ready.</span></li>
+          <li><span class="nl-n">2</span><span><b>${plural(nTeams, "team")}</b> get <b>${plural(picked.length, "touchpoint")}</b> in My items, each due when it has to be ready.</span></li>
           <li><span class="nl-n">3</span><span>You can change any of it later, from the launch's page.</span></li>
         </ol>
         <div class="n3-teams">${teams.map(teamRow).join("")}</div>
@@ -686,7 +686,7 @@
     const last = r.f === 3, ok = ready(r, r.f);
     let short = [r.name.trim() ? esc(r.name) : "", chosenSize(r) && SIZE[chosenSize(r)] ? SIZE[chosenSize(r)].name : "", r.picked && !r.nodate ? `${fmtDay(parseISO(r.date))}, ${V1.launchTime(r)}` : ""].filter(Boolean).join(" · ");
     // On the last step the footer says what Create does, right beside the button (it replaced the strip above the preview).
-    if (key === "preview") { const ks = kitFor(l), tm = new Set(ks.map((k) => k.owner)).size; short = `Create puts it on the calendar${r.picked && !r.nodate ? ` for <b>${fmtDay(parseISO(r.date))} at ${esc(V1.launchTime(r))}</b>` : ""} and sends <b>${plural(ks.length, "request")}</b> to ${plural(tm, "team")} in Linear.`; }
+    if (key === "preview") { const ks = kitFor(l), tm = new Set(ks.map((k) => k.owner)).size; short = `Create puts it on the calendar${r.picked && !r.nodate ? ` for <b>${fmtDay(parseISO(r.date))} at ${esc(V1.launchTime(r))}</b>` : ""} and <b>${plural(ks.length, "touchpoint")}</b> in My items for ${plural(tm, "team")}.`; }
     return `<div class="page v1p rqp nlp n3p ${FIT() ? "fit" : ""} n3-at-${key}">
       <div class="nl-top">
         <div class="nl-tt"><span class="nl-ic">${esc(r.icon)}</span><span class="grow"><b class="ellipsis">${esc(r.name || "New launch")}</b><span>New launch</span></span><button class="btn sm ghost" data-act="v1NlCancel">Cancel</button></div>
@@ -715,7 +715,7 @@
     const last = r.rs === 3, ok = railReady(r, r.rs);
     // The foot says what's still to choose, or where Continue goes; on the last step, what Create does.
     let short = ok ? `Next: ${RAIL_STEPS[r.rs + 1] ? RAIL_STEPS[r.rs + 1][1] : ""}` : `Still to choose: ${railMissing(r, r.rs).join(", ")}`;
-    if (last) { const ks = kitFor(l), tm = new Set(ks.map((k) => k.owner)).size; short = `Create puts it on the calendar${r.picked && !r.nodate ? ` for <b>${fmtDay(parseISO(r.date))}</b>` : ""} and sends <b>${plural(ks.length, "request")}</b> to ${plural(tm, "team")} in Linear.`; }
+    if (last) { const ks = kitFor(l), tm = new Set(ks.map((k) => k.owner)).size; short = `Create puts it on the calendar${r.picked && !r.nodate ? ` for <b>${fmtDay(parseISO(r.date))}</b>` : ""} and <b>${plural(ks.length, "touchpoint")}</b> in My items for ${plural(tm, "team")}.`; }
     return `<div class="page v1p rqp nlp n3p rail n3r-at-${key}">
       ${"" /* The top bar is about making a launch (which step of four); the launch's own name and icon live in the card on the right. */}
       <div class="nl-top n3r-top"><div class="nl-tt"><span class="nl-ic">${icon("plus", 16)}</span><span class="grow"><b class="ellipsis">New launch</b><span>Step ${r.rs + 1} of 4 · ${esc(RAIL_STEPS[r.rs][1])}</span></span><button class="btn sm ghost" data-act="v1NlCancel">Cancel</button></div></div>
