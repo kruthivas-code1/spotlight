@@ -96,16 +96,14 @@
     const whoEl = c.own && !gone && V1.whoPick ? V1.whoPick(key, who || "No one yet", L.team) : `<span>${esc(mine ? "You" : who || `No one yet · ${L.team} picks it up`)}</span>`;
     const t = V1.target ? V1.targetLine(V1.target(l)).split(" · ") : ["All users"];
     const prop = (ic, name, val) => `<div class="pk-k">${icon(ic, 14)}<span>${name}</span></div><div class="pk-v">${val}</div>`;
-    const props = `<div class="pk-props">
-        ${prop("check", "Status", stEl)}
-        ${prop("user", "On it", whoEl)}
-        ${prop("flag", "Launch", `<a href="#/l/${l.id}">${esc(l.name)}</a>`)}
-        ${prop(w.icon, "Where", esc(w.name))}
-        ${prop("users", "Team", esc(k.owner))}
-        ${prop("clock", "Ready by", `<span class="${late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : `${k.before} days before`}${late ? ` · ${plural(lateBy, "day")} late` : ""}</span>`)}
-        ${prop("calendar", "Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)))}
-        ${prop("eye", "Who sees it", cat.team ? "The team" : esc(t.slice(0, 2).join(" · ")))}
-      </div>`;
+    // 12 Dec: three groups with a hairline between them, so the eye finds who, when and where at a glance. The launch
+    // isn't a row any more: it's the first thing in the bar at the top, with its emoji.
+    const grp = (rows) => `<div class="pk-props">${rows.join("")}</div>`;
+    const props = `<section class="pk-sec pk-ps">
+        ${grp([prop("check", "Status", stEl), prop("user", "On it", whoEl), V1.whoAsk ? V1.whoAsk(key) : "", prop("users", "Team", esc(k.owner))])}
+        ${grp([prop("clock", "Ready by", `<span class="${late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : `${k.before} days before`}${late ? ` · ${plural(lateBy, "day")} late` : ""}</span>`), prop("calendar", "Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)))])}
+        ${grp([prop(w.icon, "Where", esc(w.name)), prop("eye", "Who sees it", cat.team ? "The team" : esc(t.slice(0, 2).join(" · ")))])}
+      </section>`;
     const what = `<section class="pk-sec"><h3 class="t-title">What to make</h3><p class="t-body">${esc(cat.what || k.name)}</p></section>`;
 
     /* The work */
@@ -134,10 +132,10 @@
 
     return `<a class="pp-scrim" href="#/l/${l.id}/plan" aria-label="Close"></a>
       <aside class="drawer pp ft-p pk ${gone ? "gone" : ""}" role="dialog" aria-label="${esc(k.name)}">
-        <div class="pk-top"><span class="t-meta pk-crumb">${esc(l.name)} / Tasks</span><span class="grow"></span><a class="btn icon sm ghost" href="#/l/${l.id}/plan" aria-label="Close">${icon("x", 16)}</a></div>
+        <div class="pk-top"><span class="pk-crumb"><a class="pk-l" href="#/l/${l.id}"><span class="pk-le" aria-hidden="true">${l.icon}</span><span class="ellipsis">${esc(l.name)}</span></a><span class="t-meta">/</span><a class="t-meta pk-l2" href="#/l/${l.id}/plan">Tasks</a></span><span class="grow"></span><a class="btn icon sm ghost" href="#/l/${l.id}/plan" aria-label="Close">${icon("x", 16)}</a></div>
         <div class="pp-body pk-body" data-scroll="pp">
-          <div class="pk-title"><span class="tile">${icon(w.icon, 18)}</span><h2 class="t-page">${esc(k.name)}</h2></div>
-          ${note}${props}${what}${workSec}
+          <div class="pk-head"><div class="pk-title"><span class="tile">${icon(w.icon, 18)}</span><h2 class="t-page">${esc(k.name)}</h2></div>${note}</div>
+          ${props}${what}${workSec}
         </div>
         ${foot}
       </aside>`;

@@ -1,0 +1,10 @@
+/* The "On it" confirm (12 Dec): a row the width of the properties, right under the picker it answers. */
+.pk-re { grid-column: 1 / -1; display: flex; gap: 12px; margin: 4px 0 8px; padding: 12px 16px; border-radius: 12px; background: var(--z-item); color: var(--muted); }
+.pk-re > svg { flex: none; margin-top: 2px; }
+.pk-re.warn { background: var(--caution-subtle); color: var(--on-caution-subtle); }
+.pk-re > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pk-re b { font: var(--t-title); color: var(--ink); }
+.pk-re.warn b { color: var(--on-caution-subtle); }
+.pk-re > span > span { font: var(--t-body-sm); }
+.pk-re .pk-re-b { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.tp-who.pk-pend { outline: 1px solid var(--line); outline-offset: 2px; border-radius: 8px; }
