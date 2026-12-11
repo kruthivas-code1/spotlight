@@ -67,22 +67,22 @@ html:not([data-type="previous"]) .tp-body b { font-size: 14px; line-height: 16px
 
 /* ── Brand colour ── */
 /* The main action: the kit's brand button. */
-html:not([data-brand="previous"]) .btn.primary { color: var(--content-on-media); font-weight: var(--action-brand-fg-weight); background: var(--action-brand-fill); box-shadow: var(--action-brand-inner-shadow), var(--action-brand-drop-shadow); }
-html:not([data-brand="previous"]) .btn.primary:active:not(:disabled) { background: var(--action-brand-fill-pressed); box-shadow: var(--action-brand-inner-shadow-pressed), var(--action-brand-drop-shadow-pressed); }
-@media (hover: hover) { html:not([data-brand="previous"]) .btn.primary:hover:not(:disabled) { filter: brightness(var(--action-brand-hover-brightness)); } }
+html:not([data-brand-use="previous"]) .btn.primary { color: var(--content-on-media); font-weight: var(--action-brand-fg-weight); background: var(--action-brand-fill); box-shadow: var(--action-brand-inner-shadow), var(--action-brand-drop-shadow); }
+html:not([data-brand-use="previous"]) .btn.primary:active:not(:disabled) { background: var(--action-brand-fill-pressed); box-shadow: var(--action-brand-inner-shadow-pressed), var(--action-brand-drop-shadow-pressed); }
+@media (hover: hover) { html:not([data-brand-use="previous"]) .btn.primary:hover:not(:disabled) { filter: brightness(var(--action-brand-hover-brightness)); } }
 /* Today: the date's circle in every calendar, and the timeline's now line. */
-html:not([data-brand="previous"]) .mg-day.today .mg-n,
-html:not([data-brand="previous"]) .wt-dh.today b,
-html:not([data-brand="previous"]) button.wt-dh.today:hover b,
-html:not([data-brand="previous"]) .otl-dh.today b,
-html:not([data-brand="previous"]) .qm-d.today > span,
-html:not([data-brand="previous"]) .mc-day.today .mc-n,
-html:not([data-brand="previous"]) .wv-day.today .wv-h b,
-html:not([data-brand="previous"]) .bg-cell.today .bg-d,
-html:not([data-brand="previous"]) .tlo-day.today b { background: var(--accent); color: var(--on-accent); }
-html:not([data-brand="previous"]) .otl-c.today::after { background: var(--accent); opacity: 0.8; }
-html:not([data-brand="previous"]) .mb-day.today b,
-html:not([data-brand="previous"]) .n3g-day.today b { color: var(--content-accent); }
+html:not([data-brand-use="previous"]) .mg-day.today .mg-n,
+html:not([data-brand-use="previous"]) .wt-dh.today b,
+html:not([data-brand-use="previous"]) button.wt-dh.today:hover b,
+html:not([data-brand-use="previous"]) .otl-dh.today b,
+html:not([data-brand-use="previous"]) .qm-d.today > span,
+html:not([data-brand-use="previous"]) .mc-day.today .mc-n,
+html:not([data-brand-use="previous"]) .wv-day.today .wv-h b,
+html:not([data-brand-use="previous"]) .bg-cell.today .bg-d,
+html:not([data-brand-use="previous"]) .tlo-day.today b { background: var(--accent); color: var(--on-accent); }
+html:not([data-brand-use="previous"]) .otl-c.today::after { background: var(--accent); opacity: 0.8; }
+html:not([data-brand-use="previous"]) .mb-day.today b,
+html:not([data-brand-use="previous"]) .n3g-day.today b { color: var(--content-accent); }
 
 /* ── Back: a deep page says where it came from ── */
 .vh-back { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 8px -4px; padding: 4px; border-radius: 6px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--content-secondary); text-decoration: none; }

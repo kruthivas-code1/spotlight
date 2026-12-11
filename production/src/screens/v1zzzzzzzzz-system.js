@@ -24,7 +24,7 @@
   // The previous look of type and of the brand colour, kept to compare (⌘K › Look).
   S.typeSys = store.get("typeSys") === "previous" ? "previous" : "unified";
   S.brandUse = store.get("brandUse") === "previous" ? "previous" : "main";
-  V1.applySystem = () => { document.documentElement.dataset.type = S.typeSys; document.documentElement.dataset.brand = S.brandUse === "previous" ? "previous" : "main"; };
+  V1.applySystem = () => { document.documentElement.dataset.type = S.typeSys; document.documentElement.dataset.brandUse = S.brandUse; }; // 12 Dec: its own attribute, so it never overwrites the brand (Blue or Green)
   V1.applySystem();
 
   /* ── Overview (10 Dec) ── the message budget's marks and Add event are off unless ⌘K shows them; the zone menu

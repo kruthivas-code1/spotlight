@@ -4,10 +4,16 @@
    for whoever flips it, on this device. Styles in v1zzzzzzzzzzzzzzzz-ds.css. */
 (() => {
   if (typeof isV1 !== "function") return;
-  const brand = () => (store.get("dsBrand") === "green" ? "green" : "blue");
-  // After every draw, so it wins over the app's own default (zz-app sets Blue at boot).
-  AFTER.push(() => { if (brand() === "green") document.documentElement.dataset.brand = "green"; else if (document.documentElement.dataset.brand === "green") document.documentElement.dataset.brand = "blue"; });
-  ACT.dsBrand = (el) => { store.set("dsBrand", el.dataset.v); document.documentElement.dataset.brand = el.dataset.v; render(); };
+  // 12 Dec: one brand for the whole app, kept as "brand": this page, the playground's control panel and a link's
+  // ?brand=green all read and write the same one. (It used to be "dsBrand" here; that choice carries over once.)
+  const BR = ["blue", "green"];
+  if (!store.get("brand") && BR.includes(store.get("dsBrand"))) store.set("brand", store.get("dsBrand"));
+  try { const q = new URLSearchParams(location.search).get("brand"); if (BR.includes(q)) store.set("brand", q); } catch (e) {}
+  const brand = () => (BR.includes(store.get("brand")) ? store.get("brand") : "blue");
+  V1.brand = brand;
+  const paint = () => { if (document.documentElement.dataset.brand !== brand()) document.documentElement.dataset.brand = brand(); };
+  paint(); AFTER.push(paint);
+  ACT.dsBrand = (el) => { store.set("brand", el.dataset.v); paint(); render(); };
 
   const TYPE = [
     ["Page", "t-page", "24 / 32 · 600", "The page's title: Overview, Launches, Ads Agent", "Every launch"],
