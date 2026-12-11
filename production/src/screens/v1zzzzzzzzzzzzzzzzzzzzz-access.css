@@ -1,0 +1,15 @@
+/* A person's panel (12 Dec): the task panel's peek, with their team and role, then the extra access switches. */
+html[data-version="v1"] .pp2 .pp-who[data-act] { cursor: pointer; border-radius: 8px; }
+html[data-version="v1"] .pp2 .pp-who[data-act]:hover .pp-nm b > .ellipsis { text-decoration: underline; text-underline-offset: 3px; }
+html[data-version="v1"] .pp-xa { background: var(--z-item); color: var(--ink); }
+.ac-who { align-items: center; }
+.ac-who .ap-av { width: 40px; height: 40px; font: var(--t-title); flex: none; }
+.ac-nm { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ac-note { margin: 0; color: var(--muted); }
+.ac-list { display: flex; flex-direction: column; margin-top: 8px; }
+.ac-r { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--z-line); }
+.ac-r:last-child { border-bottom: 1px solid var(--z-line); }
+.ac-ic { flex: none; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--z-item); color: var(--muted); }
+.ac-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ac-tx b { color: var(--ink); }
+.ac-r .sw { flex: none; }

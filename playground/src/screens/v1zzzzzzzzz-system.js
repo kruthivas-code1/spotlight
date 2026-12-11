@@ -519,6 +519,14 @@
   function who(el, r) {
     const name = el.dataset.act || el.dataset.in || "", role = eff();
     if (role === "admin" || READ.test(name) || OWN.test(name)) return null;
+    // 12 Dec: what an admin switched on for this person, one feature at a time (Settings › People › a person).
+    const G = V1.can || (() => false);
+    if (/^ppPeek/.test(name)) return null; // opening a person is looking
+    if (G("playbook") && (/^(pbMode|v1Pb\w*|v1Tp(Add\w*|New|Delete)|v1Rule\w*|v1Lv\w*|v1Dr\w*|v1Cap\w*|kitReset)$/.test(name) || (r && r.name === "playbook"))) return null;
+    if (G("events") && /^v1Ev(Rev|Yes|No)$/.test(name)) return null;
+    if (G("people") && /^(v1ApRole|v1ApRemove|v1ApRemoveUndo|v1ApUninvite|ppInvRole|ppTeam|ppUndo|ppAdd\w*)$/.test(name)) return null;
+    if (G("connections") && r && r.name === "settings" && !/^(profile|preferences|notifications|people)$/.test(r.sub || "profile")) return null;
+    if (G("launches") && !ADMIN.test(name) && launchFor(el, r)) return null;
     if (el.dataset.in && SEARCH.test(name) && name !== "pplQ") return null;
     if (/^(lh4Comment|lh4Note|tfAll|tfUndo|tfCopy|tfNeedAll|tfGo\w*)$/.test(name)) return null; // 11 Dec: anyone signed in comments; looking and undoing your own step are free
     if (role === "member") return /^(lh4Comment|lh4Note)$/.test(name) ? null : "Viewers can look and comment, not change. Ask an admin to make you a Member.";

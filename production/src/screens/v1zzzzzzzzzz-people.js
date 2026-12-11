@@ -11,7 +11,7 @@
   const RD = { admin: "Runs the whole tool: playbook, rules, people, connections", editor: "Starts launches and runs the ones they own; works on their own team's tasks", member: "Sees everything and can comment; changes nothing" };
   // The role you really have (or View as): pages draw as an admin's and the grey rule disables the rest, so read it here.
   const role = () => (V1.role ? V1.role() : S.pbRole);
-  const admin = () => role() === "admin";
+  const admin = () => role() === "admin" || !!(V1.can && V1.can("people")); // 12 Dec: or switched on for them
   const myEmail = () => ((V1.me && V1.me()) || {}).email || "kruthivas@emergent.sh";
   const TEAMS = () => V1.ROLES.filter((x) => x !== "All teams");
   const nameOf = (e) => e.split("@")[0].split(/[._-]/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
@@ -43,7 +43,7 @@
       const role = adm && !you ? sel(p.j != null ? "ppInvRole" : "v1ApRole", key, p.r, Object.entries(RN), `Role for ${p.n}`) : `<span class="pp-rv">${RN[p.r] || "Viewer"}</span>`;
       const team = adm ? sel("ppTeam", key, p.t, [...(TEAMS().includes(p.t) ? [] : [[p.t || "", p.t || "No team yet"]]), ...TEAMS().map((t) => [t, t])], `Team for ${p.n}`) : `<span class="pp-rv">${esc(p.t || "No team yet")}</span>`;
       const act = adm && !you ? (p.j != null ? `<button class="btn sm ghost" data-act="v1ApUninvite" ${key}>Cancel invite</button>` : `<button class="btn sm ghost pp-rm" data-act="v1ApRemove" ${key} aria-label="Remove ${esc(p.n)}">Remove</button>`) : "";
-      return `<div class="pp-r" role="row"><span class="pp-c pp-who" role="cell"><span class="ap-av ${p.pending ? "ghost" : ""}">${ini(p.n)}</span><span class="pp-nm"><b><span class="ellipsis">${esc(p.n)}</span>${you ? `<span class="ap-you">You</span>` : ""}</b><span class="ellipsis">${esc(p.e || "")}</span></span></span>
+      return `<div class="pp-r" role="row"><span class="pp-c pp-who" role="cell" ${p.j == null ? `data-act="ppPeek" data-i="${p.i}" tabindex="0" aria-label="Open ${esc(p.n)}"` : ""}><span class="ap-av ${p.pending ? "ghost" : ""}">${ini(p.n)}</span><span class="pp-nm"><b><span class="ellipsis">${esc(p.n)}</span>${you ? `<span class="ap-you">You</span>` : ""}${V1.extraOf && V1.extraOf(p) ? `<span class="ap-you pp-xa">+${V1.extraOf(p)} access</span>` : ""}</b><span class="ellipsis">${esc(p.e || "")}</span></span></span>
         <span class="pp-c" role="cell">${team}</span><span class="pp-c" role="cell">${role}</span><span class="pp-c" role="cell">${status}</span><span class="pp-c pp-act" role="cell">${act}</span></div>`;
     };
     const none = `<div class="pp-none"><b>Nobody here</b><span>${q ? `No one matches “${esc(S.pp.q)}”.` : "No one in this group yet."}</span><button class="btn sm" data-act="ppClear">Show everyone</button></div>`;

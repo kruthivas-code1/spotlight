@@ -47,6 +47,8 @@
   IN.v1ApRole = (el) => {
     const x = rec(+el.dataset.i); if (!x) return true;
     if (x.you) { toast("Your own role is set by another admin"); return true; }
+    const realAdmin = V1.role && V1.role() === "admin";
+    if (!realAdmin && (el.value === "admin" || x.r === "admin")) { toast("Only an admin can make someone an admin, or change one"); return true; }
     if (x.r === "admin" && el.value !== "admin" && admins().length === 1) { toast(`${x.n} is the only admin. Make someone else an admin first`); return true; }
     const was = x.r; x.r = el.value; S.ppUndo = { kind: "role", x, was };
     toast(`${first(x.n)} is now ${/^[AEIOU]/.test(RN[x.r]) ? "an" : "a"} ${RN[x.r]}`, { act: "ppUndo", label: "Undo" }); return true;
@@ -54,6 +56,7 @@
   ACT.v1ApRemove = (el) => {
     const i = +el.dataset.i, p = V1.people()[i]; if (!p) return false;
     if (p.you || p.n === meN()) { toast("You can't remove yourself"); return false; }
+    if (p.r === "admin" && !(V1.role && V1.role() === "admin")) { toast("Only an admin can remove an admin"); return false; }
     if (p.r === "admin" && admins().length === 1) { toast(`${p.n} is the only admin and can't be removed`); return false; }
     const h = holds(p.n);
     if (EMPTY) { const j = S.set.roster.findIndex((x) => same(x, p)); if (j < 0) { toast(`${first(p.n)} has signed in to Spotlight. Who gets in is the page's sharing in claude.ai`); return false; } S.ppUndo = { kind: "rm", list: S.set.roster, j, x: S.set.roster.splice(j, 1)[0] }; }
