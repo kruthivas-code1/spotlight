@@ -227,12 +227,13 @@
     } else fs = span === "quarter" ? inR(A, Z).slice(0, 5) : inR(A, Z);
     const html = fs.map((f) => {
       const inner = `<span class="otl-fe" aria-hidden="true">${V1.festEmoji(f) || icon("calendar", 14)}</span><span class="otl-ft"><b class="ellipsis">${esc(f.name)}</b><span class="tnum">${fmtDay(f.d)} · ${inDays(f.d)}</span></span>`;
-      return plan ? `<button class="otl-fc" data-act="otlFest" data-d="${f.date}" ${tip(f.name, `${fmtDay(f.d)}${f.where ? ` · ${f.where}` : ""}`, ["Nothing planned for it yet", "Click to plan a launch for this day"])} aria-label="Plan a launch for ${esc(f.name)}, ${fmtDay(f.d)}">${inner}${icon("plus", 14)}</button>`
+      return plan ? `<button class="otl-fc" data-act="otlFest" data-d="${f.date}" ${tip(f.name, `${fmtDay(f.d)}${f.where ? ` · ${f.where}` : ""}`, ["Nothing planned for it yet", "Click to plan a launch for this day"])} aria-label="Plan a launch for ${esc(f.name)}, ${fmtDay(f.d)}">${inner.replace(/<\/span><\/span>$/, `</span><span class="otl-fcta" aria-hidden="true">${icon("plus", 12)}Plan<span class="otl-fcx">a launch</span></span></span>`)}</button>`
         : `<span class="otl-fc" ${tip(f.name, fmtDay(f.d), [f.where || ""])}>${inner}</span>`;
     }).join("");
     if (box.innerHTML !== html) box.innerHTML = html;
     box.hidden = !html;
   }
+  // 12 Dec: a festival card carries a visible "Plan a launch", so an empty Overview doesn't read as one with launches in it.
   ACT.otlFest = (el) => { V1.prefill = { date: el.dataset.d }; go("#/new"); return false; };
 
   AFTER.push(() => {

@@ -110,3 +110,11 @@
   .ds-tbl > div:nth-child(4n) { border-bottom: 1px solid var(--z-line); padding-bottom: 12px; }
 }
 .ds-tbl > .ds-step { align-items: flex-start; justify-content: center; }
+
+/* A festival is a day to plan for, not a launch (12 Dec): under its date a quiet "+ Plan a launch", always shown,
+   so an empty Overview doesn't read as one with launches. The whole card still opens New launch on that day. */
+button.otl-fc .otl-fcta { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font: var(--t-label); font-size: 12px; color: var(--accent); }
+button.otl-fc:hover .otl-fcta { text-decoration: underline; text-underline-offset: 3px; }
+button.otl-fc > svg { display: none; }
+@media (max-width: 767px) { .otl-ft .otl-fcta { display: inline-flex !important; } }
+button.otl-fc .otl-fcta .otl-fcx { font: inherit; color: inherit; }
