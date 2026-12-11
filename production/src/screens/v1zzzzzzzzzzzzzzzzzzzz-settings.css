@@ -1,0 +1,37 @@
+/* Settings, one flat layout (12 Dec), as People and roles: no card around a page and no box around a row. Each page
+   is a section title and its line, then rows on the page split by hairlines. What you can change has the one fill
+   (Z1, a step up on hover): pickers, fields. Read-only values are plain text. */
+html[data-version="v1"] .lg-setc > .st-card, html[data-version="v1"] .lg-setc > .cx-top, html[data-version="v1"] .lg-setc > .nl-card { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; overflow: visible; }
+
+/* Profile and Preferences */
+html[data-version="v1"] .st2 .st-h { padding: 0 0 8px; border-bottom: 0; }
+html[data-version="v1"] .st2 .st-h h2 { font: var(--t-section); color: var(--ink); }
+html[data-version="v1"] .st2 .st-r { margin: 0; padding: 16px 0; border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .st2 .st-h + .st-r { padding-top: 16px; }
+html[data-version="v1"] .st2 .st-r:last-child { padding-bottom: 16px; border-bottom: 1px solid var(--z-line); }
+html[data-version="v1"] .st2 .st-sep { display: none; }
+html[data-version="v1"] .st2 .ap-in { background: var(--z-item); border: 0; box-shadow: none; }
+html[data-version="v1"] .st2 .ap-in:hover, html[data-version="v1"] .st2 .ap-in:focus-within { background: var(--z-item-hover); }
+
+/* Connections: the tools as rows, not tiles */
+html[data-version="v1"] .lg-setc > .cx-top { gap: 16px; }
+html[data-version="v1"] .lg-setc > .cx-top .cx-th b { font: var(--t-section); }
+html[data-version="v1"] .lg-setc > .cx-top .cx-list { gap: 0; }
+html[data-version="v1"] .lg-setc > .cx-top .cx-r { border-radius: 0; box-shadow: none; padding: 16px 0; border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .lg-setc > .cx-top .cx-list .cx-r:last-child, html[data-version="v1"] .lg-setc > .cx-claude .cx-r { border-bottom: 1px solid var(--z-line); }
+html[data-version="v1"] .lg-setc > .cx-top .cx-r:hover { background: none; }
+html[data-version="v1"] .lg-setc > .cx-top .cx-r:hover b { text-decoration: underline; text-underline-offset: 3px; }
+html[data-version="v1"] .lg-setc > .cx-claude { margin-top: 24px; }
+
+/* People: an admin's Remove is always there; nobody else gets the column at all. */
+html[data-version="v1"] .pp2 .pp-r .pp-rm { opacity: 1; }
+html[data-version="v1"] .pp2 .pp-t:not(:has([data-act="v1ApRemove"], [data-act="v1ApUninvite"])) { --pp-cols: minmax(184px, 2fr) minmax(144px, 1.1fr) minmax(104px, .8fr) minmax(88px, .8fr); }
+html[data-version="v1"] .pp2 .pp-t:not(:has([data-act="v1ApRemove"], [data-act="v1ApUninvite"])) .pp-act { display: none; }
+
+/* A connection's own page: the same flat rows, lined up with the back link. */
+html[data-version="v1"] .lg-setc > .ap-card2 .ap-prof { padding: 16px 0; }
+html[data-version="v1"] .lg-setc > .ap-card2 .ap-row { padding: 16px 0; border-top: 1px solid var(--z-line); border-bottom: 1px solid var(--z-line); }
+html[data-version="v1"] .lg-setc > .ap-card2 .ap-sub { padding: 16px 0 4px; }
+html[data-version="v1"] .lg-setc > .ap-card2 .ap-list { padding: 4px 0 16px 20px; }
+html[data-version="v1"] .lg-setc > .ap-card2 .cx-acts { padding: 16px 0 0; }
+html[data-version="v1"] .lg-setc > .ap-card2 .ap-in { background: var(--z-item); border: 0; box-shadow: none; }
