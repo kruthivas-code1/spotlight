@@ -111,10 +111,9 @@
 }
 .ds-tbl > .ds-step { align-items: flex-start; justify-content: center; }
 
-/* A festival is a day to plan for, not a launch (12 Dec): under its date a quiet "+ Plan a launch", always shown,
-   so an empty Overview doesn't read as one with launches. The whole card still opens New launch on that day. */
-button.otl-fc .otl-fcta { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font: var(--t-label); font-size: 12px; color: var(--accent); }
-button.otl-fc:hover .otl-fcta { text-decoration: underline; text-underline-offset: 3px; }
+/* A festival is a day to plan for, not a launch (12 Dec): its name and day, and a small "+ Plan" button at its end,
+   always shown, so an empty Overview doesn't read as one with launches. The whole card opens New launch on that day. */
+button.otl-fc .otl-fcta { flex: none; margin-left: auto; pointer-events: none; }
+button.otl-fc:hover .otl-fcta { background: var(--z-on); }
 button.otl-fc > svg { display: none; }
-@media (max-width: 767px) { .otl-ft .otl-fcta { display: inline-flex !important; } }
-button.otl-fc .otl-fcta .otl-fcx { font: inherit; color: inherit; }
+@media (max-width: 767px) { button.otl-fc { flex-wrap: wrap; } button.otl-fc .otl-fcta { width: 100%; justify-content: center; margin-left: 0; } }
