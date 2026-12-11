@@ -1,0 +1,48 @@
+/* The playbook's rules (12 Dec), in the app's look now: the touchpoints are flat rows on the page split by hairlines
+   (as Tasks and Settings), not a box each; a day is a quiet head over its rows, with no ring on a rail; adding is a
+   plain text button, not a dashed box; the size picked is in ink, as in New launch (the brand colour is for the
+   one main action and today). Only this screen: .pb5 is the playbook's editor. */
+html[data-version="v1"] .pb5 .pbt-szs .n3z.on { background: var(--surface-raised); box-shadow: inset 0 0 0 1.5px var(--content-primary); }
+html[data-version="v1"] .pb5 .pbt-szs .nl-radio.on { box-shadow: inset 0 0 0 5px var(--content-primary); }
+html[data-version="v1"] .pb5 .pbt-meta { margin-top: 16px; }
+
+html[data-version="v1"] .pb5 .pbt { gap: 40px; margin-top: 32px; }
+html[data-version="v1"] .pb5 .pbt-sh { align-items: center; margin-bottom: 8px; }
+html[data-version="v1"] .pb5 .pbt-st h2 { font: var(--t-section); color: var(--ink); }
+
+/* A day: its name, then its rows. No rail. */
+html[data-version="v1"] .pb5 .pbt-g { padding: 0; }
+html[data-version="v1"] .pb5 .pbt-g + .pbt-g { margin-top: 24px; }
+html[data-version="v1"] .pb5 .pbt-g::before, html[data-version="v1"] .pb5 .pbt-gh i { display: none; }
+html[data-version="v1"] .pb5 .pbt-gh { height: auto; margin: 0 0 4px; padding: 8px 0; }
+html[data-version="v1"] .pb5 .pbt-gh b { font: var(--t-title); color: var(--muted); }
+
+/* A touchpoint: one row, its picture small, the line under it the only edge. */
+html[data-version="v1"] .pb5 .pbt-cs { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .pb5 .pbt-c { gap: 16px; padding: 12px 8px; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--z-line); }
+@media (hover: hover) { html[data-version="v1"] .pb5 .pbt-c:hover { background: var(--z-item); } }
+html[data-version="v1"] .pb5 .pbt-c b { font: var(--t-title); color: var(--ink); }
+html[data-version="v1"] .pb5 .pbt-c .faint { font: var(--t-meta); }
+html[data-version="v1"] .pb5 .pbt-c .pbt-rd { font: var(--t-meta); }
+html[data-version="v1"] .pb5 .pbt-th { width: 80px; height: 52px; border-radius: 8px; background: var(--z-item); }
+
+/* Adding: a text button under the rows, and one for a new checkpoint at the end. */
+html[data-version="v1"] .pb5 .pbt-add { margin: 4px 0 0; padding: 0; }
+html[data-version="v1"] .pb5 .pbt-add .pbg-add, html[data-version="v1"] .pb5 .pbt-addcp { display: inline-flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; width: auto; min-height: 0; height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: var(--t-label); }
+@media (hover: hover) { html[data-version="v1"] .pb5 .pbt-add .pbg-add:hover, html[data-version="v1"] .pb5 .pbt-addcp:hover { background: var(--z-item); color: var(--ink); } }
+html[data-version="v1"] .pb5 .pbt-addcp { margin-left: -8px; align-self: flex-start; }
+html[data-version="v1"] .pb5 .pbt-add .pbg-add { margin-left: -8px; }
+
+/* A touchpoint's editor (the side panel): fields carry the one fill (Z1), no border, as in Settings; the sizes it is
+   ready by are flat rows split by hairlines, not boxes. */
+html[data-version="v1"] .pbtd.edit .input, html[data-version="v1"] .pbtd.edit .v1-role { background: var(--z-item); border: 0; box-shadow: none; }
+html[data-version="v1"] .pbtd.edit .input:hover, html[data-version="v1"] .pbtd.edit .v1-role:hover { background: var(--z-item-hover); }
+html[data-version="v1"] .pbtd.edit .v1-role select { background: none; border: 0; box-shadow: none; }
+html[data-version="v1"] .pbtd .pbtd-r { border-top-color: var(--z-line); }
+html[data-version="v1"] .pbtd .pbtd-r dt { font: var(--t-label); color: var(--muted); }
+html[data-version="v1"] .pbtd .pbtd-lv { gap: 0; border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .pbtd .pbtd-lc, html[data-version="v1"] .pbtd .pbtd-lc.on { min-height: 48px; padding: 4px 0; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--z-line); }
+html[data-version="v1"] .pbtd .pbtd-lc .faint { font: var(--t-meta); }
+
+/* Launch day rules: a picked weekday is outlined in ink, as a picked size is. */
+html[data-version="v1"] .dr-dow .n3-chip.on { box-shadow: inset 0 0 0 1.5px var(--content-primary); }
