@@ -304,12 +304,15 @@
     if (sub === "notifications") sub = "preferences";
     if (sub === "general") sub = "people"; // its launch settings moved to the playbook; the workspace facts are on People and roles
     if (!isV1()) return prevSet(r);
-    if (sub === "people" && !isAdm()) sub = "profile"; // 10 Dec: the page is admins' only, by link too
+    if (sub === "people" && !(V1.role ? V1.role() === "admin" || (V1.can && V1.can("people")) : isAdm())) sub = "profile"; // 10 Dec: the page is admins' only, by link too
     const m = V1.me();
-    const nav = [["profile", "Profile", "user"], ["preferences", "Preferences", "gear"], ...(isAdm() ? [["people", "People and roles", "users"], ["connections", "Connections", "plug"]] : [])];
+    // 12 Dec: the menu follows the role the permission checks use (V1.role, which a preview changes too), and shows
+    // People or Connections to someone an admin switched that on for.
+    const eff = V1.role ? V1.role() === "admin" : isAdm(), can = (f) => eff || !!(V1.can && V1.can(f));
+    const nav = [["profile", "Profile", "user"], ["preferences", "Preferences", "gear"], ...(can("people") ? [["people", "People and roles", "users"]] : []), ...(can("connections") ? [["connections", "Connections", "plug"]] : []), ...(eff ? [["system", "Design system", "grid"]] : [])]; // 12 Dec: the design system page, admins only, opens on its own route
     const conn = ["connections", "linear", "slack", "email", "posthog", "moengage", "claude"].includes(sub);
     const onNav = conn ? "connections" : sub;
-    const navH = `<nav class="lg-snav st-nav" aria-label="Settings">${nav.map(([k, n, ic]) => `<a class="lg-si ${onNav === k ? "on" : ""}" href="#/settings/${k}" ${onNav === k ? 'aria-current="page"' : ""}>${icon(ic, 16)}<span>${n}</span></a>`).join("")}</nav>`;
+    const navH = `<nav class="lg-snav st-nav" aria-label="Settings">${nav.map(([k, n, ic]) => `<a class="lg-si ${onNav === k ? "on" : ""}" href="${k === "system" ? "#/system" : `#/settings/${k}`}" ${onNav === k ? 'aria-current="page"' : ""}>${icon(ic, 16)}<span>${n}</span></a>`).join("")}</nav>`;
     let body;
     if (sub === "profile") {
       const ini = (m.name || "?").split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
