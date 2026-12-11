@@ -904,3 +904,23 @@ html[data-version="v1"] .lx.mt .mt-r:hover { background: var(--z-item); }
 html[data-version="v1"] .mt-ask { display: flex; flex-direction: column; gap: 8px; padding: 32px 24px; }
 html[data-version="v1"] .mt-ask .t-body-sm { color: var(--muted); }
 html[data-version="v1"] .mt-ask-o { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+/* Tasks headings (12 Dec): each heading is its own sort or filter. Quiet until used; a used one reads in ink. */
+html[data-version="v1"] .lx.mt .lx-h > div { padding: 0 4px; }
+html[data-version="v1"] .lx.mt .lx-h > div:first-child { padding-left: 8px; }
+html[data-version="v1"] .mt-hb { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font: var(--t-caption); font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; }
+html[data-version="v1"] .mt-hb:hover, html[data-version="v1"] .mt-hb[aria-expanded="true"] { background: var(--z-item); color: var(--ink); }
+html[data-version="v1"] .mt-hb.on { color: var(--ink); }
+html[data-version="v1"] .mt-hb .mt-hs { display: inline-flex; opacity: 0; }
+html[data-version="v1"] .mt-hb:hover .mt-hs { opacity: 1; }
+html[data-version="v1"] .mt-hn { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--z-on); font: var(--t-caption); color: var(--ink); text-align: center; }
+html[data-version="v1"] .mt-hl { padding: 0 8px; }
+html[data-version="v1"] .mt-hpop { position: fixed; right: auto; min-width: 220px; z-index: 60; }
+html[data-version="v1"] .mt-hpop button { gap: 8px; }
+html[data-version="v1"] .mt-hk { flex: none; width: 16px; display: inline-flex; color: var(--ink); }
+html[data-version="v1"] .mt-hc { margin-left: auto; font: var(--t-caption); color: var(--muted); }
+html[data-version="v1"] .mt-hsep { padding: 8px 8px 4px; color: var(--muted); }
+html[data-version="v1"] .mt-q { display: inline-flex; align-items: center; height: 28px; padding: 0 8px; margin: 0 -4px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; cursor: pointer; }
+html[data-version="v1"] .mt-q:hover { background: var(--z-item); }
+html[data-version="v1"] .mt-q[aria-pressed="true"] { background: var(--z-on); color: var(--ink); }
+html[data-version="v1"] .mt-sum { gap: 8px; }
+html[data-version="v1"] .mt-none { display: flex; align-items: center; gap: 12px; padding: 24px 16px; font: var(--t-body-sm); color: var(--muted); }
