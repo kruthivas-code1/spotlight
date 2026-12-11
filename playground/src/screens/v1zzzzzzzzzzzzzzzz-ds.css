@@ -30,11 +30,11 @@
   --z-line: var(--border-subtle);
 }
 :root[data-theme="dark"] {
-  --z-on: color-mix(in srgb, var(--content-primary) 14%, var(--surface-raised));
+  --z-on: color-mix(in srgb, var(--content-primary) 22%, var(--surface-raised));
   --z-float: color-mix(in srgb, var(--content-primary) 6%, var(--surface-raised));
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --z-on: color-mix(in srgb, var(--content-primary) 14%, var(--surface-raised));
+  --z-on: color-mix(in srgb, var(--content-primary) 22%, var(--surface-raised));
   --z-float: color-mix(in srgb, var(--content-primary) 6%, var(--surface-raised));
 } }
 
@@ -117,3 +117,7 @@ button.otl-fc .otl-fcta { flex: none; margin-left: auto; pointer-events: none; }
 button.otl-fc:hover .otl-fcta { background: var(--z-on); }
 button.otl-fc > svg { display: none; }
 @media (max-width: 767px) { button.otl-fc { flex-wrap: wrap; } button.otl-fc .otl-fcta { width: 100%; justify-content: center; margin-left: 0; } }
+
+/* Z2 (12 Dec): in dark, the selected segment and an icon tile on a card were near the track they sit on (14% ink).
+   Z2 is now 22% ink in dark, and the icon tiles on timeline cards take Z2, one step above the card's Z1. */
+.otl-lc .tile, .otl-fe { background: var(--z-on); }
