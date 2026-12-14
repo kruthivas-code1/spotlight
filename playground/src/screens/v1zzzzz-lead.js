@@ -77,7 +77,7 @@
     sec("Needs attention", needs().map((l) => `${l.name} (${V1.health(l).label}, led by ${V1.leadOf(l) || "nobody yet"}): ${V1.health(l).reasons.slice(0, 2).map((r) => r.t).join("; ")}`));
     for (const [team, xs] of lateBy()) sec(`Late · ${team} (${xs.length})`, xs.map((x) => `${x.k.name} · ${x.k.launch.name} · ${late(x)}`));
     sec("Coming in the next two weeks", comingSoon().map((l) => `${l.name}, ${fmtDay(launchDate(l))} · ${V1.health(l).label} · ${V1.leadOf(l)}`));
-    sec("Out now", outNow().map((l) => `${l.name}${l.rollout ? `, rolling out at ${l.rollout}` : ""}`));
+    sec("Live now", outNow().map((l) => `${l.name}${l.rollout ? `, rolling out at ${l.rollout}` : ""}`));
     L.push("Full plan in Spotlight.");
     return L.join("\n");
   };
@@ -92,11 +92,11 @@
     return `<div class="modal wr-m" role="dialog" aria-modal="true" aria-label="Weekly report">
       <div class="modal-head"><div><b>Spotlight weekly · as of ${fmtDay(TODAY)}</b><span>For ${esc(REPORT_TO.join(", "))}. Nothing sends it: copy it from here</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
       <div class="modal-body wr-b">${hook("reportActions") || ""}
-        <div class="lo-cells wr-cells">${cell("Need attention", nd.length, nd.length ? "late-ink" : "")}${cell("Late items", nLate, nLate ? "late-ink" : "")}${cell("Coming in 2 weeks", soon.length)}${cell("Out now", out.length)}</div>
+        <div class="lo-cells wr-cells">${cell("Need attention", nd.length, nd.length ? "late-ink" : "")}${cell("Late items", nLate, nLate ? "late-ink" : "")}${cell("Coming in 2 weeks", soon.length)}${cell("Live now", out.length)}</div>
         ${sec("Needs attention", nd.length ? "Off track or at risk, most important first" : "", nd.length ? nd.map((l) => { const h = V1.health(l); return row(`${l.icon} ${esc(l.name)}`, `Led by ${esc(V1.leadOf(l) || "nobody yet")} · ${esc(h.reasons.slice(0, 2).map((r) => r.t).join("; "))}`, V1.healthSt(h)); }).join("") : empty("Every launch is on track."))}
         ${sec("Late, by team", nLate ? "Who needs help, most late first" : "", groups.length ? groups.map(([team, xs]) => `<div class="wr-team"><div class="wr-th"><b>${esc(team)}</b><span class="lo-n tnum">${xs.length}</span></div>${xs.map((x) => row(esc(x.k.name), `${esc(x.k.launch.name)} · was ready by ${fmtDay(x.k.due)}`, `<span class="tnum late-ink wr-d">${late(x)}</span>`)).join("")}</div>`).join("") : empty("Nothing is late."))}
         ${sec("Coming in the next two weeks", "", soon.length ? soon.map((l) => row(`${l.icon} ${esc(l.name)}`, `${fmtDay(launchDate(l))} · led by ${esc(V1.leadOf(l) || "nobody yet")}`, V1.healthSt(V1.health(l)))).join("") : empty("Nothing in the next two weeks."))}
-        ${sec("Out now", "", out.length ? out.map((l) => row(`${l.icon} ${esc(l.name)}`, l.rollout ? `Rolling out, at ${esc(l.rollout)}` : `Since ${fmtDay(launchDate(l))}`)).join("") : empty("Nothing new is out."))}
+        ${sec("Live now", "", out.length ? out.map((l) => row(`${l.icon} ${esc(l.name)}`, l.rollout ? `Rolling out, at ${esc(l.rollout)}` : `Since ${fmtDay(launchDate(l))}`)).join("") : empty("Nothing new is live."))}
         ${sec("Below target", EMPTY ? "Not measured until PostHog is connected" : "Example numbers until analytics is connected", below.length ? below.map((m) => row(esc(m.launch.name), `${esc(m.name)}`, `<span class="tnum late-ink">${m.value}% of ${m.target}%</span>`)).join("") : empty(EMPTY ? "Nothing to show yet." : "Everything is on target."))}
       </div></div>`;
   };

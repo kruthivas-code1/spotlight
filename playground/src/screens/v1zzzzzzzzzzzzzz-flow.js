@@ -6,7 +6,7 @@
    footer with who's on it and the one button for whoever's looking (anyone else sees whose move it is).
    No history list, comment box or ⋯ menu: the steps are still written down (who, when, why) for the shared record
    and the Undo, but the panel doesn't list them. Moving a missed day is the owner's, from the launch's plan.
-   Where people find their tasks: Tasks › My tasks (yours, and your team's nobody has picked up) and Tasks › To review
+   Where people find their tasks: Tasks › My tasks (what you're on), My team's tasks (your team's) and Tasks › To review
    (work sent on launches you run). Slack messages will link to #/mine/mine and #/mine/review. */
 (() => {
   if (typeof V1 === "undefined" || !V1.tpLinear) return;

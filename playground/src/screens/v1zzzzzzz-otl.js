@@ -179,7 +179,7 @@
         </div>
         <div class="otl-rows"><div class="otl-g otl-cols" aria-hidden="true"><div class="otl-corner"></div>${cols}</div>${rows.map(row).join("")}<div class="otl-none" hidden>${none}</div><div class="otl-fz" aria-label="Festivals coming up"></div></div>
       </div></div>
-      <div class="vc-key">${week ? "" : `<span><i class="otl-k plan"></i>Plan, ready part filled</span>`}${week ? `<span><i class="otl-k tp"></i>Touchpoint, with the time it goes out</span>` : `<span><i class="otl-k dot"></i>Goes out</span><span><i class="otl-k dot n">3</i>Three that day</span>`}<span><i class="otl-k dot late"></i>Late</span><span><i class="kf"></i>Festival</span><span><i class="ke"></i>Our event</span><span><i class="kq"></i>Quiet day</span><span><i class="kc"></i>Two launches, one day</span><span class="vc-note">Point at anything for more</span></div>
+      <div class="vc-key"><span><i class="otl-k ld"></i>Launch day</span>${week ? "" : `<span><i class="otl-k plan"></i>Plan, ready part filled</span>`}${week ? `<span><i class="otl-k tp"></i>Touchpoint, with the time it goes out</span>` : `<span><i class="otl-k dot"></i>Goes out</span><span><i class="otl-k dot n">3</i>Three that day</span>`}<span><i class="otl-k dot late"></i>Late</span><span><i class="kf"></i>Festival</span><span><i class="ke"></i>Our event</span><span><i class="kq"></i>Quiet day</span><span><i class="kc"></i>Two launches, one day</span><span class="vc-note">Hover for more</span></div>
     </section>`;
   }
 

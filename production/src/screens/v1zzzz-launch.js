@@ -74,7 +74,7 @@
     const soonRow = ({ k, t }) => `<a class="lo-nx" href="#/l/${l.id}/plan/${k.id}"><span class="tile sm">${icon(V1.WHERE[V1.cat(k).where].icon, 13)}</span><span class="grow"><b class="ellipsis">${esc(k.name)}</b><span class="faint">${esc(k.owner)}</span></span><span class="faint tnum">${fmtDay(t)}</span>${V1.itemSt(k)}</a>`;
     const needRow = (x) => `<div class="td-row"><span class="grow"><b>${esc(x.t)}</b>${x.sub ? `<span class="faint">${esc(x.sub)}</span>` : ""}</span>${viewer ? "" : x.btn || ""}</div>`;
     const actState = viewer ? state("check", "good", "Nothing waiting on you", `Nothing of ${team ? esc(team) : "your team"}'s is late or waiting.`)
-      : l.rollout ? state("flag", "good", `Out to ${esc(l.rollout)} of users`, "Nothing to decide. Widen the rollout once results reach their targets.")
+      : l.rollout ? state("flag", "good", `Live for ${esc(l.rollout)} of users`, "Nothing to decide. Widen the rollout once results reach their targets.")
       : isOut ? state("flag", "good", `Launched ${fmtDay(d)}`, "Every touchpoint has gone out. Nothing to decide.")
       : !d ? state("calendar", "", "Waiting on a launch day", "Teams plan their dates from it.")
       : state("check", "good", "Nothing needs a decision", late ? `${plural(late, "late item")} ${late > 1 ? "are" : "is"} with ${late > 1 ? "their teams" : "its team"} in Linear; no clash, no missed day.` : "Nothing is late, no clash, and every team has its usual time.");
@@ -92,7 +92,7 @@
     const resState = got.length ? (below ? "" : state("check", "good", "Every result on target", `Day ${res.day}${got.length < rows.length ? `; ${plural(rows.length - got.length, "result")} still collecting` : ""}.`))
       : EMPTY ? state("chart", "", "Results aren't measured yet", "Its targets, for who heard about it, tried it and came back.", tgtBtn)
       : isOut && !l.rollout && !(V1.lifeLaunched && V1.lifeLaunched(l)) ? state("clock", "", "Waiting to hear it went out", `${fmtDay(d)} has passed. Results start once someone confirms it went out.`)
-      : isOut ? state("clock", "", "Collecting", `Out since ${fmtDay(d)}.`)
+      : isOut ? state("clock", "", "Collecting", `Live since ${fmtDay(d)}.`)
       : d ? state("chart", "", `Starts ${fmtDay(d)}`, `In ${plural(until, "day")}. Each result is measured against its target.`, tgtBtn)
       : state("chart", "", "Starts on launch day", "Each result is measured against its target.", tgtBtn);
     const results = box("lo-res", "Results",

@@ -38,7 +38,7 @@
     };
     const tile = (v, label) => `<div class="rs-t"><span class="t-caption">${label}</span><span class="t-stat">${v}</span></div>`;
     const meta = `What each launch reached, and who tried it${EMPTY ? "" : " · example numbers"} · from MoEngage and PostHog`;
-    const empty = V1.blank({ ic: "chart", title: all.length ? "No launch matches" : "No launch is out yet", text: all.length ? "Try Any size." : "A launch's results start on its launch day: who it reached, who tried it and who came back." });
+    const empty = V1.blank({ ic: "chart", title: all.length ? "No launch matches" : "No launch is live yet", text: all.length ? "Try Any size." : "A launch's results start on its launch day: who it reached, who tried it and who came back." });
     return `<div class="page v1p lp-page rt-page rs-page">
       <div class="lx-top rt-top">${V1.head({ title: "Results", meta })}
         <section class="card rs-tiles">${tile(measured.length, "Measured")}${tile(reached ? num(reached) : "—", "People reached")}${tile(triedAvg == null ? "—" : `${triedAvg}%`, "Tried it, on average")}${tile(decN, "Decisions open")}</section>

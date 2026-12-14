@@ -89,7 +89,7 @@ function reportCard() {
     <div class="card-head" style="border:0;padding-bottom:12px"><div><h2>Weekly report</h2>
       <p>${DOW_LONG[rep.getDay()]} ${fmtDM(rep)}, 9:00 · to ${REPORT_TO.join(", ")}</p></div>
       <button class="btn" data-act="modal" data-modal="report">Preview</button></div>
-    <div class="pills">${pill("Out now", outNow().length)}${pill("Coming in the next two weeks", comingSoon().length)}${pill("Below target", belowTarget().length)}${pill("Late", needsYou().length)}</div>
+    <div class="pills">${pill("Live now", outNow().length)}${pill("Coming in the next two weeks", comingSoon().length)}${pill("Below target", belowTarget().length)}${pill("Late", needsYou().length)}</div>
   </section>`;
 }
 
@@ -180,7 +180,7 @@ MODALS.report = () => {
       <button class="btn sm" data-act="closeModal">Close</button></div>
     <div class="modal-body report">${hook("reportActions") || ""}
       <h2>This week in launches</h2>
-      <h4>Out now</h4><ul>${outNow().map((l) => li(`${esc(l.name)}${l.rollout ? `, rolling out, at ${esc(l.rollout)}` : ""}`)).join("") || li("Nothing new out")}</ul>
+      <h4>Live now</h4><ul>${outNow().map((l) => li(`${esc(l.name)}${l.rollout ? `, rolling out, at ${esc(l.rollout)}` : ""}`)).join("") || li("Nothing new is live")}</ul>
       <h4>Coming in the next two weeks</h4><ul>${comingSoon().map((l) => li(`${esc(l.name)}, ${fmtDay(launchDate(l))}`)).join("") || li("Nothing")}</ul>
       <h4>Below target</h4><ul>${belowTarget().map((m) => li(`${esc(m.launch.name)}: ${esc(m.name.toLowerCase())} ${m.value}% against ${m.target}%`)).join("") || li("Everything on target")}</ul>
       <h4>Late</h4><ul>${late.map((k) => li(`${esc(k.name)} · ${esc(k.launch.name)}`)).join("") || li("Nothing late")}</ul>

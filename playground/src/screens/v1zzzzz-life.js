@@ -144,7 +144,7 @@
     const l = launchById(el.dataset.id), d = launchDate(l);
     set(l, "launched", { from: toISO(d) });
     HOOKS.log(l.id, "life", `Confirmed it went out on ${fmtDay(d)}`, "");
-    toast(`${l.name} is out · results count from ${fmtDay(d)}`);
+    toast(`${l.name} is live · results count from ${fmtDay(d)}`);
   };
   // Health: a day that's gone without a word is a risk, and the first reason; once it's out, lateness before the day no longer counts.
   const health0 = V1.health;
@@ -152,11 +152,11 @@
     // The check is cached for the whole draw, so work on a copy rather than adding to the cached one each call.
     const h0 = health0(l), h = { ...h0, reasons: [...h0.reasons] };
     if (unconfirmed(l)) {
-      h.reasons.unshift({ t: `Not confirmed out since ${fmtDay(launchDate(l))}`, href: `#/l/${l.id}` });
+      h.reasons.unshift({ t: `Not confirmed live since ${fmtDay(launchDate(l))}`, href: `#/l/${l.id}` });
       if (h.status === "on") { h.status = "risk"; h.label = "At risk"; }
     } else if (V1.lifeLaunched(l)) {
       h.reasons = h.reasons.filter((x) => !/^\d+ touchpoints? late$/.test(x.t));
-      h.status = h.reasons.some((x) => /below target/.test(x.t)) ? "risk" : "on"; h.label = h.status === "on" ? "Out" : "At risk";
+      h.status = h.reasons.some((x) => /below target/.test(x.t)) ? "risk" : "on"; h.label = h.status === "on" ? "Live" : "At risk";
     }
     return h;
   };

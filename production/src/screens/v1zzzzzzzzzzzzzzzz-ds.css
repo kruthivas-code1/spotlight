@@ -65,12 +65,13 @@
 .vc-nav button:hover { background: var(--z-on); }
 .otl-tzb:not(.otl-tz) { background: var(--z-item); box-shadow: none; }
 .otl-tzb:not(.otl-tz):hover { background: var(--z-item-hover); }
-/* Launch day: a step up with an accent edge, not an inverted white card. */
-.otl-tc.launch { background: var(--z-on); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
-.otl-tc.launch .otl-ic { background: var(--z-item); }
-.otl-tc.launch:hover { filter: none; background: color-mix(in srgb, var(--accent) 12%, var(--z-on)); box-shadow: inset 0 0 0 1px var(--accent); }
-.otl-tc.launch b, .otl-tc.launch .otl-tx b { color: var(--ink); }
-.otl-tc.launch > span, .otl-tc.launch .otl-tx > span, .otl-tc.launch .otl-tx i { color: var(--muted); }
+/* Launch day: filled with the accent, the one solid card on the timeline (14 Dec: an edge alone didn't stand out).
+   The same fill in Week, Month and 4 months, in light, dark and either brand. */
+.otl-tc.launch, .otl-day { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.otl-tc.launch .otl-ic { background: color-mix(in srgb, var(--on-accent) 20%, transparent); }
+.otl-tc.launch:hover, .otl-day:hover { filter: none; background: color-mix(in srgb, var(--accent) 88%, var(--ink)); box-shadow: none; }
+.otl-tc.launch b, .otl-tc.launch .otl-tx b, .otl-tc.launch > span, .otl-tc.launch .otl-tx > span, .otl-tc.launch .otl-tx i, .otl-day.wk span, .otl-day.wk em { color: var(--on-accent); }
+.vc-key .otl-k.ld { width: 16px; height: 10px; border-radius: 3px; background: var(--accent); box-shadow: none; }
 /* Hover cards float: the float step, a hairline and the elevation token. */
 .tlo-tip { background: var(--z-float); border: 1px solid var(--z-line); box-shadow: var(--elevation-3); }
 

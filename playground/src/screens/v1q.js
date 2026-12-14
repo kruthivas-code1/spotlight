@@ -126,7 +126,7 @@
   ACT.v1PlanFest = (el) => { V1.prefill = { kind: "festival", name: `${el.dataset.name} on Emergent`, date: el.dataset.date, step: 0 }; go("#/new"); return false; };
 
   /* ── Report counts in the home header ── */
-  V1.reportLine = () => `<button class="linkish" data-act="modal" data-modal="report" title="Open the weekly report">Out now ${outNow().length} · Next 2 weeks ${comingSoon().length} · Below target ${belowTarget().length} · Late ${needsYou().length}</button>`;
+  V1.reportLine = () => `<button class="linkish" data-act="modal" data-modal="report" title="Open the weekly report">Live now ${outNow().length} · Next 2 weeks ${comingSoon().length} · Below target ${belowTarget().length} · Late ${needsYou().length}</button>`;
 
   /* ── The playbook: the touchpoints plans come from, how they're used, and where people see them ── */
   const ALL_ON = { aud: "rollout", rollout: "1/16", plans: ["pro", "teams"], plat: ["web", "mobile"], regions: ["US"] };

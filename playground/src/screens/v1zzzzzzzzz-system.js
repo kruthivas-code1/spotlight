@@ -985,7 +985,7 @@
    ⌘K › Who is looking › Touchpoints page: Previous brings back My items as it was. */
 (() => {
   S.mtLook = store.get("mtLook") || "new";
-  S.mtScope = store.get("mtScope") || ""; // empty until you pick: then the page opens on the first of Yours, My team, Every team that has anything
+  S.mtScope = store.get("mtScope") || ""; // empty until you pick: then the page opens on the first of My tasks, My team's tasks, To review, All tasks that has anything
   S.mtDone = false;
   const me = () => (V1.me ? V1.me().name : "You");
   const myTeam = () => { const p = (V1.people ? V1.people() : []).find((x) => (x.n || x[0]) === me()); return (p && (p.t || p[2])) || (S.role && S.role !== "All teams" ? S.role : V1.ROLES ? V1.ROLES[1] : "Marketing"); };
@@ -999,15 +999,17 @@
   SCREENS.mine = (r) => {
     if (S.mtLook !== "new" || (typeof isV1 === "function" && !isV1())) return prev(r);
     const all = LAUNCHES.filter((l) => !l.example).flatMap((l) => kitFor(l).filter((k) => !k.removed).map((k) => ({ ...k, l, as: who(l, k) })));
-    // All tasks shows one team, your team, or every team (12 Dec): its own filter, so it never changes which team you're on.
-    const mt = realTeam(), f0 = store.get("mtTeam"), tf = f0 && (f0 === "all" || f0 === "mine" || (V1.ROLES || []).includes(f0)) ? f0 : mt ? "mine" : "all";
-    const team = tf === "mine" ? mt : tf === "all" ? "" : tf;
-    // My tasks: yours, and your team's that nobody has picked up yet. To review: work sent on launches you run (11 Dec).
+    // 14 Dec: three plain tabs. My tasks is only what you're put on, and shows once you're on something. My team's tasks is your
+    // whole team's. All tasks is every team's, always: it used to open on your own team, so a team with nothing in the
+    // plan saw an empty page while other teams' work was late. Its Team heading still narrows it to one team.
+    const mt = realTeam(), f0 = store.get("mtTeam"), tf = f0 && f0 !== "All teams" && (V1.ROLES || []).includes(f0) ? f0 : "all";
+    const team = tf === "all" ? "" : tf;
+    // To review: work sent on launches you run (11 Dec).
     const runs = LAUNCHES.some((l) => !l.example && V1.mineLaunch && V1.mineLaunch(l));
-    const pick = { mine: all.filter((k) => k.as === me() || (mt && !k.as && k.owner === mt)), review: all.filter((k) => V1.mineLaunch && V1.mineLaunch(k.l) && V1.tpStep(k) === 2), all: team ? all.filter((k) => k.owner === team) : all };
+    const pick = { mine: all.filter((k) => k.as === me()), team: mt ? all.filter((k) => k.owner === mt) : [], review: all.filter((k) => V1.mineLaunch && V1.mineLaunch(k.l) && V1.tpStep(k) === 2), all: team ? all.filter((k) => k.owner === team) : all };
     const has = (v) => pick[v].some((k) => k.status !== "approved");
-    const want = ["mine", "review", "all"].includes(r && r.sub) ? r.sub : S.mtScope;
-    const auto = !want, scopeNow = want === "mine" || want === "all" || (want === "review" && runs) ? want : has("mine") ? "mine" : runs && has("review") ? "review" : "all";
+    const want = ["mine", "team", "review", "all"].includes(r && r.sub) ? r.sub : S.mtScope, onAny = pick.mine.length > 0;
+    const scopeNow = (want === "mine" && onAny) || want === "team" || want === "all" || (want === "review" && runs) ? want : has("mine") ? "mine" : has("team") ? "team" : runs && has("review") ? "review" : "all";
     const items = pick[scopeNow], soon = addDays(TODAY, 7), open = items.filter((k) => k.status !== "approved");
     // 12 Dec: no group rows. Each heading sorts or filters its own column (Status, Ready by, Team, On it), and the
     // counts at the right are quick filters for Late, This week and Done. Done is hidden until you ask for it.
@@ -1022,9 +1024,8 @@
     const groups = list.length || items.length ? [1] : [];
     const scope = (v, label, n) => `<button data-act="mtScope" data-v="${v}" aria-pressed="${scopeNow === v}">${label}<span class="mt-n tnum">${n}</span></button>`;
     const teams = (V1.ROLES || []).filter((x) => x !== "All teams");
-    const teamSel = scopeNow === "all" ? `<span class="mt-team"><select data-in="mtTeam" aria-label="Which team">${mt ? `<option value="mine" ${tf === "mine" ? "selected" : ""}>My team · ${esc(mt)}</option>` : ""}<option value="all" ${tf === "all" ? "selected" : ""}>All teams</option>${teams.filter((t) => t !== mt).map((t) => `<option value="${esc(t)}" ${t === tf ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>${icon("chevD", 14)}</span>` : "";
     const sum = [["late", "Late", open.filter((k) => k.late).length, "bad", F.when === "late"], ["week", "This week", open.filter((k) => !k.late && k.due && k.due <= soon).length, "", F.when === "week"], ["done", "Done", items.length - open.length, "", F.st.includes("Done")]];
-    const dirty = F.when !== "any" || F.who !== "any" || F.st.join() !== MT_ST.join() || F.sort !== "due" || F.dir !== 1;
+    const dirty = F.when !== "any" || F.who !== "any" || F.st.join() !== MT_ST.join() || F.sort !== "due" || F.dir !== 1 || (scopeNow === "all" && tf !== "all");
     const row = (k) => { const out = V1.outDate ? V1.outDate(k.l, k) : null;
       return `<div class="lx-r mt-r" role="row" data-go="#/l/${k.l.id}/plan/${k.id}">
       <div role="cell" class="lx-c lx-name"><a href="#/l/${k.l.id}/plan/${k.id}"><span class="tile">${k.l.icon}</span><span class="lx-tx"><b class="ellipsis">${esc(k.name)}</b><span class="ellipsis">${esc(k.l.name)}</span></span></a></div>
@@ -1042,21 +1043,22 @@
     const stH = hpop("st", "Status", F.st.join() !== MT_ST.join(), F.st.join() !== MT_ST.join() ? F.st.length : 0, WS.map((w) => ({ k: "st", v: w, label: w, on: F.st.includes(w), n: cnt((k) => stOf(k) === w) })));
     const dueH = hpop("due", "Ready by", F.sort === "due" && F.dir === -1 || F.when !== "any", 0, [{ sep: "Sort" }, { k: "sort", v: "due:1", label: "Soonest first", on: F.sort === "due" && F.dir === 1 }, { k: "sort", v: "due:-1", label: "Latest first", on: F.sort === "due" && F.dir === -1 }, { sep: "Show" },
       ...[["any", "Any time"], ["late", "Late"], ["week", "This week"], ["later", "Later"], ["none", "No date yet"]].map(([v, label]) => ({ k: "when", v, label, on: F.when === v, n: v === "any" ? null : cnt((k) => whenOf(k) === v) }))]);
-    const teamH = scopeNow === "all" ? hpop("team", "Team", tf !== (mt ? "mine" : "all"), 0, [...(mt ? [{ k: "team", v: "mine", label: `My team · ${mt}`, on: tf === "mine" }] : []), { k: "team", v: "all", label: "All teams", on: tf === "all" }, ...teams.filter((t) => t !== mt).map((t) => ({ k: "team", v: t, label: t, on: tf === t }))]) : `<span class="mt-hl">Team</span>`;
+    const teamH = scopeNow === "all" ? hpop("team", "Team", tf !== "all", 0, [{ k: "team", v: "all", label: "All teams", on: tf === "all" }, ...teams.map((t) => ({ k: "team", v: t, label: t, on: tf === t, n: all.filter((k) => k.owner === t && k.status !== "approved").length }))]) : `<span class="mt-hl">Team</span>`;
     const names = [...new Set(items.map((k) => k.as).filter((n) => n && n !== me()))].sort();
     const whoH = hpop("who", "On it", F.who !== "any", 0, [{ k: "who", v: "any", label: "Anyone", on: F.who === "any" }, { k: "who", v: "you", label: "You", on: F.who === "you", n: cnt((k) => k.as === me()) }, { k: "who", v: "none", label: "No one yet", on: F.who === "none", n: cnt((k) => !k.as) }, ...(names.length ? [{ sep: "People" }] : []), ...names.map((n) => ({ k: "who", v: n, label: n, on: F.who === n, n: cnt((k) => k.as === n) }))]);
     const empty = scopeNow === "review"
       ? V1.blank({ ic: "check", title: "Nothing to review", text: "When someone sends work on a launch you run, it shows here." })
-      : scopeNow === "mine" && !mt
-      ? `<div class="mt-ask"><span class="t-title">Which team are you on?</span><span class="t-body-sm">My tasks shows your team's work that nobody has picked up, and anything you're on.</span><div class="mt-ask-o">${teams.map((t) => `<button class="btn sm" data-act="v1RolePick" data-role="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`
-      : scopeNow === "mine"
-      ? V1.blank({ ic: "check", title: `Nothing for ${mt} right now`, text: !all.some((k) => k.owner === mt) ? `No touchpoint in the playbook belongs to ${mt} yet. Tasks you're put on still show here.` : all.some((k) => k.owner === mt && k.status !== "approved") ? `Everything open for ${mt} is already picked up by someone. Tasks you're put on show here.` : "Tasks you're on, and your team's tasks nobody has picked up, show here.", action: `<button class="btn" data-act="mtTeamAll">See ${esc(mt)}'s tasks</button>` })
+      : scopeNow === "team" && !mt
+      ? `<div class="mt-ask"><span class="t-title">Which team are you on?</span><span class="t-body-sm">My team's tasks shows everything your team makes, across launches.</span><div class="mt-ask-o">${teams.map((t) => `<button class="btn sm" data-act="v1RolePick" data-role="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`
+      : scopeNow === "team"
+      ? V1.blank({ ic: "check", title: `No tasks for ${mt} yet`, text: `No launch has a touchpoint that ${mt} makes. Tasks you're put on show in My tasks.`, action: all.length ? `<button class="btn" data-act="mtTeamAll">See all tasks</button>` : "" })
+      : scopeNow === "all" && team && all.length
+      ? V1.blank({ ic: "check", title: `No tasks for ${team} yet`, text: "Every other team's tasks are one click away.", action: `<button class="btn" data-act="mtTeamAll">See all teams</button>` })
       : V1.blank({ ic: "inbox", title: "Nothing here", text: "When a launch is planned, each team's touchpoints land here." });
-    const note = auto && scopeNow !== "mine" ? " · nothing of yours yet" : "";
-    const meta = (scopeNow === "review" ? "Work sent for review on the launches you run" : scopeNow === "mine" ? (mt ? `Yours, and ${esc(mt)}'s tasks nobody has picked up` : "Yours, once you say which team you're on") : team ? `${esc(team)}'s touchpoints across launches` : "Every team's touchpoints across launches") + note;
+    const meta = (scopeNow === "review" ? "Work sent for review on the launches you run" : scopeNow === "mine" ? "The touchpoints you're on" : scopeNow === "team" ? (mt ? `Everything ${esc(mt)} makes, across launches` : "Your team's touchpoints, once you say which team you're on") : team ? `${esc(team)}'s touchpoints across launches` : "Every team's touchpoints across launches");
     return `<div class="page v1p lp-page mt-page">
       <div class="lx-top mt-top">${V1.head({ title: "Tasks", meta })}
-        <div class="mt-bar"><div class="seg" role="group" aria-label="Whose">${scope("mine", "My tasks", pick.mine.filter((k) => k.status !== "approved").length)}${runs ? scope("review", "To review", pick.review.length) : ""}${scope("all", "All tasks", pick.all.filter((k) => k.status !== "approved").length)}</div>${dirty ? `<button class="btn sm ghost" data-act="mtClear">${icon("x", 14)}Clear filters</button>` : ""}
+        <div class="mt-bar"><div class="seg" role="group" aria-label="Whose">${onAny ? scope("mine", "My tasks", pick.mine.filter((k) => k.status !== "approved").length) : ""}${scope("team", "My team's tasks", pick.team.filter((k) => k.status !== "approved").length)}${runs ? scope("review", "To review", pick.review.length) : ""}${scope("all", "All tasks", pick.all.filter((k) => k.status !== "approved").length)}</div>${dirty ? `<button class="btn sm ghost" data-act="mtClear">${icon("x", 14)}Clear filters</button>` : ""}
         <span class="grow"></span><span class="mt-sum">${sum.map(([v, t, n, c, on]) => `<button class="mt-q ${c && n ? "late-ink" : ""}" data-act="mtQuick" data-v="${v}" aria-pressed="${on}">${t} <b class="tnum">${n}</b></button>`).join("")}</span></div></div>
       <section class="card lx-card">${groups.length ? `<div class="lx-sc hscroll"><div class="lx mt ${scopeNow === "review" ? "rv" : ""}" role="table" aria-label="Touchpoints">
         <div class="lx-r lx-h" role="row"><div role="columnheader" class="lx-name">${sortB("name", "Touchpoint")}</div><div role="columnheader">${stH}</div><div role="columnheader">${dueH}</div><div role="columnheader">${sortB("out", "Goes out")}</div><div role="columnheader">${teamH}</div><div role="columnheader">${whoH}</div><div role="columnheader" class="mt-go" aria-label="Open"></div></div>
@@ -1065,7 +1067,7 @@
   };
   ACT.mtScope = (el) => { S.mtScope = el.dataset.v; store.set("mtScope", S.mtScope); go(`#/mine/${S.mtScope}`); return false; };
   IN.mtTeam = (el) => { store.set("mtTeam", el.value); return true; };
-  ACT.mtTeamAll = () => { store.set("mtTeam", "mine"); ACT.mtScope({ dataset: { v: "all" } }); };
+  ACT.mtTeamAll = () => { store.set("mtTeam", "all"); ACT.mtScope({ dataset: { v: "all" } }); return false; };
   ACT.mtDone = () => { S.mtDone = !S.mtDone; };
   ACT.mtF = (el) => {
     const F = mtF(), k = el.dataset.k, v = el.dataset.v;
@@ -1079,7 +1081,7 @@
   ACT.mtQuick = (el) => { const F = mtF(), v = el.dataset.v;
     if (v === "done") F.st = F.st.includes("Done") ? F.st.filter((x) => x !== "Done") : [...F.st, "Done"]; else F.when = F.when === v ? "any" : v;
     store.set("mtF", F); };
-  ACT.mtClear = () => { store.set("mtF", null); };
+  ACT.mtClear = () => { store.set("mtF", null); store.set("mtTeam", "all"); };
   // A heading's menu opens under its heading, above the table's scroll, so a short table never clips it.
   AFTER.push(() => { const p = document.querySelector(".mt-hpop"); if (!p) return; const b = p.previousElementSibling.getBoundingClientRect(), w = p.offsetWidth;
     p.style.left = `${Math.max(8, Math.min(b.left, innerWidth - w - 8))}px`; p.style.top = `${b.bottom + 6}px`; });
@@ -1264,7 +1266,7 @@
     const decN = all.reduce((a, x) => a + x.dec, 0);
     const meta = `How each launch did against its targets${EMPTY ? "" : " · example numbers"} · MoEngage and PostHog`; // production shows real numbers only
     const head = V1.head({ title: "Results", meta }).replace(/<\/h1>/, `</h1><span class="rt-iw"><button class="btn sm ghost rt-i" data-act="resFaq" aria-expanded="${!!S.resFaq}" aria-label="About these numbers">${icon("info", 16)}<span class="tip">About these numbers</span></button>${S.resFaq ? `<div class="lh2-pop rt-pop" role="dialog" aria-label="About these numbers">${faq.map(([q, a]) => `<div class="rt-q"><b>${esc(q)}</b><span>${esc(a)}</span></div>`).join("")}</div>` : ""}</span>`);
-    const empty = V1.blank ? V1.blank({ ic: "chart", title: all.length ? "No launch matches" : "No launch is out yet", text: all.length ? "Try All, or another size." : "A launch's results start on its launch day: who knows what it does, who tried it and who came back, against its targets." }) : "";
+    const empty = V1.blank ? V1.blank({ ic: "chart", title: all.length ? "No launch matches" : "No launch is live yet", text: all.length ? "Try All, or another size." : "A launch's results start on its launch day: who knows what it does, who tried it and who came back, against its targets." }) : "";
     return `<div class="page v1p lp-page rt-page">
       <div class="lx-top rt-top">${head}
         <div class="ap-tiles rt-tiles"><span><b class="tnum">${all.filter((x) => !x.wait || x.nm).length}</b>Launched</span><span><b class="tnum">${count("On target")}</b>On target</span><span><b class="tnum ${count("Below target") ? "late-ink" : ""}">${count("Below target")}</b>Below target</span><span><b class="tnum">${decN}</b>Decisions open</span></div>

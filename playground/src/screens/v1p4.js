@@ -135,7 +135,7 @@ Reply with only JSON: {"summary": "two sentences", "keep": ["up to 3 short point
     const lines = [`*Spotlight weekly: ${fmtDM(rep)}*`, ""];
     if (S.repSum) lines.push(S.repSum, "");
     const sec = (t, xs) => { lines.push(`*${t}*`); (xs.length ? xs : ["Nothing"]).forEach((x) => lines.push(`• ${x}`)); lines.push(""); };
-    sec("Out now", outNow().map((l) => `${l.name}${l.rollout ? `, rolling out at ${l.rollout}` : ""}`));
+    sec("Live now", outNow().map((l) => `${l.name}${l.rollout ? `, rolling out at ${l.rollout}` : ""}`));
     sec("Coming in the next two weeks", comingSoon().map((l) => `${l.name}, ${fmtDay(launchDate(l))} (${V1.health(l).label})`));
     sec("Needs attention", V1.byPriority().filter((l) => ["off", "risk"].includes(V1.health(l).status)).map((l) => `${l.name}: ${V1.health(l).reasons.map((r) => r.t).join("; ")}`));
     sec("Late", needsYou().map((k) => `${k.name} · ${k.launch.name} (${k.owner})`));
