@@ -1,0 +1,63 @@
+/* Set the rules (14 Dec): the stages down the side, as on the two tracks, and a flat list in each. The track's colour is
+   on the icon and its tag; the fields are quiet until you point at a row. */
+html[data-version="v1"] .rs-meta { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; }
+html[data-version="v1"] .rs-p { font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .rs-card { padding: 0; }
+html[data-version="v1"] .rs-h, html[data-version="v1"] .rs-s { display: grid; grid-template-columns: 176px minmax(0, 1fr); }
+html[data-version="v1"] .rs-h { font: var(--t-caption); color: var(--muted); }
+html[data-version="v1"] .rs-h > span { padding: 12px 20px; }
+html[data-version="v1"] .rs-h .rs-i { min-height: 0; border: 0; }
+html[data-version="v1"] .rs-s { border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-h > .rs-i, html[data-version="v1"] .rs-l { border-left: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-l { padding-bottom: 8px; min-width: 0; }
+html[data-version="v1"] .rs-i { display: grid; grid-template-columns: minmax(0, 1fr) 88px 184px 136px 24px; align-items: center; gap: 16px; min-height: 64px; padding: 0 16px 0 20px; }
+html[data-version="v1"] .rs-l .rs-i, html[data-version="v1"] .rs-x .rs-i + .rs-i { border-bottom: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-x .rs-i + .rs-i { border-bottom: 0; border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-n { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 0; color: inherit; text-decoration: none; }
+html[data-version="v1"] .rs-i.ext .pc-ic { background: var(--pc-ext); color: var(--pc-ink); }
+html[data-version="v1"] .rs-n .pc-tx b { display: flex; align-items: center; gap: 8px; }
+html[data-version="v1"] .rs-n .pc-tx > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-version="v1"] .rs-i .v1-role, html[data-version="v1"] .rs-i .v1-role select { width: 100%; }
+html[data-version="v1"] .rs-i .v1-role select, html[data-version="v1"] .rs-d .input { height: 36px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--ink); font: var(--t-body-sm); }
+html[data-version="v1"] .rs-d { display: flex; align-items: center; gap: 8px; font: var(--t-body-sm); color: var(--muted); white-space: nowrap; }
+html[data-version="v1"] .rs-d .input { width: 44px; padding: 0 8px; text-align: right; appearance: textfield; background: var(--z-item); }
+html[data-version="v1"] .rs-d .input::-webkit-inner-spin-button, html[data-version="v1"] .rs-d .input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+html[data-version="v1"] .rs-i .v1-role select { text-overflow: ellipsis; }
+html[data-version="v1"] .rs-h .rs-i span:nth-child(3), html[data-version="v1"] .rs-h .rs-i span:nth-child(4) { padding-left: 8px; }
+@media (hover: none), (max-width: 1023px) { html[data-version="v1"] .rs-i .v1-role select { background: var(--z-item); } }
+html[data-version="v1"] .rs-go { position: relative; display: grid; place-items: center; width: 24px; height: 36px; color: var(--muted); }
+html[data-version="v1"] .rs-none { margin: 0; padding: 20px; font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .rs-add { display: inline-flex; align-items: center; gap: 8px; height: 36px; margin: 8px 0 0 12px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font: var(--t-label); color: var(--muted); cursor: pointer; }
+@media (hover: hover) {
+  html[data-version="v1"] .rs-i:hover .v1-role select { background: var(--z-item); }
+  html[data-version="v1"] .rs-n:hover b, html[data-version="v1"] .rs-go:hover { color: var(--ink); }
+  html[data-version="v1"] .rs-i .v1-role select:hover, html[data-version="v1"] .rs-d .input:hover { background: var(--z-item-hover); }
+  html[data-version="v1"] .rs-add:hover { background: var(--z-item); color: var(--ink); }
+}
+@media (max-width: 1199px) {
+  html[data-version="v1"] .rs-h, html[data-version="v1"] .rs-s { grid-template-columns: 144px minmax(0, 1fr); }
+  html[data-version="v1"] .rs-i { grid-template-columns: minmax(0, 1fr) 88px 144px 128px 24px; gap: 12px; }
+}
+@media (max-width: 1023px) {
+  html[data-version="v1"] .rs-h { display: none; }
+  html[data-version="v1"] .rs-s { grid-template-columns: minmax(0, 1fr); }
+  html[data-version="v1"] .rs-l { border-left: 0; }
+  html[data-version="v1"] .rs-s .pc-s { padding: 20px 20px 8px; }
+  html[data-version="v1"] .rs-i { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 16px; }
+  html[data-version="v1"] .rs-n { padding: 0; }
+  html[data-version="v1"] .rs-go { display: none; }
+  html[data-version="v1"] .rs-n .pc-tx > span { white-space: normal; }
+}
+@media (max-width: 767px) {
+  html[data-version="v1"] .rs-page .vh { height: auto; min-height: 0; flex-wrap: wrap; gap: 12px; }
+  html[data-version="v1"] .rs-page .vh > * { min-width: 0; max-width: 100%; }
+  html[data-version="v1"] .rs-page .vh-r { flex-wrap: wrap; }
+  html[data-version="v1"] .rs-meta .grow { display: none; }
+  html[data-version="v1"] .rs-meta { flex-wrap: wrap; }
+}
+
+/* The doc's stage table: the line under a stage's name, and an empty cell. */
+html[data-version="v1"] .pa-t td .pa-say, html[data-version="v1"] .pa-t td .pa-none { font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .pa-t td .pa-say { margin-top: 4px; }
+html[data-version="v1"] .pa-tst th, html[data-version="v1"] .pa-tst td { width: 50%; }
+html[data-version="v1"] .pa-tst th:first-child, html[data-version="v1"] .pa-tst td:first-child { width: 160px; min-width: 160px; }

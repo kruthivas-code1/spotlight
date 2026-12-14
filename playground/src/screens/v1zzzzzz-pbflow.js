@@ -131,6 +131,7 @@
       </aside>`;
   }
 
+  V1.pbDrawer = drawer;
   SCREENS.playbook = (r) => {
     if (!isV1() || S.pbLook !== "flow") return prev(r);
     // An old link to the rules or the limits opens the timeline with that pop-up on it.

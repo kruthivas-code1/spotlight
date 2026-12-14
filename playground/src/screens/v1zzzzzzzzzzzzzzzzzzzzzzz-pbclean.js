@@ -7,16 +7,17 @@
    and the team's work (kickoffs, UAT, beta, sign-offs) is in the playbook for the first time, from the team's
    "Stages of launch" sheet. The days on the internal track are suggestions until the team sets them.
    Connected the same day: every launch made from now on gets this list, and "Set the rules" changes it here too.
-   ⌘K › The playbook › Explainer › Article brings back the page before it. Playground only. */
+   Later that day the doc came back as the page, and this look moved to Set the rules (pbset).
+   ⌘K › The playbook › Explainer › Two tracks shows this one. Playground only. */
 (() => {
   if (typeof isV1 !== "function") return;
   const was = store.get("pbGuide");
-  S.pbGuide = ["article", "guide", "steps"].includes(was) ? was : "clean";
+  S.pbGuide = ["tracks", "guide", "steps"].includes(was) ? was : "article"; // the doc is the page again (14 Dec, later)
   S.pcSize = ["big", "feature", "improvement", "festival"].includes(store.get("pcSize")) ? store.get("pcSize") : "big";
   S.pcTrack = ["ext", "int"].includes(store.get("pcTrack")) ? store.get("pcTrack") : "both";
   S.pcOpen = "";
   const setting = () => S.pbSet && (V1.role ? V1.role() === "admin" : true);
-  const on = (r) => isV1() && S.pbProc !== "built" && S.pbGuide === "clean" && !(r && r.sub) && !setting();
+  const on = (r) => isV1() && S.pbProc !== "built" && S.pbGuide === "tracks" && !(r && r.sub) && !setting();
 
   /* What to pick a size for. The lists, their days and their teams come from v1playbook.js, with the team's own rules on
      top, so this page, New launch and every new plan always say the same thing. */

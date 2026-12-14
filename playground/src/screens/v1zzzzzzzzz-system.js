@@ -1405,7 +1405,11 @@
   const L = (k) => LEVELS[k];
   // Tables read faster as short lists: one fact per line, with a quiet label saying whether all or any must hold.
   const ul = (xs, lead = "") => `${lead ? `<span class="pa-lead">${lead}</span>` : ""}<ul class="pa-ul">${xs.map((x) => `<li>${x}</li>`).join("")}</ul>`;
-  const name = (t, sub) => `<b>${t}</b>${sub ? `<span class="pa-chip tnum">${sub}</span>` : ""}`;
+  const name = (t, sub) => `<b>${t}</b>${[].concat(sub || []).map((x) => `<span class="pa-chip tnum">${x}</span>`).join("")}`;
+  // The counts and the stages are read from the live list, so a rule changed in Set the rules shows here too.
+  const both = (lv) => { const c = V1.pcCounts(lv); return [`${c.ext} external`, `${c.int} internal`]; };
+  const stages = () => { const ks = V1.pbLevelItems("big").filter((k) => !k.optional).sort((a, b) => V1.cat(a).out - V1.cat(b).out);
+    return V1.phases("big").map(([id, nm, c]) => { const of = (t) => ks.filter((k) => V1.cat(k).phase === id && V1.trackOf(k) === t).map((k) => esc(k.name)); return { name: nm, note: String(c.note || "").replace(/\.$/, ""), ext: of("ext"), int: of("int") }; }); };
   const SECS = [
     ["intro", "Introduction", () => `<p>Emergent ships something new almost every week. Spotlight makes sure each of those launches is noticed, tried and used: it meets people where they already are, guides their first use, and points them to what comes next.</p>
       <p>It does that with one playbook for every launch. A PM picks how big the launch is and the day it goes out. The playbook turns that into a plan: every touchpoint people will see, the team that makes it, and the day it has to be ready. Each team does its part and marks it here, and Spotlight shows where everything stands and how the launch did.</p>`],
@@ -1413,17 +1417,13 @@
       <p>Spotlight gives every launch the same care, so what we build reaches the people it was built for, at a moment they can use it.</p>`],
     ["sizes", "Three sizes", () => `<p>Every launch gets a size, and the size decides how much of the playbook it gets. Festivals, like Christmas or Black Friday, use a kit of their own.</p>
       <table class="pa-t pa-t3"><thead><tr><th>Size</th><th>When to pick it</th><th>What it gets</th></tr></thead><tbody>
-        <tr><td>${name("Big launch", `${L("big").touchpoints} touchpoints`)}</td><td>${ul(["A new product, or adds revenue directly", "A fixed launch date", "Reaches everyone within two weeks", "The team is aligned"], "All of these")}</td><td>${ul(["Every stage, in full", "A teaser and early bird sign-up", "Email and SMS", "Public posts and PR"])}</td></tr>
-        <tr><td>${name("Feature", `${L("feature").touchpoints} touchpoints`)}</td><td>${ul(["A major improvement or revamp", "Something new people can click: a button, menu, setting or page"], "Any of these")}</td><td>${ul(["Every stage", "In the product and by email", "Posted publicly once everyone has it"])}</td></tr>
-        <tr><td>${name("Improvement", `${L("improvement").touchpoints} touchpoints`)}</td><td>${ul(["A small improvement", "A bug fix"], "Any of these")}</td><td>${ul(["A line in What's new and the weekly summary", "A tip on first use", "A tip in the moment"])}</td></tr>
+        <tr><td>${name("Big launch", both("big"))}</td><td>${ul(["A new product, or adds revenue directly", "A fixed launch date", "Reaches everyone within two weeks", "The team is aligned"], "All of these")}</td><td>${ul(["Every stage, in full", "A teaser and early bird sign-up", "Email and SMS", "Public posts and a press article", "A kickoff for every team, UAT and an internal beta"])}</td></tr>
+        <tr><td>${name("Feature", both("feature"))}</td><td>${ul(["A major improvement or revamp", "Something new people can click: a button, menu, setting or page"], "Any of these")}</td><td>${ul(["Every stage but Pre-hype", "In the product and by email", "Posted publicly once everyone has it", "Kickoffs, UAT and an internal beta"])}</td></tr>
+        <tr><td>${name("Improvement", both("improvement"))}</td><td>${ul(["A small improvement", "A bug fix"], "Any of these")}</td><td>${ul(["A line in What's new and the weekly summary", "One tip on first use", "Product and Design UAT"])}</td></tr>
       </tbody></table>`],
-    ["stages", "Five stages", () => `<p>The playbook follows a person from first hearing about a feature to succeeding with it.</p>
-      <table class="pa-t pa-t4"><thead><tr><th>Stage</th><th>What it aims to do</th><th>What people see</th><th>Owner</th></tr></thead><tbody>
-        <tr><td>${name("1. Launch", `${n(1)} touchpoints`)}</td><td>People know the feature exists and what it does</td><td>${ul(["Teaser and early bird (Big launches)", "What's new, email and social posts", "A blog post once everyone has it", "The weekly summary"])}</td><td>ToF pod</td></tr>
-        <tr><td>${name("2. First use", `${n(2)} touchpoints`)}</td><td>People try it, and reach real success with it</td><td>${ul(["A guided intro the first time", "A tip when it helps", "One reminder if they haven't tried it", "A nudge to the next step if they have"])}</td><td>ToF pod</td></tr>
-        <tr><td>${name("3. Cross-sell", `${n(3)} touchpoints`)}</td><td>Lead people to the next feature that helps them</td><td>${ul(["One suggestion when they succeed with something related", "A New mark where it's useful"])}</td><td>ToF pod</td></tr>
-        <tr><td>${name("4. Migration", `${n(4)} touchpoints`)}</td><td>Keep what people know when something moves</td><td>${ul(["A heads-up a week before", "A tour on the first visit after", "A signpost at the old place for 30 days"])}</td><td>Feature's pod, with ToF pod</td></tr>
-        <tr><td>${name("5. Festivals", "Own kit")}</td><td>Make big days feel special, and reach new people</td><td>${ul(["A theme and an offer", "Festive touches across the product", "Templates people can use"])}</td><td>ToF pod, with Business</td></tr>
+    ["stages", "Stage by stage", () => `<p>A launch runs on two tracks. External is what users see. Internal is what the teams do to get there. This is a Big launch; smaller ones get fewer of these, and festivals have a kit of their own.</p>
+      <table class="pa-t pa-t3 pa-tst"><thead><tr><th>Stage</th><th>External: what users see</th><th>Internal: what the teams do</th></tr></thead><tbody>
+        ${stages().map((s, i) => `<tr><td>${name(`${i + 1}. ${esc(s.name)}`)}<span class="pa-say">${esc(s.note)}</span></td><td>${s.ext.length ? ul(s.ext) : `<span class="pa-none">Nothing yet</span>`}</td><td>${s.int.length ? ul(s.int) : `<span class="pa-none">No team step</span>`}</td></tr>`).join("")}
       </tbody></table>`],
     ["run", "How a launch runs", () => `<ol class="pa-steps">
         <li><b>Pick a size.</b> The PM says what's launching and who it's for, and picks Big launch, Feature or Improvement.</li>

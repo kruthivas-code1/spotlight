@@ -227,13 +227,13 @@
     const kinds = (c) => [["start", "From the start"], ["before", "Before launch"], ["on", "On launch day"], ["after", "After launch"], ...(!hasTeam || c.team ? [["team", "For the teams"]] : [])];
     const rowH = (c, i) => `<li class="cm2-r ${m.focus === c.id ? "on" : ""}" draggable="true" data-i="${i}">
         <span class="cm2-h" aria-hidden="true">${icon("grip", 14)}</span>
-        <input class="input cm2-n" value="${esc(c.name)}" data-in="v1CmName" data-i="${i}" placeholder="Name, e.g. Early access" aria-label="Checkpoint name" ${m.focus === c.id && c.isNew ? "autofocus" : ""}>
+        <input class="input cm2-n" value="${esc(c.name)}" data-in="v1CmName" data-i="${i}" placeholder="Name, e.g. Early access" aria-label="Stage name" ${m.focus === c.id && c.isNew ? "autofocus" : ""}>
         <label class="v1-role cm2-k"><select data-in="v1CmKind" data-i="${i}" aria-label="Starts">${kinds(c).map(([v, t]) => `<option value="${v}" ${kindOf(c) === v ? "selected" : ""}>${t}</option>`).join("")}</select>${icon("chevD", 14)}</label>
         ${kindOf(c) === "before" || kindOf(c) === "after" ? `<span class="cm2-d"><input class="input re-n" type="number" min="1" max="90" value="${Math.abs(c.day)}" data-in="v1CmDays" data-i="${i}" aria-label="Days"><span class="faint">days</span></span>` : `<span class="cm2-d"></span>`}
-        <button class="cm2-x" data-act="v1CmRemove" data-i="${i}" aria-label="Remove ${esc(c.name || "checkpoint")}">${icon("x", 14)}<span class="tip" role="tooltip">Remove</span></button></li>`;
-    return `<div class="modal cm2" role="dialog" aria-modal="true" aria-label="Checkpoints" style="width:min(600px,100%)">
-      <div class="modal-head"><div><b>Checkpoints · ${esc(lvName)}</b><span>Drag to reorder. Touchpoints fall into the checkpoint their day is in.</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
-      <div class="modal-body"><ol class="cm2-l">${L.map(rowH).join("")}</ol><button class="cm2-add" data-act="v1CmAdd">${icon("plus", 15)} Add checkpoint</button></div>
+        <button class="cm2-x" data-act="v1CmRemove" data-i="${i}" aria-label="Remove ${esc(c.name || "stage")}">${icon("x", 14)}<span class="tip" role="tooltip">Remove</span></button></li>`;
+    return `<div class="modal cm2" role="dialog" aria-modal="true" aria-label="Stages" style="width:min(600px,100%)">
+      <div class="modal-head"><div><b>Stages · ${esc(lvName)}</b><span>Drag to reorder. Each touchpoint falls into the stage its day is in.</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
+      <div class="modal-body"><ol class="cm2-l">${L.map(rowH).join("")}</ol><button class="cm2-add" data-act="v1CmAdd">${icon("plus", 15)} Add stage</button></div>
       <div class="cm-foot"><span class="grow"></span><button class="btn" data-act="closeModal">Cancel</button><button class="btn primary" data-act="v1CmSave">Save</button></div>
     </div>`;
   };
@@ -263,7 +263,7 @@
     const l = launchById("github") || { id: "sample", name: "Your feature", icon: "✨", kind: "feature", level: "feature" };
     const pv = d.where && d.name.trim() && window.pvGeneric ? `<div class="tf-pv"><span class="tf-pvh">How it looks</span><div class="pbv-frame">${window.pvGeneric(l, d.where, { title: d.name, body: d.what })}</div></div>` : "";
     return `<div class="modal tf" role="dialog" aria-modal="true" aria-label="New touchpoint" style="width:min(640px,100%)">
-      <div class="modal-head"><div><b>New touchpoint</b><span>Its team finds it in My items, for the sizes you pick</span></div><button class="btn sm" data-act="v1TfClose">Close</button></div>
+      <div class="modal-head"><div><b>New touchpoint</b><span>Its team finds it in Tasks, for the sizes you pick</span></div><button class="btn sm" data-act="v1TfClose">Close</button></div>
       <div class="modal-body tf-b">
         ${q("What is it?", `<input class="input" value="${esc(d.name)}" data-in="v1TfTxt" data-k="name" placeholder="e.g. Webinar invite" aria-label="Name" autofocus>`)}
         ${q("What do people get?", `<input class="input" value="${esc(d.what)}" data-in="v1TfTxt" data-k="what" placeholder="One line, e.g. An invite to a live walkthrough" aria-label="What people get">`, "Optional")}
