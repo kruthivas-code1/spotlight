@@ -100,7 +100,7 @@ var V1 = {};
       <span class="grow mi-main"><b>${esc(k.name)}</b><span class="muted ellipsis">${esc(k.l.name)} · ${esc(k.owner)}</span></span>
       <span class="mi-lin">${V1.itemSt(k)}</span>
       ${k.real ? `<span class="chip mi-id">${esc(k.linear)}</span>` : ""}
-      <span class="tnum mi-due ${k.late ? "late-ink" : "muted"}">${k.due ? fmtDay(k.due) : `${k.before}d before`}</span></a>`;
+      <span class="tnum mi-due ${k.late ? "late-ink" : "muted"}">${k.due ? fmtDay(k.due) : V1.dueWords(k)}</span></a>`;
     return `<div class="page v1p">
       ${V1.head({ title: "My items", meta: S.role === "All teams" ? "Every team's touchpoints, what's late and due first" : `${esc(S.role)}'s touchpoints, what's late and due first` })}
       ${`
@@ -124,7 +124,7 @@ var V1 = {};
       const d = launchDate(l);
       const tps = l.kind === "festival"
         ? [{ name: "Festival announcement", where: "home", date: d, day0: true }, { name: "Offer email", where: "inbox", date: d, day0: true }]
-        : touchpointsFor(levelOf(l) || "feature").filter((tp) => (REACH[tp.id] || []).includes(cohort))
+        : (V1.momentsFor ? V1.momentsFor(l) : touchpointsFor(levelOf(l) || "feature")).filter((tp) => (REACH[tp.id] || []).includes(cohort))
           .map((tp) => ({ name: tp.name, where: tp.where, date: tpDate(tp, l), draft: isDraftFor(tp, l), day0: tp.off === 0 }));
       for (const t of tps) {
         const k = `${l.id}|${toISO(t.date)}`;

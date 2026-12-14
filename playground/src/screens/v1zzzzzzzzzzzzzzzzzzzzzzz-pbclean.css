@@ -1,10 +1,11 @@
 /* The playbook, cleaned up (14 Dec). Two tracks side by side on the same stages. External takes the accent, internal
    takes ink: the same pair on the switch, the column heads, the icons and the tags, always with the word beside it. */
-html[data-version="v1"] .pc-page { --pc-ext: color-mix(in srgb, var(--accent) 12%, transparent); --pc-ink: var(--accent); padding-bottom: 64px; }
-:root[data-theme="dark"][data-version="v1"] .pc-page { --pc-ext: color-mix(in srgb, var(--accent) 28%, transparent); --pc-ink: color-mix(in srgb, var(--accent) 50%, var(--ink)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-version="v1"] .pc-page { --pc-ext: color-mix(in srgb, var(--accent) 28%, transparent); --pc-ink: color-mix(in srgb, var(--accent) 50%, var(--ink)); } }
+html[data-version="v1"] { --pc-ext: color-mix(in srgb, var(--accent) 12%, transparent); --pc-ink: var(--accent); }
+html[data-version="v1"] .pc-page { padding-bottom: 64px; }
+:root[data-theme="dark"][data-version="v1"] { --pc-ext: color-mix(in srgb, var(--accent) 28%, transparent); --pc-ink: color-mix(in srgb, var(--accent) 50%, var(--ink)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-version="v1"] { --pc-ext: color-mix(in srgb, var(--accent) 28%, transparent); --pc-ink: color-mix(in srgb, var(--accent) 50%, var(--ink)); } }
 html[data-version="v1"] .pc-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
-html[data-version="v1"] .pc-bar .seg button { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+html[data-version="v1"] .pc-bar .seg button, html[data-version="v1"] .pc-seg button { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 html[data-version="v1"] .pc-n { color: var(--muted); }
 html[data-version="v1"] .pc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pc-ink); flex: none; }
 html[data-version="v1"] .pc-dot.int { background: var(--ink); }
@@ -59,6 +60,9 @@ html[data-version="v1"] .pc-ms div + div { border-left: 1px solid var(--z-line);
 html[data-version="v1"] .pc-ms b { font: var(--t-title); color: var(--ink); }
 html[data-version="v1"] .pc-ms span { font: var(--t-body-sm); color: var(--muted); }
 
+/* The rules editor: a team step shows its icon where a touchpoint shows its picture. */
+html[data-version="v1"] .pbg-in:has(> .pc-ic) { display: grid; place-items: center; height: 100%; }
+
 /* On a phone the columns stack under their stage, so each group says which track it is. */
 @media (max-width: 767px) {
   html[data-version="v1"] .pc-top { position: static; }
@@ -75,3 +79,6 @@ html[data-version="v1"] .pc-ms span { font: var(--t-body-sm); color: var(--muted
   html[data-version="v1"] .pc-ms div:nth-child(3) { border-left: 0; }
   html[data-version="v1"] .pc-ms div:nth-child(n + 3) { border-top: 1px solid var(--z-line); }
 }
+
+/* A task's facts can wrap (who's in it, what to post), so two long ones keep a gap between them. */
+html[data-version="v1"] .pk-props .pk-v { padding-block: 4px; }

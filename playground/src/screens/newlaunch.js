@@ -108,7 +108,7 @@
     const lv = level();
     if (!lv) { toast("Tick what's true, so it gets a level"); return; }
     const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) + "-" + (Date.now() % 1000);
-    const l = { id, name, icon: F.icon, kind: F.kind, level: lv, date: F.noDate ? null : F.date || null, planned: { sprint: 27, on: "12 Nov" }, gaOnLaunch: F.ga };
+    const l = { id, pb: 2, name, icon: F.icon, kind: F.kind, level: lv, date: F.noDate ? null : F.date || null, planned: { sprint: 27, on: "12 Nov" }, gaOnLaunch: F.ga };
     if (F.kind === "festival") l.festival = name;
     const at = LAUNCHES.findIndex((x) => x.example);
     LAUNCHES.splice(at < 0 ? LAUNCHES.length : at, 0, l);

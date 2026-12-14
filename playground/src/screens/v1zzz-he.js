@@ -3,13 +3,13 @@
 (() => {
   /* 2 · New launch keeps a draft as you go; Cancel asks; Create clears it. Only plain fields are kept. */
   const KEEP = ["name", "icon", "kind", "level", "manual", "prio", "t", "ans", "date", "month", "picked", "nodate", "time", "tz", "picks", "f", "f3max", "sameDay", "wordsOpen"];
-  const saved = store.get("nlDraft");
+  const saved = store.get("nlDraft"); if (saved && saved.pb !== 2) delete saved.picks; // picked from the list before 14 Dec
   if (saved && saved.name) Object.assign(S.req, saved);
   V1.draft = () => { const d = store.get("nlDraft"); return d && d.name ? d : null; };
   AFTER.push((route) => {
     if (!route || route.name !== "new" || !isV1()) return;
     const r = S.req; if (!r.name || !r.name.trim()) return;
-    const d = {}; KEEP.forEach((k) => { if (r[k] !== undefined) d[k] = r[k]; }); store.set("nlDraft", d);
+    const d = {}; KEEP.forEach((k) => { if (r[k] !== undefined) d[k] = r[k]; }); d.pb = 2; store.set("nlDraft", d);
   });
   const clearDraft = () => store.set("nlDraft", null);
   ACT.v1NlCancel = () => { if (!S.req.name || !S.req.name.trim()) { go("#/launches"); return false; } S.modal = { kind: "v1NlCancel" }; };

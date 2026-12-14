@@ -39,8 +39,9 @@
   /* Every touchpoint a launch could have, before picking. */
   HOOKS.kitExtra = (l, items) => {
     const t = V1.target(l), d = launchDate(l), base = (LINEAR_BASE[l.id] || 600) + 40;
-    const all = items.concat(EXTRA.filter((e) => e.when(t)).map((e, i) => mkItem(l, e, e.before, d, base + i)))
-      .concat(l.kind === "festival" ? [] : OPTIONAL.map((e, i) => mkItem(l, e, e.before, d, base + 20 + i)));
+    const X = V1.extraLists ? V1.extraLists(l) : { extra: EXTRA, opt: l.kind === "festival" ? [] : OPTIONAL };
+    const all = items.concat(X.extra.filter((e) => e.when(t)).map((e, i) => mkItem(l, e, e.before, d, base + i)))
+      .concat(X.opt.map((e, i) => mkItem(l, e, e.before, d, base + 20 + i)));
     if (V1._raw) return all;
     const pick = V1.picks(l, all);
     return all.filter((k) => pick.has(k.id));

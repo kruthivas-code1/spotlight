@@ -53,7 +53,7 @@
       if (!r) continue;
       if (r.owner) s.item.owner = r.owner;
       if (r.name) s.item.name = r.name;
-      if (r.before != null) s.item.before = Array.isArray(r.before) ? [...r.before] : r.before;
+      if (r.before != null && Array.isArray(r.before) === Array.isArray(s.base.before)) s.item.before = Array.isArray(r.before) ? [...r.before] : r.before;
       if (r.optional != null) s.item.optional = r.optional;
     }
   };
@@ -66,7 +66,7 @@
   /* ── The editor ── */
   const baseStops = (id) => { const ms = V1.momentsOf ? V1.momentsOf({ id }) : []; return ms.length ? [...new Set(ms.map((m) => m.stops))].join("; ") : ""; };
   V1.stopsOf = (id) => { const cu = S.customTps.find((x) => x.id === id); if (cu) return cu.stops || ""; const r = isV1() && S.rules[id]; return (r && r.stops) || baseStops(id); };
-  const dflt = (id) => { const s = source(id), c = V1.CAT[id] || {}; return { name: s.base.name, what: c.what || "", where: c.where || "home", stops: baseStops(id), owner: s.base.owner, before: s.base.before, optional: !!s.base.optional, out: c.out ?? 0 }; };
+  const dflt = (id) => { const s = source(id), c = V1.CAT[id] || {}; return { name: s.base.name, what: c.what || "", where: c.where || "home", stops: baseStops(id), owner: s.base.owner, before: s.base.before, optional: !!s.base.optional, out: V1.isInt({ id }) ? V1.cat({ id }).out : c.out ?? 0 }; };
   const current = (id) => {
     const s = source(id), c = V1.cat({ id });
     if (s.kind === "custom") { const b = s.base; return { name: b.name, what: b.what, where: b.where, stops: b.stops || "", owner: b.owner, before: b.before ? [...b.before] : [null, null, null], fest: b.fest ?? null, optional: !!b.optional, out: b.out }; }
@@ -94,7 +94,7 @@
     const histHtml = hist.length ? `<div class="re-hist"><h3>Rule changes</h3>${hist.map((x) => `<p><b>${esc(V1.whoOf(x))}</b> <span class="faint">· ${esc(V1.whenOf(x))}</span><br><span class="muted">${esc(x.what)}</span></p>`).join("")}</div>` : "";
     if (!e || e.id !== k.id) return S.rules[k.id] ? `<div class="re-note">${icon("wand", 13)} This touchpoint's rules were edited. ${V1.canEditRules() ? `<button class="linkish" data-act="v1RuleReset" data-i="${k.id}">Reset to default</button>` : ""}</div>${histHtml}` : histHtml;
     const isNew = !!e.isNew, s = isNew ? { kind: "custom", item: {}, base: {} } : source(k.id), d = e.d, tpl = s.kind === "tpl" || s.kind === "custom";
-    const WH = [["home", "On the home"], ["inbox", "Email"], ["phone", "Phone"], ["social", "Social"], ["web", "Web page"], ["support", "For a team"]];
+    const WH = [["home", "On the home"], ["inbox", "Email"], ["phone", "Phone"], ["social", "Social"], ["web", "Web page"], ["support", "Internal"]];
     const ident = `<div class="re-row"><b>Name</b><input class="input" value="${esc(d.name)}" data-in="v1RuleTxt" data-k="name" placeholder="e.g. Webinar invite" aria-label="Name"></div>
       <div class="re-row"><b>What it is</b><input class="input" value="${esc(d.what)}" data-in="v1RuleTxt" data-k="what" placeholder="One line: what users get" aria-label="What it is"></div>
       <div class="re-row"><b>Where users see it</b><span class="seg re-seg re-wrap">${WH.map(([v, t]) => `<button data-act="v1RuleWhere" data-v="${v}" aria-pressed="${d.where === v}">${t}</button>`).join("")}</span></div>`;
@@ -125,7 +125,8 @@
   ACT.v1RuleWhere = (el) => { S.ruleEdit.d.where = el.dataset.v; };
   IN.v1RuleFest = (el) => { S.ruleEdit.d.fest = el.checked ? 7 : null; return true; };
   IN.v1RuleNum = (el) => {
-    const d = S.ruleEdit.d, v = Math.max(0, Math.min(60, Math.round(Number(el.value) || 0))), key = el.dataset.k;
+    const d = S.ruleEdit.d, n = Math.max(0, Math.min(60, Math.round(Number(el.value) || 0))), key = el.dataset.k;
+    const v = key !== "out" && (V1.pbItem(S.ruleEdit.id) || {}).after ? -n : n; // a step after launch counts the other way
     if (key === "fest") { d.fest = v; return; }
     if (key === "out") d.out = d.out < 0 ? -Math.max(1, v) : Math.max(1, v);
     else if (key === "b") d.before = v;
@@ -141,7 +142,7 @@
   ACT.v1RuleOpt = (el) => { S.ruleEdit.d.optional = el.dataset.v === "1"; };
 
   const rel = (o) => (o === 0 ? "launch day" : `${Math.abs(o)} days ${o < 0 ? "before" : "after"}`);
-  const fmtBefore = (b) => (Array.isArray(b) ? b.map((x, i) => (x == null ? null : `${LV[i]} ${x}d`)).filter(Boolean).join(", ") || "no level" : `${b}d before`);
+  const fmtBefore = (b) => (Array.isArray(b) ? b.map((x, i) => (x == null ? null : `${LV[i]} ${x < 0 ? `${-x}d after` : `${x}d`}`)).filter(Boolean).join(", ") || "no level" : `${b}d before`);
   const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "touchpoint";
   ACT.v1RuleSave = () => {
     const e = S.ruleEdit, d = e.d;

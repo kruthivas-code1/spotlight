@@ -346,7 +346,7 @@
     else if (L.doneInLinear) banner = `<div class="tp-al"><span class="tp-ali">${icon("check", 16)}</span><span class="grow"><b>${esc(L.who)} marked it Done in Linear</b><span>${power() ? "It counts as ready once you approve it." : `Waiting for ${esc(L.owner)} to approve it.`}</span></span>${power() ? `<span class="tp-ala">${btn("Approve", "lh4Approve", "primary")}${btn("Ask for changes", "lh4Ask", "", 'data-kind="changes"')}</span>` : ""}</div>`;
 
     /* Where it's at, and what's needed now */
-    const due = k.due ? fmtDay(k.due) : `${k.before} days before`;
+    const due = k.due ? fmtDay(k.due) : V1.dueWords(k);
     const now = gone ? ["Removed", "Nothing to do here"] : si === 0 ? [`Not started`, `${esc(L.team)} picks it up in Linear · ready by ${due}`] : si === 1 ? [`${esc(L.who)} is on it`, `Ready by ${due}${late ? ` · ${plural(daysFrom(k.due, TODAY), "day")} late` : ""}`] : si === 2 ? [`In review`, power() ? "Look at the work below, then approve it or ask for changes" : `Waiting for ${esc(L.owner)} to approve it`] : [`Approved`, out && daysFrom(TODAY, out) < 0 ? `Went out ${fmtDay(out)}` : `Goes out ${out ? fmtDay(out) : "on its day"}`];
     const act = gone || L.doneInLinear || ask ? "" : si === 2 && power() ? `${btn("Ask for changes", "lh4Ask", "", 'data-kind="changes"')}${btn("Approve", "lh4Approve", "primary")}` : si === 3 && power() ? btn("Reopen", "lh4Ask", "ghost", 'data-kind="reopen"') : si < 2 ? `<span class="tp-wait">Updated in Linear</span>` : "";
     const status = `<section class="tp-card tp-now"><ol class="tp-steps" aria-label="Where it's at: ${STEPS[si]}">${STEPS.map((s, i) => `<li class="${i < si ? "done" : i === si ? "now" : ""}"><i>${i < si ? icon("check", 12) : ""}</i><span>${s}</span></li>`).join("")}</ol>
@@ -878,7 +878,7 @@
     if (S.tpLook !== "focus" || (typeof isV1 === "function" && !isV1())) return prev(l, k);
     const cat = V1.cat(k), w = V1.WHERE[cat.where], L = V1.tpLinear(l, k), key = L.key, si = V1.tpStep(k), out = V1.outDate(l, k);
     const missed = V1.isMissed ? V1.isMissed(l, k) : false, late = k.late && k.status !== "approved", gone = S.tpRemoved[key], ask = S.tpAsk && S.tpAsk.key === key ? S.tpAsk : null;
-    const due = k.due ? fmtDay(k.due) : `${k.before} days before`, lateBy = k.due ? daysFrom(k.due, TODAY) : 0;
+    const due = k.due ? fmtDay(k.due) : V1.dueWords(k), lateBy = k.due ? daysFrom(k.due, TODAY) : 0;
     const btn = (label, act, cls = "", extra = "") => `<button class="btn ${cls}" data-act="${act}" data-key="${key}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}" ${extra}>${label}</button>`;
     const fold = (f) => !!(S.tpFold[key] && S.tpFold[key][f]);
 
@@ -1028,10 +1028,10 @@
     const dirty = F.when !== "any" || F.who !== "any" || F.st.join() !== MT_ST.join() || F.sort !== "due" || F.dir !== 1 || (scopeNow === "all" && tf !== "all");
     const row = (k) => { const out = V1.outDate ? V1.outDate(k.l, k) : null;
       return `<div class="lx-r mt-r" role="row" data-go="#/l/${k.l.id}/plan/${k.id}">
-      <div role="cell" class="lx-c lx-name"><a href="#/l/${k.l.id}/plan/${k.id}"><span class="tile">${k.l.icon}</span><span class="lx-tx"><b class="ellipsis">${esc(k.name)}</b><span class="ellipsis">${esc(k.l.name)}</span></span></a></div>
+      <div role="cell" class="lx-c lx-name"><a href="#/l/${k.l.id}/plan/${k.id}"><span class="tile">${k.l.icon}</span><span class="lx-tx"><b class="ellipsis">${esc(k.name)}</b><span class="ellipsis">${esc(k.l.name)}${k.track === "int" ? " · Internal" : ""}</span></span></a></div>
       <div role="cell" class="lx-c">${V1.itemSt(k)}</div>
-      <div role="cell" class="lx-c"><span class="lx-tx"><b class="tnum ${k.late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : "No date"}</b><span>${k.late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : k.due ? (daysFrom(TODAY, k.due) === 0 ? "Today" : daysFrom(TODAY, k.due) > 0 ? `in ${plural(daysFrom(TODAY, k.due), "day")}` : "") : `${k.before} days before`}</span></span></div>
-      <div role="cell" class="lx-c"><span class="tnum">${out ? fmtDay(out) : "—"}</span></div>
+      <div role="cell" class="lx-c"><span class="lx-tx"><b class="tnum ${k.late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : "No date"}</b><span>${k.late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : k.due ? (daysFrom(TODAY, k.due) === 0 ? "Today" : daysFrom(TODAY, k.due) > 0 ? `in ${plural(daysFrom(TODAY, k.due), "day")}` : "") : V1.dueWords(k)}</span></span></div>
+      <div role="cell" class="lx-c"><span class="tnum">${out && k.track !== "int" ? fmtDay(out) : "—"}</span></div>
       <div role="cell" class="lx-c"><span class="ellipsis">${esc(k.owner)}</span></div>
       <div role="cell" class="lx-c"><span class="ellipsis ${k.as === me() ? "mt-you" : ""}">${k.as ? (k.as === me() ? "You" : esc(k.as)) : "No one yet"}</span></div>
       <div role="cell" class="lx-c mt-go">${scopeNow === "review" ? `<a class="btn sm" href="#/l/${k.l.id}/plan/${k.id}">Review</a>` : icon("chevR", 16)}</div></div>`; };
@@ -1110,7 +1110,7 @@
     if (S.tpLook !== "neat" || (typeof isV1 === "function" && !isV1())) return prev(l, k);
     const cat = V1.cat(k), w = V1.WHERE[cat.where], L = V1.tpLinear(l, k), key = L.key, si = V1.tpStep(k), out = V1.outDate(l, k);
     const missed = V1.isMissed ? V1.isMissed(l, k) : false, late = k.late && k.status !== "approved", gone = S.tpRemoved[key], ask = S.tpAsk && S.tpAsk.key === key ? S.tpAsk : null;
-    const due = k.due ? fmtDay(k.due) : `${k.before} days before`, lateBy = k.due ? daysFrom(k.due, TODAY) : 0, first = L.who.split(" ")[0], sb0 = V1.startBy ? V1.startBy(k) : null, mine = !!(V1.onIt && V1.onIt(L.key));
+    const due = k.due ? fmtDay(k.due) : V1.dueWords(k), lateBy = k.due ? daysFrom(k.due, TODAY) : 0, first = L.who.split(" ")[0], sb0 = V1.startBy ? V1.startBy(k) : null, mine = !!(V1.onIt && V1.onIt(L.key));
     const D = `data-key="${key}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}"`;
     const btn = (label, act, cls = "", extra = "") => `<button class="btn sm ${cls}" data-act="${act}" ${D} ${extra}>${label}</button>`;
     const fold = (f) => !!(S.tpFold[key] && S.tpFold[key][f]);

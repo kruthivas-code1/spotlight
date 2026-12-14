@@ -317,7 +317,7 @@
   /* ── 4 · Preview and create: nothing to fill in; every touchpoint as people will see it ── */
   function previewPage(r, l) {
     const dayKnown = r.picked && !r.nodate;
-    const comms = kitFor(l).filter((k) => k.id !== "support-brief" && !["translations", "rollout-note", "pricing"].includes(k.id));
+    const comms = kitFor(l).filter((k) => k.id !== "support-brief" && !V1.isInt(k) && !["translations", "rollout-note", "pricing"].includes(k.id));
     const all = kitFor(l);
     const teams = new Set(all.map((k) => k.owner)).size;
     const cur = comms.find((k) => k.id === S.cpv[l.id]) || comms[0];
@@ -553,14 +553,14 @@
       + q("n3a-time", "Time", "", dayKnown ? V1.timeRow(r) : `<p class="n3q-wait">${r.nodate ? "Set with the day, once you pick one." : "Pick a day first."}</p>`, { row: true }));
   }
   // Step 4: every touchpoint as a chip, by stage. The box keeps it or leaves it out; the name shows it on the right.
-  const PV_SKIP = ["support-brief", "translations", "rollout-note", "pricing"];
+  const PV_SKIP = ["support-brief", "translations", "rollout-note", "pricing"]; const noPv = (k) => PV_SKIP.includes(k.id) || V1.isInt(k);
   function railPick(r, l) {
     if (!r.picks) r.picks = [...V1.reqParts.defaultPicks(l)];
     const all = V1.allItems(l), picks = picksOf(r, l), picked = all.filter((k) => picks.has(k.id));
     const d = r.picked && !r.nodate ? parseISO(r.date) : null, z = V1.reqSize ? V1.reqSize(r) : { first: 0 };
-    const comms = kitFor(l).filter((k) => !PV_SKIP.includes(k.id)), sel = (comms.find((k) => k.id === S.cpv[l.id]) || comms[0] || {}).id;
+    const comms = kitFor(l).filter((k) => !noPv(k)), sel = (comms.find((k) => k.id === S.cpv[l.id]) || comms[0] || {}).id;
     const teams = new Set(picked.map((k) => k.owner)).size;
-    const chip = (k) => { const on = picks.has(k.id), late = on && d && !V1.feasible(k), w = V1.WHERE[V1.cat(k).where], canPv = on && !PV_SKIP.includes(k.id);
+    const chip = (k) => { const on = picks.has(k.id), late = on && d && !V1.feasible(k), w = V1.WHERE[V1.cat(k).where], canPv = on && !noPv(k);
       return `<span class="n3k ${on ? "on" : ""} ${late ? "late" : ""} ${canPv && k.id === sel ? "sel" : ""}"><label class="n3k-x"><input type="checkbox" data-in="v1Pick" data-i="${k.id}" ${on ? "checked" : ""} aria-label="Keep ${esc(k.name)}">${box(on)}</label><button class="n3k-n" data-act="v1PkPv" data-i="${k.id}" aria-label="See ${esc(k.name)}">${icon(w.icon, 12)}<span>${esc(k.name)}</span>${late ? `<i>Too late</i>` : k.optional ? `<i>Optional</i>` : ""}</button></span>`; };
     const groups = V1.planGroups(all, l).map(([, name, ks], gi) => {
       const ds = ks.map((k) => V1.outDate(l, k)).filter(Boolean).sort((x, y) => x - y);
@@ -571,8 +571,8 @@
     // Preview (a pop-up). Switched off, a card goes dashed; too late for the day, it says so.
     const rows = all.map((k) => { const on = picks.has(k.id), cc = V1.cat(k), w = V1.WHERE[cc.where];
       return { id: k.id, name: k.name, out: cc.out, date: d ? V1.outDate(l, k) : null, rel: V1.outLabel(l, k), on, late: on && d && !V1.feasible(k),
-        meta: `${esc(w.name)} · ${esc(k.owner)}${k.optional ? " · Optional" : ""}`,
-        side: `${PV_SKIP.includes(k.id) ? "" : `<button class="btn sm ghost" data-act="v1PkPv" data-i="${k.id}">Preview</button>`}<label class="sw n3-sw"><input type="checkbox" role="switch" data-in="v1Pick" data-i="${k.id}" ${on ? "checked" : ""} aria-label="Keep ${esc(k.name)}"><i></i></label>` }; });
+        meta: `<span class="tvm">${V1.trackTag(V1.trackOf(k))}<span>${V1.isInt(k) ? "" : `${esc(w.name)} · `}${esc(k.owner)}${k.optional ? " · Optional" : ""}</span></span>`,
+        side: `${noPv(k) ? "" : `<button class="btn sm ghost" data-act="v1PkPv" data-i="${k.id}">Preview</button>`}<label class="sw n3-sw"><input type="checkbox" role="switch" data-in="v1Pick" data-i="${k.id}" ${on ? "checked" : ""} aria-label="Keep ${esc(k.name)}"><i></i></label>` }; });
     return `<section class="nl-card n3q-sheet"><div class="n3k-top"><span class="grow"><b class="tnum">${picked.length}</b> of ${all.length} touchpoints · ${plural(teams, "team")} · first due ${d ? fmtDay(addDays(d, -z.first)) : `${z.first} days before`}</span>${all.some((k) => k.optional && picks.has(k.id)) ? `<button class="btn sm ghost" data-act="n3OptOff">Untick optional</button>` : ""}<button class="btn sm ghost" data-act="v1PickReset">Reset</button></div></section>
       <div class="n3r-tl" id="n3a-plan">${V1.tlView({ key: "n3r", l, d, time: d ? V1.launchTime(r) : "", rows, mode: "list" })}</div>`;
   }
