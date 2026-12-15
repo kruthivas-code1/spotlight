@@ -97,7 +97,7 @@
           <button class="rs-add" data-act="v1TpNew" data-out="${outOf(s.c)}">${icon("plus", 14)} Add to ${esc(s.name)}</button></div></div>`).join("")}
       </section>`}
       ${extra.length && S.pbSetLook !== "heads" ? `<section class="pc-sec"><h2>Only when it's needed</h2><p>Not in every plan. These join when the launch calls for them.</p><div class="${S.pbSetLook === "heads" ? "rs-flat" : "card rs-card"} rs-x">${extra.map((k) => row(k, { need: needOf(k) })).join("")}</div></section>` : ""}
-      ${r.sub && V1.pbDrawer ? V1.pbDrawer(r.sub) : ""}
+      ${r.sub && V1.pbDrawer ? V1.pbDrawer(r.sub, { only: size() }) : ""}
     </div>`;
   };
   const prev = SCREENS.playbook;

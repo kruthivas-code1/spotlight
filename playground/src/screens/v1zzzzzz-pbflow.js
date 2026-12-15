@@ -79,7 +79,9 @@
     for (const lv of ["big", "feature", "improvement", "festival"]) { const k = V1.pbLevelItems ? V1.pbLevelItems(lv).find((x) => x.id === id) : null; if (k) return k; }
     return [...(V1.EXTRA || []), ...(V1.OPTIONAL || []), ...KIT_TEMPLATE, ...FESTIVAL_KIT, ...(S.customTps || [])].find((x) => x.id === id) || null;
   };
-  function drawer(id) {
+  /* `o.only` (15 Dec): Set the rules passes the size being edited, and the panel shows that size alone. Editing Big
+     launch, Feature and Improvement are not on the page, so they are not in the panel either. The timeline passes none. */
+  function drawer(id, o = {}) {
     const isNew = id === "__new", can = V1.canEditRules();
     if (can && !isNew && (!S.ruleEdit || S.ruleEdit.id !== id) && ACT.v1RuleEdit) ACT.v1RuleEdit({ dataset: { i: id } });
     const e = can && S.ruleEdit && S.ruleEdit.id === id ? S.ruleEdit : null, d = e ? e.d : null;
@@ -100,12 +102,13 @@
     // Read: what it is, in words.
     const out = d ? d.out : c.out, team = !!c.team || where === "support";
     const outWords = out === 0 ? "On launch day" : `${plural(Math.abs(out), "day")} ${out < 0 ? "before" : "after"} launch`;
-    const readyLines = t ? t.before.map((b, i) => (b == null ? "" : `<span class="pbtd-l"><b>${LVN[i]}</b><span>${days(b)}</span></span>`)).join("") + (fk && (fk.custom || custom) ? `<span class="pbtd-l"><b>Festival</b><span>${days(fk.before)}</span></span>` : "")
+    const LI = { big: 0, feature: 1, improvement: 2 }[o.only], one = (i) => LI == null || i === LI, onlyFest = o.only === "festival";
+    const readyLines = t && LI != null && t.before[LI] == null ? `<span class="faint">Not in ${LVN[LI]} plans</span>` : t && !onlyFest ? t.before.map((b, i) => (b == null || !one(i) ? "" : `<span class="pbtd-l"><b>${LVN[i]}</b><span>${days(b)}</span></span>`)).join("") + (fk && (fk.custom || custom) ? `<span class="pbtd-l"><b>Festival</b><span>${days(fk.before)}</span></span>` : "")
       : fk ? `<span class="pbtd-l"><b>Festival</b><span>${days(fk.before)}</span></span>` : `<span>${days(k.before || 0)}</span>`;
     const optional = V1.OPTIONAL && V1.OPTIONAL.some((x) => x.id === id) && !t ? "Optional: added by hand" : V1.EXTRA && V1.EXTRA.some((x) => x.id === id) ? "Suggested when the launch needs it" : k.optional ? "Optional" : "Suggested";
     // Edit: the same rows as controls.
     const outSign = d && (d.out < 0 ? "before" : d.out > 0 ? "after" : "on");
-    const readyEdit = d && (Array.isArray(d.before) ? `<div class="pbtd-lv">${LVN.map((name, i) => `<label class="pbtd-lc ${d.before[i] != null ? "on" : ""}"><span class="check"><input type="checkbox" data-in="v1RuleLv" data-k="lv${i}" ${d.before[i] != null ? "checked" : ""}><span>${name}</span></span>${d.before[i] != null ? `<span class="pbtd-n">${n(`b${i}`, Math.abs(d.before[i]), 0, 60, `${name}: days ${d.before[i] < 0 ? "after" : "before"} launch`)}<span class="faint">days ${d.before[i] < 0 ? "after" : "before"}</span></span>` : `<span class="faint">Not suggested</span>`}</label>`).join("")}${custom ? `<label class="pbtd-lc ${d.fest != null ? "on" : ""}"><span class="check"><input type="checkbox" data-in="v1RuleFest" ${d.fest != null ? "checked" : ""}><span>Festival</span></span>${d.fest != null ? `<span class="pbtd-n">${n("fest", d.fest, 0, 60, "Festival: days before launch")}<span class="faint">days before</span></span>` : `<span class="faint">Not in the kit</span>`}</label>` : ""}</div>`
+    const readyEdit = d && (Array.isArray(d.before) ? `<div class="pbtd-lv">${LVN.map((name, i) => !one(i) || onlyFest ? "" : `<label class="pbtd-lc ${d.before[i] != null ? "on" : ""}"><span class="check"><input type="checkbox" data-in="v1RuleLv" data-k="lv${i}" ${d.before[i] != null ? "checked" : ""}><span>${name}</span></span>${d.before[i] != null ? `<span class="pbtd-n">${n(`b${i}`, Math.abs(d.before[i]), 0, 60, `${name}: days ${d.before[i] < 0 ? "after" : "before"} launch`)}<span class="faint">days ${d.before[i] < 0 ? "after" : "before"}</span></span>` : `<span class="faint">Not suggested</span>`}</label>`).join("")}${custom && (LI == null) ? `<label class="pbtd-lc ${d.fest != null ? "on" : ""}"><span class="check"><input type="checkbox" data-in="v1RuleFest" ${d.fest != null ? "checked" : ""}><span>Festival</span></span>${d.fest != null ? `<span class="pbtd-n">${n("fest", d.fest, 0, 60, "Festival: days before launch")}<span class="faint">days before</span></span>` : `<span class="faint">Not in the kit</span>`}</label>` : ""}</div>`
       : `<span class="pbtd-n">${n("b", Math.abs(d.before), 0, 60, "Days from launch")}<span class="faint">days ${d.before < 0 ? "after" : "before"} launch</span></span>`);
     const inn = !isNew && k.track === "int";
     const name = e ? `<input class="pbtd-name" value="${esc(d.name)}" data-in="v1RuleTxt" data-k="name" placeholder="Name, e.g. Webinar invite" aria-label="Name" ${isNew ? "autofocus" : ""}>` : `<b>${esc(k.name)}</b>`;

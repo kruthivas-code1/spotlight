@@ -41,7 +41,7 @@
   const FAKE_ISSUES = [
     { id: "GRO-501", title: "Launch email · Social Media Agent", status: "Done", statusType: "completed", dueDate: "2026-11-15", url: "" },
     { id: "CON-77", title: "Teaser card", status: "In Review", statusType: "started", dueDate: "2026-11-10", url: "" },
-    { id: "CON-81", title: "Announcement", status: "In Progress", statusType: "started", dueDate: "2026-11-17", url: "" },
+    { id: "CON-81", title: "Announcement Modal", status: "In Progress", statusType: "started", dueDate: "2026-11-17", url: "" },
   ];
   const fakeLinear = async (tool, input) => {
     if (tool === "list_projects") return { payload: { projects: [{ id: "P-SMA-1", name: "Social Media Agent launch", status: { name: "Started" }, targetDate: "2026-11-19" }] } };
@@ -382,7 +382,7 @@
         : bg === "calendar" ? `<span class="onb-bg cal" aria-hidden="true">${[...Array(42)].map((_, i) => `<i class="${[9, 17, 24, 31].includes(i) ? "on" : ""}" style="--d:${[9, 17, 24, 31].indexOf(i)}"></i>`).join("")}</span>` : "";
       return `<div class="onb-wel"><div class="onb-art">${bgHtml}<div class="onb-vis" aria-hidden="true">
           <svg class="onb-vl" viewBox="0 0 560 208" fill="none"><path d="M280 104 C210 104 200 40 144 40"/><path d="M280 104 C350 104 360 40 416 40"/><path d="M280 104 C210 104 200 168 144 168"/><path d="M280 104 C350 104 360 168 416 168"/></svg>
-          ${chip("tl", "inbox", "Teaser email", "ToF pod")}${chip("tr", "home", "Announcement", "Feature's pod")}${chip("bl", "help", "Help article", "Support")}${chip("br", "globe", "Social post", "Marketing")}
+          ${chip("tl", "inbox", "Teaser email", "ToF pod")}${chip("tr", "home", "Announcement Modal", "Feature's pod")}${chip("bl", "help", "Help article", "Support")}${chip("br", "globe", "Social post", "Marketing")}
           <span class="onb-vk"><span class="onb-vkh"><span class="onb-vki">${icon("bolt", 14)}</span><span><b>Team workspaces</b><i>Big launch · Thu 19 Nov</i></span></span><span class="onb-vkb"><i style="width:64%"></i></span><span class="onb-vkf"><i>12 of 19 ready</i><i>On track</i></span></span>
         </div></div>
         <div class="onb-sheet"><h2>Welcome to Spotlight</h2>

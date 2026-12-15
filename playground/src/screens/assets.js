@@ -50,7 +50,7 @@
   };
 
   const SLOTS = {
-    "16:9": [["Picture", "Early bird page", "Marketing"], ["Card picture", "Teaser card", "In the product"], ["Picture", "Announcement", "In the product"], ["Header picture", "Teaser email", "Email and SMS"], ["Header picture", "Launch email", "Email and SMS"], ["Wide picture", "Social media posts", "Marketing"], ["Product screenshots", "PR kit", "Marketing"], ["Cover picture", "SEO blog post", "Product content"], ["Screenshots", "Help article", "For the Support team"]],
+    "16:9": [["Picture", "Early bird page", "Marketing"], ["Card picture", "Teaser card", "In the product"], ["Picture", "Announcement Modal", "In the product"], ["Header picture", "Teaser email", "Email and SMS"], ["Header picture", "Launch email", "Email and SMS"], ["Wide picture", "Social media posts", "Marketing"], ["Product screenshots", "PR kit", "Marketing"], ["Cover picture", "SEO blog post", "Product content"], ["Screenshots", "Help article", "For the Support team"]],
     "1:1": [["Square picture", "Social media posts", "Marketing"]],
     "9:16": [["Reel or short", "Social media posts", "Marketing"]],
   };

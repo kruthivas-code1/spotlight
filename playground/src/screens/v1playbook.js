@@ -29,7 +29,7 @@
     ext("early-talk", "Early users and influencers", MK, [10, null, null], { group: "marketing", ic: "chat" }),
     int("internal-beta", "Internal beta", FP, [7, 5, null], "Everyone", "The feedback channel is open and big issues are fixed", "Announce it in general and open the feedback channel", { ic: "users" }),
     int("marketing-signoff", "Marketing sign-off", MK, [3, 3, null], "Marketing", "Marketing has approved what goes out", "Post what goes out and when", { ic: "check" }),
-    ext("announcement", "Announcement", ToF, [7, 5, null], { ic: "home" }),
+    ext("announcement", "Announcement Modal", ToF, [7, 5, null], { ic: "home" }),
     ext("launch-email", "Launch email", ToF, [7, 5, null], { group: "email", ic: "inbox" }),
     ext("sms", "SMS", ToF, [7, null, null], { group: "email", ic: "phone" }),
     ext("fte", "First-time experience", FP, [7, 5, null], { ic: "flag" }),
