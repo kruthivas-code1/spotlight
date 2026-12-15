@@ -9,7 +9,7 @@
    default (A launch › Results measures in ⌘K). */
 (() => {
   if (typeof isV1 !== "function") return;
-  S.resSteps = store.get("resSteps") === "steps" ? "steps" : "fixed";
+  S.resSteps = ["steps", "setup"].includes(store.get("resSteps")) ? store.get("resSteps") : "fixed";
   S.stm = store.get("stm") || {};
   S.stUi = {};
   const keep = () => store.set("stm", S.stm);
@@ -209,8 +209,9 @@
   };
 
   // A switch on the tab itself, so the two can be compared without ⌘K (the playground only; this file isn't in production).
-  const sw = () => `<div class="st-sw"><span class="t-meta">Measures</span><span class="seg" role="group" aria-label="Measures">${[["fixed", "Fixed"], ["steps", "Each launch picks"]].map(([k, t]) => `<button data-act="stMode" data-v="${k}" aria-pressed="${S.resSteps === k}">${t}</button>`).join("")}</span></div>`;
+  const sw = () => `<div class="st-sw"><span class="t-meta">Measures</span><span class="seg" role="group" aria-label="Measures">${[["fixed", "Today"], ["steps", "Each launch picks"], ["setup", "Set up first"]].map(([k, t]) => `<button data-act="stMode" data-v="${k}" aria-pressed="${S.resSteps === k}">${t}</button>`).join("")}</span></div>`;
   ACT.stMode = (el) => { S.resSteps = el.dataset.v; store.set("resSteps", S.resSteps); };
   const prev = V1.resultsTab;
-  V1.resultsTab = (l) => sw() + (S.resSteps === "steps" ? layout(l) + setupCard(l) : prev(l));
+  V1.stKit = { catalogue, suggest, rnd, slug, short };
+  V1.resultsTab = (l) => sw() + (S.resSteps === "steps" ? layout(l) + setupCard(l) : S.resSteps === "setup" && V1.suTab ? V1.suTab(l) : prev(l));
 })();

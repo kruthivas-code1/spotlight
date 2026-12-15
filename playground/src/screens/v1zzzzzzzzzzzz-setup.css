@@ -1,0 +1,67 @@
+/* Results, set up first (16 Dec mock). Reuses the Results cards and the picker rows; only what's new is here. */
+.rsu-tabs { display: flex; }
+.rsu-cnt { margin-left: 4px; color: var(--muted); font-weight: 450; }
+.rsu { display: flex; flex-direction: column; gap: 32px; }
+.rsu-h { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.rsu-h .grow { display: flex; flex-direction: column; gap: 4px; min-width: 240px; flex: 1 1 320px; }
+.rsu-h h2, .rsu-h p { margin: 0; }
+.rsu-prog { display: flex; flex-direction: column; gap: 8px; width: 160px; }
+.rsu-prog b { font-weight: 600; color: var(--ink); }
+.rsu-bar { display: block; height: 4px; border-radius: 4px; background: var(--fill); overflow: hidden; }
+.rsu-bar i { display: block; height: 100%; background: var(--ink); border-radius: 4px; }
+.rsu-g { display: flex; flex-direction: column; gap: 12px; }
+.rsu-gh { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.rsu-gh .grow { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.rsu-gh h3 { margin: 0; }
+.rsu-list { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.rsu-r { display: grid; grid-template-columns: minmax(0, 1fr) auto 112px 160px; align-items: center; gap: 16px; min-height: 64px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.rsu-r:first-child { border-top: 0; }
+.rsu-r.rsu-add { grid-template-columns: minmax(0, 1fr) auto; }
+.rsu-r.rsu-tp { grid-template-columns: 220px minmax(0, 1fr) 112px 160px; }
+.rsu-n { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rsu-n b { font-size: 14px; line-height: 16px; font-weight: 500; color: var(--ink); }
+.rsu-n code, .rsu-ev code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+.rsu-m { display: flex; align-items: center; gap: 12px; }
+.rsu-s { display: flex; }
+.rsu-s .ds-tag { white-space: nowrap; }
+.rsu-a { display: flex; justify-content: flex-end; }
+.rsu-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.rsu-sp { flex: none; width: 64px; height: 20px; color: var(--muted); }
+.rsu-sp polyline { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.rsu-steps { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; }
+.rsu-n .rsu-sel { margin-top: 4px; align-self: flex-start; max-width: 100%; }
+.rsu-sel { height: 32px; padding: 0 8px; font: inherit; font-size: 12px; line-height: 16px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.rsu-chain { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }
+.rsu-arr { display: inline-flex; color: var(--muted); }
+.rsu-ev { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; max-width: 220px; min-width: 0; padding: 8px 12px; text-align: left; background: none; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font: inherit; }
+.rsu-ev:hover { background: var(--surface-fill-subtle); }
+.rsu-ev i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--muted); }
+.rsu-ev code { max-width: 100%; }
+.rsu-ev.empty { border-style: dashed; }
+.rsu-ev.empty code { font-family: inherit; color: var(--muted); }
+.rsu-camp { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.rsu-camp b { font-size: 14px; line-height: 16px; font-weight: 500; color: var(--ink); }
+.rsu-nag { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border: 1px solid var(--line); border-radius: 12px; }
+.rsu-nag b { font-weight: 600; color: var(--ink); }
+.rsu-none { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; }
+.rsu-none b { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink); }
+.rsu-row { cursor: pointer; }
+.rsu-x { grid-column: 1 / -1; padding: 12px 20px 16px; background: var(--surface-fill-subtle); border-top: 1px solid var(--line); }
+.rsu-xs { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; line-height: 16px; color: var(--ink); }
+.rsu-mf { display: flex; justify-content: flex-end; margin-top: 12px; }
+.ms-c .rsu-sp { margin-right: 4px; }
+@media (max-width: 767px) {
+  .rsu-r, .rsu-r.rsu-tp, .rsu-r.rsu-add { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px 16px; }
+  .rsu-r.rsu-tp > .rsu-steps, .rsu-r.rsu-tp > .rsu-camp, .rsu-r.rsu-tp > .btn, .rsu-r.rsu-add > .rsu-chips, .rsu-r.rsu-o > .rsu-m { grid-column: 1 / -1; grid-row: 2; }
+  .rsu-r.rsu-tp > .rsu-a { grid-column: 1 / -1; grid-row: 3; justify-content: flex-start; }
+  .rsu-r.rsu-tp > .rsu-a:empty { display: none; }
+  .rsu-r.rsu-tp > .rsu-s { grid-column: 2; grid-row: 1; }
+  .rsu-r.rsu-o { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .rsu-r.rsu-o > .rsu-m { grid-column: 1 / -1; grid-row: 2; }
+  .rsu-r.rsu-o > .rsu-s { grid-column: 2; grid-row: 1; }
+  .rsu-r.rsu-o > .rsu-a { grid-column: 3; grid-row: 1; }
+  .rsu-chips { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; }
+  .rsu-chips .btn { flex: none; }
+  .rsu-prog { width: 100%; }
+  .rsu-gh .seg { overflow-x: auto; max-width: 100%; }
+}
