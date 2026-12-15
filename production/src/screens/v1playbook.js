@@ -23,7 +23,10 @@
     int("support-kickoff", "Support kickoff", SP, [21, 12, null], "Product, Design, Support", "Support has the support brief", "Invite the team, then post the brief and the notes", { ic: "help" }),
     int("teaser-signoff", "Teaser sign-off", MK, [16, null, null], "Marketing, ToF pod", "Marketing has approved the teaser", "Post the final teaser and who approved it", { ic: "check" }),
     ext("early-bird-page", "Early bird page", MK, [21, null, null], { group: "marketing", ...asset, ic: "web" }),
-    ext("teaser", "Teaser", ToF, [16, null, null], { ic: "sparkle" }),
+    /* Split again on 15 Dec: the card and the email are made, approved and sent on their own, and often by different
+       hands, so each is its own row with its own Where. */
+    ext("teaser-card", "Teaser card", ToF, [16, null, null], { ic: "home" }),
+    ext("teaser-email", "Teaser email", ToF, [16, null, null], { group: "email", ic: "inbox" }),
     int("product-uat", "Product UAT", FP, [12, 8, 3], "Product, Engineering", "Product has signed off", "Post what's left to fix, then the sign-off", { ic: "check" }),
     int("design-uat", "Design UAT", DS, [10, 7, 2], "Design, Engineering", "Design has signed off", "Post what's left to fix, then the sign-off", { ic: "eye" }),
     ext("early-talk", "Early users and influencers", MK, [10, null, null], { group: "marketing", ic: "chat" }),
@@ -84,7 +87,8 @@
   /* [days from launch it reaches people, where, what]. An internal step's day is its `before`, per size. */
   const C = V1.CAT, e = (out, where, what) => ({ phase: out < 0 ? "before" : out === 0 ? "launch" : "after", out, where, what });
   Object.assign(C, {
-    teaser: e(-14, "home", "Something new is coming: a card on the home and an email, one story."),
+    "teaser-card": e(-14, "home", "A card on the home: something new is coming."),
+    "teaser-email": e(-14, "inbox", "An email to the people who'll get it first, telling the same story as the card."),
     "early-talk": e(-7, "social", "People who have it early talk about it in public."),
     "new-label": e(0, "home", "A New mark where it lives, with a tip when it helps."),
     "whats-new": e(0, "home", "One line in What's new, no big card."),

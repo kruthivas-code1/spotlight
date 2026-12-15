@@ -89,7 +89,25 @@
     if (o.retro) (S.retro ||= {})[id] = { ...o.retro };
     if (o.life) (S.life ||= {})[id] = { ...o.life }; else if (S.life) delete S.life[id];
     for (const name of ["work", "dueX", "outX", "askX", "missX", "tpWho", "tpLinks", "tpNotes", "tpLog", "tpRemoved", "tpOk"]) put((S[name] ||= {}), o[name]);
+    splitTeaserLaunch(id);
   }
+  /* The Teaser was one touchpoint from 14 to 15 Dec, then the card and the email again. What was saved on "teaser"
+     (a rule, a pick, a launch's owner, notes or status) now belongs to both, unless one of them already has its own. */
+  const TZ = ["teaser-card", "teaser-email"];
+  function splitTeaserLaunch(id) {
+    const p = S.pick[id]; if (p && p.has("teaser")) { p.delete("teaser"); TZ.forEach((t) => p.add(t)); }
+    for (const name of ["work", "dueX", "outX", "askX", "missX", "tpWho", "tpLinks", "tpNotes", "tpLog", "tpRemoved", "tpOk"]) {
+      const m = S[name], k = pre(id) + "teaser"; if (!m || !(k in m)) continue;
+      for (const t of TZ) if (!(pre(id) + t in m)) m[pre(id) + t] = clone(m[k]);
+      delete m[k];
+    }
+  }
+  function splitTeaserRules() {
+    const r = S.rules && S.rules.teaser; if (!r) return;
+    for (const t of TZ) if (!S.rules[t]) S.rules[t] = clone(r);
+    delete S.rules.teaser;
+  }
+  V1.splitTeaser = () => { splitTeaserRules(); Object.keys(S.pick || {}).forEach(splitTeaserLaunch); };
   function applyBoard(o) {
     if (o.prio && o.prio.order && o.prio.p) S.prio = { order: [...o.prio.order], p: { ...o.prio.p } };
     if (o.resolved) S.resolved = { ...o.resolved };
@@ -106,6 +124,7 @@
     if (o.lead) S.lead = { ...o.lead };
     if (o.pbAsks) S.pbAsks = o.pbAsks.map((a) => ({ ...a }));
     if (o.pbLog) S.pbLog = o.pbLog.map((e) => ({ ...e }));
+    splitTeaserRules();
     if (V1.applyRules) V1.applyRules();
   }
 
