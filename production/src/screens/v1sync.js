@@ -143,6 +143,9 @@
     put("events", (S.events || []).map(({ mine, ...e }) => e));
     put("targets", Object.fromEntries(Object.entries(S.tgt || {}).map(([id, rows]) => [id, Object.fromEntries(rows.map(([n, t, by]) => [n, { t, by }]))])));
     put("people", (S.set && S.set.roster) || []);
+    // Messages waiting for Slack, and whether an admin has turned sending on (15 Dec).
+    put("slackOut", S.slackOut || []);
+    if (S.slackSend) o.slackSend = true;
     return o;
   };
   function applyTeam(o) {
@@ -151,6 +154,7 @@
     S.events = clone(o.events || []);
     S.tgt = Object.fromEntries(Object.entries(o.targets || {}).map(([id, t]) => [id, V1.tgtDef().map(([n, d, by]) => (t[n] ? [n, t[n].t, t[n].by] : [n, d, by]))]));
     if (S.set) S.set.roster = clone(o.people || []);
+    S.slackOut = clone(o.slackOut || []); S.slackSend = !!o.slackSend;
     // The copy on this device follows, for the next time the store can't be reached.
     store.set("msgCaps", S.caps); store.set("dayRules", S.dayRules); store.set("events", S.events);
   }

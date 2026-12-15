@@ -139,7 +139,7 @@
     const pct = kit.length ? Math.round((ok / kit.length) * 100) : 0;
     // 12 Dec: the same shape as the other three, a value and one line under it; the bar it had made it the odd one out.
     const ready = cell("Ready", `${ok} of ${kit.length}`, !kit.length ? "Nothing planned yet" : ok === kit.length ? "Everything's ready" : `${plural(kit.length - ok, "touchpoint")} to go`);
-    const lateC = cell("Late", late ? String(late) : "None", late ? "With their teams in Linear" : "Nothing behind", "", late ? "late-ink" : "");
+    const lateC = cell("Late", late ? String(late) : "None", late ? "With the people on them" : "Nothing behind", "", late ? "late-ink" : "");
     const nextC = next ? cell("Next out", esc(next.k.name), `${fmtDay(next.t)} · ${esc(inDays(next.t))}`) : cell("Next out", !d && !l.rollout ? "Not yet" : "Everything's out", !d && !l.rollout ? "Dates come with the launch day" : "Nothing left to send");
     return `<section class="card lh2-strip">${day}${ready}${lateC}${nextC}</section>`;
   }

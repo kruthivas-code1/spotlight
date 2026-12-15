@@ -101,11 +101,16 @@
     // isn't a row any more: it's the first thing in the bar at the top, with its emoji.
     const grp = (rows) => `<div class="pk-props">${rows.join("")}</div>`;
     const props = `<section class="pk-sec pk-ps">
-        ${grp([prop("check", "Status", stEl), prop("user", "On it", whoEl), V1.whoAsk ? V1.whoAsk(key) : "", prop("users", "Team", esc(k.owner))])}
+        ${grp([prop("check", "Status", stEl), prop("user", "On it", whoEl), V1.whoAsk ? V1.whoAsk(key) : "", prop("users", inn ? "Led by" : "Made by", esc(k.owner))])}
         ${grp([prop("clock", inn ? "Happens by" : "Ready by", `<span class="${late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : V1.dueWords(k)}${late ? ` · ${plural(lateBy, "day")} late` : ""}</span>`), ...(inn ? [] : [prop("calendar", "Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)))])])}
         ${inn && k.people ? grp([prop("eye", "Track", V1.trackTag("int")), prop("users", "Who's in it", esc(k.people)), prop("check", "Done when", esc(k.done)), prop("chat", "In Slack", esc(k.slack))]) : grp([...(k.track ? [prop("eye", "Track", V1.trackTag("ext"))] : []), prop(w.icon, "Where", esc(w.name)), prop("eye", "Who sees it", cat.team ? "The team" : esc(t.slice(0, 2).join(" · ")))])}
       </section>`;
-    const what = `<section class="pk-sec"><h3 class="t-title">${inn ? "What happens" : "What to make"}</h3><p class="t-body">${esc(cat.what || k.name)}</p></section>`;
+    const what = `<section class="pk-sec"><h3 class="t-title">What it is</h3><p class="t-body">${esc(cat.what || k.name)}</p></section>`;
+    /* 15 Dec: the same picture the playbook's panel ends with, drawn with this launch's own words, so the person making
+       it sees where it lands. Internal work has no picture. */
+    const pvM = !inn && V1.momentsOf ? V1.momentsOf(k)[0] : null;
+    const pvHtml = inn ? "" : pvM && window.pvFrame ? window.pvFrame(l, pvM) : window.pvGeneric ? window.pvGeneric(l, cat.where, { title: k.name, body: cat.what }) : "";
+    const pvSec = pvHtml ? `<section class="pk-sec pk-pv"><h3 class="t-title">Preview</h3><div class="pbtd-frame">${pvHtml}</div></section>` : "";
 
     /* The work */
     const adding = (fold(key, "add") || (si === 1 && !work)) && c.work && !gone && si < 2;
@@ -136,7 +141,7 @@
         <div class="pk-top"><span class="pk-crumb"><a class="pk-l" href="#/l/${l.id}"><span class="pk-le" aria-hidden="true">${l.icon}</span><span class="ellipsis">${esc(l.name)}</span></a><span class="t-meta">/</span><a class="t-meta pk-l2" href="#/l/${l.id}/plan">Tasks</a></span><span class="grow"></span><a class="btn icon sm ghost" href="#/l/${l.id}/plan" aria-label="Close">${icon("x", 16)}</a></div>
         <div class="pp-body pk-body" data-scroll="pp">
           <div class="pk-head"><div class="pk-title"><span class="tile">${icon(w.icon, 18)}</span><h2 class="t-page">${esc(k.name)}</h2></div>${note}</div>
-          ${props}${what}${workSec}
+          ${props}${what}${workSec}${pvSec}
         </div>
         ${foot}
       </aside>`;
