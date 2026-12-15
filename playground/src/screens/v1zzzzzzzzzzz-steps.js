@@ -41,9 +41,9 @@
       [`${s}.started`, "success", `Started ${nm}`], [`${s}.completed`, "success", `Finished ${nm}`], [`${s}.shared`, "success", `Shared from ${nm}`],
     ].map(([e, kind, label], i) => ({ e, kind, label, people: Math.round((kind === "seen" ? 60000 : kind === "acted" ? 18000 : 6000) * (0.5 + r())), first: addDays(d0, -1 - (i % 3)), mine: true }));
     const every = [
-      ["home_visited", "seen", "Opened the home"], ["nudge_impression", "seen", "Saw a nudge"], ["modal_opened", "seen", "Saw a pop-up"],
-      ["nudge_cta_click", "acted", "Pressed a nudge"], ["clicked_on_the_promptbox", "acted", "Clicked the prompt box"],
-      ["task_submitted", "success", "Sent a task"], ["job_created", "success", "Built an app"], ["app_published", "success", "Published an app"],
+      ["home_viewed", "seen", "Opened the home"], ["nudge_shown", "seen", "Saw a nudge"], ["popup_shown", "seen", "Saw a pop-up"],
+      ["nudge_clicked", "acted", "Pressed a nudge"], ["prompt_box_clicked", "acted", "Clicked the prompt box"],
+      ["prompt_sent", "success", "Sent a task"], ["app_built", "success", "Built an app"], ["app_published", "success", "Published an app"],
       ["plans_upgrade_clicked", "success", "Upgraded"], ["share_link_copied", "success", "Shared a link"], ["whatsapp_connected", "success", "Connected WhatsApp"],
     ].map(([e, kind, label]) => ({ e, kind, label, people: Math.round((kind === "seen" ? 900000 : kind === "acted" ? 300000 : 120000) * (0.4 + r())), first: addDays(TODAY, -400), mine: false }));
     return [...mine, ...every];
