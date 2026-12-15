@@ -61,3 +61,26 @@ html[data-version="v1"] .pa-t td .pa-say, html[data-version="v1"] .pa-t td .pa-n
 html[data-version="v1"] .pa-t td .pa-say { margin-top: 4px; }
 html[data-version="v1"] .pa-tst th, html[data-version="v1"] .pa-tst td { width: 50%; }
 html[data-version="v1"] .pa-tst th:first-child, html[data-version="v1"] .pa-tst td:first-child { width: 160px; min-width: 160px; }
+
+/* 15 Dec, the default: no card and no stage column. A stage is a heading with its line, then its rows on the page,
+   hairlines between them; the column names sit once above the first stage, lined up with the row's fields. */
+html[data-version="v1"] .rs-flat { margin-top: 8px; }
+html[data-version="v1"] .rs-cols { display: grid; grid-template-columns: minmax(0, 1fr) 88px 184px 136px 24px; gap: 16px; padding: 0 16px 8px 0; border-bottom: 1px solid var(--z-line); font: var(--t-caption); color: var(--muted); }
+html[data-version="v1"] .rs-cols span:nth-child(3), html[data-version="v1"] .rs-cols span:nth-child(4) { padding-left: 8px; }
+html[data-version="v1"] .rs-st { padding-top: 32px; }
+html[data-version="v1"] .rs-sh { display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; }
+html[data-version="v1"] .rs-sh h2 { margin: 0; font: var(--t-section); color: var(--ink); }
+html[data-version="v1"] .rs-sh span { font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .rs-flat .rs-l { padding: 0; border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-flat .rs-i { padding-left: 0; }
+html[data-version="v1"] .rs-flat .rs-none { padding: 20px 0; border-bottom: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-flat .rs-add { margin-left: -8px; }
+html[data-version="v1"] .rs-flat.rs-x { margin-top: 16px; border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-flat.rs-x .rs-i { border-bottom: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-flat.rs-x .rs-i + .rs-i { border-top: 0; }
+@media (max-width: 1199px) { html[data-version="v1"] .rs-cols { grid-template-columns: minmax(0, 1fr) 88px 144px 128px 24px; gap: 12px; } }
+@media (max-width: 1023px) {
+  html[data-version="v1"] .rs-cols { display: none; }
+  html[data-version="v1"] .rs-flat .rs-i { padding: 12px 0; }
+  html[data-version="v1"] .rs-st { padding-top: 24px; }
+}

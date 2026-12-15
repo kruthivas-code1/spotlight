@@ -3,14 +3,16 @@
    had and the two tracks' look: a size, then its stages down the side, and in each stage its touchpoints and team steps
    in the order they happen. A row's colour says external or internal, with the word beside it. The two things people
    change most, who makes it and when it's ready, change on the row and save at once, with an Undo; everything else is in
-   the side panel the name opens. ⌘K › The playbook › Set the rules › List brings back the one before. Playground only. */
+   the side panel the name opens. ⌘K › The playbook › Set the rules › List brings back the one before. Playground only.
+   15 Dec: by default the stages are headings over their lists, on the page itself, not columns in a card ("heads");
+   the card with the stages down the side is still there as "tracks". */
 (() => {
   if (typeof isV1 !== "function") return;
-  S.pbSetLook = store.get("pbSetLook") === "list" ? "list" : "tracks";
+  S.pbSetLook = ["list", "tracks"].includes(store.get("pbSetLook")) ? store.get("pbSetLook") : "heads";
   const SIZES = [["big", "Big launch"], ["feature", "Feature"], ["improvement", "Improvement"], ["festival", "Festival"]];
   const TEAMS = [POD, "Feature's pod", "Marketing", "Support", "Design", "Business and product"];
   const admin = () => (V1.role ? V1.role() === "admin" : true);
-  const on = (r) => isV1() && S.pbSet && admin() && S.pbSetLook === "tracks" && !(r && (r.sub === "rules" || r.sub === "limits"));
+  const on = (r) => isV1() && S.pbSet && admin() && S.pbSetLook !== "list" && !(r && (r.sub === "rules" || r.sub === "limits"));
   const size = () => (SIZES.some(([k]) => k === S.pbLevel) ? S.pbLevel : "big");
   const bare = (t) => String(t || "").replace(/\.$/, "");
   const NEED = { Mobile: "When it's on mobile", "Paid plans only": "When only paid plans get it", Regional: "When it goes out in chosen regions" };
@@ -33,6 +35,15 @@
       <a class="rs-go" href="#/playbook/${k.id}" aria-label="${esc(`Edit ${k.name}`)}">${icon("chevR", 16)}<span class="tip" role="tooltip">Edit</span></a></div>`;
   };
 
+  /* Each stage a heading with its line under it, then its rows; one quiet line of column names above them all. */
+  const empty = (tr) => (tr === "int" ? "No team step here" : tr === "ext" ? "Users see nothing yet" : "Nothing here yet");
+  const heads = (stages, tr, outOf) => `<div class="rs-flat" aria-label="Stage by stage">
+      <div class="rs-cols" aria-hidden="true"><span>What happens</span><span>Track</span><span>Made by</span><span>Ready by</span><span></span></div>
+      ${stages.map((s) => `<section class="rs-st"><div class="rs-sh"><h2>${esc(s.name)}</h2><span>${esc(bare(s.c.note))}</span></div>
+        <div class="rs-l">${s.ks.map((k) => row(k)).join("") || `<p class="rs-none">${empty(tr)}</p>`}</div>
+        <button class="rs-add" data-act="v1TpNew" data-out="${outOf(s.c)}">${icon("plus", 14)} Add to ${esc(s.name)}</button></section>`).join("")}
+    </div>`;
+
   const page = (r) => {
     const lv = size(), tr = S.pcTrack, show = (k) => tr === "both" || V1.trackOf(k) === tr;
     if (!r.sub && S.ruleEdit && !S.ruleEdit.isNew) S.ruleEdit = null; // a draft nobody is looking at is let go
@@ -49,12 +60,12 @@
         action: `<button class="btn sm" data-act="v1PbPop" data-k="rules">${icon("calendar", 14)} Launch day rules</button><button class="btn sm" data-act="v1PbPop" data-k="limits">${icon("inbox", 14)} Message limits</button><button class="btn sm primary" data-act="pbSetDone">Done</button>` })}
         <div class="pc-bar">${seg("v1Pb5Lv", lv, SIZES, "Launch size")}${seg("pcTrack", tr, [["both", "Both"], ["ext", `<i class="pc-dot ext"></i>External${num("ext")}`], ["int", `<i class="pc-dot int"></i>Internal${num("int")}`]], "Track")}</div></div>
       <div class="rs-meta"><span class="rs-p">Priority on a shared day</span><span class="seg" role="group" aria-label="Priority">${["P0", "P1", "P2"].map((x) => `<button data-act="v1PbPrio" data-p="${x}" aria-pressed="${p === x}">${x}</button>`).join("")}</span><span class="grow"></span><button class="btn sm ghost" data-act="v1CpEdit" data-id="${stages[0] ? stages[0].id : ""}">Edit stages</button></div>
-      <section class="card rs-card" aria-label="${esc(SIZES.find(([k]) => k === lv)[1])}, stage by stage">
+      ${S.pbSetLook === "heads" ? heads(stages, tr, outOf) : `<section class="card rs-card" aria-label="${esc(SIZES.find(([k]) => k === lv)[1])}, stage by stage">
         <div class="rs-h" aria-hidden="true"><span>Stage</span><div class="rs-i"><span>What happens</span><span>Track</span><span>Made by</span><span>Ready by</span><span></span></div></div>
         ${stages.map((s) => `<div class="rs-s"><div class="pc-s"><h2>${esc(s.name)}</h2><span>${esc(bare(s.c.note))}</span></div><div class="rs-l">${s.ks.map((k) => row(k)).join("") || `<p class="rs-none">${tr === "int" ? "No team step here" : tr === "ext" ? "Users see nothing yet" : "Nothing here yet"}</p>`}
           <button class="rs-add" data-act="v1TpNew" data-out="${outOf(s.c)}">${icon("plus", 14)} Add to ${esc(s.name)}</button></div></div>`).join("")}
-      </section>
-      ${extra.length ? `<section class="pc-sec"><h2>Only when it's needed</h2><p>Not in every plan. These join when the launch calls for them.</p><div class="card rs-card rs-x">${extra.map((k) => row(k, { need: needOf(k) })).join("")}</div></section>` : ""}
+      </section>`}
+      ${extra.length ? `<section class="pc-sec"><h2>Only when it's needed</h2><p>Not in every plan. These join when the launch calls for them.</p><div class="${S.pbSetLook === "heads" ? "rs-flat" : "card rs-card"} rs-x">${extra.map((k) => row(k, { need: needOf(k) })).join("")}</div></section>` : ""}
       ${r.sub && V1.pbDrawer ? V1.pbDrawer(r.sub) : ""}
     </div>`;
   };
