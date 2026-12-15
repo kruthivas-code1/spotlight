@@ -144,3 +144,6 @@
 /* One size per panel now, so its row needs no lines of its own: the panel's hairlines already frame it. */
 html[data-version="v1"] .pbtd .pbtd-lv { border-top: 0; }
 html[data-version="v1"] .pbtd .pbtd-lc:last-child { border-bottom: 0; min-height: 40px; }
+/* The dropdowns' fill sits on their wrapper, which had no corners: round it like the fields (8) and match their height (36). */
+html[data-version="v1"] .pbtd.edit .v1-role { border-radius: 8px; }
+html[data-version="v1"] .pbtd.edit .v1-role select { height: 36px; border-radius: 8px; padding-left: 12px; }
