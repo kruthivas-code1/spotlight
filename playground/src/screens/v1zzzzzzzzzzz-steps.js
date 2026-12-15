@@ -87,29 +87,48 @@
   const tag = (on, yes, no, cls = "") => `<span class="ds-tag ${on ? "on" : cls || "plain"}">${on ? yes : no}</span>`;
   const tx = (b, i) => `<span class="lx-tx"><b class="ellipsis">${b}</b>${i ? `<span class="ellipsis">${i}</span>` : ""}</span>`;
 
-  /* ── The question first: what does success look like for this launch? ── */
-  function ask(l) {
+  /* ── Today's Results layout, kept: the strip, the day-by-day chart, the funnel and the touchpoint table. What
+     changes is what's in them: Opened and Clicked (email words) become Acted on it, Tried it becomes the launch's
+     own success, Came back shows only when it's on, and each touchpoint row says what its steps are. Before success
+     is picked, the line above the strip asks for it, with suggestions. ── */
+  const sk = (w) => `<span class="ms-sk" style="width:${w}px"></span>`;
+  function question(l) {
     const top = suggest(l, "success").slice(0, 3);
-    return `<section class="card st-ask"><div class="st-ah"><h2>What does success look like for ${esc(short(l))}?</h2>
-        <p>Pick what people do when this launch worked. Every launch can count something different: sending a brief, connecting WhatsApp, upgrading.</p></div>
-      <div class="st-sg">${top.map((x) => `<button class="st-s" data-act="stUse" data-id="${l.id}" data-e="${esc(x.e)}"><span class="grow"><b>${esc(x.label)}</b><code>${esc(x.e)}</code><i>${esc(x.why.join(" · "))}</i></span><span class="btn sm">Use</span></button>`).join("")}</div>
-      <div class="st-af"><button class="btn sm" data-act="stPick" data-id="${l.id}" data-w="success">${icon("search", 14)}Find another event</button><span class="t-meta">Suggested from the launch's name and events that first appeared near its launch day · example events</span></div></section>`;
+    return `<div class="card st-q"><span class="st-qt"><b>What counts as success for ${esc(short(l))}?</b><span>Pick what people do when it worked. Spotlight counts it from launch day.</span></span>
+      <span class="st-qs">${top.map((x) => `<button class="btn sm" data-act="stUse" data-id="${l.id}" data-e="${esc(x.e)}" title="${esc(x.e)} · ${esc(x.why.join(" · "))}">${esc(x.label)}</button>`).join("")}<button class="btn sm ghost" data-act="stPick" data-id="${l.id}" data-w="success">${icon("search", 14)}Another event</button></span></div>`;
   }
-
-  /* ── Once it's set: the numbers, by its own words ── */
-  function result(l) {
-    const c = cfg(l), nb = numbers(l), s = c.success;
-    const cell = (a, v, sub) => `<div class="lh2-c"><span class="lh2-cl">${a}</span><b class="tnum">${v}</b><span class="lh2-cs">${sub}</span></div>`;
-    const cells = [cell("Reached", nb.rows.length ? n(nb.reached) : "–", nb.rows.length ? `Sent or seen, ${nb.rows.length} touchpoint${nb.rows.length > 1 ? "s" : ""}` : "Set up touchpoints below"),
-      cell("Acted on it", nb.rows.length ? pc(nb.acted, nb.reached) : "–", nb.rows.length ? `${n(nb.acted)} clicked or pressed` : "–"),
-      cell(esc(s.label), n(nb.did), `People, since launch day`)];
-    if (c.back.on) cells.push(cell("Came back", nb.back == null ? "–" : n(nb.back), nb.back == null ? "Counts from day 8" : `Did it again on days 8 to 14`));
-    const steps = (x) => x.h.steps.map(([, name], i) => `<span class="st-st"><i>${name}</i><b class="tnum">${n(x.vals[i])}</b></span>`).join(`<span class="st-ar" aria-hidden="true">${icon("chevR", 12)}</span>`);
-    const table = nb.rows.length ? `<section class="card lh2-box lh2-res"><div class="lh2-bh"><span class="grow"><h2>Which touchpoint worked</h2><span class="lh2-bs">Each with its own steps · ranked by the people it reached who then did: ${esc(s.label)}</span></span></div><div class="lh2-sb">
-        <div class="st-tp" role="table"><div class="st-tr h" role="row"><span>Touchpoint</span><span>Its steps</span><span><span class="ellipsis">${esc(s.label)}</span></span></div>
-        ${nb.rows.map((x, i) => `<div class="st-tr" role="row"><span class="lh2-tn"><span class="grow"><span class="lh2-tnr"><b class="ellipsis">${esc(x.k.name)}</b>${i === 0 && nb.rows.length > 1 ? `<span class="otl-hc on">Best</span>` : ""}</span><i>${esc(V1.WHERE[V1.cat(x.k).where].name)} · from ${x.h.src}</i></span></span><span class="st-sts">${steps(x)}</span><span class="tnum st-did">${n(x.did)}<i>${pc(x.did, x.vals[0])} of reached</i></span></div>`).join("")}</div></div></section>` : "";
-    return `<p class="ap-note lh2-note st-note"><span class="otl-hc none">Example numbers</span><span>${nb.day > 0 ? `Day ${nb.day} since launch` : "Not out yet: how it will read"} · success is ${esc(s.label)}, from ${esc(s.event)}</span></p>
-      <section class="card lh2-strip lh2-rstrip ms-strip" style="--ms-n:${cells.length}">${cells.join("")}</section>${table}`;
+  function chart(nb) {
+    const W = 560, H = 160, grid = [0, 1, 2, 3].map((i) => `<line class="g" x1="0" x2="${W}" y1="${16 + i * 40}" y2="${16 + i * 40}"/>`).join("");
+    if (!nb) return `<svg class="lh2-ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="No numbers yet">${grid}</svg>`;
+    const days = 14, share = nb.reached ? nb.did / nb.reached : 0, pts = [...Array(days)].map((_, i) => share * (1 - Math.exp(-(i + 1) / 3)));
+    const max = Math.max(share * 1.15, 0.0001), x = (i) => (i / (days - 1)) * W, y = (v) => 136 - (v / max) * 120;
+    const d = pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+    return `<svg class="lh2-ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rises to ${pc(nb.did, nb.reached)} by day ${days}">${grid}<path class="ln" d="${d}"/><circle class="end" cx="${x(days - 1)}" cy="${y(pts[days - 1])}" r="4"/></svg>`;
+  }
+  function layout(l) {
+    const c = cfg(l), s = c.success, nb0 = numbers(l), nb = s && nb0.rows.length ? nb0 : null, lab = s ? esc(s.label) : "Success";
+    const say = !s ? "" : nb ? `<p class="ap-note lh2-note st-note"><span class="otl-hc none">Example numbers</span><span>${nb.day > 0 ? `Day ${nb.day} since launch` : "Not out yet: how it will read"} · success is ${lab}, from ${esc(s.event)}</span></p>`
+      : `<p class="ap-note lh2-note ms-skn">Success is ${lab} · these fill in once a touchpoint is set up below</p>`;
+    const cell = (a, v, sub) => `<div class="lh2-c"><span class="lh2-cl">${a}</span><b class="tnum">${nb ? v : sk(72)}</b><span class="lh2-cs">${sub}</span></div>`;
+    const cells = [cell("People reached", nb && n(nb.reached), nb ? `Sent or seen, ${nb.rows.length} touchpoint${nb.rows.length > 1 ? "s" : ""}` : "Sent or seen"),
+      cell("Acted on it", nb && pc(nb.acted, nb.reached), nb ? `${n(nb.acted)} clicked or pressed` : "Clicked or pressed"),
+      cell(lab, nb && n(nb.did), s ? "People, since launch day" : "Pick it above")];
+    if (c.back.on) cells.push(cell("Came back", nb && (nb.back == null ? "–" : n(nb.back)), nb && nb.back != null ? "Did it again on days 8 to 14" : "Counts from day 8"));
+    const fun = [["Reached", nb && nb.reached], ["Acted on it", nb && nb.acted], [lab, nb && nb.did], ...(c.back.on ? [["Came back", nb && nb.back]] : [])];
+    const top = (fun[0][1] || 1);
+    const tps = kitFor(l).filter(how).slice(0, 8), byK = nb ? Object.fromEntries(nb.rows.map((x) => [x.k.id, x])) : {};
+    const order = nb ? [...nb.rows.map((x) => x.k), ...tps.filter((k) => !byK[k.id])] : tps;
+    const sk2 = nb ? "" : " ms-skel";
+    return `${s ? say : question(l)}
+      <section class="card lh2-strip lh2-rstrip ms-strip${sk2}" style="--ms-n:${cells.length}">${cells.join("")}</section>
+      <div class="lh2-rtwo${sk2}">
+        <section class="card lh2-box"><div class="lh2-bh"><span class="grow"><h2>${lab}, day by day</h2><span class="lh2-bs">Share of people reached who did it</span></span></div><div class="lh2-chw">${chart(nb)}</div></section>
+        <section class="card lh2-box"><div class="lh2-bh"><span class="grow"><h2>From hearing to using</h2><span class="lh2-bs">Of everyone it reached</span></span></div>
+          <div class="lh2-fun st-fun">${fun.map(([a, v]) => `<div class="lh2-fr"><span class="ellipsis">${a}</span><span class="lh2-tbar"><i style="width:${nb && v ? Math.max(2, Math.round((100 * v) / top)) : 0}%"></i></span><b class="tnum">${nb && v != null ? pc(v, top) : "–"}</b></div>`).join("")}</div></section>
+      </div>
+      ${order.length ? `<section class="card lh2-box lh2-res${sk2}"><div class="lh2-bh"><span class="grow"><h2>Which touchpoint worked</h2><span class="lh2-bs">${s ? `Ranked by the people it reached who then did: ${lab}` : "Ranked once success is picked and touchpoints are set up"}</span></span></div><div class="lh2-sb">
+        <div class="lh2-tp ms-tp st-tp4" role="table"><div class="lh2-tr h" role="row"><span>Touchpoint</span><span>Reached</span><span>Acted on</span><span><span class="ellipsis">${s ? `Then ${lab}` : "Then success"}</span></span></div>
+        ${order.map((k, i) => { const x = byK[k.id], h = how(k); return `<div class="lh2-tr" role="row"><span class="lh2-tn"><span class="grow"><span class="lh2-tnr"><b class="ellipsis">${esc(k.name)}</b>${x && i === 0 && nb.rows.length > 1 ? `<span class="otl-hc on">Best</span>` : ""}</span><i class="ellipsis">${esc(V1.WHERE[V1.cat(k).where].name)} · ${h.steps.map(([, t]) => t).join(" → ")}</i></span></span><span class="tnum">${x ? n(x.vals[0]) : sk(48)}</span><span class="tnum">${x ? pc(x.vals[x.vals.length - 1], x.vals[0]) : sk(40)}</span><span class="tnum">${x ? n(x.did) : sk(40)}</span></div>`; }).join("")}</div></div></section>` : ""}`;
   }
 
   /* ── What's measured: success, came back, and each touchpoint's steps ── */
@@ -134,8 +153,8 @@
         ready || asked ? "" : ghost("stAsk", l, `Ask ${esc(k.owner || "its team")}`, `data-tp="${esc(k.id)}"`));
     };
     const set = tps.filter((k) => { const h = how(k), t = c.tps[k.id] || {}; return h && (h.link === "campaign" ? t.campaign : t.seen && t.acted); }).length, can = tps.filter(how).length;
-    return `<section class="ms ms2 msx-w st-w" aria-label="What's measured">
-      <header class="ms2-h"><span class="grow"><h2 class="t-section">What's measured</h2><p class="t-body-sm">This launch's own success, and the steps of each touchpoint. Spotlight suggests events; you pick.</p></span></header>
+    return `<section class="ms ms2 msx-w st-w" aria-label="Where the numbers come from">
+      <header class="ms2-h"><span class="grow"><h2 class="t-section">Where the numbers come from</h2><p class="t-body-sm">This launch's own success, and each touchpoint's steps by where it shows. Spotlight suggests; you pick.</p></span></header>
       <div class="ms2-g"><div class="msx-gh"><h3 class="t-section">The launch</h3><span class="t-meta">From PostHog</span></div>${table("Measure", "Event", succ + back)}</div>
       <div class="ms2-g"><div class="msx-gh"><h3 class="t-section">Each touchpoint</h3><span class="t-meta">An email is sent, opened, clicked; a card in the product is seen, then acted on · <span class="tnum">${set} of ${can}</span> set up</span></div>${table("Touchpoint", "Its steps", tps.map(tpRow).join(""))}</div>
       <p class="ms-f">A touchpoint with no event yet can ask its team for one; it becomes a task on the launch. Example events and numbers: this is a mock in the playground.</p></section>`;
@@ -188,6 +207,9 @@
     toast(`Asked ${k.owner || "its team"} to add a tracking event for ${k.name}`);
   };
 
+  // A switch on the tab itself, so the two can be compared without ⌘K (the playground only; this file isn't in production).
+  const sw = () => `<div class="st-sw"><span class="t-meta">Measures</span><span class="seg" role="group" aria-label="Measures">${[["fixed", "Fixed"], ["steps", "Each launch picks"]].map(([k, t]) => `<button data-act="stMode" data-v="${k}" aria-pressed="${S.resSteps === k}">${t}</button>`).join("")}</span></div>`;
+  ACT.stMode = (el) => { S.resSteps = el.dataset.v; store.set("resSteps", S.resSteps); };
   const prev = V1.resultsTab;
-  V1.resultsTab = (l) => (S.resSteps === "steps" ? (cfg(l).success ? result(l) : ask(l)) + setupCard(l) : prev(l));
+  V1.resultsTab = (l) => sw() + (S.resSteps === "steps" ? layout(l) + setupCard(l) : prev(l));
 })();

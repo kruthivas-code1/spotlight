@@ -47,3 +47,21 @@
 }
 .st-w .ds-tag { white-space: nowrap; }
 .st-note .otl-hc { flex: none; white-space: nowrap; }
+/* The question that takes the note's place before success is picked, and the compare switch. */
+.st-q { display: flex; align-items: center; gap: 16px; padding: 16px 20px; flex-wrap: wrap; }
+.st-qt { display: flex; flex-direction: column; gap: 4px; flex: 1 1 280px; min-width: 0; }
+.st-qt b { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink); }
+.st-qt span { font-size: 12px; line-height: 16px; color: var(--muted); }
+.st-qs { display: flex; gap: 8px; flex-wrap: wrap; }
+.st-sw { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+@media (max-width: 767px) {
+  .st-qs { flex-wrap: nowrap; overflow-x: auto; width: 100%; }
+  .st-qs .btn { flex: none; }
+}
+.ms-tp.st-tp4 { grid-template-columns: minmax(0, 1fr) 112px 96px 200px; }
+.st-fun .lh2-fr { grid-template-columns: 144px minmax(0, 1fr) 56px; }
+@media (max-width: 767px) {
+  .ms-tp.st-tp4 { grid-template-columns: minmax(0, 1fr) 80px 96px; }
+  .ms-tp.st-tp4 .lh2-tr.h > span { white-space: nowrap; }
+  .st-fun .lh2-fr { grid-template-columns: 112px minmax(0, 1fr) 48px; }
+}
