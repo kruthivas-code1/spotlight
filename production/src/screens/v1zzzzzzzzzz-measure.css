@@ -20,6 +20,14 @@
 .ms-none { margin: 0; padding: 12px 20px; font-size: 13px; line-height: 18px; color: var(--muted); }
 .ms-f { margin: 0; padding: 12px 20px 16px; font-size: 12px; line-height: 16px; color: var(--muted); border-top: 1px solid var(--line); }
 .ms-tp { grid-template-columns: minmax(0, 1fr) 112px 96px 96px; }
+.ms-tp.tried { grid-template-columns: minmax(0, 1fr) 112px 96px 96px 120px; }
+/* On a phone Sent is hidden (the shared table's rule), so the grid drops that column too. */
+@media (max-width: 767px) {
+  .ms-tp { grid-template-columns: minmax(0, 1fr) 72px 72px; }
+  .ms-tp.tried { grid-template-columns: minmax(0, 1fr) 60px 52px 68px; }
+  .ms-tp .lh2-tn .grow { min-width: 0; }
+  .ms-tp .lh2-tn i { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
 .ms-strip { grid-template-columns: repeat(var(--ms-n, 4), minmax(0, 1fr)); }
 /* The pop-ups: search, a ranked list, a person picks. */
 .ms-m { width: min(600px, 100%); }

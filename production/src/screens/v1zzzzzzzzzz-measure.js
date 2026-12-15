@@ -7,6 +7,15 @@
 (() => {
   if (typeof isV1 !== "function") return;
   const MOE = "MoEngage MCP", PH = "PostHog", RD = "Redash", AGE = 10 * 60 * 1000;
+  /* 15 Dec: on Spotlight's own server every number comes through Redash, from MoEngage's export and PostHog's events
+     in BigQuery, so one Redash key replaces MoEngage and PostHog access. The server runs only Spotlight's three saved
+     queries and checks every value it passes. Elsewhere (claude.ai, the artifacts) the numbers still come from the
+     viewer's MoEngage and PostHog connectors, as before. */
+  const viaRd = () => typeof claude !== "undefined" && !!claude && claude.host === "spotlight";
+  const rdq = (query, params, force) => mcp().callTool(RD, "spotlight", { query, params, max_age: force ? 0 : 1800 });
+  const rows = (res) => ((res && res.payload && res.payload.rows) || []);
+  const iso = (d) => toISO(d);
+  const safe = (t) => String(t || "").replace(/[^\w .:/\[\]()&+-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
   S.meas = store.get("meas") || {};
   S.measData = store.get("measData") || {};
   S.msUi = {};
@@ -102,11 +111,34 @@
       d.rd = col ? { value: row[col], col, name: p.name || "", ran: p.retrieved_at || "", at: Date.now() } : { wait: "The query has no number in its first row" };
     } catch (e) { d.err.rd = why(e, "Redash"); }
   }
+  // Every linked campaign, who tried it and who came back, in one saved query (Spotlight · Launch numbers).
+  async function rdLaunch(l, force) {
+    const d = dat(l), st = setup(l), links = Object.values(st.links || {}), d0 = launchDate(l);
+    const whens = links.map((c) => String(c.when || "").slice(0, 10)).filter((w) => /^\d{4}-\d{2}-\d{2}$/.test(w)).sort();
+    let start = whens[0] || iso(addDays(d0 || TODAY, -14)), end = whens[whens.length - 1] || iso(d0 && d0 < TODAY ? d0 : TODAY);
+    if (end < start) end = start;
+    if (daysFrom(new Date(`${start}T00:00:00`), new Date(`${end}T00:00:00`)) > 62) end = iso(addDays(new Date(`${start}T00:00:00`), 62));
+    try {
+      const res = await rdq("launch", { campaign_ids: links.map((c) => c.id).join(","), start, end, event: st.event || "", launch_day: iso(d0 || TODAY) }, force);
+      const all = rows(res), at = Date.now();
+      for (const c of links) {
+        const r = all.find((x) => x.kind === "campaign" && x.id === c.id);
+        if (!r) { d.moe[c.id] = { wait: new Date(`${start}T00:00:00`) > TODAY ? `Sends ${fmtDay(new Date(`${start}T00:00:00`))}` : "Nothing sent from it in those days", at }; continue; }
+        if (/^Campaign /.test(c.name || "") && r.name) { c.name = r.name; c.channel = r.channel || c.channel; }
+        const sent = +r.sent || 0;
+        d.moe[c.id] = { sent, open: r.channel === "EMAIL" && sent ? (100 * r.opened) / sent : null, click: sent ? (100 * r.clicked) / sent : 0, clicks: +r.clicked || 0, tried: +r.tried_7d || 0, at };
+      }
+      const t = all.find((x) => x.kind === "launch") || {};
+      d.rdl = { reached: +t.sent || 0, opened: +t.opened || 0, clicked: +t.clicked || 0, at };
+      d.ph = !st.event ? null : !d0 || d0 > TODAY ? { wait: "Counts start on launch day" } : { all: +t.tried_all || 0, d7: +t.tried_7d || 0, back: daysFrom(d0, TODAY) >= 7 ? +t.came_back || 0 : null, at };
+    } catch (e) { d.err.moe = why(e, "Redash"); }
+  }
   async function refresh(l, force) {
     if (busy[l.id]) return;
     const st = setup(l), d = dat(l);
     busy[l.id] = 1; d.err = {}; render();
-    if (!mcp()) d.err.all = why(null, "MoEngage");
+    if (!mcp()) d.err.all = why(null, viaRd() ? "Redash" : "MoEngage");
+    else if (viaRd()) await Promise.allSettled([(Object.keys(st.links || {}).length || st.event) && rdLaunch(l, force), st.redash && st.redash.q && rd(l, force)].filter(Boolean));
     else await Promise.allSettled([Object.keys(st.links || {}).length && moe(l, force), st.event && ph(l), st.redash && st.redash.q && rd(l, force)].filter(Boolean));
     d.at = Date.now(); busy[l.id] = 0; keep(); render();
   }
@@ -130,11 +162,11 @@
       const c = links[k.id], s = c && d.moe[c.id], tp = `data-tp="${esc(k.id)}"`;
       const meta = `${esc(V1.WHERE[V1.cat(k).where].name)} · ${esc(V1.outLabel(l, k))}`;
       if (!c) return row(esc(k.name), meta, pick("msLink", "Link a campaign", `${tp} aria-label="Link a campaign to ${esc(k.name)}"`), false, "");
-      const sub = s && s.wait ? esc(s.wait) : s ? `Sent ${n(s.sent)}${s.open != null ? ` · Opened ${pct(s.open)}` : ""} · Clicked ${pct(s.click)}` : b ? "Reading…" : "Refresh to read it";
+      const sub = s && s.wait ? esc(s.wait) : s ? `Sent ${n(s.sent)}${s.open != null ? ` · Opened ${pct(s.open)}` : ""} · Clicked ${pct(s.click)}${s.tried != null ? ` · ${n(s.tried)} then tried it` : ""}` : b ? "Reading…" : "Refresh to read it";
       return row(esc(k.name), meta, cellTx(esc(c.name), sub), true,
         `<button class="btn sm ghost" data-act="msLink" data-id="${l.id}" ${tp}>Change</button><button class="btn sm ghost" data-act="msUnlink" data-id="${l.id}" ${tp}>Unlink</button>`);
     };
-    const phSub = d.ph && d.ph.wait ? esc(d.ph.wait) : d.ph ? `${n(d.ph.all)} people since launch day · ${n(d.ph.d7)} in the first 7 days` : b ? "Reading…" : "Refresh to read it";
+    const phSub = d.ph && d.ph.wait ? esc(d.ph.wait) : d.ph ? `${n(d.ph.all)} people since launch day · ${n(d.ph.d7)} in the first 7 days${d.ph.back != null ? ` · ${n(d.ph.back)} came back` : ""}` : b ? "Reading…" : "Refresh to read it";
     const ph = row("The event that means someone tried it", "Counted from launch day",
       st.event ? cellTx(esc(st.event), phSub) : pick("msEvent", "Pick an event"), !!st.event,
       st.event ? `<button class="btn sm ghost" data-act="msEvent" data-id="${l.id}">Change</button>` : "", "Picked", "Not picked");
@@ -152,11 +184,11 @@
       <header class="ms2-h"><span class="grow"><h2 class="t-section">Where the numbers come from</h2><p class="t-body-sm">Link each touchpoint to the campaign that carried it. Spotlight suggests one; you pick.</p></span>
         <span class="ms-up">${b ? "Reading…" : ago(d.at)}</span>${btn("msRefresh", l, b ? "Refreshing" : "Refresh", b || !has(l) ? "disabled" : "")}</header>
       ${err.length ? `<p class="ms-err" role="status">${err.map(esc).join(" ")}</p>` : ""}
-      <div class="ms2-g">${head("Campaigns", `From MoEngage · <span class="tnum">${done(tps)} of ${tps.length}</span> linked`)}
+      <div class="ms2-g">${head("Campaigns", `${viaRd() ? "From MoEngage, through Redash" : "From MoEngage"} · <span class="tnum">${done(tps)} of ${tps.length}</span> linked`)}
         ${tps.length ? table("Touchpoint", "Campaign", teams) : `<div class="card ms2-c"><p class="ms-none">This plan has no email, push or in-app touchpoints to link.</p></div>`}</div>
-      <div class="ms2-g">${head("Tried it", "From PostHog")}${table("Measure", "Event", ph)}</div>
+      <div class="ms2-g">${head("Tried it", viaRd() ? "From PostHog, through Redash" : "From PostHog")}${table("Measure", "Event", ph)}</div>
       <div class="ms2-g">${head("Your own number", "From Redash · optional")}${table("Measure", "Query", rd)}</div>
-      <p class="ms-f">Spotlight reads these again when you open this page and they're over 10 minutes old, or when you press Refresh. MoEngage's own numbers can run a few hours behind.</p></section>`;
+      <p class="ms-f">Spotlight reads these again when you open this page and they're over 10 minutes old, or when you press Refresh. ${viaRd() ? "MoEngage's export in Redash is refreshed once a day." : "MoEngage's own numbers can run a few hours behind."}</p></section>`;
   }
   V1.measCard = card;
 
@@ -171,15 +203,27 @@
     const cell = (a, v, s) => `<div class="lh2-c"><span class="lh2-cl">${a}</span><b class="tnum">${v}</b><span class="lh2-cs">${s}</span></div>`;
     const cells = [cell("People reached", rows.length ? n(sent) : "–", rows.length ? `Sent, from ${rows.length} linked campaign${rows.length > 1 ? "s" : ""}` : "Link campaigns below"),
       cell("Opened", pct(open), em.length ? "Of emails sent" : "Email only"), cell("Clicked", pct(click), "Of everything sent"),
-      cell("Tried it", p ? n(p.all) : "–", p ? "People, since launch day" : "Pick a PostHog event below")];
+      cell("Tried it", p ? n(p.all) : "–", p ? "People, since launch day" : viaRd() ? "Pick its event below" : "Pick a PostHog event below")];
+    if (viaRd() && p) cells.push(cell("Came back", p.back == null ? "–" : n(p.back), p.back == null ? "Counts from day 8" : "Built again on days 8 to 14"));
     if (r) cells.push(cell(esc(st.redash.label || r.name || "Redash"), n(r.value), `From Redash · ${esc(r.col)}`));
     rows.sort((a, b) => (b.s.click || 0) - (a.s.click || 0));
-    const table = rows.length ? `<section class="card lh2-box lh2-res"><div class="lh2-bh"><span class="grow"><h2>Which touchpoint worked</h2><span class="lh2-bs">Ranked by who clicked · from MoEngage · who then tried it needs the campaign on PostHog's events, which isn't there yet</span></span></div><div class="lh2-sb">
-      <div class="lh2-tp ms-tp" role="table"><div class="lh2-tr h" role="row"><span>Touchpoint</span><span>Sent</span><span>Opened</span><span>Clicked</span></div>
-      ${rows.map((x, i) => `<div class="lh2-tr" role="row"><span class="lh2-tn"><span class="grow"><span class="lh2-tnr"><b class="ellipsis">${esc(x.k.name)}</b>${i === 0 && rows.length > 1 ? `<span class="otl-hc on">Best</span>` : ""}</span><i>${esc(x.c.name)}</i></span></span><span class="tnum">${n(x.s.sent)}</span><span class="tnum">${x.s.open == null ? "–" : pct(x.s.open)}</span><span class="tnum">${pct(x.s.click)}</span></div>`).join("")}</div></div></section>` : "";
+    const table = rows.length ? `<section class="card lh2-box lh2-res"><div class="lh2-bh"><span class="grow"><h2>Which touchpoint worked</h2><span class="lh2-bs">${viaRd() ? "Ranked by who clicked · from Redash · tried it is people it reached who used it within 7 days" : "Ranked by who clicked · from MoEngage · who then tried it needs the campaign on PostHog's events, which isn't there yet"}</span></span></div><div class="lh2-sb">
+      <div class="lh2-tp ms-tp${viaRd() ? " tried" : ""}" role="table"><div class="lh2-tr h" role="row"><span>Touchpoint</span><span>Sent</span><span>Opened</span><span>Clicked</span>${viaRd() ? "<span>Tried it</span>" : ""}</div>
+      ${rows.map((x, i) => `<div class="lh2-tr" role="row"><span class="lh2-tn"><span class="grow"><span class="lh2-tnr"><b class="ellipsis">${esc(x.k.name)}</b>${i === 0 && rows.length > 1 ? `<span class="otl-hc on">Best</span>` : ""}</span><i>${esc(x.c.name)}</i></span></span><span class="tnum">${n(x.s.sent)}</span><span class="tnum">${x.s.open == null ? "–" : pct(x.s.open)}</span><span class="tnum">${pct(x.s.click)}</span>${viaRd() ? `<span class="tnum">${x.s.tried == null ? "–" : n(x.s.tried)}</span>` : ""}</div>`).join("")}</div></div></section>` : "";
     return `<p class="ap-note lh2-note">Real numbers · ${ago(d.at)}</p><section class="card lh2-strip lh2-rstrip ms-strip" style="--ms-n:${cells.length}">${cells.join("")}</section>${table}`;
   }
   V1.measReal = real;
+  const lhBase = V1.lhNumbers;
+  V1.lhNumbers = (l) => {
+    const d = viaRd() && S.measData[l.id], t = d && d.rdl;
+    if (!t || !t.reached) return lhBase ? lhBase(l) : null;
+    // Tried it is a share of everyone reached; Came back is a share of those who tried it in week one.
+    const d0 = launchDate(l), of = (v) => (v == null ? null : Math.round((10000 * v) / t.reached) / 100), links = setup(l).links || {};
+    const tp = linkable(l).filter((k) => links[k.id] && d.moe[links[k.id].id] && d.moe[links[k.id].id].sent)
+      .map((k) => { const s = d.moe[links[k.id].id]; return { k, sent: s.sent, open: Math.round(s.open || 0), click: Math.round(s.click * 10) / 10, led: Math.round((10000 * (s.tried || 0)) / s.sent) / 100 }; })
+      .sort((a, b) => b.led - a.led);
+    return { day: d0 ? daysFrom(d0, TODAY) + 1 : 1, reached: t.reached, open: of(t.opened), click: of(t.clicked), tried: of(d.ph && d.ph.d7), kept: d.ph && d.ph.back != null && d.ph.d7 ? Math.round((10000 * d.ph.back) / d.ph.d7) / 100 : null, trend: [], tp, real: true };
+  };
 
   /* ── Nothing read yet (10 Dec): the same strip, chart, funnel and table, in grey, so nothing made-up shows and
      nothing moves when the numbers arrive. One line says what fills it. ── */
@@ -239,8 +283,22 @@
   ACT.msSearch = () => {
     const m = S.modal, l = m && launchById(m.id), k = l && kitFor(l).find((x) => x.id === m.tp);
     if (!k || S.msUi.busy) return false;
-    if (!mcp()) { S.msUi.err = why(null, "MoEngage"); S.msUi.res = []; render(); return false; }
+    if (!mcp()) { S.msUi.err = why(null, viaRd() ? "Redash" : "MoEngage"); S.msUi.res = []; render(); return false; }
     S.msUi.busy = true; S.msUi.err = ""; render();
+    if (viaRd()) {
+      // The campaigns sent in the two weeks either side of the day it was due, on its channel.
+      const od = V1.outDate(l, k) || launchDate(l) || TODAY, ch = (CHAN[V1.cat(k).where] || [])[0];
+      let from = addDays(od, -14), to = addDays(od, 14);
+      if (to > TODAY) to = TODAY;
+      if (from > to) from = addDays(to, -14);
+      // Everything sent on its channel in those weeks, and, when words are typed, the ones whose name has them.
+      const base = { start: iso(from), end: iso(to), channel: ch === "EMAIL" || ch === "PUSH" ? ch : "ALL" }, q = safe(S.msUi.q);
+      Promise.all([q ? rdq("campaigns", { ...base, name: q }, false).catch(() => null) : null, rdq("campaigns", { ...base, name: "" }, false)])
+        .then(([named, any]) => { const seen = new Set(); S.msUi.res = [...rows(named), ...rows(any)].filter((r) => !seen.has(r.id) && seen.add(r.id)).map((r) => ({ id: String(r.id), name: r.name || String(r.id), channel: r.channel || "", status: "SENT", when: r.first_sent || "" })).map((c) => ({ ...c, ...score(l, k, c) })).sort((a, b) => b.s - a.s || String(b.when).localeCompare(String(a.when))); },
+          (e) => { S.msUi.res = []; S.msUi.err = why(e, "Redash"); })
+        .finally(() => { S.msUi.busy = false; render(); });
+      return false;
+    }
     const base = { limit: 10, status: ["SENT", "ACTIVE", "SCHEDULED", "SENDING"], context: "Spotlight: find the campaign that carried a launch's touchpoint", intent: "campaign_discovery" };
     const q = S.msUi.q.trim(), calls = [mcp().callTool(MOE, "search_campaigns", { ...base, channels: CHAN[V1.cat(k).where] })];
     if (q) calls.unshift(mcp().callTool(MOE, "search_campaigns", { ...base, name: q }));
@@ -258,7 +316,7 @@
     const l = launchById(m.id), k = kitFor(l).find((x) => x.id === m.tp), u = S.msUi, cur = (setup(l).links || {})[m.tp];
     const res = u.res || [], best = res[0] && res[0].s >= 3 ? res[0].id : null;
     return `<div class="modal ms-m" role="dialog" aria-modal="true" aria-label="Link a campaign to ${esc(k.name)}">
-      <div class="modal-head"><div><b>Link a campaign to ${esc(k.name)}</b><span>${esc(V1.WHERE[V1.cat(k).where].name)} · due ${esc(V1.outLabel(l, k))} · read-only, from MoEngage</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
+      <div class="modal-head"><div><b>Link a campaign to ${esc(k.name)}</b><span>${esc(V1.WHERE[V1.cat(k).where].name)} · due ${esc(V1.outLabel(l, k))} · read-only, from MoEngage${viaRd() ? ", through Redash" : ""}</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
       <div class="modal-body"><div class="ms-sr"><input class="input" data-in="msLinkQ" value="${esc(u.q)}" placeholder="Campaign name" aria-label="Campaign name"><button class="btn" data-act="msSearch" data-id="${l.id}">${u.busy ? "Searching…" : "Search"}</button></div>
         <div class="ms-list">${u.err ? `<p class="ms-err">${esc(u.err)}</p>` : ""}
           ${res.map((c) => `<div class="ms-c${c.id === best ? " best" : ""}"><span class="grow"><span class="ms-cn"><b class="ellipsis">${esc(c.name)}</b>${c.id === best ? `<span class="otl-hc on">Best match</span>` : ""}</span><i>${esc(CNAME[c.channel] || c.channel || "–")} · ${esc(String(c.status))}${c.when ? ` · ${esc(fmtDay(new Date(`${c.when}T00:00:00`)))}` : ""}${c.why ? ` · ${esc(c.why)}` : ""}</i></span>
@@ -277,7 +335,7 @@
   ACT.msPick = (el) => { const m = S.modal, l = launchById(m.id), c = (S.msUi.res || []).find((x) => x.id === el.dataset.c); if (l && c) link(l, m.tp, c); };
   ACT.msPickId = () => {
     const m = S.modal, l = launchById(m.id), id = S.msUi.id; if (!l || !id) return false;
-    if (!mcp()) { link(l, m.tp, { id, name: `Campaign ${id}`, channel: "", when: "" }); return; }
+    if (!mcp() || viaRd()) { link(l, m.tp, { id, name: `Campaign ${id}`, channel: "", when: "" }); return; } // its name arrives with its numbers
     mcp().callTool(MOE, "search_campaigns", { id, limit: 1, context: "Spotlight: link a campaign by its ID", intent: "campaign_discovery" })
       .then((res) => { const c = listOf(res).map(slim)[0]; link(l, m.tp, c || { id, name: `Campaign ${id}`, channel: "", when: "" }); }, () => link(l, m.tp, { id, name: `Campaign ${id}`, channel: "", when: "" }))
       .finally(() => render());
@@ -294,8 +352,13 @@
   ACT.msEvent = (el) => {
     const l = launchById(el.dataset.id); if (!l) return false;
     S.msUi = { q: setup(l).event || "", ev: null, busy: false, err: "" }; S.modal = { kind: "msEvent", id: l.id };
-    if (!mcp()) { S.msUi.err = why(null, "PostHog"); S.msUi.ev = []; return; }
+    if (!mcp()) { S.msUi.err = why(null, viaRd() ? "Redash" : "PostHog"); S.msUi.ev = []; return; }
     S.msUi.busy = true;
+    if (viaRd()) {
+      rdq("events", { name: "" }, false).then((res) => { S.msUi.ev = rows(res).map((r) => ({ e: String(r.event), n: +r.people || 0, who: 1 })); }, (e) => { S.msUi.ev = []; S.msUi.err = why(e, "Redash"); })
+        .finally(() => { S.msUi.busy = false; render(); });
+      return;
+    }
     mcp().callTool(PH, "query", { query: "SELECT event, count() AS n FROM events WHERE timestamp > now() - INTERVAL 30 DAY AND event NOT LIKE '$%' GROUP BY event ORDER BY n DESC LIMIT 300" })
       .then((res) => { S.msUi.ev = ((res && res.payload && res.payload.results) || []).map((r) => ({ e: String(r[0]), n: +r[1] || 0 })); }, (e) => { S.msUi.ev = []; S.msUi.err = why(e, "PostHog"); })
       .finally(() => { S.msUi.busy = false; render(); });
@@ -305,7 +368,7 @@
     const u = S.msUi, q = u.q.trim().toLowerCase(), list = (u.ev || []).filter((x) => !q || x.e.toLowerCase().includes(q)).slice(0, 40);
     const exact = q && (u.ev || []).some((x) => x.e.toLowerCase() === q);
     return `${u.err ? `<p class="ms-err">${esc(u.err)}</p>` : ""}${u.busy ? `<p class="ms-none">Reading PostHog's events from the last 30 days…</p>` : ""}
-      ${list.map((x) => `<div class="ms-c"><span class="grow"><span class="ms-cn"><b class="ellipsis">${esc(x.e)}</b></span><i>${n(x.n)} times in the last 30 days</i></span><button class="btn sm" data-act="msEvPick" data-v="${esc(x.e)}">Use</button></div>`).join("")}
+      ${list.map((x) => `<div class="ms-c"><span class="grow"><span class="ms-cn"><b class="ellipsis">${esc(x.e)}</b></span><i>${n(x.n)} ${x.who ? "people" : "times"} in the last 30 days</i></span><button class="btn sm" data-act="msEvPick" data-v="${esc(x.e)}">Use</button></div>`).join("")}
       ${q && !exact ? `<div class="ms-c"><span class="grow"><span class="ms-cn"><b class="ellipsis">${esc(u.q.trim())}</b></span><i>Not seen in the last 30 days. Use it if it's new with this launch.</i></span><button class="btn sm" data-act="msEvPick" data-v="${esc(u.q.trim())}">Use</button></div>` : ""}`;
   };
   MODALS.msEvent = (m) => {

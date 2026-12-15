@@ -630,6 +630,11 @@
       steps: ["Paste the key", "Check"] },
   };
   const ORDER = ["slack", "email", "posthog", "moengage", "redash"]; // 10 Dec: no Linear; Spotlight keeps the status itself
+  // 15 Dec: on Spotlight's own server, Redash carries MoEngage's and PostHog's numbers too (from BigQuery), so those two
+  // aren't listed to connect there. Their pages stay, for anyone with a link.
+  const viaRd = () => typeof claude !== "undefined" && !!claude && claude.host === "spotlight";
+  const LIST = () => (viaRd() ? ORDER.filter((k) => k !== "posthog" && k !== "moengage") : ORDER);
+  const whyOf = (k, t) => (viaRd() && k === "redash" ? "Each launch's campaigns, who tried it and who came back, from MoEngage and PostHog's data in BigQuery." : t.why);
   S.cx = store.get("cx") || {};
   const save = () => store.set("cx", S.cx);
   const st = (k) => (S.cx[k] ||= { st: "off" });
@@ -650,11 +655,11 @@
 
   // The checklist: every tool, in the order to connect them.
   const realRow = (k, i) => { const c = (V1.connSt() || {})[k], t = T[k], st = c ? c.st : ["Not built yet", ""], ok = st[1] === "good";
-    return `<a class="cx-r ${ok ? "on" : "off"}" href="#/settings/${k}"><span class="cx-n">${ok ? icon("check", 14) : i + 1}</span><span class="ap-cic">${icon(t.ic, 18)}</span><span class="grow"><b>${t.name}</b><span>${esc(t.why)}</span></span><span class="ap-chip ${ok ? "good" : ""}">${esc(st[0])}</span><span class="btn sm ghost">Open</span></a>`; };
-  const realN = () => ORDER.filter((k) => ((V1.connSt() || {})[k] || { st: ["", ""] }).st[1] === "good").length;
+    return `<a class="cx-r ${ok ? "on" : "off"}" href="#/settings/${k}"><span class="cx-n">${ok ? icon("check", 14) : i + 1}</span><span class="ap-cic">${icon(t.ic, 18)}</span><span class="grow"><b>${t.name}</b><span>${esc(whyOf(k, t))}</span></span><span class="ap-chip ${ok ? "good" : ""}">${esc(st[0])}</span><span class="btn sm ghost">Open</span></a>`; };
+  const realN = () => LIST().filter((k) => ((V1.connSt() || {})[k] || { st: ["", ""] }).st[1] === "good").length;
   const overview = () => honest() ? `<section class="nl-card cx-top"><div class="cx-th"><span class="grow"><b>Spotlight's tools</b><span>What each one lets Spotlight do, and whether it works here yet. Nothing here is simulated.</span></span></div>
-      <div class="cx-prog"><span class="cx-bar"><i style="width:${(realN() / ORDER.length) * 100}%"></i></span><span class="cx-pn">${realN()} of ${ORDER.length} working</span></div>
-      <div class="cx-list">${ORDER.map(realRow).join("")}</div></section>
+      <div class="cx-prog"><span class="cx-bar"><i style="width:${(realN() / LIST().length) * 100}%"></i></span><span class="cx-pn">${realN()} of ${LIST().length} working</span></div>
+      <div class="cx-list">${LIST().map(realRow).join("")}</div></section>
     <section class="nl-card cx-top cx-claude"><a class="cx-r" href="#/settings/claude"><span class="ap-cic">${icon("sparkle", 18)}</span><span class="grow"><b>Claude</b><span>Rewrites a touchpoint's words and sums up the weekly report.</span></span><span class="ap-chip">${esc(((V1.connSt() || {}).claude || { st: ["Not available here"] }).st[0])}</span></a></section>` : `<section class="nl-card cx-top"><div class="cx-th"><span class="grow"><b>Connect Spotlight's tools</b><span>An admin connects each one once, for everyone. Keys and sign-ins stay on Spotlight's server; nobody sees them again after saving.</span></span>${proto0}</div>
       <div class="cx-prog"><span class="cx-bar"><i style="width:${(n() / ORDER.length) * 100}%"></i></span><span class="cx-pn">${n()} of ${ORDER.length} connected</span></div>
       <div class="cx-list">${ORDER.map((k, i) => { const t = T[k], s = st(k); return `<a class="cx-r ${s.st}" href="#/settings/${k}"><span class="cx-n">${s.st === "on" ? icon("check", 14) : i + 1}</span><span class="ap-cic">${icon(t.ic, 18)}</span><span class="grow"><b>${t.name}</b><span>${s.st === "on" ? `Connected by ${esc(s.by || me().name)} · ${esc(s.at || "today")}` : s.st === "broken" ? esc(s.why || "It stopped working") : esc(t.why)}</span></span>${chipOf(k)}<span class="btn sm ${s.st === "on" ? "ghost" : s.st === "broken" ? "primary" : ""}">${s.st === "on" ? "Manage" : s.st === "broken" ? "Fix" : s.st === "setup" ? "Continue" : "Set up"}</span></a>`; }).join("")}</div></section>
