@@ -61,11 +61,16 @@
   };
 
   /* Each stage a heading with its line under it, then its rows; one quiet line of column names above them all. */
-  const empty = (tr) => (tr === "int" ? "No team step here" : tr === "ext" ? "Users see nothing yet" : "Nothing here yet");
+  // 15 Dec: an empty stage still shows, so the page reads the same for every size; its line says why it's empty.
+  const empty = (tr, s) => {
+    const sz = (SIZES.find(([k]) => k === size()) || [, "launch"])[1], tk = S.rsF.tr ? `${TRN[S.rsF.tr].toLowerCase()} ` : "";
+    if (fOn() && (S.rsF.tr || S.rsF.team)) return `No ${tk}touchpoints in ${s.name}${S.rsF.team ? ` made by ${S.rsF.team}` : ""}${s.all ? ` · ${s.all} hidden by the filter` : ""}`;
+    return `Nothing in ${s.name} for ${/^[AEIOU]/.test(sz) ? "an" : "a"} ${sz} yet`;
+  };
   const heads = (stages, tr, outOf, extra, needOf) => `<div class="rs-flat" aria-label="Stage by stage">
       ${stages.map((s) => `<section class="rs-st"><div class="rs-sh"><h2>${esc(s.name)}</h2><span>${esc(bare(s.c.note))}</span></div>
-        <div class="rs-l">${s.ks.map((k) => row(k)).join("") || `<p class="rs-none">${empty(tr)}</p>`}</div>
-        <button class="rs-add" data-act="v1TpNew" data-out="${outOf(s.c)}">${icon("plus", 14)} Add touchpoint</button></section>`).join("")}
+        <div class="rs-l">${s.ks.map((k) => row(k)).join("") || `<p class="rs-none">${esc(empty(tr, s))}</p>`}</div>
+        <button class="rs-add" data-act="v1TpNew" data-out="${outOf(s.c)}" data-st="${esc(s.id)}">${icon("plus", 14)} Add touchpoint</button></section>`).join("")}
       ${!stages.some((s) => s.ks.length) && !extra.length ? `<div class="rs-empty"><b>Nothing matches these filters</b><span>No ${S.rsF.tr ? `${TRN[S.rsF.tr].toLowerCase()} ` : ""}steps${S.rsF.team ? ` made by ${esc(S.rsF.team)}` : ""} in this size.</span><button class="btn sm" data-act="rsFx" data-k="all">Clear filters</button></div>` : ""}
       ${extra.length ? `<section class="rs-st"><div class="rs-sh"><h2>Only when it's needed</h2><span>Not in every plan. These join when the launch calls for them.</span></div>
         <div class="rs-l">${extra.map((k) => row(k, { need: needOf(k) })).join("")}</div></section>` : ""}${V1.removedSection ? V1.removedSection() : ""}
@@ -77,12 +82,11 @@
     const ks = V1.pbLevelItems(lv).filter((k) => !k.optional), n = { ext: ks.filter((k) => !V1.isInt(k)).length }; n.int = ks.length - n.ext;
     const seg = (act, cur, opts, label) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, w]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${w}</button>`).join("")}</div>`;
     const num = (t) => `<span class="pc-n tnum">${n[t]}</span>`;
-    const stages = V1.phases(lv).map(([id, name, c]) => ({ id, name, c, ks: ks.filter((k) => V1.cat(k).phase === id && show(k)).sort((a, b) => (b.before || 0) - (a.before || 0)) }));
+    const stages = V1.phases(lv).map(([id, name, c]) => ({ id, name, c, all: ks.filter((k) => V1.cat(k).phase === id).length, ks: ks.filter((k) => V1.cat(k).phase === id && show(k)).sort((a, b) => (b.before || 0) - (a.before || 0)) }));
     const extra = lv === "festival" ? [] : V1.pbLevelAll(lv).filter((k) => !ks.some((x) => x.id === k.id) && show(k));
     const needOf = (k) => { const it = V1.pbItem(k.id) || k; return it.need ? `When ${it.need.charAt(0).toLowerCase()}${it.need.slice(1)}` : NEED[k.why] || "Added by hand"; };
     const p = V1.prioOfLevel ? V1.prioOfLevel(lv) : "P1";
     const allRows = [...ks, ...(lv === "festival" ? [] : V1.pbLevelAll(lv).filter((k) => !ks.some((x) => x.id === k.id)))], fl = fOn() ? filters(allRows) : null;
-    if (fOn()) stages.splice(0, stages.length, ...stages.filter((s) => s.ks.length || (!S.rsF.tr && !S.rsF.team)));
     const outOf = (c) => (c.day == null ? (lv === "festival" ? -14 : -21) : c.day);
     return `<div class="page v1p pc-page rs-page">
       <div class="lx-top pc-top">${V1.head({ title: "Set the rules", meta: "The plan every new launch starts from. Changes save as you make them, for everyone.",

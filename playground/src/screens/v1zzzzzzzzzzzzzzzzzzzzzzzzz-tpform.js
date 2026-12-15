@@ -64,19 +64,22 @@
     const stage = (() => { try { const id = V1.cpOf(d.out, lv, team), cp = V1.cpList(lv).find((x) => x.id === id); return cp ? cp.name : ""; } catch (_) { return ""; } })();
     const dayIn = (i, v, name) => `<span class="tf2-n"><input class="input re-n" type="number" min="0" max="60" value="${v}" data-in="v1TfDay" data-i="${i}" aria-label="${name}: days before launch"><span class="faint">days before</span></span>`;
     const sizeRow = (i, name, on, v, act) => `<div class="tf2-lc ${on ? "on" : ""}"><label class="check"><input type="checkbox" data-act="${act}" data-i="${i}" ${on ? "checked" : ""}><span>${name}</span></label>${on ? dayIn(i, v, name) : `<span class="faint">Not in it</span>`}</div>`;
-    const sizes = fest ? sizeRow("f", "Festival", d.fest != null, d.fest, "v1TfFest") : LVS.map(([, n], i) => sizeRow(i, n, d.before[i] != null, d.before[i], "v1TfLv")).join("");
+    // Opened under a size, it's for that size: one ready day, no picking sizes again.
+    const li = { big: 0, feature: 1, improvement: 2 }[lv];
+    const sizes = `<span class="tf2-n">${fest ? dayIn("f", d.fest ?? 7, "Festival") : dayIn(li, d.before[li] ?? 7, LVS[li][1])}<span class="tf2-cap">for ${fest ? "Festival" : LVS[li][1]}</span></span>`;
+    const stName = (V1.cpList(lv).find((c) => c.id === d.stage) || {}).name || "";
     const l = launchById("github") || { id: "sample", name: "Your feature", icon: "✨", kind: "feature", level: "feature" };
     const pv = !team && d.where && d.name.trim() && window.pvGeneric ? `<div class="tf2-pv"><span class="tf2-l">Preview</span><div class="pbtd-frame">${window.pvGeneric(l, d.where, { title: d.name, body: d.what })}</div></div>` : "";
     const problem = V1.tpProblem(d, { id: "__new" });
     return `<div class="modal tf tf2" role="dialog" aria-modal="true" aria-label="New touchpoint" style="width:min(640px,100%)">
-      <div class="modal-head"><div><b>New touchpoint</b><span>Its team finds it in Tasks, for the sizes you pick</span></div><button class="btn sm" data-act="v1TfClose">Close</button></div>
+      <div class="modal-head"><div><b>New touchpoint${stName ? ` · ${esc(stName)}` : ""}</b><span>For ${fest ? "Festival" : LVS[li][1]} plans. Its team finds it in Tasks.</span></div></div>
       <div class="modal-body tf2-b">
         ${row("Name", txt("name", "e.g. Webinar invite", "Name", true))}
         ${row("Track", `<span class="seg"><button data-act="v1TfTrack" data-v="ext" aria-pressed="${!team}">External</button><button data-act="v1TfTrack" data-v="int" aria-pressed="${team}">Internal</button></span><span class="tf2-cap">${team ? "A step the teams do, like a kickoff or a sign-off" : "Something people see, like an email or a card"}</span>`)}
         ${row("What it is", txt("what", team ? "One line: what the team does" : "One line, e.g. An invite to a live walkthrough", "What it is"))}
         ${team ? row("Who's in it", txt("people", "e.g. Product, Design, Engineering", "Who's in it")) + row("Done when", txt("done", "e.g. The PRD is shared", "Done when")) + row("In Slack", `<textarea class="input tf2-ta" rows="2" data-in="v1TfTxt" data-k="slack" placeholder="What to post, in a line or two" aria-label="In Slack">${esc(d.slack || "")}</textarea>`)
           : row("Where", sel("v1TfWhereSel", "Where", WHX, d.where, "Pick where people see it")) + row("Goes out", `<span class="tf2-n">${outSign === "on" ? "" : `<input class="input re-n" type="number" min="1" max="60" value="${Math.abs(d.out)}" data-in="v1TfOut" aria-label="Days"><span class="faint">days</span>`}${sel("v1TfOutSel", "Before, on or after launch", [["before", "before launch"], ["on", "on launch day"], ["after", "after launch"]], outSign)}</span>${stage ? `<span class="tf2-cap">In ${esc(stage)}</span>` : ""}`)}
-        ${row(team ? "Happens" : "Ready by", `<div class="tf2-lv">${sizes}</div>`)}
+        ${row(team ? "Happens" : "Ready by", sizes)}
         ${row(team ? "Led by" : "Made by", sel("v1TfOwner", "Team", TEAMS.map((t) => [t, t]), d.owner))}
         ${row("In new plans", `<span class="seg"><button data-act="v1TfOpt" data-v="0" aria-pressed="${!d.optional}">Suggested</button><button data-act="v1TfOpt" data-v="1" aria-pressed="${!!d.optional}">Optional</button></span>`)}
         ${pv}
@@ -130,5 +133,71 @@
     const ids = [...gone()]; if (!ids.length) return "";
     return `<section class="rs-st rs-gone"><div class="rs-sh"><h2>Removed</h2><span>Not in any new plan. Bring one back and it's suggested as before.</span></div>
       <div class="rs-l">${ids.map((id) => { const it = V1.pbItem(id) || { id, name: id }; return `<div class="rs-i rs-gi"><span class="rs-n"><span class="pc-tx"><b>${esc(it.name)}</b><span>${esc(it.owner || "")}</span></span></span><span class="rs-tk">${V1.trackTag(V1.trackOf({ id }))}</span><span class="grow"></span><button class="btn sm" data-act="v1TpRestore" data-i="${esc(id)}">Restore</button></div>`; }).join("")}</div></section>`;
+  };
+})();
+
+/* 15 Dec, later: "Add touchpoint" under a stage first offers what the playbook already has and this size doesn't:
+   a touchpoint from another size, or one that was removed. Each says which stage it would land in for this size,
+   and the ones that land in the stage you clicked come first. "Create a new touchpoint" opens the form, which knows
+   the size and the stage from where you clicked, so it asks only for that size's ready day. */
+(() => {
+  if (typeof V1 === "undefined") return;
+  const IDX = { big: 0, feature: 1, improvement: 2 }, LVN = { big: "Big launch", feature: "Feature", improvement: "Improvement", festival: "Festival" };
+  const num = (b) => (Array.isArray(b) ? b.find((x) => x != null) : b);
+  const newForm = ACT.v1TpNew; // the form (with its defaults), from the file above
+  const stageName = (lv, id) => (V1.cpList(lv).find((c) => c.id === id) || {}).name || "";
+  // What it would be in this size: its ready day, the day it goes out, the stage that lands it in.
+  const fit = (k, lv) => {
+    const team = k.track === "int", other = num(k.before) ?? 7;
+    let out = 0; try { out = V1.cat({ id: k.id }).out || 0; } catch (_) {}
+    const ready = team ? Math.max(0, other) : Math.max(other, out < 0 ? -out : 0);
+    const o = team ? -ready : out;
+    return { ready, out: o, st: V1.cpOf(o, lv, false) };
+  };
+  const candidates = (lv) => {
+    const i = IDX[lv]; if (i == null) return [];
+    const gone = (id) => V1.isRemoved && V1.isRemoved(id);
+    return KIT_TEMPLATE.filter((k) => k.before[i] == null || gone(k.id)).map((k) => ({ k, f: fit(k, lv), gone: gone(k.id), from: LVN[["big", "feature", "improvement"][k.before.findIndex((x) => x != null)]] || "" }));
+  };
+  ACT.v1TpNew = (el) => {
+    const lv = S.pbLevel || "big";
+    S.tpAdd = { out: el.dataset.out ?? "-7", st: el.dataset.st || "", lv, q: "" };
+    if (IDX[lv] == null || !candidates(lv).length) { S.modal = null; newForm({ dataset: { out: S.tpAdd.out } }); S.ruleEdit.d.stage = S.tpAdd.st; return; }
+    S.modal = { kind: "v1TpAdd" };
+  };
+  IN.v1TpAddQ = (el) => { S.tpAdd.q = el.value; return true; };
+  ACT.v1TpAddNew = () => { const a = S.tpAdd; S.modal = null; newForm({ dataset: { out: a.out } }); S.ruleEdit.d.stage = a.st; };
+  ACT.v1TpAddPick = (el) => {
+    const a = S.tpAdd, id = el.dataset.i, i = IDX[a.lv], k = KIT_TEMPLATE.find((x) => x.id === id); if (!k) return;
+    const f = fit(k, a.lv), name = k.name;
+    if (V1.isRemoved && V1.isRemoved(id)) ACT.v1TpRestore({ dataset: { i: id } });
+    if (k.before[i] == null) {
+      const cu = S.customTps.find((x) => x.id === id);
+      if (cu) { cu.before = [...(cu.before || [null, null, null])]; cu.before[i] = f.ready; S.pbLog.push({ id, ...V1.actor(), what: `${name}: added to ${LVN[a.lv]}` }); V1.applyRules(); }
+      else { ACT.v1RuleEdit({ dataset: { i: id } }); S.ruleEdit.d.before[i] = f.ready; ACT.v1RuleSave(); S.ruleEdit = null; }
+    }
+    S.modal = null;
+    toast(`${name} added to ${LVN[a.lv]} · in ${stageName(a.lv, f.st)}, ready ${plural(f.ready, "day")} before`);
+  };
+  MODALS.v1TpAdd = () => {
+    const a = S.tpAdd; if (!a) return "";
+    const q = a.q.trim().toLowerCase(), here = stageName(a.lv, a.st);
+    const all = candidates(a.lv).filter((c) => !q || c.k.name.toLowerCase().includes(q));
+    const mine = all.filter((c) => c.f.st === a.st), rest = all.filter((c) => c.f.st !== a.st);
+    const row = (c) => { const it = V1.pbItem(c.k.id) || c.k, W = V1.WHERE[(V1.CAT[c.k.id] || {}).where] || V1.WHERE.home;
+      return `<button class="ta-r" data-act="v1TpAddPick" data-i="${esc(c.k.id)}"><span class="pc-ic">${icon(it.ic || W.icon, 16)}</span>
+        <span class="ta-tx"><b>${esc(c.k.name)}</b><span>${c.gone ? "Removed earlier" : c.from ? `In ${esc(c.from)} plans` : "In no plan yet"} · ${c.k.track === "int" ? esc(c.k.owner || "") : esc(W.name)} · ready ${plural(c.f.ready, "day")} before</span></span>
+        ${V1.trackTag(c.k.track === "int" ? "int" : "ext")}<span class="ta-add">${icon("plus", 14)} Add</span></button>`; };
+    const group = (title, xs) => (xs.length ? `<div class="ta-g"><span class="ta-gh">${esc(title)}</span>${xs.map(row).join("")}</div>` : "");
+    return `<div class="modal ta" role="dialog" aria-modal="true" aria-label="Add a touchpoint to ${esc(here)}" style="width:min(560px,100%)">
+      <div class="modal-head"><div><b>Add to ${esc(here)} · ${esc(LVN[a.lv])}</b><span>Reuse one the playbook already has, or create a new one</span></div></div>
+      <div class="ta-top"><input class="input" value="${esc(a.q)}" data-in="v1TpAddQ" placeholder="Search touchpoints" aria-label="Search touchpoints" autofocus></div>
+      <div class="modal-body ta-b">
+        <button class="ta-r ta-new" data-act="v1TpAddNew"><span class="pc-ic">${icon("plus", 16)}</span><span class="ta-tx"><b>Create a new touchpoint</b><span>Starts in ${esc(here)}, for ${esc(LVN[a.lv])}</span></span></button>
+        ${group(`Lands in ${here}`, mine)}${group(mine.length ? "Lands in another stage" : `From other sizes · they land by their own day`, rest)}
+        ${all.length ? "" : `<p class="ta-none">${q ? `Nothing called “${esc(a.q)}”. Create it as a new touchpoint.` : `Every touchpoint is already in ${esc(LVN[a.lv])}.`}</p>`}
+      </div>
+      <div class="cm-foot"><span class="grow"></span><button class="btn" data-act="closeModal">Cancel</button></div>
+    </div>`;
   };
 })();
