@@ -106,8 +106,9 @@
     return `<svg class="lh2-ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rises to ${pc(nb.did, nb.reached)} by day ${days}">${grid}<path class="ln" d="${d}"/><circle class="end" cx="${x(days - 1)}" cy="${y(pts[days - 1])}" r="4"/></svg>`;
   }
   function layout(l) {
-    const c = cfg(l), s = c.success, nb0 = numbers(l), nb = s && nb0.rows.length ? nb0 : null, lab = s ? esc(s.label) : "Success";
+    const c = cfg(l), s = c.success, nb0 = numbers(l), out = nb0.day > 0, nb = s && out && nb0.rows.length ? nb0 : null, lab = s ? esc(s.label) : "Success";
     const say = !s ? "" : nb ? `<p class="ap-note lh2-note st-note"><span class="otl-hc none">Example numbers</span><span>${nb.day > 0 ? `Day ${nb.day} since launch` : "Not out yet: how it will read"} · success is ${lab}, from ${esc(s.event)}</span></p>`
+      : !out && launchDate(l) ? `<p class="ap-note lh2-note ms-skn">Success is ${lab} · out on ${fmtDay(launchDate(l))}, numbers start that day</p>`
       : `<p class="ap-note lh2-note ms-skn">Success is ${lab} · these fill in once a touchpoint is set up below</p>`;
     const cell = (a, v, sub) => `<div class="lh2-c"><span class="lh2-cl">${a}</span><b class="tnum">${nb ? v : sk(72)}</b><span class="lh2-cs">${sub}</span></div>`;
     const cells = [cell("People reached", nb && n(nb.reached), nb ? `Sent or seen, ${nb.rows.length} touchpoint${nb.rows.length > 1 ? "s" : ""}` : "Sent or seen"),
