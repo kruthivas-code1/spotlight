@@ -37,18 +37,42 @@
       <span class="rs-tk">${V1.trackTag(t)}</span><span class="rs-o">${esc(k.owner)}</span><span class="rs-d tnum">${ready(k)}</span><span class="rs-go">${icon("chevR", 16)}</span></a>`;
   };
 
+  /* Filters on the column names (15 Dec): Track and Made by. External is on when the page opens, since users' side is
+     what people check first. What's on is said twice: the column name turns into its value, and a line above the list
+     says how many of how many show, with each filter as a chip that clears it. Stages with nothing left step aside. */
+  S.rsF ||= { tr: "ext", team: "" };
+  const TRN = { ext: "External", int: "Internal" };
+  const fOn = () => S.pbSetLook === "heads";
+  const pass = (k, f = S.rsF) => (!f.tr || V1.trackOf(k) === f.tr) && (!f.team || k.owner === f.team);
+  IN.rsF = (el) => { S.rsF = { ...S.rsF, [el.dataset.k]: el.value }; return true; };
+  ACT.rsFx = (el) => { const k = el.dataset.k; S.rsF = k === "all" ? { tr: "", team: "" } : { ...S.rsF, [k]: "" }; };
+  const fSel = (k, name, opts) => { const v = S.rsF[k], on = !!v, cur = on ? (opts.find(([x]) => x === v) || [, v])[1] : name;
+    return `<label class="rs-f ${on ? "on" : ""}"><span>${esc(on ? cur.replace(/ \(\d+\)$/, "") : name)}</span>${icon("chevD", 14)}<select data-in="rsF" data-k="${k}" aria-label="Filter by ${name.toLowerCase()}">${[["", k === "tr" ? "All tracks" : "All teams"], ...opts].map(([x, w]) => `<option value="${esc(x)}" ${x === v ? "selected" : ""}>${esc(w)}</option>`).join("")}</select></label>`; };
+  const filters = (all) => {
+    const nTr = (t) => all.filter((k) => pass(k, { ...S.rsF, tr: t })).length, nTeam = (t) => all.filter((k) => pass(k, { ...S.rsF, team: t })).length;
+    const teams = [...new Set(all.map((k) => k.owner))].sort((a, b) => TEAMS.indexOf(a) - TEAMS.indexOf(b));
+    if (S.rsF.team && !teams.includes(S.rsF.team)) teams.push(S.rsF.team);
+    return { tr: fSel("tr", "Track", ["ext", "int"].map((t) => [t, `${TRN[t]} (${nTr(t)})`])), team: fSel("team", "Made by", teams.map((t) => [t, `${t} (${nTeam(t)})`])) };
+  };
+  const status = (all) => {
+    const shown = all.filter((k) => pass(k)).length, chips = [["tr", TRN[S.rsF.tr]], ["team", S.rsF.team]].filter(([, v]) => v);
+    if (!chips.length) return `<span class="rs-cnt tnum">All ${all.length} in this plan</span>`;
+    return `<span class="rs-cnt tnum" role="status">Showing ${shown} of ${all.length}</span>${chips.map(([k, v]) => `<button class="rs-chip" data-act="rsFx" data-k="${k}" aria-label="${esc(`Remove filter: ${v}`)}">${k === "tr" ? `<i class="pc-dot ${S.rsF.tr}"></i>` : ""}${esc(v)}${icon("x", 12)}</button>`).join("")}${chips.length > 1 ? `<button class="rs-clr" data-act="rsFx" data-k="all">Clear all</button>` : ""}`;
+  };
+
   /* Each stage a heading with its line under it, then its rows; one quiet line of column names above them all. */
   const empty = (tr) => (tr === "int" ? "No team step here" : tr === "ext" ? "Users see nothing yet" : "Nothing here yet");
   const heads = (stages, tr, outOf, extra, needOf) => `<div class="rs-flat" aria-label="Stage by stage">
       ${stages.map((s) => `<section class="rs-st"><div class="rs-sh"><h2>${esc(s.name)}</h2><span>${esc(bare(s.c.note))}</span></div>
         <div class="rs-l">${s.ks.map((k) => row(k)).join("") || `<p class="rs-none">${empty(tr)}</p>`}</div>
         <button class="rs-add" data-act="v1TpNew" data-out="${outOf(s.c)}">${icon("plus", 14)} Add to ${esc(s.name)}</button></section>`).join("")}
+      ${!stages.some((s) => s.ks.length) && !extra.length ? `<div class="rs-empty"><b>Nothing matches these filters</b><span>No ${S.rsF.tr ? `${TRN[S.rsF.tr].toLowerCase()} ` : ""}steps${S.rsF.team ? ` made by ${esc(S.rsF.team)}` : ""} in this size.</span><button class="btn sm" data-act="rsFx" data-k="all">Clear filters</button></div>` : ""}
       ${extra.length ? `<section class="rs-st"><div class="rs-sh"><h2>Only when it's needed</h2><span>Not in every plan. These join when the launch calls for them.</span></div>
         <div class="rs-l">${extra.map((k) => row(k, { need: needOf(k) })).join("")}</div></section>` : ""}
     </div>`;
 
   const page = (r) => {
-    const lv = size(), tr = S.pbSetLook === "heads" ? "both" : S.pcTrack, show = (k) => tr === "both" || V1.trackOf(k) === tr;
+    const lv = size(), tr = fOn() ? "both" : S.pcTrack, show = (k) => (fOn() ? pass(k) : tr === "both" || V1.trackOf(k) === tr);
     if (!r.sub && S.ruleEdit && !S.ruleEdit.isNew) S.ruleEdit = null; // a draft nobody is looking at is let go
     const ks = V1.pbLevelItems(lv).filter((k) => !k.optional), n = { ext: ks.filter((k) => !V1.isInt(k)).length }; n.int = ks.length - n.ext;
     const seg = (act, cur, opts, label) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, w]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${w}</button>`).join("")}</div>`;
@@ -57,12 +81,14 @@
     const extra = lv === "festival" ? [] : V1.pbLevelAll(lv).filter((k) => !ks.some((x) => x.id === k.id) && show(k));
     const needOf = (k) => { const it = V1.pbItem(k.id) || k; return it.need ? `When ${it.need.charAt(0).toLowerCase()}${it.need.slice(1)}` : NEED[k.why] || "Added by hand"; };
     const p = V1.prioOfLevel ? V1.prioOfLevel(lv) : "P1";
+    const allRows = [...ks, ...(lv === "festival" ? [] : V1.pbLevelAll(lv).filter((k) => !ks.some((x) => x.id === k.id)))], fl = fOn() ? filters(allRows) : null;
+    if (fOn()) stages.splice(0, stages.length, ...stages.filter((s) => s.ks.length || (!S.rsF.tr && !S.rsF.team)));
     const outOf = (c) => (c.day == null ? (lv === "festival" ? -14 : -21) : c.day);
     return `<div class="page v1p pc-page rs-page">
       <div class="lx-top pc-top">${V1.head({ title: "Set the rules", meta: "The plan every new launch starts from. Changes save as you make them, for everyone.",
         action: `<button class="btn sm" data-act="v1PbPop" data-k="rules">${icon("calendar", 14)} Launch day rules</button><button class="btn sm" data-act="v1PbPop" data-k="limits">${icon("inbox", 14)} Message limits</button><button class="btn sm primary" data-act="pbSetDone">Done</button>` })}
-        ${S.pbSetLook === "heads" ? `<div class="pc-bar">${seg("v1Pb5Lv", lv, SIZES, "Launch size")}<span class="rs-cnt tnum"><span><i class="pc-dot ext"></i>${n.ext} external</span><span><i class="pc-dot int"></i>${n.int} internal</span></span><span class="grow"></span><button class="btn sm ghost" data-act="v1CpEdit" data-id="${stages[0] ? stages[0].id : ""}">Edit stages</button></div>
-        <div class="rs-cols" aria-hidden="true"><span>What happens</span><span>Track</span><span>Made by</span><span>Ready by</span><span></span></div></div>`
+        ${S.pbSetLook === "heads" ? `<div class="pc-bar">${seg("v1Pb5Lv", lv, SIZES, "Launch size")}<span class="rs-fs">${status(allRows)}</span><span class="grow"></span><button class="btn sm ghost" data-act="v1CpEdit" data-id="${(V1.phases(lv)[0] || [""])[0]}">Edit stages</button></div>
+        <div class="rs-cols"><span>What happens</span>${fl.tr}${fl.team}<span>Ready by</span><span></span></div></div>`
         : `<div class="pc-bar">${seg("v1Pb5Lv", lv, SIZES, "Launch size")}${seg("pcTrack", tr, [["both", "Both"], ["ext", `<i class="pc-dot ext"></i>External${num("ext")}`], ["int", `<i class="pc-dot int"></i>Internal${num("int")}`]], "Track")}</div></div>
       <div class="rs-meta"><span class="rs-p">Priority on a shared day</span><span class="seg" role="group" aria-label="Priority">${["P0", "P1", "P2"].map((x) => `<button data-act="v1PbPrio" data-p="${x}" aria-pressed="${p === x}">${x}</button>`).join("")}</span><span class="grow"></span><button class="btn sm ghost" data-act="v1CpEdit" data-id="${stages[0] ? stages[0].id : ""}">Edit stages</button></div>`}
       ${S.pbSetLook === "heads" ? heads(stages, tr, outOf, extra, needOf) : `<section class="card rs-card" aria-label="${esc(SIZES.find(([k]) => k === lv)[1])}, stage by stage">
