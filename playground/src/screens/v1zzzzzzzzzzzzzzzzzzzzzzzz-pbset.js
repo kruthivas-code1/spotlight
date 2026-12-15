@@ -106,11 +106,11 @@
   /* Priority on a shared day, per size, now lives in Launch day rules: the same action, told which size. */
   ACT.rsPrio = (el) => { const was = S.pbLevel; S.pbLevel = el.dataset.lv; ACT.v1PbPrio(el); S.pbLevel = was; };
   const PRIO_SAY = { P0: "Goes first when launches share a day", P1: "Goes after any P0 on a shared day", P2: "Gives way to P0 and P1 launches" };
-  V1.prioCard = () => { const can = V1.canEditRules();
-    return `<section class="card dr rs-pr"><div class="dr-h"><span class="grow"><b>Priority on a shared day</b><span>When two launches land on one day, the higher one goes first. Each size has its own.</span></span></div>
-      <ul class="dr-list">${SIZES.filter(([k]) => k !== "festival").map(([k, name]) => { const p = V1.prioOfLevel(k);
-        return `<li class="dr-r"><span class="grow"><span class="dr-t"><b>${name}</b></span><span class="dr-s">${PRIO_SAY[p]}</span></span>
-          ${can ? `<span class="seg" role="group" aria-label="Priority for ${name}">${["P0", "P1", "P2"].map((x) => `<button data-act="rsPrio" data-lv="${k}" data-p="${x}" aria-pressed="${p === x}">${x}</button>`).join("")}</span>` : `<span class="chip">${p}</span>`}</li>`; }).join("")}</ul></section>`; };
+  // Only the size being edited: on Big launch you set Big launch's priority, not the others'. A festival has none.
+  V1.prioCard = () => { const can = V1.canEditRules(), k = size(), name = (SIZES.find(([x]) => x === k) || [, ""])[1];
+    if (k === "festival") return ""; const p = V1.prioOfLevel(k);
+    return `<section class="card dr rs-pr"><ul class="dr-list"><li class="dr-r"><span class="grow"><span class="dr-t"><b>${esc(name)}: priority on a shared day</b></span><span class="dr-s">${PRIO_SAY[p]}. When two launches land on one day, the higher one goes first.</span></span>
+      ${can ? `<span class="seg" role="group" aria-label="Priority for ${esc(name)}">${["P0", "P1", "P2"].map((x) => `<button data-act="rsPrio" data-lv="${k}" data-p="${x}" aria-pressed="${p === x}">${x}</button>`).join("")}</span>` : `<span class="chip">${p}</span>`}</li></ul></section>`; };
   const prevRules = V1.dayRulesPage;
   V1.dayRulesPage = () => prevRules() + V1.prioCard();
 })();
