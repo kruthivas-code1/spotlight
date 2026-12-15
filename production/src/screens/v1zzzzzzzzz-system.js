@@ -346,7 +346,7 @@
     else if (L.doneInLinear) banner = `<div class="tp-al"><span class="tp-ali">${icon("check", 16)}</span><span class="grow"><b>${esc(L.who)} marked it Done in Linear</b><span>${power() ? "It counts as ready once you approve it." : `Waiting for ${esc(L.owner)} to approve it.`}</span></span>${power() ? `<span class="tp-ala">${btn("Approve", "lh4Approve", "primary")}${btn("Ask for changes", "lh4Ask", "", 'data-kind="changes"')}</span>` : ""}</div>`;
 
     /* Where it's at, and what's needed now */
-    const due = k.due ? fmtDay(k.due) : `${k.before} days before`;
+    const due = k.due ? fmtDay(k.due) : V1.dueWords(k);
     const now = gone ? ["Removed", "Nothing to do here"] : si === 0 ? [`Not started`, `${esc(L.team)} picks it up in Linear · ready by ${due}`] : si === 1 ? [`${esc(L.who)} is on it`, `Ready by ${due}${late ? ` · ${plural(daysFrom(k.due, TODAY), "day")} late` : ""}`] : si === 2 ? [`In review`, power() ? "Look at the work below, then approve it or ask for changes" : `Waiting for ${esc(L.owner)} to approve it`] : [`Approved`, out && daysFrom(TODAY, out) < 0 ? `Went out ${fmtDay(out)}` : `Goes out ${out ? fmtDay(out) : "on its day"}`];
     const act = gone || L.doneInLinear || ask ? "" : si === 2 && power() ? `${btn("Ask for changes", "lh4Ask", "", 'data-kind="changes"')}${btn("Approve", "lh4Approve", "primary")}` : si === 3 && power() ? btn("Reopen", "lh4Ask", "ghost", 'data-kind="reopen"') : si < 2 ? `<span class="tp-wait">Updated in Linear</span>` : "";
     const status = `<section class="tp-card tp-now"><ol class="tp-steps" aria-label="Where it's at: ${STEPS[si]}">${STEPS.map((s, i) => `<li class="${i < si ? "done" : i === si ? "now" : ""}"><i>${i < si ? icon("check", 12) : ""}</i><span>${s}</span></li>`).join("")}</ol>
@@ -878,7 +878,7 @@
     if (S.tpLook !== "focus" || (typeof isV1 === "function" && !isV1())) return prev(l, k);
     const cat = V1.cat(k), w = V1.WHERE[cat.where], L = V1.tpLinear(l, k), key = L.key, si = V1.tpStep(k), out = V1.outDate(l, k);
     const missed = V1.isMissed ? V1.isMissed(l, k) : false, late = k.late && k.status !== "approved", gone = S.tpRemoved[key], ask = S.tpAsk && S.tpAsk.key === key ? S.tpAsk : null;
-    const due = k.due ? fmtDay(k.due) : `${k.before} days before`, lateBy = k.due ? daysFrom(k.due, TODAY) : 0;
+    const due = k.due ? fmtDay(k.due) : V1.dueWords(k), lateBy = k.due ? daysFrom(k.due, TODAY) : 0;
     const btn = (label, act, cls = "", extra = "") => `<button class="btn ${cls}" data-act="${act}" data-key="${key}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}" ${extra}>${label}</button>`;
     const fold = (f) => !!(S.tpFold[key] && S.tpFold[key][f]);
 
@@ -1028,10 +1028,10 @@
     const dirty = F.when !== "any" || F.who !== "any" || F.st.join() !== MT_ST.join() || F.sort !== "due" || F.dir !== 1 || (scopeNow === "all" && tf !== "all");
     const row = (k) => { const out = V1.outDate ? V1.outDate(k.l, k) : null;
       return `<div class="lx-r mt-r" role="row" data-go="#/l/${k.l.id}/plan/${k.id}">
-      <div role="cell" class="lx-c lx-name"><a href="#/l/${k.l.id}/plan/${k.id}"><span class="tile">${k.l.icon}</span><span class="lx-tx"><b class="ellipsis">${esc(k.name)}</b><span class="ellipsis">${esc(k.l.name)}</span></span></a></div>
+      <div role="cell" class="lx-c lx-name"><a href="#/l/${k.l.id}/plan/${k.id}"><span class="tile">${k.l.icon}</span><span class="lx-tx"><b class="ellipsis">${esc(k.name)}</b><span class="ellipsis">${esc(k.l.name)}${k.track === "int" ? " · Internal" : ""}</span></span></a></div>
       <div role="cell" class="lx-c">${V1.itemSt(k)}</div>
-      <div role="cell" class="lx-c"><span class="lx-tx"><b class="tnum ${k.late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : "No date"}</b><span>${k.late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : k.due ? (daysFrom(TODAY, k.due) === 0 ? "Today" : daysFrom(TODAY, k.due) > 0 ? `in ${plural(daysFrom(TODAY, k.due), "day")}` : "") : `${k.before} days before`}</span></span></div>
-      <div role="cell" class="lx-c"><span class="tnum">${out ? fmtDay(out) : "—"}</span></div>
+      <div role="cell" class="lx-c"><span class="lx-tx"><b class="tnum ${k.late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : "No date"}</b><span>${k.late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : k.due ? (daysFrom(TODAY, k.due) === 0 ? "Today" : daysFrom(TODAY, k.due) > 0 ? `in ${plural(daysFrom(TODAY, k.due), "day")}` : "") : V1.dueWords(k)}</span></span></div>
+      <div role="cell" class="lx-c"><span class="tnum">${out && k.track !== "int" ? fmtDay(out) : "—"}</span></div>
       <div role="cell" class="lx-c"><span class="ellipsis">${esc(k.owner)}</span></div>
       <div role="cell" class="lx-c"><span class="ellipsis ${k.as === me() ? "mt-you" : ""}">${k.as ? (k.as === me() ? "You" : esc(k.as)) : "No one yet"}</span></div>
       <div role="cell" class="lx-c mt-go">${scopeNow === "review" ? `<a class="btn sm" href="#/l/${k.l.id}/plan/${k.id}">Review</a>` : icon("chevR", 16)}</div></div>`; };
@@ -1110,7 +1110,7 @@
     if (S.tpLook !== "neat" || (typeof isV1 === "function" && !isV1())) return prev(l, k);
     const cat = V1.cat(k), w = V1.WHERE[cat.where], L = V1.tpLinear(l, k), key = L.key, si = V1.tpStep(k), out = V1.outDate(l, k);
     const missed = V1.isMissed ? V1.isMissed(l, k) : false, late = k.late && k.status !== "approved", gone = S.tpRemoved[key], ask = S.tpAsk && S.tpAsk.key === key ? S.tpAsk : null;
-    const due = k.due ? fmtDay(k.due) : `${k.before} days before`, lateBy = k.due ? daysFrom(k.due, TODAY) : 0, first = L.who.split(" ")[0], sb0 = V1.startBy ? V1.startBy(k) : null, mine = !!(V1.onIt && V1.onIt(L.key));
+    const due = k.due ? fmtDay(k.due) : V1.dueWords(k), lateBy = k.due ? daysFrom(k.due, TODAY) : 0, first = L.who.split(" ")[0], sb0 = V1.startBy ? V1.startBy(k) : null, mine = !!(V1.onIt && V1.onIt(L.key));
     const D = `data-key="${key}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}"`;
     const btn = (label, act, cls = "", extra = "") => `<button class="btn sm ${cls}" data-act="${act}" ${D} ${extra}>${label}</button>`;
     const fold = (f) => !!(S.tpFold[key] && S.tpFold[key][f]);
@@ -1405,7 +1405,11 @@
   const L = (k) => LEVELS[k];
   // Tables read faster as short lists: one fact per line, with a quiet label saying whether all or any must hold.
   const ul = (xs, lead = "") => `${lead ? `<span class="pa-lead">${lead}</span>` : ""}<ul class="pa-ul">${xs.map((x) => `<li>${x}</li>`).join("")}</ul>`;
-  const name = (t, sub) => `<b>${t}</b>${sub ? `<span class="pa-chip tnum">${sub}</span>` : ""}`;
+  const name = (t, sub) => `<b>${t}</b>${[].concat(sub || []).map((x) => `<span class="pa-chip tnum">${x}</span>`).join("")}`;
+  // The counts and the stages are read from the live list, so a rule changed in Set the rules shows here too.
+  const both = (lv) => { const c = V1.pcCounts(lv); return [`${c.ext} external`, `${c.int} internal`]; };
+  const stages = () => { const ks = V1.pbLevelItems("big").filter((k) => !k.optional).sort((a, b) => V1.cat(a).out - V1.cat(b).out);
+    return V1.phases("big").map(([id, nm, c]) => { const of = (t) => ks.filter((k) => V1.cat(k).phase === id && V1.trackOf(k) === t).map((k) => esc(k.name)); return { name: nm, note: String(c.note || "").replace(/\.$/, ""), ext: of("ext"), int: of("int") }; }); };
   const SECS = [
     ["intro", "Introduction", () => `<p>Emergent ships something new almost every week. Spotlight makes sure each of those launches is noticed, tried and used: it meets people where they already are, guides their first use, and points them to what comes next.</p>
       <p>It does that with one playbook for every launch. A PM picks how big the launch is and the day it goes out. The playbook turns that into a plan: every touchpoint people will see, the team that makes it, and the day it has to be ready. Each team does its part and marks it here, and Spotlight shows where everything stands and how the launch did.</p>`],
@@ -1413,17 +1417,13 @@
       <p>Spotlight gives every launch the same care, so what we build reaches the people it was built for, at a moment they can use it.</p>`],
     ["sizes", "Three sizes", () => `<p>Every launch gets a size, and the size decides how much of the playbook it gets. Festivals, like Christmas or Black Friday, use a kit of their own.</p>
       <table class="pa-t pa-t3"><thead><tr><th>Size</th><th>When to pick it</th><th>What it gets</th></tr></thead><tbody>
-        <tr><td>${name("Big launch", `${L("big").touchpoints} touchpoints`)}</td><td>${ul(["A new product, or adds revenue directly", "A fixed launch date", "Reaches everyone within two weeks", "The team is aligned"], "All of these")}</td><td>${ul(["Every stage, in full", "A teaser and early bird sign-up", "Email and SMS", "Public posts and PR"])}</td></tr>
-        <tr><td>${name("Feature", `${L("feature").touchpoints} touchpoints`)}</td><td>${ul(["A major improvement or revamp", "Something new people can click: a button, menu, setting or page"], "Any of these")}</td><td>${ul(["Every stage", "In the product and by email", "Posted publicly once everyone has it"])}</td></tr>
-        <tr><td>${name("Improvement", `${L("improvement").touchpoints} touchpoints`)}</td><td>${ul(["A small improvement", "A bug fix"], "Any of these")}</td><td>${ul(["A line in What's new and the weekly summary", "A tip on first use", "A tip in the moment"])}</td></tr>
+        <tr><td>${name("Big launch", both("big"))}</td><td>${ul(["A new product, or adds revenue directly", "A fixed launch date", "Reaches everyone within two weeks", "The team is aligned"], "All of these")}</td><td>${ul(["Every stage, in full", "A teaser and early bird sign-up", "Email and SMS", "Public posts and a press article", "A kickoff for every team, UAT and an internal beta"])}</td></tr>
+        <tr><td>${name("Feature", both("feature"))}</td><td>${ul(["A major improvement or revamp", "Something new people can click: a button, menu, setting or page"], "Any of these")}</td><td>${ul(["Every stage but Pre-hype", "In the product and by email", "Posted publicly once everyone has it", "Kickoffs, UAT and an internal beta"])}</td></tr>
+        <tr><td>${name("Improvement", both("improvement"))}</td><td>${ul(["A small improvement", "A bug fix"], "Any of these")}</td><td>${ul(["A line in What's new and the weekly summary", "One tip on first use", "Product and Design UAT"])}</td></tr>
       </tbody></table>`],
-    ["stages", "Five stages", () => `<p>The playbook follows a person from first hearing about a feature to succeeding with it.</p>
-      <table class="pa-t pa-t4"><thead><tr><th>Stage</th><th>What it aims to do</th><th>What people see</th><th>Owner</th></tr></thead><tbody>
-        <tr><td>${name("1. Launch", `${n(1)} touchpoints`)}</td><td>People know the feature exists and what it does</td><td>${ul(["Teaser and early bird (Big launches)", "What's new, email and social posts", "A blog post once everyone has it", "The weekly summary"])}</td><td>ToF pod</td></tr>
-        <tr><td>${name("2. First use", `${n(2)} touchpoints`)}</td><td>People try it, and reach real success with it</td><td>${ul(["A guided intro the first time", "A tip when it helps", "One reminder if they haven't tried it", "A nudge to the next step if they have"])}</td><td>ToF pod</td></tr>
-        <tr><td>${name("3. Cross-sell", `${n(3)} touchpoints`)}</td><td>Lead people to the next feature that helps them</td><td>${ul(["One suggestion when they succeed with something related", "A New mark where it's useful"])}</td><td>ToF pod</td></tr>
-        <tr><td>${name("4. Migration", `${n(4)} touchpoints`)}</td><td>Keep what people know when something moves</td><td>${ul(["A heads-up a week before", "A tour on the first visit after", "A signpost at the old place for 30 days"])}</td><td>Feature's pod, with ToF pod</td></tr>
-        <tr><td>${name("5. Festivals", "Own kit")}</td><td>Make big days feel special, and reach new people</td><td>${ul(["A theme and an offer", "Festive touches across the product", "Templates people can use"])}</td><td>ToF pod, with Business</td></tr>
+    ["stages", "Stage by stage", () => `<p>A launch runs on two tracks. External is what users see. Internal is what the teams do to get there. This is a Big launch; smaller ones get fewer of these, and festivals have a kit of their own.</p>
+      <table class="pa-t pa-t3 pa-tst"><thead><tr><th>Stage</th><th>External: what users see</th><th>Internal: what the teams do</th></tr></thead><tbody>
+        ${stages().map((s, i) => `<tr><td>${name(`${i + 1}. ${esc(s.name)}`)}<span class="pa-say">${esc(s.note)}</span></td><td>${s.ext.length ? ul(s.ext) : `<span class="pa-none">Nothing yet</span>`}</td><td>${s.int.length ? ul(s.int) : `<span class="pa-none">No team step</span>`}</td></tr>`).join("")}
       </tbody></table>`],
     ["run", "How a launch runs", () => `<ol class="pa-steps">
         <li><b>Pick a size.</b> The PM says what's launching and who it's for, and picks Big launch, Feature or Improvement.</li>

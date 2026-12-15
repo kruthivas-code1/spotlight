@@ -7,7 +7,7 @@
 (() => {
   S.pbLook = store.get("pbLook") === "simple" ? "simple" : "current"; // the grid and list design is the default; Simple is an option in ⌘K
   const SIZES = [["big", "Big launch", 0], ["feature", "Feature", 1], ["improvement", "Improvement", 2], ["festival", "Festival", -1]];
-  const WH = [["home", "On the home"], ["inbox", "Email"], ["phone", "Phone"], ["social", "Social"], ["web", "Web page"], ["support", "For a team"]];
+  const WH = [["home", "On the home"], ["inbox", "Email"], ["phone", "Phone"], ["social", "Social"], ["web", "Web page"], ["support", "Internal"]];
   const TEAMS = ["ToF pod", "Feature's pod", "Marketing", "Support", "Design", "Business and product"];
   const LVS = ["Big launch", "Feature", "Improvement"];
   const WHY = { "Staged rollout": "When it rolls out in stages", Mobile: "When it's on mobile", "Paid plans only": "When it's for paid plans", Regional: "When it's regional" };
@@ -18,8 +18,7 @@
   function itemsOf(lv) {
     const idx = (SIZES.find(([k]) => k === lv) || SIZES[0])[2];
     if (lv === "festival") return { main: V1.pbCatalogue("festival"), extra: [] };
-    const feat = V1.pbCatalogue("feature"), mine = V1.pbLevelAll ? V1.pbLevelAll(lv) : [];
-    const pool = [...feat, ...mine.filter((k) => !feat.some((f) => f.id === k.id))];
+    const pool = V1.pbLevelAll(lv);
     return { main: pool.filter((k) => { const t = tpl(k); return t && t.before[idx] != null; }), extra: pool.filter((k) => !tpl(k)), idx };
   }
   const readyOf = (k, lv, idx) => {

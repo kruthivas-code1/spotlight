@@ -8,6 +8,7 @@
     social: ["social"], "pr-kit": ["pr"], seo: ["seo"], fte: ["fte"], "in-moment": ["in-moment"],
     reminder: ["reminder-card", "reminder-email"], "next-step": ["next-step"], "knows-it": ["knows-it"],
     "cross-sell": ["cross-sell"], "new-places": ["new-places"], tour: ["heads-up", "guided-tour", "signpost"], templates: ["festival-templates"],
+    teaser: ["teaser-card", "teaser-email"], "new-label": ["new-places", "in-moment"], "one-tip": ["in-moment"], retention: ["next-step", "cross-sell"],
   };
   const tpById = (id) => TOUCHPOINTS.find((t) => t.id === id);
   V1.momentsOf = (k) => (SHOWS[k.id] || []).map(tpById).filter(Boolean);
@@ -93,7 +94,7 @@
     return `<p class="muted" style="margin:-6px 0 12px">Tick what's true. It gets the highest level whose boxes it ticks.</p>
       <div class="lt">${["big", "feature", "improvement"].map(col).join("")}</div>
       <div class="lt-res"><b>${r.level ? `It's ${r.level === "improvement" ? "an" : "a"} ${LEVELS[r.level].name}` : "Level to decide"}</b>
-        <span class="faint">${r.manual ? `Set by the team; the test says ${r.testLevel ? LEVELS[r.testLevel].name : "nothing yet"}` : "From the test"} · ${LEVELS[r.level || "feature"].touchpoints} touchpoints suggested</span>
+        <span class="faint">${r.manual ? `Set by the team; the test says ${r.testLevel ? LEVELS[r.testLevel].name : "nothing yet"}` : "From the test"} · ${V1.pbLevelItems(r.level || "feature").length} touchpoints suggested</span>
         <span class="grow"></span>${r.manual ? `<button class="btn sm ghost" data-act="v1LvAuto">Use the test</button>` : `<span class="lt-dis">The team disagrees: ${["big", "feature", "improvement"].filter((x) => x !== r.level).map((x) => `<button class="tchip sm" data-act="v1LvSet" data-lv="${x}">${LEVELS[x].name}</button>`).join("")}</span>`}</div>`;
   };
   IN.v1LvTick = (el) => { S.req.ticks[el.dataset.k] = el.checked; S.req.picks = null; return true; };
@@ -197,24 +198,25 @@
   V1.pbLevelItems = (lv) => {
     if (lv === "festival") return catalogue("festival");
     const i = { big: 0, feature: 1, improvement: 2 }[lv];
-    return catalogue("feature").filter((k) => { const t = KIT_TEMPLATE.find((x) => x.id === k.id); return t && t.before[i] != null; });
+    return V1.pbLevelAll(lv).filter((k) => { const t = KIT_TEMPLATE.find((x) => x.id === k.id); return t && t.before[i] != null; });
   };
   function touchpoints(sub) {
     const [key, name, idx] = PB_LEVELS.find(([k]) => k === S.pbLevel) || PB_LEVELS[0];
     const fest = key === "festival";
     const feat = catalogue("feature"), festK = catalogue("festival");
     const tpl = (k) => KIT_TEMPLATE.find((x) => x.id === k.id);
-    const inLevel = fest ? festK : feat.filter((k) => { const t = tpl(k); return t && t.before[idx] != null; });
-    const extras = fest ? [] : feat.filter((k) => !tpl(k));
+    const inLevel = fest ? festK : V1.pbLevelAll(key).filter((k) => { const t = tpl(k); return t && t.before[idx] != null; });
+    const extras = fest ? [] : V1.pbLevelAll(key).filter((k) => !tpl(k));
     const readyOf = (k) => { const t = !fest && tpl(k); return t ? t.before[idx] : fest ? (FESTIVAL_KIT.find((f) => f.id === k.id) || k).before : k.before; };
-    const days = (b) => (b === 0 ? "launch day" : `${b} day${b > 1 ? "s" : ""} before`);
+    const days = (b) => (b < 0 ? `${-b} day${b < -1 ? "s" : ""} after` : b === 0 ? "launch day" : `${b} day${b > 1 ? "s" : ""} before`);
     const l = launchById("github") || SAMPLE;
     const thumb = (k) => {
       const ms = V1.momentsOf(k), c = V1.cat(k);
+      if (k.track === "int") return `<span class="pbc-pv"><span class="pc-ic">${icon((V1.pbItem(k.id) || {}).ic || "users", 16)}</span></span>`; // a team step has nothing for users to see
       return `<span class="pbc-pv">${ms.length && window.pvFrame ? window.pvFrame(l, ms[0]) : window.pvGeneric ? window.pvGeneric(l, c.where, { title: k.name, body: c.what }) : ""}</span>`;
     };
     const tag = (k) => (V1.isCustomTp(k.id) ? `<span class="chip pb2-ed">Yours</span>` : S.rules && S.rules[k.id] ? `<span class="chip pb2-ed">Edited</span>` : "");
-    const whenOf = (k) => { const c = V1.cat(k); return c.team ? "For the team" : rel(c.out); };
+    const whenOf = (k) => { const c = V1.cat(k); return c.team && !k.track ? "For the team" : V1.outWords(k, c.out); };
     const subOf = (k, extra) => { const b = readyOf(k); return extra ? (k.optional ? "Optional · added by hand" : RULE[k.why] || k.why || "When it fits") : b == null ? "" : `Ready ${days(b)}`; };
     const gcard = (k, extra) => `<a class="pbg-card ${sub === k.id ? "on" : ""}" href="#/playbook/${k.id}">
         <span class="pbg-pv">${thumb(k).replace('class="pbc-pv"', 'class="pbg-in"')}</span>

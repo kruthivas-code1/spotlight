@@ -123,7 +123,7 @@
     // The same card as New launch; the right side is its Linear status and team, and the card opens its drawer.
     const pvId = (k) => { const ms = V1.momentsOf ? V1.momentsOf(k) : []; return ms.length ? ms[0].id : `k-${k.id}`; };
     const row = (k) => V1.tpCard(l, k, { go: `#/l/${l.id}/plan/${k.id}`, cls: `pk4-link ${sub === k.id ? "sel" : ""}`,
-      note: ` · ${esc(k.owner)}, ready ${k.due ? fmtDay(k.due) : `${k.before}d before`}`,
+      note: ` · ${esc(k.owner)}, ready ${k.due ? fmtDay(k.due) : V1.dueWords(k)}`,
       side: `${V1.itemSt(k)}${V1.cat(k).team ? "" : `<button class="btn sm ghost" data-act="go" data-href="#/l/${l.id}/preview/${pvId(k)}">Preview</button>`}` });
     const groups = V1.planGroups(kit, l).map(([key, name, ks]) => `<div class="pk4-sep"><span>${icon("calendar", 13)} ${esc(name)}</span><i></i><span class="faint tnum">${ks.length}</span></div>${ks.map(row).join("")}
       ${key === "team" && brief ? `<div class="pk4 on pk4-link ${sub === "brief" ? "sel" : ""}" data-go="#/l/${l.id}/plan/brief">${V1.tpDate(brief.due, "Before launch")}
@@ -147,7 +147,7 @@
     const d = launchDate(l);
     const rows = kit.map((k) => { const c = V1.cat(k), w = V1.WHERE[c.where];
       return { id: k.id, name: k.name, out: c.out, date: V1.outDate(l, k), rel: V1.outLabel(l, k), late: !!k.late, lateNote: false, sel: sub === k.id, go: `#/l/${l.id}/plan/${k.id}`,
-        meta: `${icon(w.icon, 12)} ${esc(w.name)} · ${esc(k.owner)} · ready ${k.due ? fmtDay(k.due) : `${k.before}d before`}`,
+        meta: `${icon(w.icon, 12)} ${esc(w.name)} · ${esc(k.owner)} · ready ${k.due ? fmtDay(k.due) : V1.dueWords(k)}`,
         side: `${V1.itemSt(k)}${k.late && (!EMPTY || k.real) ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}${c.team ? "" : `<button class="btn sm ghost" data-act="go" data-href="#/l/${l.id}/preview/${pvId(k)}">Preview</button>`}`, ask: k.late ? k.owner : "" }; });
     if (brief) rows.push({ id: "brief", name: "Brief Support and Marketing", out: -99, date: brief.due || null, rel: "Before launch", sel: sub === "brief", go: `#/l/${l.id}/plan/brief`,
       meta: `${icon("inbox", 12)} Email · ${esc(POD)} · what's coming and what they do`, side: S.planX.sent[l.id] ? V1.st("Sent", "good") : brief.late ? V1.st("Late", "bad") : V1.st("Not sent", "quiet") });

@@ -11,7 +11,7 @@
     const r = S.req;
     S.target.__req = r.t;
     S.copy.__req ||= {};
-    return { id: "__req", name: r.name || "New launch", icon: r.icon, kind: r.kind, level: r.kind === "festival" ? "festival" : r.level, date: r.nodate ? null : r.date, festival: r.name.replace(/ on Emergent$/, "") || "Festival", planned: { sprint: 27, on: fmtDM(TODAY) } };
+    return { id: "__req", pb: 2, name: r.name || "New launch", icon: r.icon, kind: r.kind, level: r.kind === "festival" ? "festival" : r.level, date: r.nodate ? null : r.date, festival: r.name.replace(/ on Emergent$/, "") || "Festival", planned: { sprint: 27, on: fmtDM(TODAY) } };
   };
   V1.reqDraft = draft;
   /* Suggested and still possible: picked by default. */
@@ -262,7 +262,7 @@
     const r = S.req;
     if (!check()) return;
     const id = r.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + (LAUNCHES.length + 1);
-    const l = { id, name: r.name.trim(), icon: r.icon, kind: r.kind, level: r.kind === "festival" ? "festival" : r.level, date: r.nodate ? null : r.date, time: r.nodate ? null : r.time || "10:00", tz: r.nodate ? null : r.tz || "IST",
+    const l = { id, pb: 2, name: r.name.trim(), icon: r.icon, kind: r.kind, level: r.kind === "festival" ? "festival" : r.level, date: r.nodate ? null : r.date, time: r.nodate ? null : r.time || "10:00", tz: r.nodate ? null : r.tz || "IST",
       festival: r.name.trim().replace(/ on Emergent$/, ""), planned: { sprint: 27, on: fmtDM(TODAY) } };
     LAUNCHES.push(l);
     S.target[id] = JSON.parse(JSON.stringify(r.t));

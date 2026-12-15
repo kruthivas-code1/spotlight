@@ -18,10 +18,10 @@
         { key: "li", label: "LinkedIn", max: 3000, v: `Today ${c.name} is live for every Emergent user.\n\n${c.desc}`, area: true },
         { key: "ig", label: "Instagram caption", max: 2200, v: `${c.name}, live now. ${c.line} Link in bio.`, area: true },
       ];
-      case "teaser-email": case "launch-email": case "reminder": return [
-        { key: "subject", label: "Subject", max: 80, v: k.id === "teaser-email" ? `Coming soon: ${c.name}` : k.id === "reminder" ? `Have you tried ${c.name}?` : `New: ${c.name}` },
-        { key: "heading", label: "Heading", max: 60, v: k.id === "teaser-email" ? `${c.name} is almost here` : `${c.name} is here` },
-        { key: "body", label: "Body", max: 400, v: k.id === "teaser-email" ? c.line : c.desc, area: true },
+      case "teaser": case "teaser-email": case "launch-email": case "reminder": return [
+        { key: "subject", label: "Subject", max: 80, v: ["teaser", "teaser-email"].includes(k.id) ? `Coming soon: ${c.name}` : k.id === "reminder" ? `Have you tried ${c.name}?` : `New: ${c.name}` },
+        { key: "heading", label: "Heading", max: 60, v: ["teaser", "teaser-email"].includes(k.id) ? `${c.name} is almost here` : `${c.name} is here` },
+        { key: "body", label: "Body", max: 400, v: ["teaser", "teaser-email"].includes(k.id) ? c.line : c.desc, area: true },
         { key: "button", label: "Button", max: 20, v: c.button },
       ];
       case "sms": return [{ key: "text", label: "Text", max: 160, v: `${c.name} is live on Emergent. ${c.line}`, area: true }];

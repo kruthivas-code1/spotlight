@@ -94,8 +94,8 @@
 
   /* ── Content: write once; each field and picture says where it's used. ── */
   const SHAPES = [
-    { key: "wide", name: "Wide picture", ratio: "16:9", ids: ["teaser-card", "announcement", "launch-email", "social", "seo", "pr-kit", "early-bird-page", "help-article", "landing-page", "festival-theme"] },
-    { key: "square", name: "Square picture", ratio: "1:1", ids: ["social", "viral-piece"] },
+    { key: "wide", name: "Wide picture", ratio: "16:9", ids: ["teaser", "teaser-card", "announcement", "launch-email", "social", "seo", "pr-kit", "early-bird-page", "help-article", "landing-page", "festival-theme"] },
+    { key: "square", name: "Square picture", ratio: "1:1", ids: ["social", "paid-social", "viral-piece"] },
     { key: "tall", name: "Tall video", ratio: "9:16", ids: ["social", "store-shots", "viral-piece"] },
   ];
   S.pics ||= {};
@@ -125,7 +125,7 @@
       return `<div class="pc"><label class="pc-slot ${p ? "has" : ""}" style="aspect-ratio:${s.ratio.replace(":", "/")}">${p ? `<img src="${p}" alt="">` : `${icon("upload", 18)}<span>Add</span>`}<input type="file" accept="image/*,video/*" data-in="v1Pic" data-l="${l.id}" data-k="${s.key}" hidden></label>
         <div class="grow"><b>${s.name}</b><span class="faint"> · ${s.ratio}</span>${usedIn("pic-" + s.key, s.ks)}</div></div>`;
     }).join("");
-    const comms = picked.filter((k) => k.id !== "support-brief" && !["translations", "rollout-note", "pricing"].includes(k.id));
+    const comms = picked.filter((k) => k.id !== "support-brief" && !V1.isInt(k) && !["translations", "rollout-note", "pricing"].includes(k.id));
     const cur = comms.find((k) => k.id === S.cpv[l.id]) || comms[0];
     if (opts.noPreview) return `<div class="ce ce-solo"><div class="ce-main">
         <section class="card"><div class="ch"><h2>Words</h2>${V1.vocabSummary ? V1.vocabSummary(l) : `<span class="faint">Every touchpoint starts from these</span>`}</div><div class="ce-fields">${fields}</div></section>
@@ -156,7 +156,7 @@
   ACT.v1Cpv = (el) => { S.cpv[el.dataset.l] = el.dataset.i; };
   ACT.v1CpvStep = (el) => {
     const l = launchById(el.dataset.l) || (el.dataset.l === "__req" && V1.reqDraft ? V1.reqDraft() : null); if (!l) return false;
-    const comms = kitFor(l).filter((k) => k.id !== "support-brief" && !["translations", "rollout-note", "pricing"].includes(k.id));
+    const comms = kitFor(l).filter((k) => k.id !== "support-brief" && !V1.isInt(k) && !["translations", "rollout-note", "pricing"].includes(k.id));
     const i = Math.max(0, comms.findIndex((k) => k.id === S.cpv[l.id]));
     const nx = comms[Math.min(comms.length - 1, Math.max(0, i + Number(el.dataset.d)))]; if (nx) S.cpv[l.id] = nx.id;
   };
@@ -254,7 +254,7 @@
     }).join("");
     return panel(l, `${icon(w.icon, 18)}`, k.name, V1.itemSt(k), `
       <p class="pp-what">${esc(cat.what)}</p>
-      <dl class="kv pp-kv"><dt>Shows up</dt><dd class="pl-ins">${V1.placesInline ? V1.placesInline(l, k) : esc(w.name)}</dd><dt>Reaches users</dt><dd>${esc(V1.outLabel(l, k))}</dd><dt>Ready by</dt><dd class="${k.late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : `${k.before} days before`}${k.late ? " · late" : ""}</dd><dt>Made by</dt><dd>${esc(k.owner)}</dd></dl>
+      <dl class="kv pp-kv"><dt>Shows up</dt><dd class="pl-ins">${V1.placesInline ? V1.placesInline(l, k) : esc(w.name)}</dd><dt>Reaches users</dt><dd>${esc(V1.outLabel(l, k))}</dd><dt>Ready by</dt><dd class="${k.late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : V1.dueWords(k)}${k.late ? " · late" : ""}</dd><dt>Made by</dt><dd>${esc(k.owner)}</dd></dl>
       <div class="pp-pv"><h3>Preview</h3><div class="ke-frame">${KIT.preview(l, k)}</div></div>
       ${V1.isMember && V1.isMember() ? "" : `<details class="pp-fold"><summary>Change the words for this touchpoint only</summary><div class="pp-fold-b"><div class="row" style="justify-content:space-between"><h3>Words</h3>${V1.rewriteBtn ? V1.rewriteBtn(l, k) : ""}</div><p class="faint pp-note">Filled from the launch's content; change them here for this touchpoint only.</p><div class="pp-fields">${fields}</div>
         </div></details>`}`,
@@ -270,7 +270,7 @@
     const brief = kit.find((k) => k.id === "support-brief");
     const sent = S.planX.sent[l.id];
     const team = (name) => kit.filter((k) => k.team === name || k.owner === name);
-    const list = (name) => { const ks = team(name); return ks.length ? `<p><b>${name}</b></p><ul>${ks.map((k) => `<li>${esc(k.name)}, ready by ${k.due ? fmtDay(k.due) : `${k.before} days before`}</li>`).join("")}</ul>` : ""; };
+    const list = (name) => { const ks = team(name); return ks.length ? `<p><b>${name}</b></p><ul>${ks.map((k) => `<li>${esc(k.name)}, ready by ${k.due ? fmtDay(k.due) : V1.dueWords(k)}</li>`).join("")}</ul>` : ""; };
     return panel(l, icon("inbox", 18), "Brief Support and Marketing", sent ? V1.st("Sent", "good") : brief && brief.late ? V1.st("Late", "bad") : V1.st("Not sent", "quiet"), `
       <p class="pp-what">For Support and Marketing, so they hear about it before users do. Spotlight doesn't send it: copy it, send it, then mark it as sent.</p>
       <div class="bp">

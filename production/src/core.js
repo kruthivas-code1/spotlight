@@ -166,15 +166,17 @@ const kitFor = (l) => {
   if (l.id.startsWith("__")) return kitForRaw(l);
   return memo(`kit:${l.id}:${typeof V1 !== "undefined" && V1._raw ? 1 : 0}`, () => kitForRaw(l)).slice();
 };
+/* Which list a plan is made from: the playbook's, or the one it was planned with (v1playbook.js). */
+const kitLists = (l) => (typeof V1 !== "undefined" && V1.kitLists ? V1.kitLists(l) : { tpl: KIT_TEMPLATE, fest: FESTIVAL_KIT });
 const kitForRaw = (l) => {
   const d = launchDate(l);
   const base = LINEAR_BASE[l.id] || 600;
   if (l.kind === "festival") {
-    const items = FESTIVAL_KIT.map((k, i) => mkItem(l, k, k.before, d, base + i));
+    const items = kitLists(l).fest.map((k, i) => mkItem(l, k, k.before, d, base + i));
     return hook("kitExtra", l, items) || items;
   }
   const idx = levelIdx(levelOf(l));
-  const items = KIT_TEMPLATE.filter((k) => k.before[idx] != null).map((k, i) => mkItem(l, k, k.before[idx], d, base + i));
+  const items = kitLists(l).tpl.filter((k) => k.before[idx] != null).map((k, i) => mkItem(l, k, k.before[idx], d, base + i));
   return hook("kitExtra", l, items) || items;
 };
 function mkItem(l, k, before, d, n) {
@@ -188,6 +190,8 @@ const lateItems = (l) => kitFor(l).filter((k) => k.late).sort((a, b) => a.due - 
 const needsYou = () => LAUNCHES.filter((l) => !l.example).flatMap(lateItems);
 const datedLaunches = () => LAUNCHES.filter((l) => launchDate(l) && !l.example);
 const conflicts = () => {
+  // "One launch a day" off in Launch day rules: two launches may share a day, so nothing is a clash.
+  if (typeof V1 !== "undefined" && V1.dayRule && !V1.dayRule("oneADay").on) return [];
   const by = {};
   for (const l of LAUNCHES.filter((l) => launchDate(l))) (by[toISO(launchDate(l))] ||= []).push(l);
   // Only launches that reach the same people clash; other plans, platforms, regions or a first rollout can share a day.

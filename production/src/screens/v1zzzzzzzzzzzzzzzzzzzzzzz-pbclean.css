@@ -1,0 +1,84 @@
+/* The playbook, cleaned up (14 Dec). Two tracks side by side on the same stages. External takes the accent, internal
+   takes ink: the same pair on the switch, the column heads, the icons and the tags, always with the word beside it. */
+html[data-version="v1"] { --pc-ext: color-mix(in srgb, var(--accent) 12%, transparent); --pc-ink: var(--accent); }
+html[data-version="v1"] .pc-page { padding-bottom: 64px; }
+:root[data-theme="dark"][data-version="v1"] { --pc-ext: color-mix(in srgb, var(--accent) 28%, transparent); --pc-ink: color-mix(in srgb, var(--accent) 50%, var(--ink)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-version="v1"] { --pc-ext: color-mix(in srgb, var(--accent) 28%, transparent); --pc-ink: color-mix(in srgb, var(--accent) 50%, var(--ink)); } }
+html[data-version="v1"] .pc-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
+html[data-version="v1"] .pc-bar .seg button, html[data-version="v1"] .pc-seg button { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+html[data-version="v1"] .pc-n { color: var(--muted); }
+html[data-version="v1"] .pc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pc-ink); flex: none; }
+html[data-version="v1"] .pc-dot.int { background: var(--ink); }
+
+html[data-version="v1"] .pc-when { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0 16px; font: var(--t-body); color: var(--muted); }
+html[data-version="v1"] .pc-when b { font: var(--t-title); line-height: 24px; color: var(--ink); }
+
+/* The tracks: a stage down the side, then a column each. */
+html[data-version="v1"] .pc-card { padding: 0; overflow: hidden; }
+html[data-version="v1"] .pc-r { display: grid; grid-template-columns: 176px minmax(0, 1fr) minmax(0, 1fr); }
+html[data-version="v1"] .pc-card.one .pc-r { grid-template-columns: 176px minmax(0, 1fr); }
+html[data-version="v1"] .pc-r + .pc-r { border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .pc-r > * + * { border-left: 1px solid var(--z-line); }
+html[data-version="v1"] .pc-lh { display: flex; align-items: center; gap: 12px; padding: 16px 20px; }
+html[data-version="v1"] .pc-s { padding: 24px 20px; display: flex; flex-direction: column; gap: 4px; }
+html[data-version="v1"] .pc-s h2 { margin: 0; font: var(--t-title); line-height: 24px; color: var(--ink); }
+html[data-version="v1"] .pc-s span { font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .pc-l { padding: 12px 8px; }
+html[data-version="v1"] .pc-l.none p { margin: 0; padding: 12px; font: var(--t-body-sm); line-height: 24px; color: var(--muted); }
+html[data-version="v1"] .pc-mtag { display: none; }
+
+/* One touchpoint or step. */
+html[data-version="v1"] .pc-b { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: none; text-align: left; color: inherit; cursor: pointer; }
+html[data-version="v1"] .pc-ic { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 8px; background: var(--inverse); color: var(--on-inverse); }
+html[data-version="v1"] .ext > .pc-ic, html[data-version="v1"] .ext > .pc-b > .pc-ic { background: var(--pc-ext); color: var(--pc-ink); }
+html[data-version="v1"] .pc-tx { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+html[data-version="v1"] .pc-tx b { font: var(--t-title); color: var(--ink); }
+html[data-version="v1"] .pc-tx span { font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .pc-tx .pc-mt { font: var(--t-meta); color: var(--ink); }
+html[data-version="v1"] .pc-ch { color: var(--muted); flex: none; margin-top: 1px; transition: transform .16s ease; }
+html[data-version="v1"] .pc-i.open .pc-ch { transform: rotate(180deg); }
+html[data-version="v1"] .pc-dl { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 8px 12px; margin: 0 12px 12px 56px; padding-top: 12px; border-top: 1px solid var(--z-line); font: var(--t-body-sm); }
+html[data-version="v1"] .pc-dl dt { color: var(--muted); }
+html[data-version="v1"] .pc-dl dd { margin: 0; color: var(--ink); }
+@media (hover: hover) { html[data-version="v1"] .pc-b:hover { background: var(--z-item); } }
+
+html[data-version="v1"] .pc-tag { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 24px; padding: 0 8px; border-radius: 8px; background: var(--inverse); color: var(--on-inverse); font: var(--t-caption); }
+html[data-version="v1"] .pc-tag.ext { background: var(--pc-ext); color: var(--ink); }
+html[data-version="v1"] .pc-tag.ext svg { color: var(--pc-ink); }
+
+html[data-version="v1"] .pc-note { margin: 12px 0 0; font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .pc-sec { margin-top: 40px; }
+html[data-version="v1"] .pc-sec h2 { margin: 0; font: var(--t-section); color: var(--ink); }
+html[data-version="v1"] .pc-sec > p { margin: 0 0 16px; font: var(--t-body); color: var(--muted); }
+html[data-version="v1"] .pc-list { padding: 0; }
+html[data-version="v1"] .pc-li { display: flex; align-items: center; gap: 16px; padding: 16px 20px; }
+html[data-version="v1"] .pc-li + .pc-li { border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .pc-who { font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .pc-ms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; }
+html[data-version="v1"] .pc-ms div { display: flex; flex-direction: column; gap: 4px; padding: 20px; }
+html[data-version="v1"] .pc-ms div + div { border-left: 1px solid var(--z-line); }
+html[data-version="v1"] .pc-ms b { font: var(--t-title); color: var(--ink); }
+html[data-version="v1"] .pc-ms span { font: var(--t-body-sm); color: var(--muted); }
+
+/* The rules editor: a team step shows its icon where a touchpoint shows its picture. */
+html[data-version="v1"] .pbg-in:has(> .pc-ic) { display: grid; place-items: center; height: 100%; }
+
+/* On a phone the columns stack under their stage, so each group says which track it is. */
+@media (max-width: 767px) {
+  html[data-version="v1"] .pc-top { position: static; }
+  html[data-version="v1"] .pc-bar .seg { max-width: 100%; overflow-x: auto; }
+  html[data-version="v1"] .pc-r, html[data-version="v1"] .pc-card.one .pc-r { grid-template-columns: minmax(0, 1fr); }
+  html[data-version="v1"] .pc-r > * + * { border-left: 0; }
+  html[data-version="v1"] .pc-r.pc-h, html[data-version="v1"] .pc-l.none { display: none; }
+  html[data-version="v1"] .pc-r.pc-h + .pc-r { border-top: 0; }
+  html[data-version="v1"] .pc-s { padding: 20px 20px 4px; }
+  html[data-version="v1"] .pc-mtag { display: block; padding: 4px 12px; }
+  html[data-version="v1"] .pc-li { flex-wrap: wrap; gap: 8px 12px; }
+  html[data-version="v1"] .pc-li .pc-tx { flex: 1 0 100%; }
+  html[data-version="v1"] .pc-ms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-version="v1"] .pc-ms div:nth-child(3) { border-left: 0; }
+  html[data-version="v1"] .pc-ms div:nth-child(n + 3) { border-top: 1px solid var(--z-line); }
+}
+
+/* A task's facts can wrap (who's in it, what to post), so two long ones keep a gap between them. */
+html[data-version="v1"] .pk-props .pk-v { padding-block: 4px; }

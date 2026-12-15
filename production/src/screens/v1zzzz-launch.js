@@ -11,7 +11,7 @@
   S.lpLook = store.get("lpLook") === "previous" ? "previous" : "new";
   S.lpView ||= {};
   const prev = SCREENS.launch;
-  const PV_SKIP = ["support-brief", "translations", "rollout-note", "pricing"];
+  const PV_SKIP = ["support-brief", "translations", "rollout-note", "pricing"]; const noPv = (k) => PV_SKIP.includes(k.id) || V1.isInt(k);
 
   /* What needs action: the old To do, with names instead of a pointer to the Teams card. */
   /* Needs action, only when a person has to decide (27 Nov). New launch settles the rest before a launch exists (its
@@ -108,7 +108,7 @@
     <aside class="drawer pp lp-words" role="dialog" aria-label="${esc(title)}"><div class="pp-head"><span class="tile">${icon("wand", 18)}</span><div class="grow"><b>${esc(title)}</b><div class="faint">Every touchpoint starts from these. Change one touchpoint's words from its own drawer.</div></div><a class="btn sm" href="#/l/${l.id}/plan">Close</a></div>
     <div class="pp-body" data-scroll="pp">${body}</div></aside>`;
   function gallery(l) {
-    const kit = kitFor(l).filter((k) => !PV_SKIP.includes(k.id) && !V1.cat(k).team);
+    const kit = kitFor(l).filter((k) => !noPv(k) && !V1.cat(k).team);
     if (!kit.length) return `<p class="empty">Nothing to preview yet.</p>`;
     const by = []; kit.forEach((k) => { const t = V1.outDate(l, k), key = t ? toISO(t) : "none"; let g = by.find((x) => x.key === key); if (!g) by.push((g = { key, t, ks: [] })); g.ks.push(k); });
     by.sort((a, b) => (a.t && b.t ? a.t - b.t : a.t ? -1 : 1));
@@ -118,6 +118,8 @@
   // The fade at the foot of a scrolling list shows while there's more below, and goes at the end.
   AFTER.push(() => { document.querySelectorAll(".lo-scroll").forEach((el) => { const f = () => el.classList.toggle("more", el.scrollTop + el.clientHeight < el.scrollHeight - 2); f(); if (!el.dataset.lo) { el.dataset.lo = "1"; el.addEventListener("scroll", f, { passive: true }); } }); });
   ACT.v1LpView2 = (el) => { const id = el.dataset.id, v = el.dataset.v; S.lpView[id] = v === "previews" ? "previews" : "list"; S.tlMode[`plan-${id}`] = v === "timeline" ? "overview" : "list"; };
+  S.lpTrack = "both";
+  ACT.lpTrack = (el) => { S.lpTrack = el.dataset.v; };
   ACT.v1LpView = (el) => { S.lpView[el.dataset.id] = el.dataset.v; };
 
   SCREENS.launch = (r) => {
@@ -150,7 +152,9 @@
       const hasCal = d && V1.launchCal && S.lpCal !== "timeline", hasTl = d && (!hasCal || S.lpCal === "both");
       const view = !d || !["overview", "cal"].includes(S.tlMode[key]) ? "list" : S.tlMode[key] === "overview" ? (hasTl ? "timeline" : "cal") : hasCal ? "cal" : "timeline";
       const seg = `<span class="seg" role="group" aria-label="View">${[["list", "List"], ...(hasTl ? [["timeline", "With other launches"]] : []), ...(hasCal ? [["cal", "Calendar"]] : [])].map(([v, t]) => `<button data-act="v1LpView2" data-id="${l.id}" data-v="${v}" aria-pressed="${view === v}">${t}</button>`).join("")}</span>`;
-      const tools = `<div class="lp-bar">${seg}<span class="grow"></span>${V1.syncChip ? V1.syncChip(l) : ""}${isAdm ? `<button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button>` : ""}</div>`; // 10 Dec: Words moved into each touchpoint's panel; adding one is for admins
+      const two = V1.pbNew(l) && kit.some(V1.isInt), tr = two ? S.lpTrack : "both", onTrack = (k) => tr === "both" || V1.trackOf(k) === tr; // 14 Dec: what users see, what the teams do, or both
+      const trSeg = two && kit.length ? `<span class="seg pc-seg" role="group" aria-label="Track">${[["both", "Both"], ["ext", "External"], ["int", "Internal"]].map(([v, t]) => `<button data-act="lpTrack" data-v="${v}" aria-pressed="${tr === v}">${v === "both" ? t : `<i class="pc-dot ${v}"></i>${t}<span class="pc-n tnum">${kit.filter((k) => V1.trackOf(k) === v).length}</span>`}</button>`).join("")}</span>` : "";
+      const tools = `<div class="lp-bar">${seg}${trSeg}<span class="grow"></span>${V1.syncChip ? V1.syncChip(l) : ""}${isAdm ? `<button class="btn sm" data-act="v1Add" data-id="${l.id}">${icon("plus", 14)} Add touchpoint</button>` : ""}</div>`; // 10 Dec: Words moved into each touchpoint's panel; adding one is for admins
       const c = conflictFor(l), decide = [];
       if (canEdit && c && !c.resolved) { const to = addDays(c.date, 1);
         decide.push(`<details class="lp-ask"><summary class="btn sm lp-askb"><span class="td-dot bad"></span>${c.launches.length} launches on ${fmtDay(c.date)}${icon("chevD", 14)}</summary><section class="lp-askp"><div class="lp-dch"><span class="grow"><b>${c.launches.length} launches on ${fmtDay(c.date)}</b><span>Each person sees one launch a day. Move one to ${fmtDay(to)}, or keep both and say who goes first.</span></span></div>
@@ -162,13 +166,13 @@
       if (!kit.length) main = `<div class="lo-empty lp-none">${icon("plus", 18)}<b>No touchpoints yet</b><span>${isAdm ? "Add some, or switch them back on, to start the plan." : "An admin adds them from the playbook."}</span>${isAdm ? `<button class="btn" data-act="v1Add" data-id="${l.id}">Add touchpoint</button>` : ""}</div>`;
       else {
         const brief = kit.find((k) => k.id === "support-brief");
-        const rows = kit.map((k) => { const cc = V1.cat(k), w = V1.WHERE[cc.where];
-          return { id: k.id, name: k.name, out: cc.out, date: V1.outDate(l, k), rel: V1.outLabel(l, k), late: !!k.late, lateNote: false, sel: sub === k.id, go: `#/l/${l.id}/plan/${k.id}`, thumb: !cc.team && !PV_SKIP.includes(k.id) ? KIT.preview(l, k) : "",
+        const rows = kit.filter((k) => onTrack(k)).map((k) => { const cc = V1.cat(k), w = V1.WHERE[cc.where];
+          return { id: k.id, name: k.name, out: cc.out, date: V1.outDate(l, k), rel: V1.outLabel(l, k), late: !!k.late, lateNote: false, sel: sub === k.id, go: `#/l/${l.id}/plan/${k.id}`, thumb: !cc.team && !noPv(k) ? KIT.preview(l, k) : "",
             meta: (() => { // 10 Dec: where it shows and when it's due on the sub line; who has it as an avatar with their team, beside the status
               const team = S.tpLook === "linear" && V1.teamOf ? V1.teamOf(k) : k.owner;
               let who = ""; try { const L = V1.tpStep && V1.tpStep(k) ? V1.tpLinear(l, k) : null; who = L && L.assigned !== false ? L.who : ""; } catch (e) {}
-              const due = k.due ? `Ready ${fmtDay(k.due)}` : `${k.before}d before`;
-              return `<span class="tvm"><span class="tvm-w">${icon(w.icon || "home", 12)}${esc(w.name)}</span><span class="tvm-d ${k.late ? "late-ink" : ""}">${icon("clock", 12)}${due}</span></span><span class="tv-own ${who ? "" : "none"}" title=""><span class="tv-av" aria-hidden="true">${who ? esc(who.trim()[0].toUpperCase()) : ""}</span><span class="tv-ot"><b>${who ? esc(who) : "Not assigned"}</b><i>${esc(team)}</i></span></span>`;
+              const due = k.due ? `Ready ${fmtDay(k.due)}` : V1.dueWords(k);
+              return `<span class="tvm">${two ? V1.trackTag(V1.trackOf(k)) : ""}${cc.where === "team" ? "" : `<span class="tvm-w">${icon(w.icon || "home", 12)}${esc(w.name)}</span>`}${two && V1.isInt(k) && !k.late ? "" : `<span class="tvm-d ${k.late ? "late-ink" : ""}">${icon("clock", 12)}${due}</span>`}</span><span class="tv-own ${who ? "" : "none"}" title=""><span class="tv-av" aria-hidden="true">${who ? esc(who.trim()[0].toUpperCase()) : ""}</span><span class="tv-ot"><b>${who ? esc(who) : "Not assigned"}</b><i>${esc(team)}</i></span></span>`;
             })(),
             side: `${V1.itemSt(k)}${k.late && canEdit && (!EMPTY || k.real) ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}` }; });
         if (brief && !["linear", "neat", "focus", "flow"].includes(S.tpLook)) rows.push({ id: "brief", name: "Brief Support and Marketing", out: -99, date: brief.due || null, rel: "Before launch", sel: sub === "brief", go: `#/l/${l.id}/plan/brief`,

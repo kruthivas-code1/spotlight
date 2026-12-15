@@ -100,7 +100,7 @@ var V1 = {};
       <span class="grow mi-main"><b>${esc(k.name)}</b><span class="muted ellipsis">${esc(k.l.name)} · ${esc(k.owner)}</span></span>
       <span class="mi-lin">${V1.itemSt(k)}</span>
       ${k.real ? `<span class="chip mi-id">${esc(k.linear)}</span>` : ""}
-      <span class="tnum mi-due ${k.late ? "late-ink" : "muted"}">${k.due ? fmtDay(k.due) : `${k.before}d before`}</span></a>`;
+      <span class="tnum mi-due ${k.late ? "late-ink" : "muted"}">${k.due ? fmtDay(k.due) : V1.dueWords(k)}</span></a>`;
     return `<div class="page v1p">
       ${V1.head({ title: "My items", meta: S.role === "All teams" ? "Every team's touchpoints, what's late and due first" : `${esc(S.role)}'s touchpoints, what's late and due first` })}
       ${`
@@ -124,7 +124,7 @@ var V1 = {};
       const d = launchDate(l);
       const tps = l.kind === "festival"
         ? [{ name: "Festival announcement", where: "home", date: d, day0: true }, { name: "Offer email", where: "inbox", date: d, day0: true }]
-        : touchpointsFor(levelOf(l) || "feature").filter((tp) => (REACH[tp.id] || []).includes(cohort))
+        : (V1.momentsFor ? V1.momentsFor(l) : touchpointsFor(levelOf(l) || "feature")).filter((tp) => (REACH[tp.id] || []).includes(cohort))
           .map((tp) => ({ name: tp.name, where: tp.where, date: tpDate(tp, l), draft: isDraftFor(tp, l), day0: tp.off === 0 }));
       for (const t of tps) {
         const k = `${l.id}|${toISO(t.date)}`;
@@ -134,10 +134,12 @@ var V1 = {};
     }
     return Object.values(map).sort((a, b) => a.date - b.date || (b.day0 - a.day0) || LAUNCHES.indexOf(a.l) - LAUNCHES.indexOf(b.l));
   }
+  // A unit is one launch on a day, its card and its email together, so it's held to the tighter of those limits.
+  const lim = () => { const c = V1.caps ? V1.caps() : null; return c ? { day: Math.min(c.home.day, c.inbox.day, c.all.day), week: Math.min(c.home.week, c.inbox.week, c.all.week) } : { day: 1, week: 3 }; };
   function schedule(cohort, queued) {
     const us = units(cohort).map((u) => ({ ...u, at: u.date }));
     if (!queued) return { us, summary: [] };
-    const day = {}, week = {}, summary = [];
+    const day = {}, week = {}, summary = [], L = lim();
     const placed = [];
     /* Launch days are placed first, so a reminder never pushes a launch out of its own week. */
     const order = [...us.filter((u) => u.day0), ...us.filter((u) => !u.day0)];
@@ -146,9 +148,9 @@ var V1 = {};
       let d = u.date, ok = false;
       for (let i = 0; i < 4; i++, d = addDays(d, 1)) {
         const wk = toISO(mondayOf(d));
-        if (!day[toISO(d)] && (week[wk] || 0) < 3) { ok = true; break; }
+        if ((day[toISO(d)] || 0) < L.day && (week[wk] || 0) < L.week) { ok = true; break; }
       }
-      if (ok) { day[toISO(d)] = 1; week[toISO(mondayOf(d))] = (week[toISO(mondayOf(d))] || 0) + 1; placed.push({ ...u, at: d, moved: !sameDay(d, u.date) }); }
+      if (ok) { day[toISO(d)] = (day[toISO(d)] || 0) + 1; week[toISO(mondayOf(d))] = (week[toISO(mondayOf(d))] || 0) + 1; placed.push({ ...u, at: d, moved: !sameDay(d, u.date) }); }
       else summary.push(u);
     }
     return { us: placed, summary };
@@ -157,7 +159,7 @@ var V1 = {};
     const { us, summary } = schedule(cohort, queued);
     const per = {};
     us.forEach((u) => (per[toISO(u.at)] ||= []).push(u));
-    const over = Object.entries(per).filter(([iso, xs]) => xs.length > 1 && daysFrom(from, parseISO(iso)) >= 0 && daysFrom(from, parseISO(iso)) < days);
+    const over = Object.entries(per).filter(([iso, xs]) => xs.length > lim().day && daysFrom(from, parseISO(iso)) >= 0 && daysFrom(from, parseISO(iso)) < days);
     return { us, per, over, summary };
   }
 

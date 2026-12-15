@@ -79,6 +79,7 @@
     const cat = V1.cat(k), w = V1.WHERE[cat.where], L = V1.tpLinear(l, k), key = L.key, si = stepOf(k), out = V1.outDate(l, k);
     const late = k.late && si < 3, gone = S.tpRemoved[key], ask = S.tpAsk && S.tpAsk.key === key ? S.tpAsk : null;
     const lateBy = k.due ? daysFrom(k.due, TODAY) : 0, c = can(l, key), owner = L.owner, chg = si === 1 ? openAsk(key) : null, work = L.att.length > 0;
+    const inn = k.track === "int"; // a team step: a meeting, a check or a post
     const state = stateOf(l, k), mine = L.assigned !== false && L.who === me(), who = L.assigned === false ? "" : L.who;
     const D = `data-key="${key}" data-name="${esc(k.name)}" data-lin="${esc(k.linear || "")}"`;
     const btn = (label, act, cls = "", extra = "") => `<button class="btn ${cls}" data-act="${act}" ${D} ${extra}>${label}</button>`;
@@ -101,10 +102,10 @@
     const grp = (rows) => `<div class="pk-props">${rows.join("")}</div>`;
     const props = `<section class="pk-sec pk-ps">
         ${grp([prop("check", "Status", stEl), prop("user", "On it", whoEl), V1.whoAsk ? V1.whoAsk(key) : "", prop("users", "Team", esc(k.owner))])}
-        ${grp([prop("clock", "Ready by", `<span class="${late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : `${k.before} days before`}${late ? ` · ${plural(lateBy, "day")} late` : ""}</span>`), prop("calendar", "Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)))])}
-        ${grp([prop(w.icon, "Where", esc(w.name)), prop("eye", "Who sees it", cat.team ? "The team" : esc(t.slice(0, 2).join(" · ")))])}
+        ${grp([prop("clock", inn ? "Happens by" : "Ready by", `<span class="${late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : V1.dueWords(k)}${late ? ` · ${plural(lateBy, "day")} late` : ""}</span>`), ...(inn ? [] : [prop("calendar", "Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)))])])}
+        ${inn && k.people ? grp([prop("eye", "Track", V1.trackTag("int")), prop("users", "Who's in it", esc(k.people)), prop("check", "Done when", esc(k.done)), prop("chat", "In Slack", esc(k.slack))]) : grp([...(k.track ? [prop("eye", "Track", V1.trackTag("ext"))] : []), prop(w.icon, "Where", esc(w.name)), prop("eye", "Who sees it", cat.team ? "The team" : esc(t.slice(0, 2).join(" · ")))])}
       </section>`;
-    const what = `<section class="pk-sec"><h3 class="t-title">What to make</h3><p class="t-body">${esc(cat.what || k.name)}</p></section>`;
+    const what = `<section class="pk-sec"><h3 class="t-title">${inn ? "What happens" : "What to make"}</h3><p class="t-body">${esc(cat.what || k.name)}</p></section>`;
 
     /* The work */
     const adding = (fold(key, "add") || (si === 1 && !work)) && c.work && !gone && si < 2;
@@ -114,8 +115,8 @@
       const href = a.url && a.id != null ? `href="${esc(/^https?:/.test(a.url) ? a.url : `https://${a.url}`)}" target="_blank" rel="noopener noreferrer"` : `href="#" data-act="lh4Open" data-src="${esc(a.src)}"`;
       return `<div class="pk-att"><a class="pk-open" ${href}>${inner}${icon("arrowR", 14)}</a>${rm ? `<button class="btn icon sm ghost pk-rm" data-act="tfRmLink" data-key="${key}" data-id="${id}" aria-label="Remove ${esc(a.title)}">${icon("x", 14)}</button>` : ""}</div>`; };
     const workSec = `<section class="pk-sec"><div class="pk-hr"><h3 class="t-title">The work</h3><span class="grow"></span>${c.work && !gone && si === 1 && !adding ? `<button class="btn sm ghost" data-act="tfAddX" data-key="${key}">${icon("plus", 14)}Add a link</button>` : ""}</div>
-      ${L.att.length ? L.att.map(att).join("") : !adding ? `<p class="t-body-sm pk-none">${si === 0 && c.work ? "Start it, then add a link to the Figma file or doc you're working in." : "Nothing yet."}</p>` : ""}
-      ${adding ? `<div class="pk-add"><input class="input" data-in="lh4Url" data-key="${key}" value="${esc(S.lh4Url && S.lh4Url.key === key ? S.lh4Url.v : "")}" placeholder="Paste a link: a Figma file, a doc, a draft" aria-label="Link to the work"><button class="btn" data-act="lh4Link" data-key="${key}">Add</button>${fold(key, "add") ? `<button class="btn ghost" data-act="tfAddX" data-key="${key}">Cancel</button>` : ""}</div>` : ""}
+      ${L.att.length ? L.att.map(att).join("") : !adding ? `<p class="t-body-sm pk-none">${si === 0 && c.work ? `Start it, then add a link to ${inn ? "the notes, the doc or the Slack post" : "the Figma file or doc you're working in"}.` : "Nothing yet."}</p>` : ""}
+      ${adding ? `<div class="pk-add"><input class="input" data-in="lh4Url" data-key="${key}" value="${esc(S.lh4Url && S.lh4Url.key === key ? S.lh4Url.v : "")}" placeholder="${inn ? "Paste a link: the notes, the doc, the Slack post" : "Paste a link: a Figma file, a doc, a draft"}" aria-label="Link to the work"><button class="btn" data-act="lh4Link" data-key="${key}">Add</button>${fold(key, "add") ? `<button class="btn ghost" data-act="tfAddX" data-key="${key}">Cancel</button>` : ""}</div>` : ""}
     </section>`;
 
     /* The foot: when it moved, and the one button for whoever's looking */
@@ -127,7 +128,7 @@
     else if (si === 0) c.work ? (acts = btn("Start", "tfStart", "primary")) : (wait = who ? `${first(who)} starts it` : `${L.team} picks it up`);
     else if (si === 1) c.work ? (acts = btn("Send for review", "v1SendReview", "primary")) : (wait = who ? `${first(who)} is on it` : "In progress");
     else if (si === 2) c.own ? (acts = `${btn("Ask for changes", "lh4Ask", "", 'data-kind="changes"')}${btn("Approve", "lh4Approve", "primary")}`) : (wait = `With ${first(owner)} for review`);
-    else wait = `Approved${out ? ` · goes out ${fmtDay(out)}` : ""}`;
+    else wait = `Approved${out && !inn ? ` · goes out ${fmtDay(out)}` : ""}`;
     const foot = `<div class="pp-foot pk-foot">${ask ? acts : `<span class="t-meta">${esc(wait || since)}</span><span class="grow"></span>${acts}`}</div>`;
 
     return `<a class="pp-scrim" href="#/l/${l.id}/plan" aria-label="Close"></a>

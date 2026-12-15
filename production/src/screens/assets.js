@@ -4,10 +4,10 @@
 
   const FEATURE_FIELDS = [
     { key: "name", label: "Feature name", help: "As people will see it.", max: 48, fills: "*" },
-    { key: "line", label: "One line", help: "What it does for them, in a sentence.", max: 140, fills: ["early-bird-page", "announcement", "teaser-email", "launch-email", "reminder", "new-places", "social", "pr-kit", "seo"] },
+    { key: "line", label: "One line", help: "What it does for them, in a sentence.", max: 140, fills: ["early-bird-page", "announcement", "teaser", "teaser-email", "launch-email", "reminder", "new-label", "new-places", "social", "pr-kit", "seo"] },
     { key: "desc", label: "Description", help: "Two or three sentences: what it does and why it matters.", max: 300, area: true, fills: ["launch-email", "reminder", "social", "pr-kit", "seo", "help-article", "support-brief"] },
     { key: "button", label: "Button word", help: "What pressing it does.", max: 20, fills: ["announcement", "launch-email", "reminder"] },
-    { key: "who", label: "Who has it", help: "Who gets it, and when everyone does.", max: 120, fills: ["support-brief"] },
+    { key: "who", label: "Who has it", help: "Who gets it, and when everyone does.", max: 120, fills: ["support-brief", "support-kickoff", "support-note"] },
   ];
   const FESTIVAL_FIELDS = [
     { key: "home", label: "Home greeting", help: "Above the prompt box, for the season.", max: 60, fills: ["across-product", "festival-theme"] },
@@ -50,7 +50,7 @@
   };
 
   const SLOTS = {
-    "16:9": [["Picture", "Early bird page", "Marketing"], ["Card picture", "Teaser card", "In the product"], ["Picture", "Announcement", "In the product"], ["Header picture", "Teaser email", "Email and SMS"], ["Header picture", "Launch email", "Email and SMS"], ["Wide picture", "Social media posts", "Marketing"], ["Product screenshots", "PR kit", "Marketing"], ["Cover picture", "SEO blog post", "Product content"], ["Screenshots", "Help article", "For the Support team"]],
+    "16:9": [["Picture", "Early bird page", "Marketing"], ["Card picture", "Teaser card", "In the product"], ["Picture", "Announcement Modal", "In the product"], ["Header picture", "Teaser email", "Email and SMS"], ["Header picture", "Launch email", "Email and SMS"], ["Wide picture", "Social media posts", "Marketing"], ["Product screenshots", "PR kit", "Marketing"], ["Cover picture", "SEO blog post", "Product content"], ["Screenshots", "Help article", "For the Support team"]],
     "1:1": [["Square picture", "Social media posts", "Marketing"]],
     "9:16": [["Reel or short", "Social media posts", "Marketing"]],
   };

@@ -22,7 +22,7 @@
       const put = (arr, before) => {
         let it = arr.find((x) => x.id === c.id);
         if (!it) { it = { id: c.id, custom: true, group: "product", type: c.where === "support" || c.where === "web" ? "asset" : "comms" }; arr.push(it); }
-        Object.assign(it, { name: c.name, owner: c.owner, before });
+        Object.assign(it, { name: c.name, owner: c.owner, before, people: c.people || "", done: c.done || "", slack: c.slack || "" });
         if (c.optional) it.optional = true; else delete it.optional;
       };
       if (c.before && c.before.some((x) => x != null)) put(KIT_TEMPLATE, [...c.before]); else drop(KIT_TEMPLATE, c.id);
@@ -47,13 +47,15 @@
       const s = source(id); if (!s || s.kind === "custom") continue;
       s.item.name = s.base.name;
       s.item.owner = s.base.owner;
+      for (const f of ["people", "done", "slack"]) if (f in s.base) s.item[f] = s.base[f];
       s.item.before = Array.isArray(s.base.before) ? [...s.base.before] : s.base.before;
       if ("optional" in s.base) s.item.optional = s.base.optional; else delete s.item.optional;
       const r = isV1() && S.rules[id];
       if (!r) continue;
       if (r.owner) s.item.owner = r.owner;
       if (r.name) s.item.name = r.name;
-      if (r.before != null) s.item.before = Array.isArray(r.before) ? [...r.before] : r.before;
+      for (const f of ["people", "done", "slack"]) if (r[f]) s.item[f] = r[f];
+      if (r.before != null && Array.isArray(r.before) === Array.isArray(s.base.before)) s.item.before = Array.isArray(r.before) ? [...r.before] : r.before;
       if (r.optional != null) s.item.optional = r.optional;
     }
   };
@@ -66,11 +68,11 @@
   /* ── The editor ── */
   const baseStops = (id) => { const ms = V1.momentsOf ? V1.momentsOf({ id }) : []; return ms.length ? [...new Set(ms.map((m) => m.stops))].join("; ") : ""; };
   V1.stopsOf = (id) => { const cu = S.customTps.find((x) => x.id === id); if (cu) return cu.stops || ""; const r = isV1() && S.rules[id]; return (r && r.stops) || baseStops(id); };
-  const dflt = (id) => { const s = source(id), c = V1.CAT[id] || {}; return { name: s.base.name, what: c.what || "", where: c.where || "home", stops: baseStops(id), owner: s.base.owner, before: s.base.before, optional: !!s.base.optional, out: c.out ?? 0 }; };
+  const dflt = (id) => { const s = source(id), c = V1.CAT[id] || {}; return { name: s.base.name, what: c.what || "", where: c.where || "home", stops: baseStops(id), owner: s.base.owner, people: s.base.people || "", done: s.base.done || "", slack: s.base.slack || "", before: s.base.before, optional: !!s.base.optional, out: V1.isInt({ id }) ? V1.cat({ id }).out : c.out ?? 0 }; };
   const current = (id) => {
     const s = source(id), c = V1.cat({ id });
-    if (s.kind === "custom") { const b = s.base; return { name: b.name, what: b.what, where: b.where, stops: b.stops || "", owner: b.owner, before: b.before ? [...b.before] : [null, null, null], fest: b.fest ?? null, optional: !!b.optional, out: b.out }; }
-    return { name: s.item.name, what: c.what, where: c.where, stops: V1.stopsOf(id), owner: s.item.owner, before: Array.isArray(s.item.before) ? [...s.item.before] : s.item.before, optional: !!s.item.optional, out: c.out };
+    if (s.kind === "custom") { const b = s.base; return { name: b.name, what: b.what, where: b.where, stops: b.stops || "", owner: b.owner, people: b.people || "", done: b.done || "", slack: b.slack || "", before: b.before ? [...b.before] : [null, null, null], fest: b.fest ?? null, optional: !!b.optional, out: b.out }; }
+    return { name: s.item.name, what: c.what, where: c.where, stops: V1.stopsOf(id), owner: s.item.owner, people: s.item.people || "", done: s.item.done || "", slack: s.item.slack || "", before: Array.isArray(s.item.before) ? [...s.item.before] : s.item.before, optional: !!s.item.optional, out: c.out };
   };
   V1.isCustomTp = (id) => S.customTps.some((x) => x.id === id);
   V1.ruleBtn = (k) => (V1.canEditRules() && source(k.id) && S.ruleEdit?.id !== k.id ? `<button class="btn sm" data-act="v1RuleEdit" data-i="${k.id}">Edit</button>` : "");
@@ -79,7 +81,7 @@
     S.modal = null;
     const out = Number(el.dataset.out ?? -7), lv = S.pbLevel || "big";
     const before = lv === "festival" ? [null, null, null] : ["big", "feature", "improvement"].map((x) => (x === lv ? 7 : null));
-    S.ruleEdit = { id: "__new", isNew: true, d: { name: "", what: "", where: "home", stops: "", owner: POD, before, fest: lv === "festival" ? 7 : null, optional: false, out } };
+    S.ruleEdit = { id: "__new", isNew: true, d: { name: "", what: "", where: "home", stops: "", people: "", done: "", slack: "", owner: POD, before, fest: lv === "festival" ? 7 : null, optional: false, out } };
     location.hash = "#/playbook/__new";
   };
   ACT.v1RuleEdit = (el) => { S.ruleEdit = { id: el.dataset.i, d: current(el.dataset.i) }; };
@@ -94,7 +96,7 @@
     const histHtml = hist.length ? `<div class="re-hist"><h3>Rule changes</h3>${hist.map((x) => `<p><b>${esc(V1.whoOf(x))}</b> <span class="faint">· ${esc(V1.whenOf(x))}</span><br><span class="muted">${esc(x.what)}</span></p>`).join("")}</div>` : "";
     if (!e || e.id !== k.id) return S.rules[k.id] ? `<div class="re-note">${icon("wand", 13)} This touchpoint's rules were edited. ${V1.canEditRules() ? `<button class="linkish" data-act="v1RuleReset" data-i="${k.id}">Reset to default</button>` : ""}</div>${histHtml}` : histHtml;
     const isNew = !!e.isNew, s = isNew ? { kind: "custom", item: {}, base: {} } : source(k.id), d = e.d, tpl = s.kind === "tpl" || s.kind === "custom";
-    const WH = [["home", "On the home"], ["inbox", "Email"], ["phone", "Phone"], ["social", "Social"], ["web", "Web page"], ["support", "For a team"]];
+    const WH = [["home", "On the home"], ["inbox", "Email"], ["phone", "Phone"], ["social", "Social"], ["web", "Web page"], ["support", "Internal"]];
     const ident = `<div class="re-row"><b>Name</b><input class="input" value="${esc(d.name)}" data-in="v1RuleTxt" data-k="name" placeholder="e.g. Webinar invite" aria-label="Name"></div>
       <div class="re-row"><b>What it is</b><input class="input" value="${esc(d.what)}" data-in="v1RuleTxt" data-k="what" placeholder="One line: what users get" aria-label="What it is"></div>
       <div class="re-row"><b>Where users see it</b><span class="seg re-seg re-wrap">${WH.map(([v, t]) => `<button data-act="v1RuleWhere" data-v="${v}" aria-pressed="${d.where === v}">${t}</button>`).join("")}</span></div>`;
@@ -125,7 +127,8 @@
   ACT.v1RuleWhere = (el) => { S.ruleEdit.d.where = el.dataset.v; };
   IN.v1RuleFest = (el) => { S.ruleEdit.d.fest = el.checked ? 7 : null; return true; };
   IN.v1RuleNum = (el) => {
-    const d = S.ruleEdit.d, v = Math.max(0, Math.min(60, Math.round(Number(el.value) || 0))), key = el.dataset.k;
+    const d = S.ruleEdit.d, n = Math.max(0, Math.min(60, Math.round(Number(el.value) || 0))), key = el.dataset.k;
+    const v = key !== "out" && (V1.pbItem(S.ruleEdit.id) || {}).after ? -n : n; // a step after launch counts the other way
     if (key === "fest") { d.fest = v; return; }
     if (key === "out") d.out = d.out < 0 ? -Math.max(1, v) : Math.max(1, v);
     else if (key === "b") d.before = v;
@@ -137,18 +140,23 @@
     return true;
   };
   ACT.v1RuleOut = (el) => { const d = S.ruleEdit.d, a = Math.abs(d.out) || 7; d.out = el.dataset.v === "on" ? 0 : el.dataset.v === "before" ? -a : a; };
+  /* 15 Dec: the panel's dropdowns. Where is one choice of five; when it goes out is a number and before / on / after. */
+  IN.v1RuleWhereSel = (el) => { S.ruleEdit.d.where = el.value; return true; };
+  IN.v1RuleOutSel = (el) => { ACT.v1RuleOut({ dataset: { v: el.value } }); return true; };
+  // A new one is for customers or for the team; the team's ones live on the Internal track.
+  ACT.v1RuleTrack = (el) => { const d = S.ruleEdit.d; d.where = el.dataset.v === "int" ? "support" : d.where === "support" ? "home" : d.where; if (d.where === "support" && d.out > 0) d.out = 0; };
   IN.v1RuleOwner = (el) => { S.ruleEdit.d.owner = el.value; };
   ACT.v1RuleOpt = (el) => { S.ruleEdit.d.optional = el.dataset.v === "1"; };
 
   const rel = (o) => (o === 0 ? "launch day" : `${Math.abs(o)} days ${o < 0 ? "before" : "after"}`);
-  const fmtBefore = (b) => (Array.isArray(b) ? b.map((x, i) => (x == null ? null : `${LV[i]} ${x}d`)).filter(Boolean).join(", ") || "no level" : `${b}d before`);
+  const fmtBefore = (b) => (Array.isArray(b) ? b.map((x, i) => (x == null ? null : `${LV[i]} ${x < 0 ? `${-x}d after` : `${x}d`}`)).filter(Boolean).join(", ") || "no level" : `${b}d before`);
   const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "touchpoint";
   ACT.v1RuleSave = () => {
     const e = S.ruleEdit, d = e.d;
     if (e.isNew || V1.isCustomTp(e.id)) {
       if (!d.name.trim()) { toast("Give it a name"); return; }
       if ((!d.before || d.before.every((x) => x == null)) && d.fest == null && !d.optional) { toast("Suggest it for at least one level, or make it optional"); return; }
-      const rec = { name: d.name.trim(), what: d.what.trim(), where: d.where, out: d.where === "support" ? Math.min(d.out, 0) : d.out, owner: d.owner, stops: d.stops.trim(), before: d.before, fest: d.fest, optional: d.optional };
+      const rec = { name: d.name.trim(), what: d.what.trim(), where: d.where, out: d.where === "support" ? Math.min(d.out, 0) : d.out, owner: d.owner, stops: d.stops.trim(), people: (d.people || "").trim(), done: (d.done || "").trim(), slack: (d.slack || "").trim(), before: d.before, fest: d.fest, optional: d.optional };
       let id = e.id;
       if (e.isNew) { id = `c-${slug(rec.name)}`; let n = 2; while (V1.CAT[id] || S.customTps.some((x) => x.id === id)) id = `c-${slug(rec.name)}-${n++}`; S.customTps.push({ id, ...rec }); }
       else Object.assign(S.customTps.find((x) => x.id === id), rec);
@@ -166,14 +174,14 @@
     if (d.out !== was.out) changes.push(`reaches users ${rel(was.out)} → ${rel(d.out)}`);
     if (d.owner !== was.owner) changes.push(`made by ${was.owner} → ${d.owner}`);
     if (d.optional !== was.optional) changes.push(d.optional ? "now optional" : "now suggested");
-    for (const [f, label] of [["name", "name"], ["what", "description"], ["where", "where users see it"], ["stops", "stops when"]]) if ((d[f] || "") !== (was[f] || "")) changes.push(`${label} changed`);
+    for (const [f, label] of [["name", "name"], ["what", "description"], ["where", "where users see it"], ["stops", "stops when"], ["people", "who's in it"], ["done", "done when"], ["slack", "the Slack note"]]) if ((d[f] || "") !== (was[f] || "")) changes.push(`${label} changed`);
     if (!changes.length) { S.ruleEdit = null; return; }
     const r = {};
     if (JSON.stringify(d.before) !== JSON.stringify(def.before)) r.before = d.before;
     if (d.out !== def.out) r.out = d.out;
     if (d.owner !== def.owner) r.owner = d.owner;
     if (d.optional !== def.optional) r.optional = d.optional;
-    for (const f of ["name", "what", "where", "stops"]) if ((d[f] || "").trim() && d[f].trim() !== (def[f] || "")) r[f] = d[f].trim();
+    for (const f of ["name", "what", "where", "stops", "people", "done", "slack"]) if ((d[f] || "").trim() && d[f].trim() !== (def[f] || "")) r[f] = d[f].trim();
     if (Object.keys(r).length) S.rules[id] = r; else delete S.rules[id];
     S.pbLog.push({ id, ...V1.actor(), what: `${k.name}: ${changes.join("; ")}` });
     S.ruleEdit = null;

@@ -1,0 +1,35 @@
+/* 15 Dec: Edit stages in the side panel's look: flat rows split by hairlines, filled fields, rounded dropdowns. */
+.cm3 .modal-head { padding-right: 24px; }
+.cm3-b { display: flex; flex-direction: column; gap: 8px; }
+.cm3-head, .cm3-r { display: grid; grid-template-columns: 20px minmax(0, 1fr) 248px 28px; gap: 12px; }
+.cm3-head { font: var(--t-meta); color: var(--muted); padding: 0 0 4px; }
+.cm3-l { gap: 0; border-top: 1px solid var(--z-line); }
+.cm2-r.cm3-r { align-items: start; padding: 12px 0; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--z-line); }
+.cm2-r.cm3-r.on { background: none; box-shadow: none; }
+.cm2-r.cm3-r.over { box-shadow: inset 0 2px 0 var(--ink); }
+.cm3-r .cm2-h { height: 36px; }
+.cm3-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cm3 .input, .cm3 .cm3-sel { background: var(--z-item); border: 0; box-shadow: none; border-radius: 8px; }
+.cm3 .input:hover, .cm3 .cm3-sel:hover { background: var(--z-item-hover); }
+.cm3 .input { height: 36px; width: 100%; }
+.cm3 .cm3-note { height: 32px; font: var(--t-body-sm); }
+.cm3-cap { font: var(--t-caption); color: var(--muted); padding-left: 12px; }
+.cm3-err { color: var(--negative); }
+.cm3-r.bad .cm3-n { box-shadow: inset 0 0 0 1px var(--negative); }
+.cm3-w { display: flex; align-items: center; gap: 8px; }
+.cm3-w .re-n { width: 64px; flex: none; }
+.cm3-sel { flex: 1; min-width: 0; }
+.cm3-sel select { width: 100%; height: 36px; border: 0; border-radius: 8px; background: none; box-shadow: none; padding-left: 12px; }
+.cm3-r .cm2-x { margin-top: 4px; }
+.cm3-r .cm2-x:disabled { opacity: .35; cursor: default; }
+.cm3-add { display: flex; align-items: center; gap: 8px; align-self: flex-start; padding: 8px 0; border: 0; background: none; color: var(--muted); font: var(--t-label); cursor: pointer; }
+.cm3-add:hover { color: var(--ink); }
+.cm3-warn { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 12px; border-radius: 8px; background: var(--late-bg); color: var(--ink); font: var(--t-body-sm); }
+.cm3-why { font: var(--t-meta); color: var(--muted); }
+@media (max-width: 767px) {
+  .cm3-head { display: none; }
+  .cm3-r { grid-template-columns: 20px minmax(0, 1fr) 28px; }
+  .cm3-r .cm3-w { grid-column: 2; }
+  .cm3-r .cm2-x { grid-row: 1; grid-column: 3; }
+  .cm3-why.hint { display: none; } /* a finger cannot drag here */
+}

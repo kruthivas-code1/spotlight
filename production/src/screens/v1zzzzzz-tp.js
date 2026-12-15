@@ -59,7 +59,7 @@
     const late = k.late && k.status !== "approved";
     const cell = (label, val, sub, cls = "") => `<div class="lo-c"><span class="lo-cl">${label}</span><b class="${cls}">${val}</b>${sub ? `<span class="lo-cs ${cls}">${sub}</span>` : ""}</div>`;
     const facts = `<div class="lo-cells tp-cells">
-      ${cell("Ready by", k.due ? fmtDay(k.due) : `${k.before} days before`, k.status === "approved" ? "Approved" : late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : k.due ? `Due ${ago(k.due)}` : "", late ? "late-ink" : "")}
+      ${cell("Ready by", k.due ? fmtDay(k.due) : V1.dueWords(k), k.status === "approved" ? "Approved" : late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : k.due ? `Due ${ago(k.due)}` : "", late ? "late-ink" : "")}
       ${cell("Reaches users", out ? fmtDay(out) : esc(V1.outLabel(l, k)), missed ? `Missed · ${ago(out)}` : out ? (daysFrom(TODAY, out) < 0 ? `Went out ${ago(out)}` : ago(out).replace(/^in/, "In").replace(/^today/, "Today").replace(/^tomorrow/, "Tomorrow")) : "", missed ? "late-ink" : "")}
       ${cell("Shows up", esc(w.name), "")}
       ${cell("Made by", esc(k.owner), "")}</div>`;
@@ -88,7 +88,7 @@
        the sentence that explains it · the four facts · the work · what people see, with its words. The foot keeps
        only the quiet things (comment, more time, remove). */
     if (S.tpLook === "new") {
-      const due = k.due ? fmtDay(k.due) : `${k.before} days before`, lateBy = late && k.due ? `, ${plural(daysFrom(k.due, TODAY), "day")} late` : "";
+      const due = k.due ? fmtDay(k.due) : V1.dueWords(k), lateBy = late && k.due ? `, ${plural(daysFrom(k.due, TODAY), "day")} late` : "";
       const lin = `<button class="tp-lk" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">${esc(k.linear)} in Linear${icon("arrowR", 12)}</button>${k.real ? "" : `<span class="faint"> · example</span>`}`;
       const btn = (cls) => runs ? `<button class="btn sm ${decides ? "" : cls}" data-act="v1State" data-key="${key}" data-to="${nx[0]}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}">${nx[1]}</button>`
         : can && nx[0] !== "Done" && k.lstate !== "Done" ? `<button class="btn sm ${cls}" data-act="v1WorkState" data-key="${key}" data-to="${nx[0]}" data-name="${esc(k.name)}" data-lin="${esc(k.linear)}">${nx[1]}</button>` : "";

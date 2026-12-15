@@ -1,0 +1,156 @@
+/* Set the rules (14 Dec): the stages down the side, as on the two tracks, and a flat list in each. The track's colour is
+   on the icon and its tag; the fields are quiet until you point at a row. */
+html[data-version="v1"] .rs-meta { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; }
+html[data-version="v1"] .rs-p { font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .rs-card { padding: 0; }
+html[data-version="v1"] .rs-h, html[data-version="v1"] .rs-s { display: grid; grid-template-columns: 176px minmax(0, 1fr); }
+html[data-version="v1"] .rs-h { font: var(--t-caption); color: var(--muted); }
+html[data-version="v1"] .rs-h > span { padding: 12px 20px; }
+html[data-version="v1"] .rs-h .rs-i { min-height: 0; border: 0; }
+html[data-version="v1"] .rs-s { border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-h > .rs-i, html[data-version="v1"] .rs-l { border-left: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-l { padding-bottom: 8px; min-width: 0; }
+html[data-version="v1"] .rs-i { display: grid; grid-template-columns: minmax(0, 1fr) 88px 184px 136px 24px; align-items: center; gap: 16px; min-height: 64px; padding: 0 16px 0 20px; }
+html[data-version="v1"] .rs-l .rs-i, html[data-version="v1"] .rs-x .rs-i + .rs-i { border-bottom: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-x .rs-i + .rs-i { border-bottom: 0; border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-n { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 0; color: inherit; text-decoration: none; }
+html[data-version="v1"] .rs-i.ext .pc-ic { background: var(--pc-ext); color: var(--pc-ink); }
+html[data-version="v1"] .rs-n .pc-tx b { display: flex; align-items: center; gap: 8px; }
+html[data-version="v1"] .rs-n .pc-tx > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-version="v1"] .rs-i .v1-role, html[data-version="v1"] .rs-i .v1-role select { width: 100%; }
+html[data-version="v1"] .rs-i .v1-role select, html[data-version="v1"] .rs-d .input { height: 36px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--ink); font: var(--t-body-sm); }
+html[data-version="v1"] .rs-d { display: flex; align-items: center; gap: 8px; font: var(--t-body-sm); color: var(--muted); white-space: nowrap; }
+html[data-version="v1"] .rs-d .input { width: 44px; padding: 0 8px; text-align: right; appearance: textfield; background: var(--z-item); }
+html[data-version="v1"] .rs-d .input::-webkit-inner-spin-button, html[data-version="v1"] .rs-d .input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+html[data-version="v1"] .rs-i .v1-role select { text-overflow: ellipsis; }
+html[data-version="v1"] .rs-h .rs-i span:nth-child(3), html[data-version="v1"] .rs-h .rs-i span:nth-child(4) { padding-left: 8px; }
+@media (hover: none), (max-width: 1023px) { html[data-version="v1"] .rs-i .v1-role select { background: var(--z-item); } }
+html[data-version="v1"] .rs-go { position: relative; display: grid; place-items: center; width: 24px; height: 36px; color: var(--muted); }
+html[data-version="v1"] .rs-none { margin: 0; padding: 20px; font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .rs-add { display: inline-flex; align-items: center; gap: 8px; height: 36px; margin: 8px 0 0 12px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font: var(--t-label); color: var(--muted); cursor: pointer; }
+@media (hover: hover) {
+  html[data-version="v1"] .rs-i:hover .v1-role select { background: var(--z-item); }
+  html[data-version="v1"] .rs-n:hover b, html[data-version="v1"] .rs-go:hover { color: var(--ink); }
+  html[data-version="v1"] .rs-i .v1-role select:hover, html[data-version="v1"] .rs-d .input:hover { background: var(--z-item-hover); }
+  html[data-version="v1"] .rs-add:hover { background: var(--z-item); color: var(--ink); }
+}
+@media (max-width: 1199px) {
+  html[data-version="v1"] .rs-h, html[data-version="v1"] .rs-s { grid-template-columns: 144px minmax(0, 1fr); }
+  html[data-version="v1"] .rs-i { grid-template-columns: minmax(0, 1fr) 88px 144px 128px 24px; gap: 12px; }
+}
+@media (max-width: 1023px) {
+  html[data-version="v1"] .rs-h { display: none; }
+  html[data-version="v1"] .rs-s { grid-template-columns: minmax(0, 1fr); }
+  html[data-version="v1"] .rs-l { border-left: 0; }
+  html[data-version="v1"] .rs-s .pc-s { padding: 20px 20px 8px; }
+  html[data-version="v1"] .rs-i { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 16px; }
+  html[data-version="v1"] .rs-n { padding: 0; }
+  html[data-version="v1"] .rs-go { display: none; }
+  html[data-version="v1"] .rs-n .pc-tx > span { white-space: normal; }
+}
+@media (max-width: 767px) {
+  html[data-version="v1"] .rs-page .vh { height: auto; min-height: 0; flex-wrap: wrap; gap: 12px; }
+  html[data-version="v1"] .rs-page .vh > * { min-width: 0; max-width: 100%; }
+  html[data-version="v1"] .rs-page .vh-r { flex-wrap: wrap; }
+  html[data-version="v1"] .rs-meta .grow { display: none; }
+  html[data-version="v1"] .rs-meta { flex-wrap: wrap; }
+}
+
+/* The doc's stage table: the line under a stage's name, and an empty cell. */
+html[data-version="v1"] .pa-t td .pa-say, html[data-version="v1"] .pa-t td .pa-none { font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .pa-t td .pa-say { margin-top: 4px; }
+html[data-version="v1"] .pa-tst th, html[data-version="v1"] .pa-tst td { width: 50%; }
+html[data-version="v1"] .pa-tst th:first-child, html[data-version="v1"] .pa-tst td:first-child { width: 160px; min-width: 160px; }
+
+/* 15 Dec, the default: no card and no stage column. A stage is a heading with its line, then its rows on the page,
+   hairlines between them; the column names sit once above the first stage, lined up with the row's fields. */
+html[data-version="v1"] .rs-flat { margin-top: 8px; }
+html[data-version="v1"] .rs-cols { display: grid; grid-template-columns: minmax(0, 1fr) 88px 184px 136px 24px; gap: 16px; padding: 0 16px 8px 0; border-bottom: 1px solid var(--z-line); font: var(--t-caption); color: var(--muted); }
+html[data-version="v1"] .rs-cols span:nth-child(3), html[data-version="v1"] .rs-cols span:nth-child(4) { padding-left: 8px; }
+html[data-version="v1"] .rs-st { padding-top: 32px; }
+html[data-version="v1"] .rs-sh { display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; }
+html[data-version="v1"] .rs-sh h2 { margin: 0; font: var(--t-section); color: var(--ink); }
+html[data-version="v1"] .rs-sh span { font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .rs-flat .rs-l { padding: 0; border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-flat .rs-i { padding-left: 0; }
+html[data-version="v1"] .rs-flat .rs-none { padding: 20px 0; border-bottom: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-flat .rs-add { margin-left: -8px; }
+html[data-version="v1"] .rs-flat.rs-x { margin-top: 16px; border-top: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-flat.rs-x .rs-i { border-bottom: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-flat.rs-x .rs-i + .rs-i { border-top: 0; }
+@media (max-width: 1199px) { html[data-version="v1"] .rs-cols { grid-template-columns: minmax(0, 1fr) 88px 144px 128px 24px; gap: 12px; } }
+@media (max-width: 1023px) {
+  html[data-version="v1"] .rs-cols { display: none; }
+  html[data-version="v1"] .rs-flat .rs-i { padding: 12px 0; }
+  html[data-version="v1"] .rs-st { padding-top: 24px; }
+}
+
+/* 15 Dec, later: a row reads and opens. Team and day are words, not fields; the whole row is the link, with a flat tint
+   on hover. The column names stay at the top of the page while the stages scroll under them. */
+html[data-version="v1"] a.rs-i { color: inherit; text-decoration: none; cursor: pointer; }
+html[data-version="v1"] .rs-i .rs-n { padding: 12px 0; }
+html[data-version="v1"] .rs-o { font: var(--t-body-sm); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-version="v1"] .rs-i .rs-d { font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .rs-flat .rs-i { margin: 0 -12px; padding: 0 12px; border-radius: 8px; }
+html[data-version="v1"] .rs-flat .rs-l .rs-i { border-bottom: 0; }
+html[data-version="v1"] .rs-flat .rs-l .rs-i + .rs-i { box-shadow: inset 0 1px 0 var(--z-line); }
+html[data-version="v1"] .rs-flat .rs-l { border-bottom: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-cols { position: sticky; top: 0; z-index: 2; padding-top: 12px; background: var(--surface-canvas); }
+html[data-version="v1"] .rs-cols span:nth-child(3), html[data-version="v1"] .rs-cols span:nth-child(4) { padding-left: 0; }
+html[data-version="v1"] .rs-cnt { display: inline-flex; align-items: center; gap: 16px; margin-left: 8px; font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .rs-cnt > span { display: inline-flex; align-items: center; gap: 8px; }
+html[data-version="v1"] .rs-page .pc-bar { align-items: center; }
+html[data-version="v1"] .rs-pr { margin-top: 16px; }
+html[data-version="v1"] .rs-pr .dr-r { align-items: center; }
+@media (hover: hover) {
+  html[data-version="v1"] .rs-flat .rs-i:hover { background: var(--z-item); }
+  html[data-version="v1"] .rs-flat .rs-i:hover, html[data-version="v1"] .rs-flat .rs-i:hover + .rs-i { box-shadow: none; }
+  html[data-version="v1"] .rs-i:hover .rs-go { color: var(--ink); }
+}
+@media (max-width: 1023px) {
+  html[data-version="v1"] .rs-flat .rs-i { grid-template-columns: minmax(0, 1fr) auto; margin: 0; padding: 12px 0; border-radius: 0; }
+  html[data-version="v1"] .rs-flat .rs-i .rs-n { padding: 0; }
+  html[data-version="v1"] .rs-i .rs-o { padding-left: 44px; color: var(--muted); }
+  html[data-version="v1"] .rs-i .rs-d { text-align: right; }
+}
+/* The column names ride in the pinned header, so they stay with the size switch; their edges match the rows'. */
+html[data-version="v1"] .rs-page .lx-top .rs-cols { position: static; margin-top: 20px; padding: 0 0 8px; background: none; }
+html[data-version="v1"] .rs-page .lx-top:has(.rs-cols) { padding-bottom: 0; }
+html[data-version="v1"] .rs-flat { margin-top: 0; }
+html[data-version="v1"] .rs-flat .rs-i { position: relative; }
+html[data-version="v1"] .rs-flat .rs-l .rs-i + .rs-i { box-shadow: none; }
+html[data-version="v1"] .rs-flat .rs-l .rs-i + .rs-i::before { content: ""; position: absolute; top: 0; left: 12px; right: 12px; border-top: 1px solid var(--z-line); }
+@media (hover: hover) { html[data-version="v1"] .rs-flat .rs-i:hover::before, html[data-version="v1"] .rs-flat .rs-i:hover + .rs-i::before { border-color: transparent; } }
+
+/* 15 Dec: Track and Made by are filters. At rest a column name with a chevron; filtered, it shows its value on a flat
+   tint, and the line by the size switch says how many show, with a chip per filter that clears it. */
+html[data-version="v1"] .rs-flat .rs-l { border-left: 0; }
+html[data-version="v1"] .rs-f { position: relative; display: inline-flex; align-items: center; gap: 4px; justify-self: start; max-width: 100%; height: 24px; margin-left: -8px; padding: 0 4px 0 8px; border-radius: 6px; color: var(--muted); cursor: pointer; }
+html[data-version="v1"] .rs-f > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-version="v1"] .rs-f select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font: var(--t-body-sm); }
+html[data-version="v1"] .rs-f.on { background: var(--z-item); color: var(--ink); }
+html[data-version="v1"] .rs-f:focus-within { outline: 2px solid var(--ink); outline-offset: 1px; }
+html[data-version="v1"] .rs-cols { align-items: center; }
+html[data-version="v1"] .rs-fs { display: inline-flex; align-items: center; gap: 8px; min-width: 0; margin-left: 8px; }
+html[data-version="v1"] .rs-fs .rs-cnt { margin-left: 0; }
+html[data-version="v1"] .rs-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 4px 0 8px; border: 0; border-radius: 6px; background: var(--z-item); font: var(--t-caption); color: var(--ink); cursor: pointer; white-space: nowrap; }
+html[data-version="v1"] .rs-chip svg { color: var(--muted); }
+html[data-version="v1"] .rs-clr { height: 24px; padding: 0 4px; border: 0; background: none; font: var(--t-caption); color: var(--muted); cursor: pointer; }
+html[data-version="v1"] .rs-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 48px 0; font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .rs-empty b { font: var(--t-title); color: var(--ink); }
+@media (hover: hover) {
+  html[data-version="v1"] .rs-f:hover { background: var(--z-item); color: var(--ink); }
+  html[data-version="v1"] .rs-f.on:hover, html[data-version="v1"] .rs-chip:hover { background: var(--z-item-hover); }
+  html[data-version="v1"] .rs-chip:hover svg, html[data-version="v1"] .rs-clr:hover { color: var(--ink); }
+}
+/* Below 1024 the columns stack, so only the two filters stay in that line. */
+@media (max-width: 1023px) {
+  html[data-version="v1"] .rs-page .lx-top .rs-cols { display: flex; gap: 8px; margin-top: 12px; }
+  html[data-version="v1"] .rs-cols > span { display: none; }
+  html[data-version="v1"] .rs-f { margin-left: 0; height: 32px; border: 1px solid var(--z-line); }
+  html[data-version="v1"] .rs-f.on { border-color: transparent; }
+}
+@media (max-width: 767px) {
+  html[data-version="v1"] .rs-page .pc-bar { flex-wrap: wrap; row-gap: 12px; }
+  html[data-version="v1"] .rs-fs { flex-wrap: wrap; margin-left: 0; order: 3; width: 100%; }
+}

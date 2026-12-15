@@ -215,7 +215,7 @@
     if (isV1() && V1.pvMoments && !r.sub) { const f = V1.pvMoments(l)[0]; if (f && f.tp.generic) r = { ...r, sub: f.tp.id }; }
     const genK = isV1() && V1.pvList && r.sub && r.sub.startsWith("k-") && kitFor(l).find((k) => `k-${k.id}` === r.sub);
     if (genK) {
-      const c = V1.cat(genK), tp = { id: r.sub, name: genK.name, where: c.where === "support" ? "web" : c.where };
+      const c = V1.cat(genK), tp = { id: r.sub, name: genK.name, where: c.where === "support" || c.where === "team" ? "web" : c.where };
       return `<div class="pv">${V1.pvList(l, tp)}<section class="pv-main">${V1.pvHead(l, tp, V1.outLabel(l, genK), false)}${window.pvGeneric(l, c.where, { title: genK.name, body: c.what })}</section></div>`;
     }
     const v1 = isV1() && V1.pvList;
@@ -244,12 +244,12 @@
   /* Any touchpoint as the product would show it, from its name and one line: for touchpoints with no scripted
      mock (the team's own, a special offer, a support brief). */
   window.pvGeneric = (l, where, t) => {
-    const c = copyOf(l), w = where === "support" ? "web" : where;
+    const c = copyOf(l), team = where === "support" || where === "team", w = team ? "web" : where;
     const tp = { id: "generic", where: w,
       E: { subj: `${t.title}: ${c.name}`, title: t.title, body: [t.body || c.line, c.desc], btn: c.button },
       msg: `Emergent: ${t.title}. ${t.body || c.line} emergent.sh/new`,
-      title: where === "support" ? `${t.title}: ${c.name}` : t.title, kicker: where === "support" ? "For the team · internal" : "emergent.sh",
-      path: where === "support" ? "notion.so/emergent/briefs" : "emergent.sh/" + c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") };
+      title: team ? `${t.title}: ${c.name}` : t.title, kicker: team ? "For the team · internal" : "emergent.sh",
+      path: team ? "notion.so/emergent/briefs" : "emergent.sh/" + c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") };
     const mock = w === "home" ? homeMock(l, tp, whatsNew(l, { t: t.title, s: t.body || c.line })) : { inbox: inboxFor, phone: phoneFor, social: socialFor, web: webFor }[w](l, tp);
     const [W, H] = SIZES[w];
     return `<div class="pv-fit ${w}" data-w="${W}" data-h="${H}"><div class="pv-frame" style="width:${W}px;height:${H}px">${mock}</div></div>`;
