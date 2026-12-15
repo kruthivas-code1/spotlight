@@ -129,3 +129,18 @@
   .pbtd-foot > .faint { display: none; }
   .pbtd-frame { height: 160px; }
 }
+
+/* 15 Dec: the panel reads top to bottom: what, where, when, who, the rules, then how it looks. The preview sits last
+   and smaller, so the facts come first; the stage under "Goes out" says which checkpoint that day lands in. */
+.pbtd-sel select { width: 100%; }
+.pbtd-sel { min-width: 200px; }
+.pbtd-go { display: flex; flex-direction: column; gap: 4px; }
+.pbtd-go .pbtd-n { flex-wrap: wrap; }
+.pbtd-cap { display: block; font: var(--t-caption); color: var(--content-tertiary); }
+.pbtd-ta { width: 100%; resize: vertical; min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
+.pbtd-pvw { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+.pbtd-pvl { font: var(--t-label); color: var(--content-tertiary); }
+.pbtd-pvw .pbtd-frame { height: 160px; }
+/* One size per panel now, so its row needs no lines of its own: the panel's hairlines already frame it. */
+html[data-version="v1"] .pbtd .pbtd-lv { border-top: 0; }
+html[data-version="v1"] .pbtd .pbtd-lc:last-child { border-bottom: 0; min-height: 40px; }

@@ -110,24 +110,35 @@
     const outSign = d && (d.out < 0 ? "before" : d.out > 0 ? "after" : "on");
     const readyEdit = d && (Array.isArray(d.before) ? `<div class="pbtd-lv">${LVN.map((name, i) => !one(i) || onlyFest ? "" : `<label class="pbtd-lc ${d.before[i] != null ? "on" : ""}"><span class="check"><input type="checkbox" data-in="v1RuleLv" data-k="lv${i}" ${d.before[i] != null ? "checked" : ""}><span>${name}</span></span>${d.before[i] != null ? `<span class="pbtd-n">${n(`b${i}`, Math.abs(d.before[i]), 0, 60, `${name}: days ${d.before[i] < 0 ? "after" : "before"} launch`)}<span class="faint">days ${d.before[i] < 0 ? "after" : "before"}</span></span>` : `<span class="faint">Not suggested</span>`}</label>`).join("")}${custom && (LI == null) ? `<label class="pbtd-lc ${d.fest != null ? "on" : ""}"><span class="check"><input type="checkbox" data-in="v1RuleFest" ${d.fest != null ? "checked" : ""}><span>Festival</span></span>${d.fest != null ? `<span class="pbtd-n">${n("fest", d.fest, 0, 60, "Festival: days before launch")}<span class="faint">days before</span></span>` : `<span class="faint">Not in the kit</span>`}</label>` : ""}</div>`
       : `<span class="pbtd-n">${n("b", Math.abs(d.before), 0, 60, "Days from launch")}<span class="faint">days ${d.before < 0 ? "after" : "before"} launch</span></span>`);
-    const inn = !isNew && k.track === "int";
+    // Internal: a team step. A new one is internal once it's set to the team; a made one keeps its track.
+    const inn = isNew ? where === "support" : k.track === "int" || (custom && where === "support");
+    // Which stage it lands in, for the size being looked at: the stages are the checkpoints, and the day picks one.
+    const lvS = o.only || S.pbLevel || "big";
+    const stage = (() => { try { const id = V1.cpOf(out, lvS, team || inn), cp = V1.cpList(lvS).find((x) => x.id === id); return cp ? cp.name : ""; } catch (_) { return ""; } })();
+    const sel = (inp, aria, opts, cur) => `<label class="v1-role pbtd-sel"><select data-in="${inp}" aria-label="${aria}">${opts.map(([v, tx]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${tx}</option>`).join("")}</select>${icon("chevD", 14)}</label>`;
+    const txt = (key, ph, lab, area) => area ? `<textarea class="input pbtd-ta" rows="2" data-in="v1RuleTxt" data-k="${key}" placeholder="${ph}" aria-label="${lab}">${esc((d && d[key]) || "")}</textarea>`
+      : `<input class="input" value="${esc((d && d[key]) || "")}" data-in="v1RuleTxt" data-k="${key}" placeholder="${ph}" aria-label="${lab}">`;
+    const goesOut = d ? `<span class="pbtd-go"><span class="pbtd-n">${outSign === "on" ? "" : `${n("out", Math.abs(d.out), 1, 60, "Days")}<span class="faint">days</span>`}${sel("v1RuleOutSel", "Before, on or after launch", [["before", "before launch"], ["on", "on launch day"], ["after", "after launch"]], outSign)}</span>${stage ? `<span class="pbtd-cap">In ${esc(stage)}</span>` : ""}</span>` : "";
     const name = e ? `<input class="pbtd-name" value="${esc(d.name)}" data-in="v1RuleTxt" data-k="name" placeholder="Name, e.g. Webinar invite" aria-label="Name" ${isNew ? "autofocus" : ""}>` : `<b>${esc(k.name)}</b>`;
     const hist = (S.pbLog || []).filter((x) => x.id === id).slice(-3).reverse();
     const close = isNew ? `data-act="v1RuleCancel"` : "";
     return `<a class="pp-scrim" href="#/playbook" ${close} aria-label="Close"></a>
       <aside class="drawer pp pbtd ${e ? "edit" : ""}" role="dialog" aria-label="${esc(k.name || "New touchpoint")}">
         <div class="pbtd-head"><span class="tile">${icon(W.icon, 16)}</span><div class="grow">${name}</div>${isNew ? `<button class="btn sm" data-act="v1RuleCancel">Close</button>` : `<a class="btn sm" href="#/playbook">Close</a>`}</div>
-        <div class="pbtd-body">${inn ? "" : pv}
+        <div class="pbtd-body">
           <dl class="pbtd-kv">
-            ${row("What it is", esc(c.what || "–"), `<input class="input" value="${esc(d ? d.what : "")}" data-in="v1RuleTxt" data-k="what" placeholder="One line: what people get" aria-label="What it is">`)}
-            ${inn ? row("Track", V1.trackTag("int"), V1.trackTag("int")) + [["Who's in it", k.people], ["Done when", k.done], ["In Slack", k.slack]].filter(([, x]) => x).map(([a, x]) => row(a, esc(x), esc(x))).join("") : row("Where", `<span class="pbtd-w">${icon(W.icon, 14)}${esc(W.name)}</span>`, `<span class="seg pbtd-seg">${WH.map(([v, tx]) => `<button data-act="v1RuleWhere" data-v="${v}" aria-pressed="${where === v}">${tx}</button>`).join("")}</span>`)}
-            ${where === "home" && V1.kitOn && V1.kitOn() ? row("Shows as", esc(V1.surfaceName(surf) || "Its own drawn preview"), `<label class="v1-role"><select data-in="v1TpSurface" aria-label="Shows as"><option value="" ${surf ? "" : "selected"}>Its own drawn preview</option>${V1.kitSurfaces().map((x) => `<option value="${x.id}" ${x.id === surf ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>${icon("chevD", 14)}</label>`) : ""}
-            ${inn ? "" : row("Reaches people", esc(team ? `For the team, ${outWords.toLowerCase()}` : outWords), d ? `<span class="pbtd-n">${outSign === "on" ? "" : `${n("out", Math.abs(d.out), 1, 60, "Days")}<span class="faint">days</span>`}<span class="seg">${[["before", "Before"], ["on", "Launch day"], ["after", "After"]].map(([v, tx]) => `<button data-act="v1RuleOut" data-v="${v}" aria-pressed="${outSign === v}">${tx}</button>`).join("")}</span></span>` : "")}
+            ${row("What it is", esc(c.what || "–"), `<input class="input" value="${esc(d ? d.what : "")}" data-in="v1RuleTxt" data-k="what" placeholder="${inn ? "One line: what the team does" : "One line: what people get"}" aria-label="What it is">`)}
+            ${isNew ? row("Track", "", `<span class="seg"><button data-act="v1RuleTrack" data-v="ext" aria-pressed="${!inn}">External</button><button data-act="v1RuleTrack" data-v="int" aria-pressed="${inn}">Internal</button></span>`) : row("Track", V1.trackTag(inn ? "int" : "ext"), V1.trackTag(inn ? "int" : "ext"))}
+            ${inn ? [["Who's in it", "people", "Product, Design, Engineering"], ["Done when", "done", "The PRD is shared"], ["In Slack", "slack", "What to post, in a line or two", true]].map(([a, key, ph, area]) => (e || k[key] ? row(a, esc(k[key] || "–"), txt(key, ph, a, area)) : "")).join("")
+              : row("Where", `<span class="pbtd-w">${icon(W.icon, 14)}${esc(W.name)}</span>`, sel("v1RuleWhereSel", "Where", WH.filter(([v]) => v !== "support"), where))}
+            ${!inn && where === "home" && V1.kitOn && V1.kitOn() ? row("Shows as", esc(V1.surfaceName(surf) || "Its own drawn preview"), `<label class="v1-role pbtd-sel"><select data-in="v1TpSurface" aria-label="Shows as"><option value="" ${surf ? "" : "selected"}>Its own drawn preview</option>${V1.kitSurfaces().map((x) => `<option value="${x.id}" ${x.id === surf ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>${icon("chevD", 14)}</label>`) : ""}
+            ${inn ? "" : row("Goes out", `${esc(team ? `For the team, ${outWords.toLowerCase()}` : outWords)}${stage ? `<span class="pbtd-cap">In ${esc(stage)}</span>` : ""}`, goesOut)}
             ${row(inn ? "Happens" : "Ready by", `<span class="pbtd-ls">${readyLines}</span>`, readyEdit)}
-            ${row(inn ? "Led by" : "Made by", esc(k.owner || "–"), d ? `<label class="v1-role"><select data-in="v1RuleOwner" aria-label="Made by">${[POD, "Feature's pod", "Marketing", "Support", "Design", "Business and product"].map((x) => `<option ${x === d.owner ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 14)}</label>` : "")}
+            ${row(inn ? "Led by" : "Made by", esc(k.owner || "–"), d ? sel("v1RuleOwner", "Made by", [POD, "Feature's pod", "Marketing", "Support", "Design", "Business and product"].map((x) => [x, esc(x)]), d.owner) : "")}
             ${inn ? "" : row("Stops when", esc((V1.stopsOf && V1.stopsOf(id)) || "It's shown, once"), `<input class="input" value="${esc(d ? d.stops : "")}" data-in="v1RuleTxt" data-k="stops" placeholder="It's shown, once" aria-label="Stops when">`)}
             ${fest ? "" : row("In new plans", optional, d ? `<span class="seg"><button data-act="v1RuleOpt" data-v="0" aria-pressed="${!d.optional}">Suggested</button><button data-act="v1RuleOpt" data-v="1" aria-pressed="${!!d.optional}">Optional</button></span>` : "")}
           </dl>
+          ${inn ? "" : `<div class="pbtd-pvw"><span class="pbtd-pvl">Preview</span>${pv}</div>`}
           ${hist.length ? `<div class="pbtd-hist"><span class="faint">Changes</span>${hist.map((x) => `<span class="pbtd-hr"><b>${esc(V1.whoOf ? V1.whoOf(x) : "")}</b><span class="faint">${esc(x.what)} · ${esc(V1.whenOf ? V1.whenOf(x) : "")}</span></span>`).join("")}</div>` : ""}
         </div>
         ${e ? `<div class="pbtd-foot"><span class="faint">Changes apply to the whole team</span><span class="grow"></span>${isNew ? "" : custom ? `<button class="btn ghost" data-act="v1TpDelete" data-i="${id}">Delete</button>` : S.rules && S.rules[id] ? `<button class="btn ghost" data-act="v1RuleReset" data-i="${id}">Reset</button>` : ""}<button class="btn" data-act="v1RuleCancel">Cancel</button><button class="btn primary" data-act="v1RuleSave">${isNew ? "Add to the playbook" : "Save"}</button></div>` : ""}
@@ -148,7 +159,7 @@
     // The drawer is drawn here, one layout for every role; a draft nobody is looking at is let go.
     const tp = r.sub && r.sub !== "rules" && r.sub !== "limits" ? r.sub : "";
     if (!tp && S.ruleEdit && !S.ruleEdit.isNew) S.ruleEdit = null;
-    const mine = tp ? drawer(tp) : "";
+    const mine = tp ? drawer(tp, { only: S.pbLevel || "big" }) : "";
     const secs = sections(body.replace(dw, ""));
     const main = secs.filter((s) => !s.extra), all = main.flatMap((s) => s.cards), teams = new Set(all.map((c) => c.team).filter(Boolean)), first = Math.max(0, ...all.map((c) => lead(c.ready)));
     // Admins add a checkpoint where the checkpoints end.
