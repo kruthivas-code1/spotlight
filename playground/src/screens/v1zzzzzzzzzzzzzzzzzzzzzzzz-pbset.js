@@ -5,7 +5,10 @@
    change most, who makes it and when it's ready, change on the row and save at once, with an Undo; everything else is in
    the side panel the name opens. ⌘K › The playbook › Set the rules › List brings back the one before. Playground only.
    15 Dec: by default the stages are headings over their lists, on the page itself, not columns in a card ("heads");
-   the card with the stages down the side is still there as "tracks". */
+   the card with the stages down the side is still there as "tracks".
+   15 Dec, later: a row only reads. Who makes it and when it's ready are plain words; the row opens the side panel, where
+   an admin changes them (only admins reach this page). The size is the one switch left: the track filter became the two
+   counts, and the priority moved into Launch day rules, beside the other rules about a shared day. */
 (() => {
   if (typeof isV1 !== "function") return;
   S.pbSetLook = ["list", "tracks"].includes(store.get("pbSetLook")) ? store.get("pbSetLook") : "heads";
@@ -23,29 +26,29 @@
   const getDays = (d) => { const k = daysKey(d); return k === "one" ? d.before : k === "fest" ? d.fest : d.before[k]; };
   const setDays = (d, v) => { const k = daysKey(d); if (k === "one") d.before = v; else if (k === "fest") d.fest = v; else d.before[k] = v; };
 
+  const ready = (k) => { const it = V1.pbItem(k.id) || k, after = k.before < 0 || it.after, b = Math.abs(k.before || 0);
+    return b === 0 ? "Launch day" : `${b} ${b === 1 ? "day" : "days"} ${after ? "after" : "before"}`; };
   const row = (k, o = {}) => {
-    const t = V1.trackOf(k), c = V1.cat(k), it = V1.pbItem(k.id) || k, after = k.before < 0 || it.after, b = Math.abs(k.before || 0);
+    const t = V1.trackOf(k), c = V1.cat(k), it = V1.pbItem(k.id) || k;
     const when = t === "int" ? it.people || "" : `${V1.outWords(k, c.out)} · ${(V1.WHERE[c.where] || {}).name || ""}`;
     const edited = V1.isCustomTp(k.id) ? "Yours" : S.rules && S.rules[k.id] ? "Edited" : "";
-    return `<div class="rs-i ${t}"><a class="rs-n" href="#/playbook/${k.id}"><span class="pc-ic">${icon(it.ic || (V1.WHERE[c.where] || V1.WHERE.home).icon, 16)}</span>
-        <span class="pc-tx"><b>${esc(k.name)}${edited ? `<span class="chip rs-ed">${edited}</span>` : ""}</b><span>${esc(o.need || when)}</span></span></a>
-      <span class="rs-tk">${V1.trackTag(t)}</span>
-      <label class="v1-role rs-o"><select data-in="v1PbOwner" data-i="${k.id}" aria-label="${esc(`${k.name}: made by`)}">${(TEAMS.includes(k.owner) ? TEAMS : [k.owner, ...TEAMS]).map((x) => `<option ${x === k.owner ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${icon("chevD", 14)}</label>
-      <label class="rs-d"><input class="input tnum" type="number" inputmode="numeric" min="0" max="60" value="${b}" data-rs-day="${k.id}" aria-label="${esc(`${k.name}: days ${after ? "after" : "before"} launch`)}"><span>${b === 0 ? "launch day" : `${b === 1 ? "day" : "days"} ${after ? "after" : "before"}`}</span></label>
-      <a class="rs-go" href="#/playbook/${k.id}" aria-label="${esc(`Edit ${k.name}`)}">${icon("chevR", 16)}<span class="tip" role="tooltip">Edit</span></a></div>`;
+    return `<a class="rs-i ${t}" href="#/playbook/${k.id}" aria-label="${esc(`${k.name}: made by ${k.owner}, ready ${ready(k).toLowerCase()}. Edit`)}"><span class="rs-n"><span class="pc-ic">${icon(it.ic || (V1.WHERE[c.where] || V1.WHERE.home).icon, 16)}</span>
+        <span class="pc-tx"><b>${esc(k.name)}${edited ? `<span class="chip rs-ed">${edited}</span>` : ""}</b><span>${esc(o.need || when)}</span></span></span>
+      <span class="rs-tk">${V1.trackTag(t)}</span><span class="rs-o">${esc(k.owner)}</span><span class="rs-d tnum">${ready(k)}</span><span class="rs-go">${icon("chevR", 16)}</span></a>`;
   };
 
   /* Each stage a heading with its line under it, then its rows; one quiet line of column names above them all. */
   const empty = (tr) => (tr === "int" ? "No team step here" : tr === "ext" ? "Users see nothing yet" : "Nothing here yet");
-  const heads = (stages, tr, outOf) => `<div class="rs-flat" aria-label="Stage by stage">
-      <div class="rs-cols" aria-hidden="true"><span>What happens</span><span>Track</span><span>Made by</span><span>Ready by</span><span></span></div>
+  const heads = (stages, tr, outOf, extra, needOf) => `<div class="rs-flat" aria-label="Stage by stage">
       ${stages.map((s) => `<section class="rs-st"><div class="rs-sh"><h2>${esc(s.name)}</h2><span>${esc(bare(s.c.note))}</span></div>
         <div class="rs-l">${s.ks.map((k) => row(k)).join("") || `<p class="rs-none">${empty(tr)}</p>`}</div>
         <button class="rs-add" data-act="v1TpNew" data-out="${outOf(s.c)}">${icon("plus", 14)} Add to ${esc(s.name)}</button></section>`).join("")}
+      ${extra.length ? `<section class="rs-st"><div class="rs-sh"><h2>Only when it's needed</h2><span>Not in every plan. These join when the launch calls for them.</span></div>
+        <div class="rs-l">${extra.map((k) => row(k, { need: needOf(k) })).join("")}</div></section>` : ""}
     </div>`;
 
   const page = (r) => {
-    const lv = size(), tr = S.pcTrack, show = (k) => tr === "both" || V1.trackOf(k) === tr;
+    const lv = size(), tr = S.pbSetLook === "heads" ? "both" : S.pcTrack, show = (k) => tr === "both" || V1.trackOf(k) === tr;
     if (!r.sub && S.ruleEdit && !S.ruleEdit.isNew) S.ruleEdit = null; // a draft nobody is looking at is let go
     const ks = V1.pbLevelItems(lv).filter((k) => !k.optional), n = { ext: ks.filter((k) => !V1.isInt(k)).length }; n.int = ks.length - n.ext;
     const seg = (act, cur, opts, label) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, w]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${w}</button>`).join("")}</div>`;
@@ -58,44 +61,30 @@
     return `<div class="page v1p pc-page rs-page">
       <div class="lx-top pc-top">${V1.head({ title: "Set the rules", meta: "The plan every new launch starts from. Changes save as you make them, for everyone.",
         action: `<button class="btn sm" data-act="v1PbPop" data-k="rules">${icon("calendar", 14)} Launch day rules</button><button class="btn sm" data-act="v1PbPop" data-k="limits">${icon("inbox", 14)} Message limits</button><button class="btn sm primary" data-act="pbSetDone">Done</button>` })}
-        <div class="pc-bar">${seg("v1Pb5Lv", lv, SIZES, "Launch size")}${seg("pcTrack", tr, [["both", "Both"], ["ext", `<i class="pc-dot ext"></i>External${num("ext")}`], ["int", `<i class="pc-dot int"></i>Internal${num("int")}`]], "Track")}</div></div>
-      <div class="rs-meta"><span class="rs-p">Priority on a shared day</span><span class="seg" role="group" aria-label="Priority">${["P0", "P1", "P2"].map((x) => `<button data-act="v1PbPrio" data-p="${x}" aria-pressed="${p === x}">${x}</button>`).join("")}</span><span class="grow"></span><button class="btn sm ghost" data-act="v1CpEdit" data-id="${stages[0] ? stages[0].id : ""}">Edit stages</button></div>
-      ${S.pbSetLook === "heads" ? heads(stages, tr, outOf) : `<section class="card rs-card" aria-label="${esc(SIZES.find(([k]) => k === lv)[1])}, stage by stage">
+        ${S.pbSetLook === "heads" ? `<div class="pc-bar">${seg("v1Pb5Lv", lv, SIZES, "Launch size")}<span class="rs-cnt tnum"><span><i class="pc-dot ext"></i>${n.ext} external</span><span><i class="pc-dot int"></i>${n.int} internal</span></span><span class="grow"></span><button class="btn sm ghost" data-act="v1CpEdit" data-id="${stages[0] ? stages[0].id : ""}">Edit stages</button></div>
+        <div class="rs-cols" aria-hidden="true"><span>What happens</span><span>Track</span><span>Made by</span><span>Ready by</span><span></span></div></div>`
+        : `<div class="pc-bar">${seg("v1Pb5Lv", lv, SIZES, "Launch size")}${seg("pcTrack", tr, [["both", "Both"], ["ext", `<i class="pc-dot ext"></i>External${num("ext")}`], ["int", `<i class="pc-dot int"></i>Internal${num("int")}`]], "Track")}</div></div>
+      <div class="rs-meta"><span class="rs-p">Priority on a shared day</span><span class="seg" role="group" aria-label="Priority">${["P0", "P1", "P2"].map((x) => `<button data-act="v1PbPrio" data-p="${x}" aria-pressed="${p === x}">${x}</button>`).join("")}</span><span class="grow"></span><button class="btn sm ghost" data-act="v1CpEdit" data-id="${stages[0] ? stages[0].id : ""}">Edit stages</button></div>`}
+      ${S.pbSetLook === "heads" ? heads(stages, tr, outOf, extra, needOf) : `<section class="card rs-card" aria-label="${esc(SIZES.find(([k]) => k === lv)[1])}, stage by stage">
         <div class="rs-h" aria-hidden="true"><span>Stage</span><div class="rs-i"><span>What happens</span><span>Track</span><span>Made by</span><span>Ready by</span><span></span></div></div>
         ${stages.map((s) => `<div class="rs-s"><div class="pc-s"><h2>${esc(s.name)}</h2><span>${esc(bare(s.c.note))}</span></div><div class="rs-l">${s.ks.map((k) => row(k)).join("") || `<p class="rs-none">${tr === "int" ? "No team step here" : tr === "ext" ? "Users see nothing yet" : "Nothing here yet"}</p>`}
           <button class="rs-add" data-act="v1TpNew" data-out="${outOf(s.c)}">${icon("plus", 14)} Add to ${esc(s.name)}</button></div></div>`).join("")}
       </section>`}
-      ${extra.length ? `<section class="pc-sec"><h2>Only when it's needed</h2><p>Not in every plan. These join when the launch calls for them.</p><div class="${S.pbSetLook === "heads" ? "rs-flat" : "card rs-card"} rs-x">${extra.map((k) => row(k, { need: needOf(k) })).join("")}</div></section>` : ""}
+      ${extra.length && S.pbSetLook !== "heads" ? `<section class="pc-sec"><h2>Only when it's needed</h2><p>Not in every plan. These join when the launch calls for them.</p><div class="${S.pbSetLook === "heads" ? "rs-flat" : "card rs-card"} rs-x">${extra.map((k) => row(k, { need: needOf(k) })).join("")}</div></section>` : ""}
       ${r.sub && V1.pbDrawer ? V1.pbDrawer(r.sub) : ""}
     </div>`;
   };
   const prev = SCREENS.playbook;
   SCREENS.playbook = (r) => (on(r) ? page(r) : prev(r));
 
-  /* Saving from a row: the same save the side panel uses, with what it was kept for Undo. */
-  const keep = (id) => JSON.stringify({ id, rule: (S.rules || {})[id] || null, custom: (S.customTps || []).find((x) => x.id === id) || null, log: S.pbLog.length });
-  const save = (id, change) => {
-    if (!admin()) return false;
-    const was = keep(id), d = draft(id); change(d); ACT.v1RuleSave();
-    if (S.pbLog.length > JSON.parse(was).log || V1.isCustomTp(id)) { S.rsUndo = was; const n = LAUNCHES.filter((l) => !l.example && kitFor(l).some((k) => k.id === id)).length; toast(`${(V1.pbItem(id) || {}).name || "Rule"} saved${n ? ` · ${plural(n, "launch", "launches")} updated` : ""}`, { act: "v1PbUndo", label: "Undo" }); }
-    if (/^#\/playbook\/./.test(location.hash)) location.hash = "#/playbook"; // a saved custom one would open its panel
-    return true;
-  };
-  ACT.v1PbUndo = () => {
-    if (!S.rsUndo || !admin()) return; const u = JSON.parse(S.rsUndo); S.rsUndo = null;
-    if (u.custom) Object.assign(S.customTps.find((x) => x.id === u.id) || {}, u.custom); else if (u.rule) S.rules[u.id] = u.rule; else delete S.rules[u.id];
-    S.pbLog.length = u.log; V1.applyRules(); toast("Put back as it was");
-  };
-  IN.v1PbOwner = (el) => save(el.dataset.i, (d) => { d.owner = el.value; });
-  // A day saves when you leave the field or press Enter, not on every digit.
-  document.addEventListener("change", (e) => {
-    const el = e.target; if (!el.dataset || !el.dataset.rsDay || !admin()) return;
-    const id = el.dataset.rsDay, d = draft(id), was = getDays(d), it = V1.pbItem(id) || {}, after = was < 0 || it.after;
-    const n = Math.max(0, Math.min(60, Math.round(Number(el.value)))), v = after ? -n : n;
-    S.ruleEdit = null;
-    if (el.value === "" || Number.isNaN(n) || v === was) { el.value = Math.abs(was); return; }
-    if (!V1.isInt({ id }) && d.out <= 0 && n < -d.out) { el.value = Math.abs(was); toast(`It goes out ${plural(-d.out, "day")} before launch, so it has to be ready by then`); render(); return; }
-    save(id, (x) => setDays(x, v)); render();
-  });
-  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.rsDay) e.target.blur(); });
+  /* Priority on a shared day, per size, now lives in Launch day rules: the same action, told which size. */
+  ACT.rsPrio = (el) => { const was = S.pbLevel; S.pbLevel = el.dataset.lv; ACT.v1PbPrio(el); S.pbLevel = was; };
+  const PRIO_SAY = { P0: "Goes first when launches share a day", P1: "Goes after any P0 on a shared day", P2: "Gives way to P0 and P1 launches" };
+  V1.prioCard = () => { const can = V1.canEditRules();
+    return `<section class="card dr rs-pr"><div class="dr-h"><span class="grow"><b>Priority on a shared day</b><span>When two launches land on one day, the higher one goes first. Each size has its own.</span></span></div>
+      <ul class="dr-list">${SIZES.filter(([k]) => k !== "festival").map(([k, name]) => { const p = V1.prioOfLevel(k);
+        return `<li class="dr-r"><span class="grow"><span class="dr-t"><b>${name}</b></span><span class="dr-s">${PRIO_SAY[p]}</span></span>
+          ${can ? `<span class="seg" role="group" aria-label="Priority for ${name}">${["P0", "P1", "P2"].map((x) => `<button data-act="rsPrio" data-lv="${k}" data-p="${x}" aria-pressed="${p === x}">${x}</button>`).join("")}</span>` : `<span class="chip">${p}</span>`}</li>`; }).join("")}</ul></section>`; };
+  const prevRules = V1.dayRulesPage;
+  V1.dayRulesPage = () => prevRules() + V1.prioCard();
 })();

@@ -84,3 +84,40 @@ html[data-version="v1"] .rs-flat.rs-x .rs-i + .rs-i { border-top: 0; }
   html[data-version="v1"] .rs-flat .rs-i { padding: 12px 0; }
   html[data-version="v1"] .rs-st { padding-top: 24px; }
 }
+
+/* 15 Dec, later: a row reads and opens. Team and day are words, not fields; the whole row is the link, with a flat tint
+   on hover. The column names stay at the top of the page while the stages scroll under them. */
+html[data-version="v1"] a.rs-i { color: inherit; text-decoration: none; cursor: pointer; }
+html[data-version="v1"] .rs-i .rs-n { padding: 12px 0; }
+html[data-version="v1"] .rs-o { font: var(--t-body-sm); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-version="v1"] .rs-i .rs-d { font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .rs-flat .rs-i { margin: 0 -12px; padding: 0 12px; border-radius: 8px; }
+html[data-version="v1"] .rs-flat .rs-l .rs-i { border-bottom: 0; }
+html[data-version="v1"] .rs-flat .rs-l .rs-i + .rs-i { box-shadow: inset 0 1px 0 var(--z-line); }
+html[data-version="v1"] .rs-flat .rs-l { border-bottom: 1px solid var(--z-line); }
+html[data-version="v1"] .rs-cols { position: sticky; top: 0; z-index: 2; padding-top: 12px; background: var(--surface-canvas); }
+html[data-version="v1"] .rs-cols span:nth-child(3), html[data-version="v1"] .rs-cols span:nth-child(4) { padding-left: 0; }
+html[data-version="v1"] .rs-cnt { display: inline-flex; align-items: center; gap: 16px; margin-left: 8px; font: var(--t-body-sm); color: var(--muted); }
+html[data-version="v1"] .rs-cnt > span { display: inline-flex; align-items: center; gap: 8px; }
+html[data-version="v1"] .rs-page .pc-bar { align-items: center; }
+html[data-version="v1"] .rs-pr { margin-top: 16px; }
+html[data-version="v1"] .rs-pr .dr-r { align-items: center; }
+@media (hover: hover) {
+  html[data-version="v1"] .rs-flat .rs-i:hover { background: var(--z-item); }
+  html[data-version="v1"] .rs-flat .rs-i:hover, html[data-version="v1"] .rs-flat .rs-i:hover + .rs-i { box-shadow: none; }
+  html[data-version="v1"] .rs-i:hover .rs-go { color: var(--ink); }
+}
+@media (max-width: 1023px) {
+  html[data-version="v1"] .rs-flat .rs-i { grid-template-columns: minmax(0, 1fr) auto; margin: 0; padding: 12px 0; border-radius: 0; }
+  html[data-version="v1"] .rs-flat .rs-i .rs-n { padding: 0; }
+  html[data-version="v1"] .rs-i .rs-o { padding-left: 44px; color: var(--muted); }
+  html[data-version="v1"] .rs-i .rs-d { text-align: right; }
+}
+/* The column names ride in the pinned header, so they stay with the size switch; their edges match the rows'. */
+html[data-version="v1"] .rs-page .lx-top .rs-cols { position: static; margin-top: 20px; padding: 0 0 8px; background: none; }
+html[data-version="v1"] .rs-page .lx-top:has(.rs-cols) { padding-bottom: 0; }
+html[data-version="v1"] .rs-flat { margin-top: 0; }
+html[data-version="v1"] .rs-flat .rs-i { position: relative; }
+html[data-version="v1"] .rs-flat .rs-l .rs-i + .rs-i { box-shadow: none; }
+html[data-version="v1"] .rs-flat .rs-l .rs-i + .rs-i::before { content: ""; position: absolute; top: 0; left: 12px; right: 12px; border-top: 1px solid var(--z-line); }
+@media (hover: hover) { html[data-version="v1"] .rs-flat .rs-i:hover::before, html[data-version="v1"] .rs-flat .rs-i:hover + .rs-i::before { border-color: transparent; } }
