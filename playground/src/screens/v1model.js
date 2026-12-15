@@ -74,7 +74,10 @@
     if (l.kind !== "festival" && !levelOf(l)) reasons.push({ t: "Level to decide", href: `#/l/${l.id}/plan` });
     const below = belowTarget().filter((m) => m.launch.id === l.id);
     if (below.length) reasons.push({ t: `${plural(below.length, "result")} below target`, href: `#/l/${l.id}/plan` });
-    if (d) {
+    if (d && V1.overNear) { // the playbook's message limits, counted as the Week counts them
+      const over = V1.overNear(l, d);
+      if (over) reasons.push({ t: over, href: "#/budget" });
+    } else if (d) {
       const { per } = V1.budgetStats("early", S.budget.queued, TODAY, 60);
       const busy = Object.entries(per).find(([iso, us]) => us.length > 1 && us.some((u) => u.l.id === l.id) && Math.abs(daysFrom(d, parseISO(iso))) <= 7);
       if (busy) reasons.push({ t: `Early birds get ${busy[1].length} launch messages on ${fmtDay(parseISO(busy[0]))}`, href: "#/budget" });

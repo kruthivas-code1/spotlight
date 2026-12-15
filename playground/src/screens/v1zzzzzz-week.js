@@ -70,6 +70,17 @@
     });
     return { days, weeks, cap };
   };
+  /* A launch's health (v1model.js): is the most-messaged person it reaches over a limit within a week of its day, on a
+     day this launch sends something? Same count as the Week, so the two never disagree. Kept until the next render. */
+  let memo = {};
+  AFTER.push(() => { memo = {}; });
+  V1.overNear = (l, d) => {
+    const key = `${l.id}|${toISO(d)}|${JSON.stringify(V1.caps())}`;
+    if (key in memo) return memo[key];
+    const from = addDays(d, -7), L = V1.msgLoad(from, 15, l), wk = V1.msgLoad(mondayOf(d), 7, l).weeks[0];
+    const i = L.days.findIndex((x, n) => x.worst === "over" && daysFrom(TODAY, addDays(from, n)) >= 0 && x.got.some((u) => u.l.id === l.id)); // a day that's gone is history
+    return (memo[key] = i >= 0 ? `Over the message limit on ${fmtDay(addDays(from, i))}` : wk && daysFrom(TODAY, addDays(mondayOf(d), 6)) >= 0 && wk.st === "over" && wk.got.some((u) => u.l.id === l.id) ? "Over the message limit that week" : null);
+  };
   // The first week from today that goes over, for links that used to open the Message budget page.
   V1.firstOverWeek = () => {
     const from = mondayOf(TODAY), L = V1.msgLoad(from, AHEAD * 7);

@@ -193,6 +193,8 @@ const lateItems = (l) => kitFor(l).filter((k) => k.late).sort((a, b) => a.due - 
 const needsYou = () => LAUNCHES.filter((l) => !l.example).flatMap(lateItems);
 const datedLaunches = () => LAUNCHES.filter((l) => launchDate(l) && !l.example);
 const conflicts = () => {
+  // "One launch a day" off in Launch day rules: two launches may share a day, so nothing is a clash.
+  if (typeof V1 !== "undefined" && V1.dayRule && !V1.dayRule("oneADay").on) return [];
   const by = {};
   for (const l of LAUNCHES.filter((l) => launchDate(l))) (by[toISO(launchDate(l))] ||= []).push(l);
   // Only launches that reach the same people clash; other plans, platforms, regions or a first rollout can share a day.
