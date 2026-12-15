@@ -1,0 +1,49 @@
+/* Results, each launch picks its own measures (16 Dec mock). Reuses the Results cards; only what's new is here. */
+.st-ask { display: flex; flex-direction: column; gap: 20px; padding: 24px; }
+.st-ah { display: flex; flex-direction: column; gap: 8px; }
+.st-ah h2 { margin: 0; font-size: 18px; line-height: 28px; font-weight: 600; color: var(--ink); }
+.st-ah p { margin: 0; max-width: 560px; font-size: 14px; line-height: 24px; color: var(--muted); }
+.st-sg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.st-s { display: flex; align-items: flex-start; gap: 12px; padding: 16px; text-align: left; background: none; border: 1px solid var(--line); border-radius: 16px; cursor: pointer; font: inherit; color: inherit; }
+.st-s:hover { background: var(--surface-fill-subtle); }
+.st-s .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.st-s b { font-size: 14px; line-height: 16px; font-weight: 500; color: var(--ink); }
+.st-s code, .st-ev code, .lx-tx code, .ap-note code, .st-bm code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+.st-s i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--muted); }
+.st-af { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* Which touchpoint worked: each row shows its own steps. */
+.st-tp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 200px; }
+.st-tr { display: contents; }
+.st-tr > span { display: flex; align-items: center; min-width: 0; min-height: 64px; padding: 8px 20px; font-size: 14px; line-height: 16px; color: var(--ink); border-top: 1px solid var(--line); }
+.st-tr.h > span { min-height: 36px; border-top: 0; font-size: 12px; color: var(--muted); }
+.st-tr > span:last-child { justify-content: flex-end; text-align: right; }
+.st-tr:not(.h):hover > span { background: var(--surface-fill-subtle); }
+.st-sts { gap: 8px; flex-wrap: wrap; }
+.st-st { display: inline-flex; flex-direction: column; gap: 2px; }
+.st-st i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--muted); }
+.st-st b { font-weight: 500; }
+.st-ar { display: inline-flex; color: var(--muted); }
+.st-did { flex-direction: column; align-items: flex-end !important; justify-content: center !important; gap: 2px; font-weight: 500; }
+.st-did i { font-style: normal; font-weight: 450; font-size: 12px; line-height: 16px; color: var(--muted); }
+/* What's measured: two events side by side, each a quiet button to change it. */
+.st-evs { display: flex; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.st-ev { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; max-width: 220px; min-width: 0; padding: 8px 12px; text-align: left; background: none; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font: inherit; }
+.st-ev:hover { background: var(--surface-fill-subtle); }
+.st-ev i { font-style: normal; font-size: 12px; line-height: 16px; color: var(--muted); }
+.st-ev code { max-width: 100%; }
+.st-bm { margin-left: 8px; }
+.st-lab { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.st-lab span { font-size: 12px; line-height: 16px; color: var(--muted); }
+.st-lh { margin: 12px 12px 4px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.st-lh:first-child { margin-top: 0; }
+@media (max-width: 767px) {
+  .st-ask { padding: 20px 16px; }
+  .st-sg { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .st-s { flex: 0 0 82%; scroll-snap-align: start; }
+  .st-tp { grid-template-columns: minmax(0, 1fr) 112px; }
+  .st-did i { display: none; }
+  .st-tr > span:nth-child(2) { display: none; }
+  .st-tr > span { padding: 8px 12px; }
+}
+.st-w .ds-tag { white-space: nowrap; }
+.st-note .otl-hc { flex: none; white-space: nowrap; }
