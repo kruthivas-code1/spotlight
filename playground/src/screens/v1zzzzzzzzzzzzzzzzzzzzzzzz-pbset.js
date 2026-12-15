@@ -65,10 +65,10 @@
   const heads = (stages, tr, outOf, extra, needOf) => `<div class="rs-flat" aria-label="Stage by stage">
       ${stages.map((s) => `<section class="rs-st"><div class="rs-sh"><h2>${esc(s.name)}</h2><span>${esc(bare(s.c.note))}</span></div>
         <div class="rs-l">${s.ks.map((k) => row(k)).join("") || `<p class="rs-none">${empty(tr)}</p>`}</div>
-        <button class="rs-add" data-act="v1TpNew" data-out="${outOf(s.c)}">${icon("plus", 14)} Add to ${esc(s.name)}</button></section>`).join("")}
+        <button class="rs-add" data-act="v1TpNew" data-out="${outOf(s.c)}">${icon("plus", 14)} Add touchpoint</button></section>`).join("")}
       ${!stages.some((s) => s.ks.length) && !extra.length ? `<div class="rs-empty"><b>Nothing matches these filters</b><span>No ${S.rsF.tr ? `${TRN[S.rsF.tr].toLowerCase()} ` : ""}steps${S.rsF.team ? ` made by ${esc(S.rsF.team)}` : ""} in this size.</span><button class="btn sm" data-act="rsFx" data-k="all">Clear filters</button></div>` : ""}
       ${extra.length ? `<section class="rs-st"><div class="rs-sh"><h2>Only when it's needed</h2><span>Not in every plan. These join when the launch calls for them.</span></div>
-        <div class="rs-l">${extra.map((k) => row(k, { need: needOf(k) })).join("")}</div></section>` : ""}
+        <div class="rs-l">${extra.map((k) => row(k, { need: needOf(k) })).join("")}</div></section>` : ""}${V1.removedSection ? V1.removedSection() : ""}
     </div>`;
 
   const page = (r) => {
@@ -94,7 +94,7 @@
       ${S.pbSetLook === "heads" ? heads(stages, tr, outOf, extra, needOf) : `<section class="card rs-card" aria-label="${esc(SIZES.find(([k]) => k === lv)[1])}, stage by stage">
         <div class="rs-h" aria-hidden="true"><span>Stage</span><div class="rs-i"><span>What happens</span><span>Track</span><span>Made by</span><span>Ready by</span><span></span></div></div>
         ${stages.map((s) => `<div class="rs-s"><div class="pc-s"><h2>${esc(s.name)}</h2><span>${esc(bare(s.c.note))}</span></div><div class="rs-l">${s.ks.map((k) => row(k)).join("") || `<p class="rs-none">${tr === "int" ? "No team step here" : tr === "ext" ? "Users see nothing yet" : "Nothing here yet"}</p>`}
-          <button class="rs-add" data-act="v1TpNew" data-out="${outOf(s.c)}">${icon("plus", 14)} Add to ${esc(s.name)}</button></div></div>`).join("")}
+          <button class="rs-add" data-act="v1TpNew" data-out="${outOf(s.c)}">${icon("plus", 14)} Add touchpoint</button></div></div>`).join("")}
       </section>`}
       ${extra.length && S.pbSetLook !== "heads" ? `<section class="pc-sec"><h2>Only when it's needed</h2><p>Not in every plan. These join when the launch calls for them.</p><div class="${S.pbSetLook === "heads" ? "rs-flat" : "card rs-card"} rs-x">${extra.map((k) => row(k, { need: needOf(k) })).join("")}</div></section>` : ""}
       ${r.sub && V1.pbDrawer ? V1.pbDrawer(r.sub, { only: size() }) : ""}

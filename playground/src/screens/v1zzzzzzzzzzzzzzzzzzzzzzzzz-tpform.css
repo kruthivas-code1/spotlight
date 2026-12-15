@@ -1,0 +1,30 @@
+/* 15 Dec: the New touchpoint pop-up, in the side panel's look: muted labels on the left, filled fields with no border,
+   dropdowns rounded like the fields, one row per size with its own ready day, the preview last. */
+.tf2-b { display: flex; flex-direction: column; }
+.tf2-r { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--z-line); }
+.tf2-r:first-child { border-top: 0; padding-top: 0; }
+.tf2-l { font: var(--t-label); color: var(--muted); }
+.tf2-c { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.tf2-c > .input { width: 100%; }
+.tf2 .input, .tf2 .tf2-sel { background: var(--z-item); border: 0; box-shadow: none; border-radius: 8px; }
+.tf2 .input:hover, .tf2 .tf2-sel:hover { background: var(--z-item-hover); }
+.tf2 .input { height: 36px; }
+.tf2 .tf2-ta { height: auto; min-height: 64px; width: 100%; resize: vertical; padding-top: 8px; padding-bottom: 8px; }
+.tf2-sel { min-width: 200px; }
+.tf2-sel select { width: 100%; height: 36px; border: 0; border-radius: 8px; background: none; box-shadow: none; padding-left: 12px; }
+.tf2-n { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tf2-n .re-n { width: 64px; }
+.tf2-cap { font: var(--t-caption); color: var(--muted); }
+.tf2-lv { display: flex; flex-direction: column; width: 100%; }
+.tf2-lc { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--z-line); }
+.tf2-lc:last-child { border-bottom: 0; }
+.tf2-lc .faint { font: var(--t-meta); }
+.tf2-pv { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; margin-top: 4px; border-top: 1px solid var(--z-line); }
+.tf2-pv .pbtd-frame { height: 160px; }
+.tf2-why { font: var(--t-meta); }
+.rs-gi { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+@media (max-width: 767px) { .tf2-r { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+/* Removing is the one red action: red words on the panel's foot, a red fill only on the confirm. */
+.pbtd-rm { color: var(--negative); }
+.btn.danger { background: var(--negative); color: var(--on-accent); border-color: transparent; }
+.btn.danger:hover { background: var(--negative); opacity: 0.9; }

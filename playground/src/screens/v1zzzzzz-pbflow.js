@@ -141,7 +141,7 @@
           ${inn ? "" : `<div class="pbtd-pvw"><span class="pbtd-pvl">Preview</span>${pv}</div>`}
           ${hist.length ? `<div class="pbtd-hist"><span class="faint">Changes</span>${hist.map((x) => `<span class="pbtd-hr"><b>${esc(V1.whoOf ? V1.whoOf(x) : "")}</b><span class="faint">${esc(x.what)} · ${esc(V1.whenOf ? V1.whenOf(x) : "")}</span></span>`).join("")}</div>` : ""}
         </div>
-        ${e ? `<div class="pbtd-foot"><span class="faint">Changes apply to the whole team</span><span class="grow"></span>${isNew ? "" : custom ? `<button class="btn ghost" data-act="v1TpDelete" data-i="${id}">Delete</button>` : S.rules && S.rules[id] ? `<button class="btn ghost" data-act="v1RuleReset" data-i="${id}">Reset</button>` : ""}<button class="btn" data-act="v1RuleCancel">Cancel</button><button class="btn primary" data-act="v1RuleSave">${isNew ? "Add to the playbook" : "Save"}</button></div>` : ""}
+        ${e ? `<div class="pbtd-foot"><span class="faint">Changes apply to the whole team</span><span class="grow"></span>${isNew ? "" : `<button class="btn ghost pbtd-rm" data-act="v1TpAskRemove" data-i="${id}">${custom ? "Delete" : "Remove"}</button>`}${!isNew && !custom && S.rules && S.rules[id] && Object.keys(S.rules[id]).some((x) => x !== "removed") ? `<button class="btn ghost" data-act="v1RuleReset" data-i="${id}">Reset</button>` : ""}<button class="btn" data-act="v1RuleCancel">Cancel</button><button class="btn primary" data-act="v1RuleSave">${isNew ? "Add to the playbook" : "Save"}</button></div>` : ""}
       </aside>`;
   }
 
