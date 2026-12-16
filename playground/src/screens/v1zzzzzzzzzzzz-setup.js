@@ -2,8 +2,10 @@
    One page, no tabs. On the left, the numbers: a card for each thing this launch counts (the first is the main
    outcome; add, rename or remove cards, and the grid re-flows by how many there are), then one table for the
    touchpoints in the product and one for emails and push (sent, opened, clicked), since the two are counted
-   differently and are never added up. On the right, while anything isn't linked, a "To link" column: each
-   touchpoint one row, one button. An email picks its campaign. A touchpoint in the product is a funnel of any
+   differently and are never added up. Touchpoints sit in one table per kind (on the home, web pages, emails,
+   push), each with its own columns, since each succeeds differently; one not linked yet is a grey row in its
+   table with a Link button, so the page is also the setup. A toggle shows all kinds (each person once) or one
+   kind, and the cards follow it. An email picks its campaign. A touchpoint in the product is a funnel of any
    length: each step is an event, narrowed if it needs to be by one of its values ("action is join"), since one
    click event often carries every button in a modal. Linking picks a suggested funnel, or builds one. Clicking a
    touchpoint opens its detail: the funnel with its drop-offs, where it was seen, everything people did in it
@@ -50,7 +52,7 @@
     return [
       { name: "Shown, joined, entered, submitted", steps: [st("Shown", shown), st("Joined", ck, ["join"]), st("Entered", ck, ["enter"]), st("Submitted", ck, ["submit"])] },
       { name: "Shown, then joined", steps: [st("Shown", shown), st("Joined", ck, ["join"])] },
-      { name: "Shown, then any button but close", steps: [st("Shown", shown), st("Pressed a button", ck, PROPS(l)[ck].values.filter((v) => v !== "dismiss"))] }];
+      { name: "Shown, then any button but close", steps: [st("Shown", shown), st("Pressed one", ck, PROPS(l)[ck].values.filter((v) => v !== "dismiss"))] }];
   };
   const tp = (l, k) => {
     const c = cfg(l);
@@ -73,19 +75,25 @@
     const times = vals.map((v, i) => Math.round(v * (i ? 1.2 + r() * 1.8 : 2 + r() * 2)));
     return { labels, vals, times };
   }
-  function numbers(l) {
-    const c = cfg(l), r = rnd(`${l.id}:su`), m = mainOf(l), rows = [];
+  const KINDS = [["home", "On the home", "Cards, pop-ups and tips · from PostHog · open one for its whole funnel"], ["web", "Web pages", "Visits and clicks · from PostHog"], ["inbox", "Emails", "Campaigns · from MoEngage"], ["phone", "Push", "Campaigns · from MoEngage"]];
+  const kindName = (w) => (KINDS.find((x) => x[0] === w) || [w, w])[1];
+  S.suKind = S.suKind || {};
+  const kindOf = (l) => { const v = S.suKind[l.id] || "all"; return v === "all" || kit(l).some((k) => where(k) === v) ? v : "all"; };
+  function numbers(l, kind = "all") {
+    const c = cfg(l), r = rnd(`${l.id}:su`), m = mainOf(l), all = [];
     for (const k of kit(l)) {
-      if (!linked(l, k)) continue;
+      if (!linked(l, k)) { r(); continue; }
       const f = funnel(l, k);
-      rows.push({ k, ...f, did: m ? Math.round(f.vals[f.vals.length - 1] * (0.15 + r() * 0.35)) : null });
+      all.push({ k, ...f, did: m ? Math.round(f.vals[f.vals.length - 1] * (0.15 + r() * 0.35)) : null });
     }
-    rows.sort((a, b) => (b.did || 0) - (a.did || 0));
-    const reached = Math.round(rows.reduce((a, x) => a + x.vals[0], 0) * 0.62); // each person once
-    const did = m ? Math.round(rows.reduce((a, x) => a + (x.did || 0), 0) * 1.4 + 800) : null;
+    const rows = (kind === "all" ? all : all.filter((x) => where(x.k) === kind)).sort((a, b) => (b.did || 0) - (a.did || 0));
+    const one = kind !== "all";
+    // All kinds: each person once, so less than the kinds added up. One kind: only what it reached.
+    const reached = Math.round(rows.reduce((a, x) => a + x.vals[0], 0) * (one ? 0.85 : 0.62));
+    const did = m ? Math.round(rows.reduce((a, x) => a + (x.did || 0), 0) * (one ? 1 : 1.4) + (one ? 0 : 800)) : null;
     const people = (o) => (o === m ? did : Math.round((did || 0) * (0.15 + rnd(o.event)() * 0.6)));
     const day = dayOf(l), back = m && c.back ? (day >= 8 ? Math.round(did * (0.2 + r() * 0.25)) : null) : undefined;
-    return { rows, reached, did, people, back, day };
+    return { rows, reached, did, people, back, day, one };
   }
 
   function spark(e, first) {
@@ -102,10 +110,11 @@
   ACT.suUndo = () => { const u = S.suUndo; if (!u) return false; S.su[u.id] = JSON.parse(u.json); keep(); S.suUndo = null; S.toast = null; };
 
   /* ── The cards: what this launch counts ── */
-  function cards(l, nb, live) {
+  function cards(l, nb, live, kind) {
     const c = cfg(l), m = mainOf(l), ed = !viewer(), list = [];
-    c.outcomes.forEach((o, i) => list.push({ key: `o${i}`, label: o.label, main: o === m, val: live ? n(nb.people(o)) : null, sub: o === m ? "Main outcome · people, since launch" : "People, since launch" }));
-    if (c.reached) list.push({ key: "reached", label: "People reached", val: live ? n(nb.reached) : null, sub: "Each person once" });
+    const by = nb.one ? ` after ${kindName(kind).toLowerCase().replace(/^on the home$/, "the home")}` : "";
+    c.outcomes.forEach((o, i) => list.push({ key: `o${i}`, label: o.label, main: o === m, val: live ? n(nb.people(o)) : null, sub: `${o === m ? "Main outcome · " : ""}people${by}${live && nb.reached ? ` · ${pc(nb.people(o), nb.reached)} of reached` : ""}` }));
+    if (c.reached) list.push({ key: "reached", label: "People reached", val: live ? n(nb.reached) : null, sub: nb.one ? `By ${kindName(kind).toLowerCase()}` : "All kinds · each person once" });
     if (c.back && m) list.push({ key: "back", label: "Came back", val: live ? (nb.back == null ? "–" : n(nb.back)) : null, sub: live && nb.back == null ? "Counts from day 8" : "Did it again, days 8 to 14" });
     if (!c.outcomes.length && ed) {
       const sugg = suggest(l, "success").slice(0, 3);
@@ -117,24 +126,35 @@
       <span class="rsu-cl"><span class="ellipsis">${esc(x.label)}</span></span>
       <b class="tnum">${x.val == null ? sk(72) : x.val}</b><span class="rsu-cs">${x.sub}</span></${ed ? "button" : "div"}>`;
     const head = `<div class="rsu-ch"><span class="grow"><b>What ${esc(short(l))} counts</b><span class="t-meta">${ed ? "Click a card to rename it, make it the main one or remove it" : "Chosen by the launch's owners"}</span></span>${ed ? btn("suPick", l, `${icon("plus", 14)}Add`, `data-w="outcome"`) : ""}</div>`;
-    return `${head}<section class="rsu-cards" style="--c:${cols}">${list.map(card).join("")}</section>`;
+    const kinds = KINDS.filter(([w]) => kit(l).some((k) => where(k) === w));
+    const tog = `<div class="rsu-kt"><span class="seg" role="group" aria-label="Show">${[["all", "All"], ...kinds].map(([w, t]) => { const ks = w === "all" ? kit(l) : kit(l).filter((k) => where(k) === w); return `<button data-act="suKind" data-id="${l.id}" data-v="${w}" aria-pressed="${kind === w}">${esc(t)} <span class="vt-n tnum">${ks.filter((k) => linked(l, k)).length}</span></button>`; }).join("")}</span>
+      <span class="t-meta">${kind === "all" ? "Each person counted once across all kinds, so the kinds don't add up to it" : `Only what ${esc(kindName(kind).toLowerCase())} reached, and who went on to do it`}</span></div>`;
+    return `${head}${tog}<section class="rsu-cards" style="--c:${cols}">${list.map(card).join("")}</section>`;
   }
 
-  /* ── The two tables: in the product, and emails and push. A row opens the touchpoint's detail. ── */
-  function tables(l, nb, live) {
+  /* ── One table per kind, each with its own columns. Linked rows open their detail; one not linked yet is a grey
+     row with its Link button, yours first. ── */
+  function tables(l, nb, live, kind) {
     const m = mainOf(l), ed = !viewer(), then = m ? `Then ${esc(m.label)}` : "Then the main outcome";
-    const cell = (val, sub, of) => `<span class="rsu-v"><b class="tnum">${live ? n(val) : sk(48)}</b>${live && (sub || of) ? `<i>${[sub && esc(sub), of && pc(val, of)].filter(Boolean).join(" · ")}</i>` : ""}</span>`;
-    const name = (x, sub) => `<span class="lh2-tn"><span class="grow"><span class="lh2-tnr"><b class="ellipsis">${esc(x.k.name)}</b>${live && x === nb.rows[0] && nb.rows.length > 1 ? `<span class="otl-hc on">Best</span>` : ""}</span><i class="ellipsis">${sub}</i></span></span>`;
+    const mine = (k) => S.role && S.role !== "All teams" && k.owner === S.role;
+    const cell = (val, sub, of) => `<span class="rsu-v"><b class="tnum">${live ? n(val) : sk(48)}</b>${live && sub ? `<i>${esc(sub)}</i>` : ""}${live && of ? `<i>${pc(val, of)}</i>` : ""}</span>`;
+    const best = (rows, x) => live && rows.length > 1 && x === rows[0];
+    const name = (k, sub, tag = "") => `<span class="lh2-tn"><span class="grow"><span class="lh2-tnr"><b class="ellipsis">${esc(k.name)}</b>${tag}</span><i class="ellipsis">${sub}</i></span></span>`;
     const open = (x) => `data-act="suDetail" data-id="${l.id}" data-tp="${esc(x.k.id)}" title="Open ${esc(x.k.name)}"`;
-    const prodRows = nb.rows.filter((x) => isEv(x.k)), mailRows = nb.rows.filter((x) => isCamp(x.k));
-    const prodAll = kit(l).filter(isEv), mailAll = kit(l).filter(isCamp);
-    const empty = (cols, left) => `<div class="lh2-tr" role="row"><span class="rsu-te" style="grid-column: 1 / span ${cols}">${left ? `${left} ${left === 1 ? "is" : "are"} not linked yet${ed ? ": link them on the right." : "."}` : "Nothing linked yet."}</span></div>`;
-    const prod = prodRows.map((x) => { const z = x.vals.length - 1; return `<div class="lh2-tr rsu-row" role="row" ${open(x)}>${name(x, `${esc(V1.WHERE[where(x.k)].name)} · ${x.labels.length} steps`)}${cell(x.vals[0], x.labels[0])}${cell(x.vals[z], x.labels[z], x.vals[0])}${cell(x.did)}</div>`; }).join("");
-    const mail = mailRows.map((x) => `<div class="lh2-tr rsu-row" role="row" ${open(x)}>${name(x, esc(tp(l, x.k).campaign || ""))}${cell(x.vals[0])}${cell(x.vals[1], "", x.vals[0])}${x.vals[2] != null ? cell(x.vals[2], "", x.vals[0]) : `<span class="t-meta">–</span>`}${cell(x.did)}</div>`).join("");
-    const box = (title, sub, head, cls, rows, count, all) => (all ? `<section class="card lh2-box lh2-res"><div class="lh2-bh"><span class="grow"><h2>${title}</h2><span class="lh2-bs">${sub}</span></span><span class="t-meta tnum">${count} of ${all} linked</span></div><div class="lh2-sb">
-      <div class="lh2-tp ms-tp ${cls}" role="table"><div class="lh2-tr h" role="row">${head.map((h) => `<span><span class="ellipsis">${h}</span></span>`).join("")}</div>${rows}</div></div></section>` : "");
-    return box("In the product", "Cards, pop-ups and pages · from PostHog · open one for its whole funnel", ["Touchpoint", "First step", "Last step", then], "rsu-t4", prod || empty(4, prodAll.length - prodRows.length), prodRows.length, prodAll.length)
-      + box("Emails and push", "Campaigns · from MoEngage", ["Campaign", "Sent", "Opened", "Clicked", then], "rsu-t5", mail || empty(5, mailAll.length - mailRows.length), mailRows.length, mailAll.length);
+    const section = ([w, title, sub]) => {
+      const all = kit(l).filter((k) => where(k) === w); if (!all.length) return "";
+      const rows = nb.rows.filter((x) => where(x.k) === w), off = all.filter((k) => !linked(l, k)).sort((a, b) => mine(b) - mine(a));
+      const cols = w === "inbox" ? ["Campaign", "Sent", "Opened", "Clicked", then] : w === "phone" ? ["Push", "Sent", "Opened", then] : ["Touchpoint", "First step", "Last step", then];
+      const live1 = rows.map((x) => { const z = x.vals.length - 1, tag = best(rows, x) ? `<span class="otl-hc on">Best</span>` : "";
+        const nums = w === "inbox" ? `${cell(x.vals[0], "")}${cell(x.vals[1], "", x.vals[0])}${cell(x.vals[2], "", x.vals[0])}` : w === "phone" ? `${cell(x.vals[0], "")}${cell(x.vals[1], "", x.vals[0])}` : `${cell(x.vals[0], x.labels[0])}${cell(x.vals[z], x.labels[z], x.vals[0])}`;
+        return `<div class="lh2-tr rsu-row" role="row" ${open(x)}>${name(x.k, isCamp(x.k) ? esc(tp(l, x.k).campaign || "") : `${esc(x.k.owner || "")} · ${x.labels.length} steps`, tag)}${nums}${cell(x.did, "", x.vals[z])}</div>`; }).join("");
+      const off1 = off.map((k) => { const t = tp(l, k);
+        return `<div class="lh2-tr rsu-off" role="row">${name(k, `${mine(k) ? "Yours" : esc(k.owner || "No owner yet")} · not linked`, t.asked ? `<span class="ds-tag risk">Asked</span>` : "")}<span class="rsu-ul" style="grid-column: span ${cols.length - 1}">${ed ? btn("suLink", l, "Link", `data-tp="${esc(k.id)}"`) : `<span class="t-meta">Not counted yet</span>`}</span></div>`; }).join("");
+      const ask = ed ? off.filter((k) => !tp(l, k).asked) : [], owners = new Set(ask.map((k) => k.owner || "?")).size;
+      return `<section class="card lh2-box lh2-res"><div class="lh2-bh"><span class="grow"><h2>${title}</h2><span class="lh2-bs">${sub}${off.length && ed ? ` · a grey row counts from launch day once it's linked` : ""}</span></span><span class="rsu-bhr">${owners ? `<button class="linkish" data-act="suRemind" data-id="${l.id}" data-w="${w}">Ask ${owners} owner${owners > 1 ? "s" : ""}</button>` : ""}<span class="t-meta tnum">${all.length - off.length} of ${all.length} linked</span></span></div><div class="lh2-sb">
+        <div class="lh2-tp ms-tp ${cols.length === 5 ? "rsu-t5" : "rsu-t4"}" role="table"><div class="lh2-tr h" role="row">${cols.map((h) => `<span><span class="ellipsis">${h}</span></span>`).join("")}</div>${live1}${off1}</div></div></section>`;
+    };
+    return KINDS.filter(([w]) => kind === "all" || kind === w).map(section).join("");
   }
 
   /* ── A touchpoint's detail: the whole funnel, where it was seen, everything people did in it, 30 days ── */
@@ -167,33 +187,15 @@
   }
 
   /* ── To link: one row, one button, for each touchpoint not linked yet ── */
-  function toLink(l) {
-    const ks = kit(l), todo = ks.filter((k) => !linked(l, k)), done = ks.length - todo.length;
-    if (!todo.length) return "";
-    const owners = new Set(todo.filter((k) => !tp(l, k).asked).map((k) => k.owner || "?")).size;
-    const mine = (k) => S.role && S.role !== "All teams" && k.owner === S.role;
-    const sorted = [...todo.filter(mine), ...todo.filter((k) => !mine(k))];
-    const row = (k) => `<div class="rsu-lr"><span class="tile">${icon(ICON[where(k)], 16)}</span><span class="rsu-n"><b class="ellipsis">${esc(k.name)}</b><span class="t-meta ellipsis">${mine(k) ? "Yours" : esc(k.owner || "No owner yet")} · ${isCamp(k) ? "a campaign" : "its steps"}</span></span>
-      ${tp(l, k).asked ? `<span class="ds-tag risk">Asked</span>` : ""}${btn("suLink", l, "Link", `data-tp="${esc(k.id)}"`)}</div>`;
-    return `<aside class="card rsu-rail" aria-label="To link">
-      <div class="rsu-rh"><b>To link</b><span class="t-meta tnum">${done} of ${ks.length} done</span></div>
-      <span class="rsu-bar"><i style="width:${Math.round((100 * done) / ks.length)}%"></i></span>
-      <p class="t-meta rsu-rp">A touchpoint counts once it's linked: an email to its campaign, anything in the product to its steps.</p>
-      <div class="rsu-ll">${sorted.map(row).join("")}</div>
-      ${owners ? `<div class="rsu-rf">${btn("suRemind", l, `Ask ${owners} owner${owners > 1 ? "s" : ""} to link theirs`, "", "btn sm ghost")}</div>` : ""}
-      ${notHere(l).length ? `<p class="t-meta rsu-rp">Not counted here: ${notHere(l).map((k) => esc(k.name)).join(", ")}.</p>` : ""}</aside>`;
-  }
-
   V1.suKit = { funnels, PROPS };
   V1.suTab = (l) => {
-    const ks = kit(l), nb = numbers(l), out = dayOf(l) > 0, live = out && nb.rows.length > 0 && !!mainOf(l), ed = !viewer();
+    const ks = kit(l), kind = kindOf(l), nb = numbers(l, kind), out = dayOf(l) > 0, live = out && nb.rows.length > 0 && !!mainOf(l), ed = !viewer();
     const todo = ks.filter((k) => !linked(l, k)).length;
     const note = out
       ? `<p class="ap-note lh2-note st-note"><span class="otl-hc none">Example numbers</span><span>Day ${nb.day} since launch · updated 12 min ago · emails run about a day behind${!ed && todo ? ` · ${todo} touchpoints not linked yet, their owners have been asked` : ""}</span></p>`
       : `<p class="ap-note lh2-note ms-skn">${esc(short(l))} goes out ${esc(fmtDay(launchDate(l)))}; numbers start that day. Link everything before then so day one counts.</p>`;
-    const main = `<div class="rsu-main">${note}${cards(l, nb, live)}${tables(l, nb, live)}<p class="ms-f">Spotlight asks Redash only for the events linked here, from launch day. Example events and numbers: a mock in the playground.</p></div>`;
-    const rail = ed ? toLink(l) : "";
-    return `<div class="rsu-page${rail ? " has-rail" : ""}">${main}${rail}</div>${detail(l)}`;
+    const main = `<div class="rsu-main">${note}${cards(l, nb, live, kind)}${tables(l, nb, live, kind)}<p class="ms-f">${notHere(l).length ? `Not counted here: ${notHere(l).map((k) => esc(k.name)).join(", ")}. ` : ""}Spotlight asks Redash only for the events linked here, from launch day. Example events and numbers: a mock in the playground.</p></div>`;
+    return `<div class="rsu-page">${main}</div>${detail(l)}`;
   };
 
   /* ── Acts: cards ── */
@@ -269,7 +271,8 @@
   ACT.suAddVal = (el) => { const d = S.suDetail, l = launchById(d.id), t = tp(l, K(l, d.tp)); snap(l, `Added “${el.dataset.v}” as step ${t.steps.length + 1}`); t.steps.push({ label: el.dataset.v.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()), event: el.dataset.e, f: [el.dataset.v] }); keep(); };
   ACT.suUnlink = () => { const { l, k, t } = cur(); snap(l, `${k.name} unlinked`); if (isCamp(k)) delete t.campaign; else t.steps = []; keep(); S.modal = null; S.suDetail = null; };
   ACT.suAsk = () => { const { l, k, t } = cur(); t.asked = true; keep(); S.modal = null; toast(`Asked ${k.owner || "its team"}: a task on the launch, “Link ${k.name}”`); };
-  ACT.suRemind = (el) => { const l = L(el), ks = kit(l).filter((k) => !linked(l, k) && !tp(l, k).asked); ks.forEach((k) => (tp(l, k).asked = true)); keep(); toast(`Asked ${new Set(ks.map((k) => k.owner || "?")).size} owners: a task each, to link ${ks.length} touchpoints`); };
+  ACT.suKind = (el) => { S.suKind[el.dataset.id] = el.dataset.v; };
+  ACT.suRemind = (el) => { const l = L(el), ks = kit(l).filter((k) => !linked(l, k) && !tp(l, k).asked && (!el.dataset.w || where(k) === el.dataset.w)); ks.forEach((k) => (tp(l, k).asked = true)); keep(); toast(`Asked ${new Set(ks.map((k) => k.owner || "?")).size} owners: a task each, to link ${ks.length} touchpoints`); };
 
   /* ── The event picker: for a new card, or one event by hand ── */
   ACT.suPick = (el) => { const l = L(el), back = S.modal && S.modal.kind === "suLink" ? S.modal : null; S.suUi = { ...S.suUi, q: "", label: "", back }; S.modal = { kind: "suPick", id: l.id, w: el.dataset.w, tp: el.dataset.tp || "", i: +el.dataset.i || 0 }; };
