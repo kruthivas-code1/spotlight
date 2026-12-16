@@ -52,7 +52,7 @@
     return [
       { name: "Shown, joined, entered, submitted", steps: [st("Shown", shown), st("Joined", ck, ["join"]), st("Entered", ck, ["enter"]), st("Submitted", ck, ["submit"])] },
       { name: "Shown, then joined", steps: [st("Shown", shown), st("Joined", ck, ["join"])] },
-      { name: "Shown, then any button but close", steps: [st("Shown", shown), st("Pressed one", ck, PROPS(l)[ck].values.filter((v) => v !== "dismiss"))] }];
+      { name: "Shown, then any button but close", steps: [st("Shown", shown), st("Pressed", ck, PROPS(l)[ck].values.filter((v) => v !== "dismiss"))] }];
   };
   const tp = (l, k) => {
     const c = cfg(l);
@@ -75,7 +75,7 @@
     const times = vals.map((v, i) => Math.round(v * (i ? 1.2 + r() * 1.8 : 2 + r() * 2)));
     return { labels, vals, times };
   }
-  const KINDS = [["home", "On the home", "Cards, pop-ups and tips · from PostHog · open one for its whole funnel"], ["web", "Web pages", "Visits and clicks · from PostHog"], ["inbox", "Emails", "Campaigns · from MoEngage"], ["phone", "Push", "Campaigns · from MoEngage"]];
+  const KINDS = [["home", "On the home", "PostHog"], ["web", "Web pages", "PostHog"], ["inbox", "Emails", "MoEngage"], ["phone", "Push", "MoEngage"]];
   const kindName = (w) => (KINDS.find((x) => x[0] === w) || [w, w])[1];
   S.suKind = S.suKind || {};
   const kindOf = (l) => { const v = S.suKind[l.id] || "all"; return v === "all" || kit(l).some((k) => where(k) === v) ? v : "all"; };
@@ -113,9 +113,9 @@
   function cards(l, nb, live, kind) {
     const c = cfg(l), m = mainOf(l), ed = !viewer(), list = [];
     const by = nb.one ? ` after ${kindName(kind).toLowerCase().replace(/^on the home$/, "the home")}` : "";
-    c.outcomes.forEach((o, i) => list.push({ key: `o${i}`, label: o.label, main: o === m, val: live ? n(nb.people(o)) : null, sub: `${o === m ? "Main outcome · " : ""}people${by}${live && nb.reached ? ` · ${pc(nb.people(o), nb.reached)} of reached` : ""}` }));
-    if (c.reached) list.push({ key: "reached", label: "People reached", val: live ? n(nb.reached) : null, sub: nb.one ? `By ${kindName(kind).toLowerCase()}` : "All kinds · each person once" });
-    if (c.back && m) list.push({ key: "back", label: "Came back", val: live ? (nb.back == null ? "–" : n(nb.back)) : null, sub: live && nb.back == null ? "Counts from day 8" : "Did it again, days 8 to 14" });
+    c.outcomes.forEach((o, i) => list.push({ key: `o${i}`, label: o.label, main: o === m, val: live ? n(nb.people(o)) : null, sub: live && nb.reached ? `${pc(nb.people(o), nb.reached)} of reached` : "" }));
+    if (c.reached) list.push({ key: "reached", label: "People reached", val: live ? n(nb.reached) : null, sub: nb.one ? "" : "Each person once" });
+    if (c.back && m) list.push({ key: "back", label: "Came back", val: live ? (nb.back == null ? "–" : n(nb.back)) : null, sub: live && nb.back == null ? "From day 8" : "Again on days 8–14" });
     if (!c.outcomes.length && ed) {
       const sugg = suggest(l, "success").slice(0, 3);
       return `<section class="card rsu-ask"><div class="rsu-askh"><b>What should ${esc(short(l))} count?</b><span class="t-meta">Pick what people do when it worked. Each pick becomes a card here; the first is the main outcome.</span></div>
@@ -123,21 +123,20 @@
     }
     const total = list.length, cols = total <= 4 ? Math.max(total, 2) : total <= 6 ? 3 : 4;
     const card = (x) => `<${ed ? "button" : "div"} class="card rsu-cd${x.main ? " main" : ""}" ${ed ? `data-act="suCard" data-id="${l.id}" data-k="${x.key}" aria-label="Edit ${esc(x.label)}"` : ""}>
-      <span class="rsu-cl"><span class="ellipsis">${esc(x.label)}</span></span>
-      <b class="tnum">${x.val == null ? sk(72) : x.val}</b><span class="rsu-cs">${x.sub}</span></${ed ? "button" : "div"}>`;
-    const head = `<div class="rsu-ch"><span class="grow"><b>What ${esc(short(l))} counts</b><span class="t-meta">${ed ? "Click a card to rename it, make it the main one or remove it" : "Chosen by the launch's owners"}</span></span>${ed ? btn("suPick", l, `${icon("plus", 14)}Add`, `data-w="outcome"`) : ""}</div>`;
+      <span class="rsu-cl"><span class="ellipsis">${esc(x.label)}</span>${x.main ? `<span class="otl-hc on">Main</span>` : ""}</span>
+      <b class="tnum">${x.val == null ? sk(72) : x.val}</b>${x.sub ? `<span class="rsu-cs">${x.sub}</span>` : ""}</${ed ? "button" : "div"}>`;
+    const head = `<div class="rsu-ch"><span class="grow"><b>What counts</b></span>${ed ? btn("suPick", l, `${icon("plus", 14)}Add`, `data-w="outcome"`) : ""}</div>`;
     const kinds = KINDS.filter(([w]) => kit(l).some((k) => where(k) === w));
-    const tog = `<div class="rsu-kt"><span class="seg" role="group" aria-label="Show">${[["all", "All"], ...kinds].map(([w, t]) => { const ks = w === "all" ? kit(l) : kit(l).filter((k) => where(k) === w); return `<button data-act="suKind" data-id="${l.id}" data-v="${w}" aria-pressed="${kind === w}">${esc(t)} <span class="vt-n tnum">${ks.filter((k) => linked(l, k)).length}</span></button>`; }).join("")}</span>
-      <span class="t-meta">${kind === "all" ? "Each person counted once across all kinds, so the kinds don't add up to it" : `Only what ${esc(kindName(kind).toLowerCase())} reached, and who went on to do it`}</span></div>`;
-    return `${head}${tog}<section class="rsu-cards" style="--c:${cols}">${list.map(card).join("")}</section>`;
+    const tog = `<div class="rsu-kt"><span class="seg" role="group" aria-label="Show">${[["all", "All"], ...kinds].map(([w, t]) => { const ks = w === "all" ? kit(l) : kit(l).filter((k) => where(k) === w); return `<button data-act="suKind" data-id="${l.id}" data-v="${w}" aria-pressed="${kind === w}">${esc(t)} <span class="vt-n tnum">${ks.filter((k) => linked(l, k)).length}</span></button>`; }).join("")}</span></div>`;
+    return `<div class="rsu-ch">${tog}<span class="grow"></span>${ed ? btn("suPick", l, `${icon("plus", 14)}Add`, `data-w="outcome"`) : ""}</div><section class="rsu-cards" style="--c:${cols}">${list.map(card).join("")}</section>`;
   }
 
   /* ── One table per kind, each with its own columns. Linked rows open their detail; one not linked yet is a grey
      row with its Link button, yours first. ── */
   function tables(l, nb, live, kind) {
-    const m = mainOf(l), ed = !viewer(), then = m ? `Then ${esc(m.label)}` : "Then the main outcome";
+    const m = mainOf(l), ed = !viewer(), then = "Main outcome";
     const mine = (k) => S.role && S.role !== "All teams" && k.owner === S.role;
-    const cell = (val, sub, of) => `<span class="rsu-v"><b class="tnum">${live ? n(val) : sk(48)}</b>${live && sub ? `<i>${esc(sub)}</i>` : ""}${live && of ? `<i>${pc(val, of)}</i>` : ""}</span>`;
+    const cell = (val, sub, of) => `<span class="rsu-v"><b class="tnum">${live ? n(val) : sk(48)}</b>${live && (sub || of) ? `<i>${[sub && esc(sub), of && pc(val, of)].filter(Boolean).join(" · ")}</i>` : ""}</span>`;
     const best = (rows, x) => live && rows.length > 1 && x === rows[0];
     const name = (k, sub, tag = "") => `<span class="lh2-tn"><span class="grow"><span class="lh2-tnr"><b class="ellipsis">${esc(k.name)}</b>${tag}</span><i class="ellipsis">${sub}</i></span></span>`;
     const open = (x) => `data-act="suDetail" data-id="${l.id}" data-tp="${esc(x.k.id)}" title="Open ${esc(x.k.name)}"`;
@@ -147,11 +146,11 @@
       const cols = w === "inbox" ? ["Campaign", "Sent", "Opened", "Clicked", then] : w === "phone" ? ["Push", "Sent", "Opened", then] : ["Touchpoint", "First step", "Last step", then];
       const live1 = rows.map((x) => { const z = x.vals.length - 1, tag = best(rows, x) ? `<span class="otl-hc on">Best</span>` : "";
         const nums = w === "inbox" ? `${cell(x.vals[0], "")}${cell(x.vals[1], "", x.vals[0])}${cell(x.vals[2], "", x.vals[0])}` : w === "phone" ? `${cell(x.vals[0], "")}${cell(x.vals[1], "", x.vals[0])}` : `${cell(x.vals[0], x.labels[0])}${cell(x.vals[z], x.labels[z], x.vals[0])}`;
-        return `<div class="lh2-tr rsu-row" role="row" ${open(x)}>${name(x.k, isCamp(x.k) ? esc(tp(l, x.k).campaign || "") : `${esc(x.k.owner || "")} · ${x.labels.length} steps`, tag)}${nums}${cell(x.did, "", x.vals[z])}</div>`; }).join("");
+        return `<div class="lh2-tr rsu-row" role="row" ${open(x)}>${name(x.k, isCamp(x.k) ? esc(tp(l, x.k).campaign || "") : esc(x.k.owner || ""), tag)}${nums}${cell(x.did, "", x.vals[z])}</div>`; }).join("");
       const off1 = off.map((k) => { const t = tp(l, k);
         return `<div class="lh2-tr rsu-off" role="row">${name(k, `${mine(k) ? "Yours" : esc(k.owner || "No owner yet")} · not linked`, t.asked ? `<span class="ds-tag risk">Asked</span>` : "")}<span class="rsu-ul" style="grid-column: span ${cols.length - 1}">${ed ? btn("suLink", l, "Link", `data-tp="${esc(k.id)}"`) : `<span class="t-meta">Not counted yet</span>`}</span></div>`; }).join("");
       const ask = ed ? off.filter((k) => !tp(l, k).asked) : [], owners = new Set(ask.map((k) => k.owner || "?")).size;
-      return `<section class="card lh2-box lh2-res"><div class="lh2-bh"><span class="grow"><h2>${title}</h2><span class="lh2-bs">${sub}${off.length && ed ? ` · a grey row counts from launch day once it's linked` : ""}</span></span><span class="rsu-bhr">${owners ? `<button class="linkish" data-act="suRemind" data-id="${l.id}" data-w="${w}">Ask ${owners} owner${owners > 1 ? "s" : ""}</button>` : ""}<span class="t-meta tnum">${all.length - off.length} of ${all.length} linked</span></span></div><div class="lh2-sb">
+      return `<section class="card lh2-box lh2-res"><div class="lh2-bh"><span class="grow"><h2>${title}</h2><span class="lh2-bs">${sub}</span></span><span class="rsu-bhr">${owners ? `<button class="linkish" data-act="suRemind" data-id="${l.id}" data-w="${w}">Ask ${owners} owner${owners > 1 ? "s" : ""}</button>` : ""}${off.length ? `<span class="t-meta tnum">${all.length - off.length} of ${all.length} linked</span>` : ""}</span></div><div class="lh2-sb">
         <div class="lh2-tp ms-tp ${cols.length === 5 ? "rsu-t5" : "rsu-t4"}" role="table"><div class="lh2-tr h" role="row">${cols.map((h) => `<span><span class="ellipsis">${h}</span></span>`).join("")}</div>${live1}${off1}</div></div></section>`;
     };
     return KINDS.filter(([w]) => kind === "all" || kind === w).map(section).join("");
@@ -162,17 +161,17 @@
     const d = S.suDetail; if (!d || d.id !== l.id) return "";
     const k = K(l, d.tp); if (!k || !linked(l, k)) return "";
     const t = tp(l, k), f = funnel(l, k), m = mainOf(l), ed = !viewer(), nb = numbers(l), row = nb.rows.find((x) => x.k === k);
-    const all = [...f.labels.map((label, i) => ({ label, v: f.vals[i], times: f.times[i], code: isCamp(k) ? "" : t.steps[i].event, ft: isCamp(k) ? "" : fText(l, t.steps[i]) })), ...(m && row ? [{ label: `Then ${m.label}`, v: row.did, code: m.event, ft: "within 7 days of the last step", then: true }] : [])];
+    const all = [...f.labels.map((label, i) => ({ label, v: f.vals[i], times: f.times[i], code: isCamp(k) ? "" : t.steps[i].event, ft: isCamp(k) ? "" : fText(l, t.steps[i]) })), ...(m && row ? [{ label: `Then ${m.label}`, v: row.did, code: m.event, ft: "", then: true }] : [])];
     const fun = `<div class="rsu-fn">${all.map((x, i) => { const w = Math.max(2, Math.round((100 * x.v) / all[0].v)), drop = i && !x.then ? Math.round(100 - (100 * x.v) / all[i - 1].v) : null;
-      return `<div class="rsu-fs${x.then ? " then" : ""}"><span class="rsu-fl"><b>${esc(x.label)}</b>${x.code ? `<code class="ellipsis">${esc(x.code)}</code>` : ""}${x.ft ? `<code class="ellipsis">${esc(x.ft)}</code>` : ""}</span><span class="rsu-fb"><i style="width:${w}%"></i></span><span class="rsu-v"><b class="tnum">${n(x.v)}</b><i>${i ? `${pc(x.v, all[0].v)} of first` : x.times ? `${n(x.times)} times` : "people"}</i></span>${drop != null ? `<span class="rsu-dr t-meta tnum">${drop}% left</span>` : `<span></span>`}</div>`; }).join("")}</div>`;
+      return `<div class="rsu-fs${x.then ? " then" : ""}"><span class="rsu-fl"><b>${esc(x.label)}</b>${x.code ? `<code class="ellipsis">${esc(x.code)}</code>` : ""}${x.ft ? `<code class="ellipsis">${esc(x.ft)}</code>` : ""}</span><span class="rsu-fb"><i style="width:${w}%"></i></span><span class="rsu-v"><b class="tnum">${n(x.v)}</b><i>${i ? pc(x.v, all[0].v) : "people"}</i></span>${drop != null ? `<span class="rsu-dr t-meta tnum">−${drop}%</span>` : `<span></span>`}</div>`; }).join("")}</div>`;
     // Where it was seen: the first step's place, when its event has one.
     const p0 = !isCamp(k) && propOf(l, t.steps[0].event), r = rnd(`${l.id}:${k.id}:p`);
     const places = p0 && p0.prop === "place" ? p0.values.map((v) => { const a = Math.round(f.vals[0] * (0.08 + r() * 0.4)); return { v, a, z: Math.round(a * (f.vals[f.vals.length - 1] / f.vals[0]) * (0.5 + r())) }; }).sort((a, b) => b.z / b.a - a.z / a.a) : [];
-    const plc = places.length ? `<section class="rsu-ds"><h3>Where it was seen</h3><span class="t-meta">${esc(p0.prop)} on ${esc(t.steps[0].event)} · best first</span><div class="rsu-dt rsu-dt3"><span class="h">Place</span><span class="h r">${esc(f.labels[0])}</span><span class="h r">${esc(f.labels[f.labels.length - 1])}</span>${places.map((x, i) => `<span class="rsu-dn"><code>${esc(x.v)}</code>${i === 0 ? `<span class="otl-hc on">Best</span>` : ""}</span><span class="r tnum">${n(x.a)}</span><span class="r tnum">${n(x.z)} <i>· ${pc(x.z, x.a)}</i></span>`).join("")}</div></section>` : "";
+    const plc = places.length ? `<section class="rsu-ds"><h3>By place</h3><div class="rsu-dt rsu-dt3"><span class="h">Place</span><span class="h r">${esc(f.labels[0])}</span><span class="h r">${esc(f.labels[f.labels.length - 1])}</span>${places.map((x, i) => `<span class="rsu-dn"><code>${esc(x.v)}</code>${i === 0 ? `<span class="otl-hc on">Best</span>` : ""}</span><span class="r tnum">${n(x.a)}</span><span class="r tnum">${n(x.z)} <i>· ${pc(x.z, x.a)}</i></span>`).join("")}</div></section>` : "";
     // Everything people did: every value of the click event, a step or not.
     const ce = !isCamp(k) && t.steps.map((x) => x.event).find((e) => propOf(l, e) && propOf(l, e).prop !== "place");
     const inStep = (v) => t.steps.findIndex((x) => x.event === ce && (x.f || []).includes(v));
-    const acts = ce ? `<section class="rsu-ds"><h3>Everything people did here</h3><span class="t-meta">Every ${esc(propOf(l, ce).prop)} on ${esc(ce)}, a step or not</span><div class="rsu-dt rsu-dt4"><span class="h">${esc(propOf(l, ce).prop)}</span><span class="h r">People</span><span class="h r">Times</span><span class="h"></span>${propOf(l, ce).values.map((v) => { const pp = valPeople(l, ce, v), j = inStep(v);
+    const acts = ce ? `<section class="rsu-ds"><h3>Every ${esc(propOf(l, ce).prop)}</h3><div class="rsu-dt rsu-dt4"><span class="h">${esc(propOf(l, ce).prop.replace(/^./, (c) => c.toUpperCase()))}</span><span class="h r">People</span><span class="h r">Times</span><span class="h"></span>${propOf(l, ce).values.map((v) => { const pp = valPeople(l, ce, v), j = inStep(v);
       return `<span class="rsu-dn"><code>${esc(v)}</code>${v === "dismiss" ? `<span class="t-meta">closed it</span>` : ""}</span><span class="r tnum">${n(pp)}</span><span class="r tnum">${n(Math.round(pp * (1.2 + rnd(v)() * 2)))}</span><span class="rsu-da">${j >= 0 ? `<span class="ds-tag plain">Step ${j + 1}</span>` : ed ? `<button class="btn sm ghost" data-act="suAddVal" data-v="${esc(v)}" data-e="${esc(ce)}">${icon("plus", 12)}Step</button>` : ""}</span>`; }).join("")}</div></section>` : "";
     // The last 30 days: the first and last step, per day.
     const days = Math.min(30, Math.max(2, nb.day)), rr = rnd(`${k.id}:30`), a0 = [...Array(days)].map((_, i) => (i < 3 ? 1 - i * 0.2 : 0.35 + rr() * 0.3)), a1 = a0.map((v) => v * (f.vals[f.vals.length - 1] / f.vals[0]) * (0.8 + rr() * 0.4));
@@ -180,8 +179,8 @@
     const trend = `<section class="rsu-ds"><h3>Last ${days} days</h3><span class="t-meta"><span class="rsu-k a"></span>${esc(f.labels[0])} <span class="rsu-k b"></span>${esc(f.labels[f.labels.length - 1])} · per day</span><svg class="rsu-tr" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="Per day">${line(a0, "a")}${line(a1, "b")}</svg></section>`;
     return `<button class="pp-scrim" data-act="suDetailClose" aria-label="Close"></button>
       <aside class="drawer pp rsu-pp" role="dialog" aria-label="${esc(k.name)}">
-        <div class="pp-head"><span class="tile">${icon(ICON[where(k)], 18)}</span><div class="grow rsu-ph"><b>${esc(k.name)}</b><span class="t-meta">${esc(V1.WHERE[where(k)].name)} · ${esc(k.owner || "No owner yet")} · ${isCamp(k) ? esc(t.campaign) : `${t.steps.length} steps`} · example numbers</span></div><button class="btn sm" data-act="suDetailClose">Close</button></div>
-        <div class="pp-body rsu-pb"><section class="rsu-ds"><h3>The funnel</h3><span class="t-meta">People, each step since launch day; “left” is who didn't reach the next step</span>${fun}</section>${plc}${acts}${trend}</div>
+        <div class="pp-head"><span class="tile">${icon(ICON[where(k)], 18)}</span><div class="grow rsu-ph"><b>${esc(k.name)}</b><span class="t-meta">${esc(k.owner || "No owner yet")} · ${isCamp(k) ? esc(t.campaign) : esc(V1.WHERE[where(k)].name)}</span></div><button class="btn sm" data-act="suDetailClose">Close</button></div>
+        <div class="pp-body rsu-pb"><section class="rsu-ds"><h3>Funnel</h3>${fun}</section>${plc}${acts}${trend}</div>
         <div class="pp-foot"><div class="tp-foot">${ed ? `<button class="btn sm" data-act="suLink" data-id="${l.id}" data-tp="${esc(k.id)}" data-edit="1">${isCamp(k) ? "Change campaign" : "Edit steps"}</button>` : ""}<span class="grow"></span><button class="btn sm ghost" data-act="suPosthog">Open in ${isCamp(k) ? "MoEngage" : "PostHog"}</button></div></div>
       </aside>`;
   }
@@ -192,7 +191,7 @@
     const ks = kit(l), kind = kindOf(l), nb = numbers(l, kind), out = dayOf(l) > 0, live = out && nb.rows.length > 0 && !!mainOf(l), ed = !viewer();
     const todo = ks.filter((k) => !linked(l, k)).length;
     const note = out
-      ? `<p class="ap-note lh2-note st-note"><span class="otl-hc none">Example numbers</span><span>Day ${nb.day} since launch · updated 12 min ago · emails run about a day behind${!ed && todo ? ` · ${todo} touchpoints not linked yet, their owners have been asked` : ""}</span></p>`
+      ? `<p class="ap-note lh2-note st-note"><span class="otl-hc none">Example numbers</span><span>Day ${nb.day} · updated 12 min ago${!ed && todo ? ` · ${todo} touchpoints not linked yet, their owners have been asked` : ""}</span></p>`
       : `<p class="ap-note lh2-note ms-skn">${esc(short(l))} goes out ${esc(fmtDay(launchDate(l)))}; numbers start that day. Link everything before then so day one counts.</p>`;
     const main = `<div class="rsu-main">${note}${cards(l, nb, live, kind)}${tables(l, nb, live, kind)}<p class="ms-f">${notHere(l).length ? `Not counted here: ${notHere(l).map((k) => esc(k.name)).join(", ")}. ` : ""}Spotlight asks Redash only for the events linked here, from launch day. Example events and numbers: a mock in the playground.</p></div>`;
     return `<div class="rsu-page">${main}</div>${detail(l)}`;

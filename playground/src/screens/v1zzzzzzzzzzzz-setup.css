@@ -8,14 +8,15 @@
 /* The cards: one per thing counted; the grid re-flows by how many there are (--c, from the page) */
 .rsu-cards { display: grid; grid-template-columns: repeat(var(--c, 4), minmax(0, 1fr)); gap: 12px; }
 .rsu-cards > .rsu-cd { margin: 0; height: 100%; box-sizing: border-box; }
-.rsu-cd { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; min-height: 120px; padding: 20px; text-align: left; font: inherit; color: inherit; }
+.rsu-cd { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; min-height: 104px; padding: 16px 20px; text-align: left; font: inherit; color: inherit; }
 button.rsu-cd { cursor: pointer; }
 button.rsu-cd:hover { background: var(--surface-fill-subtle); }
 .rsu-cd.main .rsu-cs { color: var(--ink); }
 .rsu-cl { display: flex; align-items: center; gap: 8px; max-width: 100%; font-size: 14px; line-height: 16px; font-weight: 500; color: var(--muted); }
-.rsu-cd > b { font-size: 24px; line-height: 32px; font-weight: 600; color: var(--ink); }
+.rsu-cd > b { margin-top: auto; font-size: 24px; line-height: 32px; font-weight: 600; color: var(--ink); }
 .rsu-cs { font-size: 12px; line-height: 16px; color: var(--muted); }
 .rsu-ch { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.rsu-ch .rsu-kt { flex: 0 1 auto; min-width: 0; }
 .rsu-ch .grow { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .rsu-ch b { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink); }
 .rsu-ask { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
@@ -100,9 +101,9 @@ button.rsu-cd:hover { background: var(--surface-fill-subtle); }
 .drawer.pp.rsu-pp { width: min(640px, 100vw); }
 .rsu-ph { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .rsu-ph b { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink); }
-.rsu-pb { display: flex; flex-direction: column; gap: 32px; }
+.rsu-pb { display: flex; flex-direction: column; gap: 24px; }
 .rsu-ds { display: flex; flex-direction: column; gap: 4px; }
-.rsu-ds h3 { margin: 0; font-size: 14px; line-height: 16px; font-weight: 600; color: var(--ink); }
+.rsu-ds h3 { margin: 0 0 12px; font-size: 14px; line-height: 16px; font-weight: 600; color: var(--ink); }
 .rsu-ds > .t-meta { margin-bottom: 12px; }
 .rsu-fn { display: flex; flex-direction: column; gap: 12px; }
 .rsu-fs { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 136px 64px; align-items: center; gap: 12px; }
