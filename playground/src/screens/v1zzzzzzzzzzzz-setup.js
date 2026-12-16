@@ -1,10 +1,13 @@
 /* ── Results, set up first (16 Dec, a mock with example events and numbers; third pass) ──
    One page, no tabs. On the left, the numbers: a card for each thing this launch counts (the first is the main
    outcome; add, rename or remove cards, and the grid re-flows by how many there are), then one table for the
-   touchpoints in the product (shown, then clicked) and one for emails and push (sent, opened, clicked), since the two
-   are counted differently and are never added up. On the right, while anything isn't linked, a "To link" column:
-   each touchpoint one row, one button. Linking is one choice: an email picks its campaign; a touchpoint in the
-   product picks a suggested pair of events (what shows it, what clicking it fires), or each event by hand.
+   touchpoints in the product and one for emails and push (sent, opened, clicked), since the two are counted
+   differently and are never added up. On the right, while anything isn't linked, a "To link" column: each
+   touchpoint one row, one button. An email picks its campaign. A touchpoint in the product is a funnel of any
+   length: each step is an event, narrowed if it needs to be by one of its values ("action is join"), since one
+   click event often carries every button in a modal. Linking picks a suggested funnel, or builds one. Clicking a
+   touchpoint opens its detail: the funnel with its drop-offs, where it was seen, everything people did in it
+   (steps or not), and the last 30 days; anything deeper opens in PostHog.
    Spotlight keeps only the events picked here and asks Redash for those, never all of a launch's events. */
 (() => {
   if (typeof isV1 !== "function" || !V1.stKit) return;
@@ -17,32 +20,65 @@
   const pc = (a, b) => (b ? `${Math.round((1000 * a) / b) / 10}%` : "–");
   const where = (k) => V1.cat(k).where;
   const isCamp = (k) => ["inbox", "phone"].includes(where(k)), isEv = (k) => ["home", "web"].includes(where(k));
+  const evInfo = (l, e) => catalogue(l).find((x) => x.e === e);
   const viewer = () => S.suAs === "viewer" || (!S.suAs && V1.role && V1.role() === "member");
   const ICON = { inbox: "inbox", phone: "phone", home: "home", web: "globe" };
 
-  // A touchpoint in the product is counted in two steps; their names come from what it is.
-  const NAMES = (k) => (where(k) === "web" ? ["Visited", "Clicked through"] : /modal|pop|announce/i.test(k.name) ? ["Shown", "Clicked"] : /tour|experience|walk|onboard|flow/i.test(k.name) ? ["Started", "Finished"] : ["Seen", "Clicked"]);
+  // Example values some events carry (made up): where something was shown, and which button was pressed. One
+  // click event holds every button in a modal, so a step can be narrowed to some of its values.
+  const PROPS = (l) => {
+    const s = slug(l), place = ["home_strip", "home_pill", "chat", "sidebar", "ready_screen"];
+    return {
+      [`${s}.card_shown`]: { prop: "place", values: place }, [`${s}.strip_shown`]: { prop: "place", values: place }, [`${s}.modal_shown`]: { prop: "place", values: place },
+      [`${s}.action_clicked`]: { prop: "action", values: ["dismiss", "join", "view_rules", "enter", "submit", "share", "open_entry", "view_board", "retry", "copy_link"] },
+      nudge_clicked: { prop: "nudge", values: ["try_it", "later", "learn_more"] },
+    };
+  };
+  const propOf = (l, e) => PROPS(l)[e] || null;
+  // How many people each value has: made up, steady per launch, the first values the most used.
+  const valPeople = (l, e, v) => { const p = propOf(l, e); if (!p) return 0; const i = p.values.indexOf(v), x = evInfo(l, e); return Math.round(((x ? x.people : 20000) * (i === 0 ? 0.55 : 0.32 / (i + 0.6))) * (0.8 + rnd(`${e}:${v}`)() * 0.4)); };
+  const fText = (l, st) => { const p = propOf(l, st.event); return st.f && st.f.length && p ? `${p.prop} is ${st.f.join(" or ")}` : ""; };
+  const st = (label, event, f = []) => ({ label, event, f });
+  // Suggested funnels for a touchpoint in the product, from its kind; the PM can change any of it.
+  const funnels = (l, k) => {
+    const s = slug(l), modal = /modal|pop|announce/i.test(k.name), web = where(k) === "web", flow = /tour|experience|walk|onboard|flow/i.test(k.name);
+    const shown = web ? `${s}.strip_shown` : modal ? `${s}.modal_shown` : `${s}.card_shown`, ck = `${s}.action_clicked`;
+    if (flow) return [
+      { name: "Started, then finished", steps: [st("Started", `${s}.started`), st("Finished", `${s}.completed`)] },
+      { name: "Shown, started, finished", steps: [st("Shown", shown), st("Started", `${s}.started`), st("Finished", `${s}.completed`)] },
+      { name: "Shown, then clicked", steps: [st("Shown", shown), st("Clicked", ck, ["join", "enter"])] }];
+    return [
+      { name: "Shown, joined, entered, submitted", steps: [st("Shown", shown), st("Joined", ck, ["join"]), st("Entered", ck, ["enter"]), st("Submitted", ck, ["submit"])] },
+      { name: "Shown, then joined", steps: [st("Shown", shown), st("Joined", ck, ["join"])] },
+      { name: "Shown, then any button but close", steps: [st("Shown", shown), st("Pressed a button", ck, PROPS(l)[ck].values.filter((v) => v !== "dismiss"))] }];
+  };
   const tp = (l, k) => {
     const c = cfg(l);
-    if (!c.tps[k.id]) c.tps[k.id] = isCamp(k) ? {} : { steps: NAMES(k).map((label) => ({ label, event: "" })) };
-    const t = c.tps[k.id]; if (isEv(k) && !t.steps) t.steps = NAMES(k).map((label) => ({ label, event: "" }));
+    if (!c.tps[k.id]) c.tps[k.id] = isCamp(k) ? {} : { steps: [] };
+    const t = c.tps[k.id]; if (isEv(k) && !t.steps) t.steps = [];
     return t;
   };
-  const linked = (l, k) => { const t = tp(l, k); return isCamp(k) ? !!t.campaign : t.steps.length > 0 && t.steps.every((x) => x.event); };
+  const linked = (l, k) => { const t = tp(l, k); return isCamp(k) ? !!t.campaign : t.steps.length > 1 && t.steps.every((x) => x.event); };
   const kit = (l) => kitFor(l).filter((k) => isCamp(k) || isEv(k));
   const notHere = (l) => kitFor(l).filter((k) => !isCamp(k) && !isEv(k));
   const mainOf = (l) => cfg(l).outcomes.find((o) => o.main) || cfg(l).outcomes[0] || null;
   const dayOf = (l) => { const d0 = launchDate(l); return d0 ? daysFrom(d0, TODAY) + 1 : 0; };
-  const stepsOf = (l, k) => (isCamp(k) ? (where(k) === "phone" ? ["Sent", "Opened"] : ["Sent", "Opened", "Clicked"]) : tp(l, k).steps.map((x) => x.label));
-
-  // Example numbers: stable per launch, only for what's linked.
+  
+  // Example numbers: stable per launch, only for what's linked. A funnel: each step keeps a share of the one before.
+  function funnel(l, k) {
+    const r = rnd(`${l.id}:${k.id}:f`), t = tp(l, k);
+    const labels = isCamp(k) ? (where(k) === "phone" ? ["Sent", "Opened"] : ["Sent", "Opened", "Clicked"]) : t.steps.map((x) => x.label);
+    const vals = [Math.round(20000 + r() * 80000)];
+    for (let i = 1; i < labels.length; i++) vals.push(Math.round(vals[i - 1] * (isCamp(k) ? (i === 1 ? 0.18 + r() * 0.2 : 0.06 + r() * 0.1) : 0.18 + r() * 0.4)));
+    const times = vals.map((v, i) => Math.round(v * (i ? 1.2 + r() * 1.8 : 2 + r() * 2)));
+    return { labels, vals, times };
+  }
   function numbers(l) {
     const c = cfg(l), r = rnd(`${l.id}:su`), m = mainOf(l), rows = [];
     for (const k of kit(l)) {
       if (!linked(l, k)) continue;
-      const labels = stepsOf(l, k), vals = [Math.round(20000 + r() * 80000)];
-      for (let i = 1; i < labels.length; i++) vals.push(Math.round(vals[i - 1] * (isCamp(k) ? (i === 1 ? 0.18 + r() * 0.2 : 0.06 + r() * 0.1) : 0.2 + r() * 0.35)));
-      rows.push({ k, labels, vals, did: m ? Math.round(vals[vals.length - 1] * (0.15 + r() * 0.35)) : null });
+      const f = funnel(l, k);
+      rows.push({ k, ...f, did: m ? Math.round(f.vals[f.vals.length - 1] * (0.15 + r() * 0.35)) : null });
     }
     rows.sort((a, b) => (b.did || 0) - (a.did || 0));
     const reached = Math.round(rows.reduce((a, x) => a + x.vals[0], 0) * 0.62); // each person once
@@ -58,7 +94,6 @@
     const max = Math.max(...v, 0.01), pts = v.map((y, i) => `${(i * 64 / 6).toFixed(1)},${(18 - (y / max) * 16).toFixed(1)}`).join(" ");
     return `<svg class="rsu-sp" viewBox="0 0 64 20" aria-label="Last 7 days"><polyline points="${pts}"/></svg>`;
   }
-  const evInfo = (l, e) => catalogue(l).find((x) => x.e === e);
   const btn = (act, l, label, extra = "", cls = "btn sm") => `<button class="${cls}" data-act="${act}" data-id="${l.id}" ${extra}>${label}</button>`;
   const sk = (w) => `<span class="ms-sk" style="width:${w}px"></span>`;
 
@@ -85,21 +120,50 @@
     return `${head}<section class="rsu-cards" style="--c:${cols}">${list.map(card).join("")}</section>`;
   }
 
-  /* ── The two tables: in the product, and emails and push ── */
+  /* ── The two tables: in the product, and emails and push. A row opens the touchpoint's detail. ── */
   function tables(l, nb, live) {
     const m = mainOf(l), ed = !viewer(), then = m ? `Then ${esc(m.label)}` : "Then the main outcome";
-    const cell = (val, of) => `<span class="rsu-v"><b class="tnum">${live ? n(val) : sk(48)}</b>${live && of ? `<i>${pc(val, of)}</i>` : ""}</span>`;
+    const cell = (val, sub, of) => `<span class="rsu-v"><b class="tnum">${live ? n(val) : sk(48)}</b>${live && (sub || of) ? `<i>${[sub && esc(sub), of && pc(val, of)].filter(Boolean).join(" · ")}</i>` : ""}</span>`;
     const name = (x, sub) => `<span class="lh2-tn"><span class="grow"><span class="lh2-tnr"><b class="ellipsis">${esc(x.k.name)}</b>${live && x === nb.rows[0] && nb.rows.length > 1 ? `<span class="otl-hc on">Best</span>` : ""}</span><i class="ellipsis">${sub}</i></span></span>`;
-    const attrs = (x) => (ed ? `data-act="suLink" data-id="${l.id}" data-tp="${esc(x.k.id)}" title="Change what it's linked to"` : "");
+    const open = (x) => `data-act="suDetail" data-id="${l.id}" data-tp="${esc(x.k.id)}" title="Open ${esc(x.k.name)}"`;
     const prodRows = nb.rows.filter((x) => isEv(x.k)), mailRows = nb.rows.filter((x) => isCamp(x.k));
     const prodAll = kit(l).filter(isEv), mailAll = kit(l).filter(isCamp);
-    const empty = (cols, what, left) => `<div class="lh2-tr" role="row"><span class="rsu-te" style="grid-column: 1 / span ${cols}">${left ? `${left} ${what} not linked yet${ed ? ": link them on the right." : "."}` : "Nothing linked yet."}</span></div>`;
-    const prod = prodRows.map((x) => `<div class="lh2-tr${ed ? " rsu-row" : ""}" role="row" ${attrs(x)}>${name(x, `${esc(V1.WHERE[where(x.k)].name)} · ${x.labels.map(esc).join(" → ")}`)}${cell(x.vals[0])}${cell(x.vals[1], x.vals[0])}${cell(x.did)}</div>`).join("");
-    const mail = mailRows.map((x) => `<div class="lh2-tr${ed ? " rsu-row" : ""}" role="row" ${attrs(x)}>${name(x, esc(tp(l, x.k).campaign || ""))}${cell(x.vals[0])}${cell(x.vals[1], x.vals[0])}${x.vals[2] != null ? cell(x.vals[2], x.vals[0]) : `<span class="t-meta">–</span>`}${cell(x.did)}</div>`).join("");
+    const empty = (cols, left) => `<div class="lh2-tr" role="row"><span class="rsu-te" style="grid-column: 1 / span ${cols}">${left ? `${left} ${left === 1 ? "is" : "are"} not linked yet${ed ? ": link them on the right." : "."}` : "Nothing linked yet."}</span></div>`;
+    const prod = prodRows.map((x) => { const z = x.vals.length - 1; return `<div class="lh2-tr rsu-row" role="row" ${open(x)}>${name(x, `${esc(V1.WHERE[where(x.k)].name)} · ${x.labels.length} steps`)}${cell(x.vals[0], x.labels[0])}${cell(x.vals[z], x.labels[z], x.vals[0])}${cell(x.did)}</div>`; }).join("");
+    const mail = mailRows.map((x) => `<div class="lh2-tr rsu-row" role="row" ${open(x)}>${name(x, esc(tp(l, x.k).campaign || ""))}${cell(x.vals[0])}${cell(x.vals[1], "", x.vals[0])}${x.vals[2] != null ? cell(x.vals[2], "", x.vals[0]) : `<span class="t-meta">–</span>`}${cell(x.did)}</div>`).join("");
     const box = (title, sub, head, cls, rows, count, all) => (all ? `<section class="card lh2-box lh2-res"><div class="lh2-bh"><span class="grow"><h2>${title}</h2><span class="lh2-bs">${sub}</span></span><span class="t-meta tnum">${count} of ${all} linked</span></div><div class="lh2-sb">
       <div class="lh2-tp ms-tp ${cls}" role="table"><div class="lh2-tr h" role="row">${head.map((h) => `<span><span class="ellipsis">${h}</span></span>`).join("")}</div>${rows}</div></div></section>` : "");
-    return box("In the product", "Cards, pop-ups and pages · from PostHog", ["Touchpoint", "Saw it", "Clicked", then], "rsu-t4", prod || empty(4, prodAll.length === 1 ? "is" : "are", prodAll.length - prodRows.length ? `${prodAll.length - prodRows.length}` : 0), prodRows.length, prodAll.length)
-      + box("Emails and push", "Campaigns · from MoEngage", ["Campaign", "Sent", "Opened", "Clicked", then], "rsu-t5", mail || empty(5, mailAll.length === 1 ? "is" : "are", mailAll.length - mailRows.length ? `${mailAll.length - mailRows.length}` : 0), mailRows.length, mailAll.length);
+    return box("In the product", "Cards, pop-ups and pages · from PostHog · open one for its whole funnel", ["Touchpoint", "First step", "Last step", then], "rsu-t4", prod || empty(4, prodAll.length - prodRows.length), prodRows.length, prodAll.length)
+      + box("Emails and push", "Campaigns · from MoEngage", ["Campaign", "Sent", "Opened", "Clicked", then], "rsu-t5", mail || empty(5, mailAll.length - mailRows.length), mailRows.length, mailAll.length);
+  }
+
+  /* ── A touchpoint's detail: the whole funnel, where it was seen, everything people did in it, 30 days ── */
+  function detail(l) {
+    const d = S.suDetail; if (!d || d.id !== l.id) return "";
+    const k = K(l, d.tp); if (!k || !linked(l, k)) return "";
+    const t = tp(l, k), f = funnel(l, k), m = mainOf(l), ed = !viewer(), nb = numbers(l), row = nb.rows.find((x) => x.k === k);
+    const all = [...f.labels.map((label, i) => ({ label, v: f.vals[i], times: f.times[i], code: isCamp(k) ? "" : t.steps[i].event, ft: isCamp(k) ? "" : fText(l, t.steps[i]) })), ...(m && row ? [{ label: `Then ${m.label}`, v: row.did, code: m.event, ft: "within 7 days of the last step", then: true }] : [])];
+    const fun = `<div class="rsu-fn">${all.map((x, i) => { const w = Math.max(2, Math.round((100 * x.v) / all[0].v)), drop = i && !x.then ? Math.round(100 - (100 * x.v) / all[i - 1].v) : null;
+      return `<div class="rsu-fs${x.then ? " then" : ""}"><span class="rsu-fl"><b>${esc(x.label)}</b>${x.code ? `<code class="ellipsis">${esc(x.code)}</code>` : ""}${x.ft ? `<code class="ellipsis">${esc(x.ft)}</code>` : ""}</span><span class="rsu-fb"><i style="width:${w}%"></i></span><span class="rsu-v"><b class="tnum">${n(x.v)}</b><i>${i ? `${pc(x.v, all[0].v)} of first` : x.times ? `${n(x.times)} times` : "people"}</i></span>${drop != null ? `<span class="rsu-dr t-meta tnum">${drop}% left</span>` : `<span></span>`}</div>`; }).join("")}</div>`;
+    // Where it was seen: the first step's place, when its event has one.
+    const p0 = !isCamp(k) && propOf(l, t.steps[0].event), r = rnd(`${l.id}:${k.id}:p`);
+    const places = p0 && p0.prop === "place" ? p0.values.map((v) => { const a = Math.round(f.vals[0] * (0.08 + r() * 0.4)); return { v, a, z: Math.round(a * (f.vals[f.vals.length - 1] / f.vals[0]) * (0.5 + r())) }; }).sort((a, b) => b.z / b.a - a.z / a.a) : [];
+    const plc = places.length ? `<section class="rsu-ds"><h3>Where it was seen</h3><span class="t-meta">${esc(p0.prop)} on ${esc(t.steps[0].event)} · best first</span><div class="rsu-dt rsu-dt3"><span class="h">Place</span><span class="h r">${esc(f.labels[0])}</span><span class="h r">${esc(f.labels[f.labels.length - 1])}</span>${places.map((x, i) => `<span class="rsu-dn"><code>${esc(x.v)}</code>${i === 0 ? `<span class="otl-hc on">Best</span>` : ""}</span><span class="r tnum">${n(x.a)}</span><span class="r tnum">${n(x.z)} <i>· ${pc(x.z, x.a)}</i></span>`).join("")}</div></section>` : "";
+    // Everything people did: every value of the click event, a step or not.
+    const ce = !isCamp(k) && t.steps.map((x) => x.event).find((e) => propOf(l, e) && propOf(l, e).prop !== "place");
+    const inStep = (v) => t.steps.findIndex((x) => x.event === ce && (x.f || []).includes(v));
+    const acts = ce ? `<section class="rsu-ds"><h3>Everything people did here</h3><span class="t-meta">Every ${esc(propOf(l, ce).prop)} on ${esc(ce)}, a step or not</span><div class="rsu-dt rsu-dt4"><span class="h">${esc(propOf(l, ce).prop)}</span><span class="h r">People</span><span class="h r">Times</span><span class="h"></span>${propOf(l, ce).values.map((v) => { const pp = valPeople(l, ce, v), j = inStep(v);
+      return `<span class="rsu-dn"><code>${esc(v)}</code>${v === "dismiss" ? `<span class="t-meta">closed it</span>` : ""}</span><span class="r tnum">${n(pp)}</span><span class="r tnum">${n(Math.round(pp * (1.2 + rnd(v)() * 2)))}</span><span class="rsu-da">${j >= 0 ? `<span class="ds-tag plain">Step ${j + 1}</span>` : ed ? `<button class="btn sm ghost" data-act="suAddVal" data-v="${esc(v)}" data-e="${esc(ce)}">${icon("plus", 12)}Step</button>` : ""}</span>`; }).join("")}</div></section>` : "";
+    // The last 30 days: the first and last step, per day.
+    const days = Math.min(30, Math.max(2, nb.day)), rr = rnd(`${k.id}:30`), a0 = [...Array(days)].map((_, i) => (i < 3 ? 1 - i * 0.2 : 0.35 + rr() * 0.3)), a1 = a0.map((v) => v * (f.vals[f.vals.length - 1] / f.vals[0]) * (0.8 + rr() * 0.4));
+    const line = (a, cls) => `<polyline class="${cls}" points="${a.map((y, i) => `${((i * 300) / (days - 1)).toFixed(1)},${(78 - y * 70).toFixed(1)}`).join(" ")}"/>`;
+    const trend = `<section class="rsu-ds"><h3>Last ${days} days</h3><span class="t-meta"><span class="rsu-k a"></span>${esc(f.labels[0])} <span class="rsu-k b"></span>${esc(f.labels[f.labels.length - 1])} · per day</span><svg class="rsu-tr" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="Per day">${line(a0, "a")}${line(a1, "b")}</svg></section>`;
+    return `<button class="pp-scrim" data-act="suDetailClose" aria-label="Close"></button>
+      <aside class="drawer pp rsu-pp" role="dialog" aria-label="${esc(k.name)}">
+        <div class="pp-head"><span class="tile">${icon(ICON[where(k)], 18)}</span><div class="grow rsu-ph"><b>${esc(k.name)}</b><span class="t-meta">${esc(V1.WHERE[where(k)].name)} · ${esc(k.owner || "No owner yet")} · ${isCamp(k) ? esc(t.campaign) : `${t.steps.length} steps`} · example numbers</span></div><button class="btn sm" data-act="suDetailClose">Close</button></div>
+        <div class="pp-body rsu-pb"><section class="rsu-ds"><h3>The funnel</h3><span class="t-meta">People, each step since launch day; “left” is who didn't reach the next step</span>${fun}</section>${plc}${acts}${trend}</div>
+        <div class="pp-foot"><div class="tp-foot">${ed ? `<button class="btn sm" data-act="suLink" data-id="${l.id}" data-tp="${esc(k.id)}" data-edit="1">${isCamp(k) ? "Change campaign" : "Edit steps"}</button>` : ""}<span class="grow"></span><button class="btn sm ghost" data-act="suPosthog">Open in ${isCamp(k) ? "MoEngage" : "PostHog"}</button></div></div>
+      </aside>`;
   }
 
   /* ── To link: one row, one button, for each touchpoint not linked yet ── */
@@ -109,17 +173,18 @@
     const owners = new Set(todo.filter((k) => !tp(l, k).asked).map((k) => k.owner || "?")).size;
     const mine = (k) => S.role && S.role !== "All teams" && k.owner === S.role;
     const sorted = [...todo.filter(mine), ...todo.filter((k) => !mine(k))];
-    const row = (k) => `<div class="rsu-lr"><span class="tile">${icon(ICON[where(k)], 16)}</span><span class="rsu-n"><b class="ellipsis">${esc(k.name)}</b><span class="t-meta ellipsis">${mine(k) ? "Yours" : esc(k.owner || "No owner yet")} · ${isCamp(k) ? "a campaign" : "two events"}</span></span>
+    const row = (k) => `<div class="rsu-lr"><span class="tile">${icon(ICON[where(k)], 16)}</span><span class="rsu-n"><b class="ellipsis">${esc(k.name)}</b><span class="t-meta ellipsis">${mine(k) ? "Yours" : esc(k.owner || "No owner yet")} · ${isCamp(k) ? "a campaign" : "its steps"}</span></span>
       ${tp(l, k).asked ? `<span class="ds-tag risk">Asked</span>` : ""}${btn("suLink", l, "Link", `data-tp="${esc(k.id)}"`)}</div>`;
     return `<aside class="card rsu-rail" aria-label="To link">
       <div class="rsu-rh"><b>To link</b><span class="t-meta tnum">${done} of ${ks.length} done</span></div>
       <span class="rsu-bar"><i style="width:${Math.round((100 * done) / ks.length)}%"></i></span>
-      <p class="t-meta rsu-rp">A touchpoint counts once it's linked: an email to its campaign, anything in the product to two events.</p>
+      <p class="t-meta rsu-rp">A touchpoint counts once it's linked: an email to its campaign, anything in the product to its steps.</p>
       <div class="rsu-ll">${sorted.map(row).join("")}</div>
       ${owners ? `<div class="rsu-rf">${btn("suRemind", l, `Ask ${owners} owner${owners > 1 ? "s" : ""} to link theirs`, "", "btn sm ghost")}</div>` : ""}
       ${notHere(l).length ? `<p class="t-meta rsu-rp">Not counted here: ${notHere(l).map((k) => esc(k.name)).join(", ")}.</p>` : ""}</aside>`;
   }
 
+  V1.suKit = { funnels, PROPS };
   V1.suTab = (l) => {
     const ks = kit(l), nb = numbers(l), out = dayOf(l) > 0, live = out && nb.rows.length > 0 && !!mainOf(l), ed = !viewer();
     const todo = ks.filter((k) => !linked(l, k)).length;
@@ -128,7 +193,7 @@
       : `<p class="ap-note lh2-note ms-skn">${esc(short(l))} goes out ${esc(fmtDay(launchDate(l)))}; numbers start that day. Link everything before then so day one counts.</p>`;
     const main = `<div class="rsu-main">${note}${cards(l, nb, live)}${tables(l, nb, live)}<p class="ms-f">Spotlight asks Redash only for the events linked here, from launch day. Example events and numbers: a mock in the playground.</p></div>`;
     const rail = ed ? toLink(l) : "";
-    return `<div class="rsu-page${rail ? " has-rail" : ""}">${main}${rail}</div>`;
+    return `<div class="rsu-page${rail ? " has-rail" : ""}">${main}${rail}</div>${detail(l)}`;
   };
 
   /* ── Acts: cards ── */
@@ -158,37 +223,52 @@
   };
   ACT.suAddKind = (el) => { const l = L(el), c = cfg(l); if (el.dataset.v === "reached") c.reached = true; else c.back = true; keep(); S.modal = null; };
 
-  /* ── Acts: linking ── */
-  ACT.suLink = (el) => { S.suUi = { manual: false }; S.modal = { kind: "suLink", id: el.dataset.id, tp: el.dataset.tp }; };
-  ACT.suManual = () => { S.suUi.manual = true; };
-  // Suggested pairs for a touchpoint in the product: what shows it, then what clicking it fires.
-  const pairs = (l, k) => {
-    const seen = suggest(l, "seen", k).filter((x) => x.kind === "seen").slice(0, 3), acted = suggest(l, "acted", k).filter((x) => x.kind === "acted");
-    return seen.map((s, i) => ({ s, a: acted[i % Math.max(acted.length, 1)] })).filter((p) => p.a);
-  };
+  /* ── Acts: linking, and a touchpoint's detail ── */
+  ACT.suDetail = (el) => { S.suDetail = { id: el.dataset.id, tp: el.dataset.tp }; };
+  ACT.suDetailClose = () => { S.suDetail = null; };
+  ACT.suPosthog = () => { toast("In the real tool, this opens the same funnel in PostHog, from launch day"); };
+  ACT.suLink = (el) => { const l = launchById(el.dataset.id), k = K(l, el.dataset.tp); S.suUi = { manual: !!el.dataset.edit, draft: isEv(k) ? clone(tp(l, k).steps) : [] }; S.modal = { kind: "suLink", id: l.id, tp: k.id }; };
+  ACT.suManual = () => { const m = S.modal, l = launchById(m.id), k = K(l, m.tp); if (!S.suUi.draft.length) S.suUi.draft = funnels(l, k)[1].steps.map((x) => ({ ...x, event: "", f: [] })); S.suUi.manual = true; };
+  const clone = (a) => (a || []).map((x) => ({ ...x, f: [...(x.f || [])] }));
+  // The step editor: each step a name, an event, and, when the event has one, which of its values count.
+  const editor = (l, k, t) => `<div class="rsu-sts">${t.steps.map((x, i) => { const p = x.event && propOf(l, x.event);
+    return `<div class="rsu-se"><span class="rsu-sn">${i + 1}</span><div class="rsu-sb">
+      <div class="rsu-st"><input class="input" data-in="suStepLabel" data-i="${i}" value="${esc(x.label)}" aria-label="Step ${i + 1} name"><button class="rsu-ev${x.event ? "" : " empty"}" data-act="suPick" data-id="${l.id}" data-w="step" data-tp="${esc(k.id)}" data-i="${i}">${x.event ? `<code class="ellipsis">${esc(x.event)}</code>` : `<span>${icon("plus", 14)}Pick an event</span>`}</button></div>
+      ${p ? `<div class="rsu-fv"><span class="t-meta">${esc(p.prop)}:</span>${p.values.map((v) => `<button class="rsu-fc${(x.f || []).includes(v) ? " on" : ""}" data-act="suF" data-i="${i}" data-v="${esc(v)}" aria-pressed="${(x.f || []).includes(v)}">${esc(v)} <i>${n(valPeople(l, x.event, v))}</i></button>`).join("")}<span class="t-meta">${(x.f || []).length ? "" : `any ${esc(p.prop)}`}</span></div>` : ""}
+      </div><span class="rsu-sx">${i ? `<button class="btn sm ghost" data-act="suUp" data-i="${i}" aria-label="Move up">${icon("chevD", 14)}</button>` : ""}${t.steps.length > 2 ? `<button class="btn sm ghost" data-act="suDropStep" data-i="${i}" aria-label="Remove step">${icon("x", 14)}</button>` : ""}</span></div>`; }).join("")}</div>
+    <button class="linkish rsu-mm" data-act="suAddStep">${icon("plus", 14)} Add a step</button>`;
   MODALS.suLink = (m) => {
     const l = launchById(m.id), k = K(l, m.tp), t = tp(l, k), on = linked(l, k), d0 = launchDate(l) || TODAY, r = rnd(`${l.id}:${k.id}:c`);
-    let body;
+    let body, done = "";
     if (isCamp(k)) {
       const cs = [[`${fmtDM(d0)}: ${short(l)} · ${k.name}`, d0, true], [`${fmtDM(addDays(d0, 3))}: ${short(l)} reminder`, addDays(d0, 3), false], [`${fmtDM(addDays(d0, -5))}: Weekly digest`, addDays(d0, -5), false]];
       body = `<p class="rsu-mq">Which campaign is it?</p><div class="ms-list">${cs.map(([name, d, best]) => { const sel = t.campaign === name; return `<div class="ms-c${sel ? " best" : ""}"><span class="grow"><span class="ms-cn"><b class="ellipsis">${esc(name)}</b>${best && !sel ? `<span class="otl-hc on">Likely</span>` : ""}</span><i>Sent ${esc(fmtDay(d))} to ${n(Math.round(20000 + r() * 60000))} people · counts sent, opened, clicked</i></span>${sel ? `<span class="ds-tag on">Linked</span>` : `<button class="btn sm" data-act="suCampSet" data-name="${esc(name)}">Link</button>`}</div>`; }).join("")}</div>`;
     } else if (!S.suUi.manual) {
-      const [a, b] = t.steps.map((x) => x.label);
-      body = `<p class="rsu-mq">Which events count it?</p><p class="t-meta rsu-mh">One fires when someone ${a === "Started" ? "starts it" : a === "Visited" ? "visits it" : "sees it"} (${esc(a)}), one when they ${b === "Finished" ? "finish it" : "click it"} (${esc(b)}). Suggested from its name and the events new near launch day.</p>
-        <div class="ms-list">${pairs(l, k).map((p, i) => `<div class="ms-c${i ? "" : " best"}"><span class="grow"><span class="rsu-pair"><span><i>${esc(a)}</i><code class="ellipsis">${esc(p.s.e)}</code></span><span class="rsu-arr">${icon("chevR", 12)}</span><span><i>${esc(b)}</i><code class="ellipsis">${esc(p.a.e)}</code></span></span><i>${n(p.s.people)} people saw it in the last 30 days${p.s.isNew ? " · new near launch day" : ""}</i></span><button class="btn sm${i ? "" : " primary"}" data-act="suPairSet" data-s="${esc(p.s.e)}" data-a="${esc(p.a.e)}">Use</button></div>`).join("")}</div>
-        <button class="linkish rsu-mm" data-act="suManual">None of these? Pick each event yourself</button>`;
+      body = `<p class="rsu-mq">What should count, step by step?</p><p class="t-meta rsu-mh">Suggested from its name and the events new near launch day. Each step is an event; a click event is narrowed to the buttons that count. Use one, then change any step.</p>
+        <div class="ms-list">${funnels(l, k).map((fu, i) => `<div class="ms-c${i ? "" : " best"}"><span class="grow"><span class="ms-cn"><b>${esc(fu.name)}</b><span class="t-meta">${fu.steps.length} steps</span></span><ol class="rsu-sl2">${fu.steps.map((x) => `<li><b>${esc(x.label)}</b><code class="ellipsis">${esc(x.event)}</code>${fText(l, x) ? `<em class="ellipsis">${esc(fText(l, x).length > 40 ? `${propOf(l, x.event).prop} is any but dismiss` : fText(l, x))}</em>` : ""}</li>`).join("")}</ol></span><button class="btn sm${i ? "" : " primary"}" data-act="suFunSet" data-i="${i}">Use</button></div>`).join("")}</div>
+        <button class="linkish rsu-mm" data-act="suManual">None of these? Build the steps yourself</button>`;
     } else {
-      body = `<p class="rsu-mq">Pick each event</p><div class="rsu-sts">${t.steps.map((x, i) => `<div class="rsu-st"><span class="rsu-sl">${esc(x.label)}</span><button class="rsu-ev${x.event ? "" : " empty"}" data-act="suPick" data-id="${l.id}" data-w="step" data-tp="${esc(k.id)}" data-i="${i}">${x.event ? `<code class="ellipsis">${esc(x.event)}</code>` : `<span>${icon("plus", 14)}Pick an event</span>`}</button></div>`).join("")}</div>`;
+      const dr = { steps: S.suUi.draft };
+      body = `<p class="rsu-mq">Steps</p><p class="t-meta rsu-mh">In order; people count at a step only if they did the one before. Narrow a click to the buttons that count, or leave it on any.</p>${editor(l, k, dr)}`;
+      done = `<span class="grow"></span><button class="btn sm primary" data-act="suEditDone"${dr.steps.every((x) => x.event) && dr.steps.length > 1 ? "" : " disabled"}>Save</button>`;
     }
     const ask = !on ? (t.asked ? `<span class="t-meta">${esc(k.owner || "Its team")} has been asked</span>` : `<button class="btn sm ghost" data-act="suAsk">Not sure? Ask ${esc(k.owner || "its team")}</button>`) : `<button class="btn sm ghost" data-act="suUnlink">Unlink</button>`;
     return `<div class="modal ms-m rsu-lm" role="dialog" aria-modal="true" aria-label="Link ${esc(k.name)}">
-      <div class="modal-head"><div><b>Link ${esc(k.name)}</b><span>${esc(V1.WHERE[where(k)].name)} · ${esc(k.owner || "No owner yet")} · example ${isCamp(k) ? "campaigns" : "events"}</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
-      <div class="modal-body">${body}<div class="rsu-cma">${ask}</div></div></div>`;
+      <div class="modal-head"><div><b>${on ? "" : "Link "}${esc(k.name)}</b><span>${esc(V1.WHERE[where(k)].name)} · ${esc(k.owner || "No owner yet")} · example ${isCamp(k) ? "campaigns" : "events"}</span></div><button class="btn sm" data-act="closeModal">Close</button></div>
+      <div class="modal-body">${body}<div class="rsu-cma">${ask}${done}</div></div></div>`;
   };
-  ACT.suCampSet = (el) => { const m = S.modal, l = launchById(m.id); tp(l, K(l, m.tp)).campaign = el.dataset.name; keep(); S.modal = null; toast("Linked: its numbers show from launch day"); };
-  ACT.suPairSet = (el) => { const m = S.modal, l = launchById(m.id), t = tp(l, K(l, m.tp)); t.steps[0].event = el.dataset.s; t.steps[1].event = el.dataset.a; keep(); S.modal = null; toast("Linked: its numbers show from launch day"); };
-  ACT.suUnlink = () => { const m = S.modal, l = launchById(m.id), k = K(l, m.tp), t = tp(l, k); snap(l, `${k.name} unlinked`); if (isCamp(k)) delete t.campaign; else t.steps.forEach((x) => (x.event = "")); keep(); S.modal = null; };
-  ACT.suAsk = () => { const m = S.modal, l = launchById(m.id), k = K(l, m.tp); tp(l, k).asked = true; keep(); S.modal = null; toast(`Asked ${k.owner || "its team"}: a task on the launch, “Link ${k.name}”`); };
+  const cur = () => { const m = S.modal, l = launchById(m.id), k = K(l, m.tp); return { m, l, k, t: tp(l, k), dr: { steps: S.suUi.draft } }; };
+  ACT.suCampSet = (el) => { const { l, t } = cur(); t.campaign = el.dataset.name; keep(); S.modal = null; toast("Linked: its numbers show from launch day"); };
+  ACT.suFunSet = (el) => { const { l, k, t } = cur(); t.steps = funnels(l, k)[+el.dataset.i].steps.map((x) => ({ ...x, f: [...x.f] })); keep(); S.modal = null; toast("Linked: its numbers show from launch day"); };
+  IN.suStepLabel = (el) => { cur().dr.steps[+el.dataset.i].label = el.value; return false; };
+  ACT.suF = (el) => { const x = cur().dr.steps[+el.dataset.i], v = el.dataset.v; x.f = (x.f || []).includes(v) ? x.f.filter((y) => y !== v) : [...(x.f || []), v]; };
+  ACT.suUp = (el) => { const a = cur().dr.steps, i = +el.dataset.i; [a[i - 1], a[i]] = [a[i], a[i - 1]]; };
+  ACT.suAddStep = () => { const a = cur().dr.steps; a.push({ label: `Step ${a.length + 1}`, event: "", f: [] }); };
+  ACT.suDropStep = (el) => { cur().dr.steps.splice(+el.dataset.i, 1); };
+  ACT.suEditDone = () => { const { l, t, dr } = cur(); if (!dr.steps.every((x) => x.event) || dr.steps.length < 2) return false; snap(l, "Saved: the numbers follow the new steps"); t.steps = clone(dr.steps); keep(); S.modal = null; };
+  ACT.suAddVal = (el) => { const d = S.suDetail, l = launchById(d.id), t = tp(l, K(l, d.tp)); snap(l, `Added “${el.dataset.v}” as step ${t.steps.length + 1}`); t.steps.push({ label: el.dataset.v.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()), event: el.dataset.e, f: [el.dataset.v] }); keep(); };
+  ACT.suUnlink = () => { const { l, k, t } = cur(); snap(l, `${k.name} unlinked`); if (isCamp(k)) delete t.campaign; else t.steps = []; keep(); S.modal = null; S.suDetail = null; };
+  ACT.suAsk = () => { const { l, k, t } = cur(); t.asked = true; keep(); S.modal = null; toast(`Asked ${k.owner || "its team"}: a task on the launch, “Link ${k.name}”`); };
   ACT.suRemind = (el) => { const l = L(el), ks = kit(l).filter((k) => !linked(l, k) && !tp(l, k).asked); ks.forEach((k) => (tp(l, k).asked = true)); keep(); toast(`Asked ${new Set(ks.map((k) => k.owner || "?")).size} owners: a task each, to link ${ks.length} touchpoints`); };
 
   /* ── The event picker: for a new card, or one event by hand ── */
@@ -205,7 +285,7 @@
     return hit.map(row).join("") + fresh;
   };
   MODALS.suPick = (m) => {
-    const l = launchById(m.id), c = cfg(l), k = m.tp ? K(l, m.tp) : null, st = k ? tp(l, k).steps[m.i] : null;
+    const l = launchById(m.id), c = cfg(l), k = m.tp ? K(l, m.tp) : null, st = k && S.suUi.draft ? S.suUi.draft[m.i] : null;
     const title = m.w === "outcome" ? "Count something else" : `Which event is “${st ? st.label : "this step"}”?`;
     const quick = m.w === "outcome" && (!c.reached || (!c.back && c.outcomes.length)) ? `<div class="rsu-chips rsu-qk">${!c.reached ? `<button class="btn sm" data-act="suAddKind" data-id="${l.id}" data-v="reached">${icon("plus", 14)}People reached</button>` : ""}${!c.back && c.outcomes.length ? `<button class="btn sm" data-act="suAddKind" data-id="${l.id}" data-v="back">${icon("plus", 14)}Came back</button>` : ""}</div>` : "";
     return `<div class="modal ms-m" role="dialog" aria-modal="true" aria-label="${esc(title)}">
@@ -217,7 +297,7 @@
   ACT.suSet = (el) => {
     const m = S.modal, l = launchById(m.id), e = el.dataset.e, x = evInfo(l, e), label = (S.suUi.label || "").trim();
     if (m.w === "outcome") { addOut(l, e, label || (x ? x.label : e)); S.modal = null; return; }
-    const t = tp(l, K(l, m.tp)); t.steps[m.i] = { ...t.steps[m.i], event: e }; keep();
+    S.suUi.draft[m.i] = { ...S.suUi.draft[m.i], event: e, f: [] };
     S.modal = S.suUi.back || null; // back to the link dialog, to pick the other event
   };
 })();
