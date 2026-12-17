@@ -14,9 +14,10 @@
 
   // Null with no launch day: before and after need one. Days after today aren't drawn: they haven't happened.
   function numbers(l) {
-    const day0 = launchDate(l); if (!day0) return null;
+    const ex = V1.exDay ? V1.exDay(l) : { d: launchDate(l), as: false }, day0 = ex.d; if (!day0) return null;
+    const real = launchDate(l), off = (k) => (real && V1.outDate(l, k) ? Math.round((V1.outDate(l, k) - real) / 864e5) : V1.cat(k).out); // a launch drawn as if: its touchpoints keep their days around launch
     const r = seed(l.id), upto = Math.floor((TODAY - day0) / 864e5);
-    const tps = kitFor(l).filter((k) => k.due && k.track !== "int" && V1.outDate(l, k)).map((k) => ({ k, d: Math.round((V1.outDate(l, k) - day0) / 864e5) })).filter((x) => x.d >= -BEFORE && x.d <= AFTER);
+    const tps = kitFor(l).filter((k) => k.track !== "int" && typeof off(k) === "number").map((k) => ({ k, d: off(k) })).filter((x) => x.d >= -BEFORE && x.d <= AFTER);
     const base = 16 + r() * 10, days = [];
     for (let i = -BEFORE; i <= AFTER; i++) {
       let v = base * (0.8 + r() * 0.4);
@@ -28,7 +29,7 @@
     const avg = (a) => (a.length ? a.reduce((s, x) => s + x.v, 0) / a.length : 0);
     const rows = tps.filter((t) => t.d <= upto).map(({ k, d }) => { const reach = Math.round(2000 + r() * 30000), act = reach * (0.04 + r() * 0.2); return { k, d, reach, act, tried: act * (0.15 + r() * 0.35) }; }).sort((a, b) => b.tried - a.tried);
     const reached = rows.reduce((s, x) => s + x.reach, 0), acted = rows.reduce((s, x) => s + x.act, 0), started = post.reduce((s, x) => s + x.v, 0);
-    return { day0, upto, days, tps, rows, reached, acted, started, pre: avg(pre), post: avg(post), active: started * (0.45 + r() * 0.15) };
+    return { as: ex.as, day0, upto, days, tps, rows, reached, acted, started, pre: avg(pre), post: avg(post), active: started * (0.45 + r() * 0.15) };
   }
 
   function chart(m, on) {
@@ -53,7 +54,7 @@
       ? `<span class="ad-lift"><b class="tnum">${n(m.pre)} a day</b><span>before launch · after starts ${esc(fmtDay(m.day0))}</span></span>`
       : `<span class="ad-lift"><b class="tnum">${n(m.pre)} → ${n(m.post)}</b><span>a day, before and after · ${(m.pre ? m.post / m.pre : 0).toFixed(1)}×</span></span>`;
     const linkedN = m.tps.filter((t) => t.d !== 0 && on(t.k)).length, dots = m.tps.filter((t) => t.d !== 0).length;
-    const sub = `Each day, from two weeks before · dots are touchpoints going out${on === allOn ? "" : `, ${linkedN} of ${dots} linked`}`;
+    const sub = `${m.as ? `As if it launched ${esc(fmtDay(m.day0))} · ` : ""}Each day, from two weeks before · dots are touchpoints going out${on === allOn ? "" : `, ${linkedN} of ${dots} linked`}`;
     return `<section class="card lh2-box ad-box">${head(sub, lift)}<div class="lh2-chw ad-chw">${chart(m, on)}</div>${on === allOn ? "" : `<p class="ad-key"><span><i class="ad-dot on"></i>Linked</span><span><i class="ad-dot"></i>Not linked yet: link it below to see what it did</span></p>`}</section>`;
   }
 
@@ -114,5 +115,6 @@
   ACT.ctlResView = (el) => { S.resSteps = el.dataset.v; store.set("resSteps", S.resSteps); };
   const prev = V1.resultsTab;
   // Set up + adoption is Set up first with the before-and-after card between its numbers and its link tables.
-  V1.resultsTab = (l) => sw() + (S.resSteps === "adopt" ? view(l) : S.resSteps === "both" && V1.suTab ? V1.suTab(l) : prev(l));
+  // 17 Dec: Set up + adoption is settled, so the switch on the tab is gone; ⌘K › Results measures still has the others.
+  V1.resultsTab = (l) => (S.resSteps === "adopt" ? view(l) : S.resSteps === "both" && V1.suTab ? V1.suTab(l) : prev(l));
 })();

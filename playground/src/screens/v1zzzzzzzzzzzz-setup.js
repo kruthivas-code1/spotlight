@@ -17,7 +17,22 @@
   S.su = store.get("su") || {};
   S.suUi = {};
   const keep = () => store.set("su", S.su);
-  const cfg = (l) => { const c = (S.su[l.id] ||= { outcomes: [], back: false, tps: {} }); if (c.reached == null) c.reached = true; return c; };
+  /* 17 Dec: the playground shows a filled page. A launch nobody has set up yet comes with two outcomes picked and
+     most of its touchpoints linked (a few left to link, so Link still shows); a launch with no day, or one that hasn't
+     launched, is drawn as if it launched ten days ago, and says so. Anything changed by hand is kept. */
+  V1.exDay = (l) => { const d = launchDate(l); return d && d <= TODAY ? { d, as: false } : { d: addDays(TODAY, -10), as: true }; };
+  const example = (l, c) => {
+    if (c.ex) return; c.ex = 1;
+    if (c.outcomes.length || Object.values(c.tps).some((t) => t.campaign || (t.steps && t.steps.length))) return;
+    suggest(l, "success").slice(0, 2).forEach((x, i) => c.outcomes.push({ event: x.e, label: x.label, main: !i }));
+    c.back = true;
+    const d0 = V1.exDay(l).d, r = rnd(`${l.id}:ex`);
+    kitFor(l).filter((k) => isCamp(k) || isEv(k)).forEach((k, i) => {
+      if (i > 1 && r() < 0.25) return; // a few left to link
+      c.tps[k.id] = isCamp(k) ? { campaign: `${fmtDM(d0)}: ${short(l)} · ${k.name}` } : { steps: funnels(l, k)[0].steps.map((x) => ({ ...x, f: [...x.f] })) };
+    });
+  };
+  const cfg = (l) => { const c = (S.su[l.id] ||= { outcomes: [], back: false, tps: {} }); if (c.reached == null) c.reached = true; example(l, c); return c; };
   const n = (v) => (typeof v === "number" ? v.toLocaleString() : "–");
   const pc = (a, b) => (b ? `${Math.round((1000 * a) / b) / 10}%` : "–");
   const where = (k) => V1.cat(k).where;
@@ -64,7 +79,7 @@
   const kit = (l) => kitFor(l).filter((k) => isCamp(k) || isEv(k));
   const notHere = (l) => kitFor(l).filter((k) => !isCamp(k) && !isEv(k));
   const mainOf = (l) => cfg(l).outcomes.find((o) => o.main) || cfg(l).outcomes[0] || null;
-  const dayOf = (l) => { const d0 = launchDate(l); return d0 ? daysFrom(d0, TODAY) + 1 : 0; };
+  const dayOf = (l) => daysFrom(V1.exDay(l).d, TODAY) + 1; // 17 Dec: every launch has a day to count from in the playground
   
   // Example numbers: stable per launch, only for what's linked. A funnel: each step keeps a share of the one before.
   function funnel(l, k) {
@@ -194,7 +209,7 @@
     const ks = kit(l), kind = kindOf(l), nb = numbers(l, kind), out = dayOf(l) > 0, live = out && nb.rows.length > 0 && !!mainOf(l), ed = !viewer();
     const todo = ks.filter((k) => !linked(l, k)).length;
     const note = out
-      ? `<p class="ap-note lh2-note st-note"><span class="otl-hc none">Example numbers</span><span>Day ${nb.day} · updated 12 min ago${!ed && todo ? ` · ${todo} touchpoints not linked yet, their owners have been asked` : ""}</span></p>`
+      ? `<p class="ap-note lh2-note st-note"><span class="otl-hc none">Example numbers</span><span>${V1.exDay(l).as ? `As if it launched ${esc(fmtDay(V1.exDay(l).d))} · ` : ""}Day ${nb.day} · updated 12 min ago${!ed && todo ? ` · ${todo} touchpoints not linked yet, their owners have been asked` : ""}</span></p>`
       : (launchDate(l) // 17 Dec: a launch with no day yet said "goes out ;"
         ? `<p class="ap-note lh2-note ms-skn">${esc(short(l))} goes out ${esc(fmtDay(launchDate(l)))}; numbers start that day. Link everything before then so day one counts.</p>`
         : `<p class="ap-note lh2-note ms-skn">${esc(short(l))} has no launch day yet; numbers start on it. Link everything before then so day one counts.</p>`);

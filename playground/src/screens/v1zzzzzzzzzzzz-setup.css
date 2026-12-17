@@ -24,7 +24,7 @@ button.rsu-cd:hover { background: var(--surface-fill-subtle); }
 .rsu-askh b { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink); }
 .rsu-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 /* The tables */
-.ms-tp.rsu-t4 { grid-template-columns: minmax(0, 1fr) 112px 136px 168px; }
+.ms-tp.rsu-t4 { grid-template-columns: minmax(0, 1fr) 112px 176px 168px; } /* 17 Dec: "Submitted · 7.8%" fits */
 .ms-tp.rsu-t5 { grid-template-columns: minmax(0, 1fr) 96px 96px 96px 168px; }
 .rsu-v { flex-direction: column; align-items: flex-end !important; justify-content: center !important; gap: 2px; }
 .rsu-v b { font-weight: 500; }
