@@ -60,7 +60,7 @@
     if (S.planX.sent[id]) o.briefSent = true;
     if (S.v1log[id]) o.log = S.v1log[id].slice(-200);
     if (S.camps && S.camps[id] && S.camps[id].length) o.camps = S.camps[id];
-    if (S.meas && S.meas[id] && (Object.keys(S.meas[id].links || {}).length || S.meas[id].event || S.meas[id].redash)) o.meas = S.meas[id]; // 10 Dec: what each touchpoint is linked to
+    if (S.meas && S.meas[id] && (Object.keys(S.meas[id].links || {}).length || S.meas[id].event || S.meas[id].redash || S.meas[id].dash)) o.meas = S.meas[id]; // 10 Dec: what each touchpoint is linked to
     if (S.retro && S.retro[id]) o.retro = S.retro[id];
     if (S.life && S.life[id]) o.life = S.life[id];
     if (S.pbMoved && S.pbMoved[id] && !S.pbMoved[id].probe) o.pbMoved = S.pbMoved[id]; // 17 Dec: moved onto the new playbook

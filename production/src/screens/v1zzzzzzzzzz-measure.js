@@ -143,6 +143,8 @@
     d.at = Date.now(); busy[l.id] = 0; keep(); render();
   }
   V1.measRefresh = refresh;
+  // 17 Dec: Set up + adoption (v1zzz…-adopt.js) builds on these.
+  V1.measWhy = why; V1.measLinkable = linkable; V1.measHas = has; V1.measViaRd = viaRd;
 
   /* ── The card: one row per touchpoint, then Tried it, then the team's own number ── */
   const btn = (act, l, label, extra = "") => `<button class="btn sm" data-act="${act}" data-id="${l.id}" ${extra}>${label}</button>`;
@@ -245,6 +247,8 @@
         <div class="lh2-tp ms-tp" role="table"><div class="lh2-tr h" role="row"><span>Touchpoint</span><span>Sent</span><span>Opened</span><span>Clicked</span></div>
         ${tps.map((k) => `<div class="lh2-tr" role="row"><span class="lh2-tn"><span class="grow"><span class="lh2-tnr"><b class="ellipsis">${esc(k.name)}</b></span><i>${esc(k.owner || "")}</i></span></span><span>${sk(48)}</span><span>${sk(40)}</span><span>${sk(40)}</span></div>`).join("")}</div></div></section>` : ""}`;
   }
+  V1.measSkel = skeleton;
+
 
   // The Results tab: real numbers when there are some, else the grey skeleton; the card always, to link things.
   V1.resultsTab = (l) => {

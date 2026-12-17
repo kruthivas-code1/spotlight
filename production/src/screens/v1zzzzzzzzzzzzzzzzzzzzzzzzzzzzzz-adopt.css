@@ -1,0 +1,33 @@
+/* A launch's Results: Set up + adoption (17 Dec), see v1zzz…-adopt.js. Tokens only. */
+.ad-top { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.ad-top > p { flex: 1; min-width: 0; margin: 0; }
+.ad-top .btn svg { margin-right: 4px; }
+.ad-box { margin-top: 16px; }
+.ad-lift { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.ad-lift b { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--content-primary); }
+.ad-lift span { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.ad-chw { padding: 8px 20px 16px; }
+.ad-ch .ad-pre { fill: var(--border-strong); }
+.ad-ch .ad-post { fill: var(--accent); }
+.ad-ch .ad-day { stroke: var(--content-primary); stroke-width: 1; stroke-dasharray: 4 4; }
+.ad-ch .ad-today { stroke: var(--border-strong); stroke-width: 1; }
+.ad-ch .ad-tp line { stroke: var(--border-strong); stroke-width: 1; }
+.ad-ch .ad-tp circle { fill: var(--surface-raised); stroke: var(--content-secondary); stroke-width: 1.5; }
+.ad-ch .ad-tp.on circle { fill: var(--content-primary); stroke: var(--content-primary); }
+.ad-key { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; padding: 0 20px 16px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.ad-key > span { display: inline-flex; align-items: center; gap: 8px; }
+.ad-key > span:last-child { margin-left: auto; }
+.ad-dot { width: 8px; height: 8px; border-radius: 999px; border: 1.5px solid var(--content-secondary); background: var(--surface-raised); }
+.ad-dot.on { background: var(--content-primary); border-color: var(--content-primary); }
+.ad-empty { display: flex; align-items: center; gap: 12px; padding: 24px 20px; color: var(--content-secondary); font-size: 14px; line-height: 24px; }
+.ad-empty > span { flex: 1; }
+@media (max-width: 767px) {
+  .ad-top { flex-wrap: wrap; }
+  .ad-top > p { flex-basis: 100%; }
+  .ad-box .lh2-bh { flex-wrap: wrap; }
+  .ad-lift { align-items: flex-start; flex-basis: 100%; }
+  .ad-chw { overflow-x: auto; }
+  .ad-ch { min-width: 760px; }
+  .ad-key > span:last-child { margin-left: 0; }
+  .ad-empty { flex-wrap: wrap; }
+}
