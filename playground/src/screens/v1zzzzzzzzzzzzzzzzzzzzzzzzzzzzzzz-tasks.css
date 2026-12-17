@@ -52,22 +52,22 @@ html[data-version="v1"] .pc-dot.both { background: none; box-shadow: inset 0 0 0
 html[data-version="v1"] .lp-bar .lp-caln { margin-left: auto; } /* on the right, even when it wraps */
 @media (max-width: 767px) { html[data-version="v1"] .lp-trkp { left: 16px; right: 16px; min-width: 0; } }
 
-/* ── The launch's calendar (17 Dec): the timeline's rules. Launch day is the loud one, ink: a filled circle, the words
-   Launch day in bold and a quiet tint down its column. Today is a small grey Today, like the list's, with no column tint;
-   the now line is ink. Monochrome: colour only says late or over the limit. ── */
-html[data-version="v1"] .wx-one .wt-dh { gap: 2px 8px; flex-wrap: wrap; align-content: center; } /* the words drop under the day on a narrow column */
-html[data-version="v1"] .wx-one .wt-dh em { font-style: normal; white-space: nowrap; font-size: 12px; line-height: 16px; }
-html[data-version="v1"] .wx-one .wt-dh .wt-lt { font-weight: 600; color: var(--content-primary); }
-html[data-version="v1"] .wx-one .wt-dh .wt-td { padding: 0 4px; border-radius: 6px; background: var(--surface-fill-strong); color: var(--content-secondary); font-weight: 500; }
-html[data-version="v1"] .wx-one .wt-dh.today, html[data-version="v1"] .wx-one .wt-dh.today > span { background: none; color: var(--content-secondary); font-weight: 500; }
-html[data-version="v1"] .wx-one .wt-dh.today b, html[data-version="v1"] button.wt-dh.today:hover b { background: none; color: var(--content-primary); box-shadow: none; }
-html[data-version="v1"] .wx-one .wt-dh.launch b, html[data-version="v1"] .wx-one .wt-dh.launch.today b { background: var(--inverse); color: var(--on-inverse); box-shadow: none; font-weight: 600; }
-html[data-version="v1"] .wx-one .wt-dh.launch > span { color: var(--content-primary); font-weight: 600; }
-html[data-version="v1"] .wx-one .wt-dh.launch { background: var(--surface-fill-subtle); }
-html[data-version="v1"] .wx-one .wt-col.today { background: none; }
-html[data-version="v1"] .wx-one .wt-col.launch { background: var(--surface-fill-subtle); }
-html[data-version="v1"] .wx-one .wt-now, html[data-version="v1"] .wx-one .wt-now::before { background: var(--content-primary); }
-@media (max-width: 767px) { html[data-version="v1"] .wx-one .wt-dh em { display: none; } }
+/* ── The launch's calendar (17 Dec, second pass): the Overview timeline's parts on an hour grid. The header is the
+   timeline's (today a filled circle), launch day is the timeline's Launch day block in the all-day row, each
+   touchpoint is a timeline block (this launch's in ink, the others greyed out as if disabled, still there to hover). ── */
+html[data-version="v1"] .wx-one .wt-dh { gap: 8px; }
+html[data-version="v1"] .wx-one .wt-col.today, html[data-version="v1"] .wx-one .wt-col.launch { background: none; }
+html[data-version="v1"] .wx-one .wt-it { position: absolute; left: 4px; right: 4px; height: 40px; justify-content: center; padding: 4px 8px; z-index: 1; }
+html[data-version="v1"] .wx-one .wt-it b, html[data-version="v1"] .wx-one .wt-it > span { display: block; min-width: 0; }
+html[data-version="v1"] .wx-one .wt-it.oth { background: var(--surface-fill-subtle); box-shadow: none; opacity: 0.6; }
+html[data-version="v1"] .wx-one .wt-it.oth b { font-weight: 450; color: var(--content-secondary); }
+html[data-version="v1"] .wx-one .wt-it.oth.apart { opacity: 0.4; }
+html[data-version="v1"] .wx-one .wt-it.oth:hover, html[data-version="v1"] .wx-one .wt-it.oth:focus-visible { opacity: 1; box-shadow: inset 0 0 0 1px var(--border-default); }
+html[data-version="v1"] .wx-one .wt-more { position: absolute; left: 4px; height: 20px; z-index: 1; cursor: pointer; border: 0; font: inherit; font-size: 12px; line-height: 16px; }
+html[data-version="v1"] .wx-one .wt-ld { width: 100%; box-sizing: border-box; text-decoration: none; }
+html[data-version="v1"] .wx-one .wt-ld .otl-tx b { font-size: 12px; line-height: 16px; }
+html[data-version="v1"] .wx-one .wt-ld .otl-tx > span { font-size: 12px; line-height: 16px; }
+html[data-version="v1"] .wx-one .wt-ad { gap: 4px; }
 
 /* The hover card: a late touchpoint's name in full with a red Late beside it, and a name alone gets the whole row. */
 .tlo-tip .tc-l .tc-a:only-child { max-width: none; }
@@ -75,3 +75,4 @@ html[data-version="v1"] .wx-one .wt-now, html[data-version="v1"] .wx-one .wt-now
 .tlo-tip .tc-l .tc-lt { flex: none; margin-left: auto; padding: 0 4px; border-radius: 6px; font-style: normal; font-size: 12px; line-height: 16px; font-weight: 500; background: var(--negative-subtle); color: var(--on-negative-subtle); }
 .mt-hl1 { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html[data-version="v1"] .mt-hpop { max-height: min(420px, 60vh); overflow-y: auto; }
+@media (max-width: 767px) { html[data-version="v1"] .wx-one .wt-ld .otl-tx { display: flex; } html[data-version="v1"] .wx-one .wt-ld .otl-ic { display: none; } html[data-version="v1"] .wx-one .wt-ld { padding: 4px 8px; } }
