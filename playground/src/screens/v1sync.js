@@ -63,6 +63,7 @@
     if (S.meas && S.meas[id] && (Object.keys(S.meas[id].links || {}).length || S.meas[id].event || S.meas[id].redash)) o.meas = S.meas[id]; // 10 Dec: what each touchpoint is linked to
     if (S.retro && S.retro[id]) o.retro = S.retro[id];
     if (S.life && S.life[id]) o.life = S.life[id];
+    if (S.pbMoved && S.pbMoved[id] && !S.pbMoved[id].probe) o.pbMoved = S.pbMoved[id]; // 17 Dec: moved onto the new playbook
     // The makers' part: links to the work, asks for time, given time, moved and send-late touchpoints.
     for (const name of ["work", "dueX", "outX", "askX", "missX", "tpWho", "tpLinks", "tpNotes", "tpLog", "tpRemoved", "tpOk"]) { const x = sub(S[name] || {}); if (Object.keys(x).length) o[name] = x; }
     const pics = Object.fromEntries(Object.entries(S.pics[id] || {}).filter(([, u]) => !String(u).startsWith("blob:")));
@@ -88,6 +89,7 @@
     if (o.meas) (S.meas ||= {})[id] = JSON.parse(JSON.stringify(o.meas)); else if (S.meas) delete S.meas[id];
     if (o.retro) (S.retro ||= {})[id] = { ...o.retro };
     if (o.life) (S.life ||= {})[id] = { ...o.life }; else if (S.life) delete S.life[id];
+    if (o.pbMoved) (S.pbMoved ||= {})[id] = { ...o.pbMoved }; else if (S.pbMoved) delete S.pbMoved[id];
     for (const name of ["work", "dueX", "outX", "askX", "missX", "tpWho", "tpLinks", "tpNotes", "tpLog", "tpRemoved", "tpOk"]) put((S[name] ||= {}), o[name]);
     splitTeaserLaunch(id);
   }
