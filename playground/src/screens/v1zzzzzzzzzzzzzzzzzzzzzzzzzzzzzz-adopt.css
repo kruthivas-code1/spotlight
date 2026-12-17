@@ -29,3 +29,14 @@
 .ad-sw { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .ad-sw > span:first-child { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
 @media (max-width: 767px) { .ad-sw { justify-content: flex-start; flex-wrap: wrap; } .ad-sw .seg { max-width: 100%; overflow-x: auto; } }
+/* Set up + adoption (17 Dec): the note shares its line with the dashboard button; linked dots are solid; no day yet. */
+.ad-top > p { flex: 1; min-width: 0; }
+.ad-ch .ad-tp.on circle { fill: var(--content-primary); stroke: var(--content-primary); }
+.ad-ch .ad-today { stroke: var(--border-strong); stroke-width: 1; }
+.ad-key { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; padding: 0 20px 16px; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+.ad-key > span { display: inline-flex; align-items: center; gap: 8px; }
+.ad-dot { width: 8px; height: 8px; border-radius: 999px; border: 1.5px solid var(--content-secondary); background: var(--surface-raised); }
+.ad-dot.on { background: var(--content-primary); border-color: var(--content-primary); }
+.ad-empty { display: flex; align-items: center; gap: 12px; padding: 24px 20px; color: var(--content-secondary); font-size: 14px; line-height: 24px; }
+.ad-empty > span { flex: 1; }
+@media (max-width: 767px) { .ad-empty { flex-wrap: wrap; } }

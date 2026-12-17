@@ -198,7 +198,9 @@
       : (launchDate(l) // 17 Dec: a launch with no day yet said "goes out ;"
         ? `<p class="ap-note lh2-note ms-skn">${esc(short(l))} goes out ${esc(fmtDay(launchDate(l)))}; numbers start that day. Link everything before then so day one counts.</p>`
         : `<p class="ap-note lh2-note ms-skn">${esc(short(l))} has no launch day yet; numbers start on it. Link everything before then so day one counts.</p>`);
-    const main = `<div class="rsu-main">${note}${cards(l, nb, live, kind)}${tables(l, nb, live, kind)}<p class="ms-f">${notHere(l).length ? `Not counted here: ${notHere(l).map((k) => esc(k.name)).join(", ")}. ` : ""}Spotlight asks Redash only for the events linked here, from launch day. Example events and numbers: a mock in the playground.</p></div>`;
+    // 17 Dec: Set up + adoption adds the before-and-after card (v1zzz…-adopt.js) between the numbers and the tables.
+    const both = S.resSteps === "both" && V1.adBox;
+    const main = `<div class="rsu-main">${both ? V1.adTop(l, note) : note}${cards(l, nb, live, kind)}${both ? V1.adBox(l, (k) => { try { return linked(l, k); } catch { return false; } }) : ""}${tables(l, nb, live, kind)}<p class="ms-f">${notHere(l).length ? `Not counted here: ${notHere(l).map((k) => esc(k.name)).join(", ")}. ` : ""}Spotlight asks Redash only for the events linked here, from launch day. Example events and numbers: a mock in the playground.</p></div>`;
     return `<div class="rsu-page">${main}</div>${detail(l)}`;
   };
 
