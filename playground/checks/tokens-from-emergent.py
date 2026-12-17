@@ -24,6 +24,12 @@ OVERRIDES = [
     ("green", "light", "content-disable", {"mix": ["neutral-13", 53, "neutral-18"]}),
     ("green", "dark", "content-placeholder", {"mix": ["neutral-15", 82, "neutral-03"]}),
     ("green", "dark", "content-disable", {"mix": ["neutral-15", 64, "neutral-03"]}),
+    # 17 Dec: status words on their tint (a done, at-risk or late chip) and on plain surfaces read 4.5:1 or more. In light,
+    # Blue's green (4.19) and amber (4.26) and Green's amber (4.42) fell short; each moves the least step toward the
+    # brand's dark neutral that passes on every surface and on its own tint. Dark already passes (6.5:1 or more).
+    ("blue", "light", "positive", {"mix": ["green-03", 82, "neutral-17"]}),
+    ("blue", "light", "on-caution-subtle", {"mix": ["amber-02", 92, "neutral-17"]}),
+    ("green", "light", "on-caution-subtle", {"mix": ["amber-05", 93, "neutral-18"]}),
 ]
 for _t, _m, _n, _v in OVERRIDES:
     tk["themes"][_t]["modes"][_m]["semantics"][_n] = _v

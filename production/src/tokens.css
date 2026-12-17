@@ -40,14 +40,14 @@
   --on-accent: #eff5fc;
   --accent-subtle: #e6f4fe;
   --on-accent-subtle: #0d74ce;
-  --positive: #208368;
+  --positive: color-mix(in srgb, #208368 82%, #2e3033);
   --on-positive: var(--on-accent);
   --positive-subtle: #e6f7ed;
   --on-positive-subtle: var(--positive);
   --caution: var(--on-caution-subtle);
   --on-caution: var(--content-inverse);
   --caution-subtle: color-mix(in srgb, var(--caution) 12%, var(--surface-raised));
-  --on-caution-subtle: #87691a;
+  --on-caution-subtle: color-mix(in srgb, #87691a 92%, #2e3033);
   --negative: #ce2c31;
   --on-negative: var(--on-accent);
   --negative-subtle: #feebec;
@@ -157,7 +157,7 @@
   --caution: var(--on-caution-subtle);
   --on-caution: var(--content-inverse);
   --caution-subtle: color-mix(in srgb, var(--caution) 12%, var(--surface-raised));
-  --on-caution-subtle: #87691a;
+  --on-caution-subtle: color-mix(in srgb, #87691a 93%, #212121);
   --negative: #b4463f;
   --on-negative: var(--on-accent);
   --negative-subtle: #fdecec;
