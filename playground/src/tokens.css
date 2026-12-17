@@ -3,7 +3,7 @@
 :root, :root[data-brand="blue"] {
   --content-primary: #2e3033;
   --content-secondary: #5c6166;
-  --content-tertiary: #737980;
+  --content-tertiary: color-mix(in srgb, #737980 78%, #2e3033);
   --content-quaternary: #939393;
   --content-disable: var(--content-quaternary);
   --content-placeholder: var(--content-quaternary);
@@ -113,7 +113,7 @@
 :root[data-brand="green"] {
   --content-primary: #212121;
   --content-secondary: #3b3b3b;
-  --content-tertiary: #6f7173;
+  --content-tertiary: color-mix(in srgb, #6f7173 84%, #3b3b3b);
   --content-quaternary: #939393;
   --content-disable: var(--content-quaternary);
   --content-placeholder: var(--content-quaternary);

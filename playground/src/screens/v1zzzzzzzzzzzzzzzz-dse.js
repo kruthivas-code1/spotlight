@@ -164,9 +164,9 @@
     if (k === "ref") body = `<select class="input" data-in="dsRef" data-k="${n}" aria-label="Primitive">${opts([...Object.keys(P), "white", "black"], s.ref)}</select>
       <input class="input dse-num" type="number" min="0" max="100" step="1" data-in="dsAlpha" data-k="${n}" value="${s.alpha == null ? 100 : Math.round(s.alpha * 100)}" aria-label="Opacity, %">`;
     else if (k === "alias") body = `<select class="input" data-in="dsAlias" data-k="${n}" aria-label="Token">${opts(sems_, s.alias)}</select>`;
-    else if (k === "mix") body = `<select class="input" data-in="dsMix" data-i="0" data-k="${n}" aria-label="Colour">${opts([...sems_, "white", "black", "transparent"], s.mix[0])}</select>
+    else if (k === "mix") body = `<select class="input" data-in="dsMix" data-i="0" data-k="${n}" aria-label="Colour">${opts([...sems_, ...Object.keys(P), "white", "black", "transparent"], s.mix[0])}</select>
       <input class="input dse-num" type="number" min="0" max="100" step="1" data-in="dsMix" data-i="1" data-k="${n}" value="${s.mix[1]}" aria-label="Amount, %">
-      <select class="input" data-in="dsMix" data-i="2" data-k="${n}" aria-label="Into">${opts([...sems_, "white", "black", "transparent"], s.mix[2])}</select>`;
+      <select class="input" data-in="dsMix" data-i="2" data-k="${n}" aria-label="Into">${opts([...sems_, ...Object.keys(P), "white", "black", "transparent"], s.mix[2])}</select>`;
     else body = `<input class="input dse-raw" data-in="dsRaw" data-k="${n}" value="${esc(String(s.raw != null ? s.raw : s.value))}" aria-label="Value" spellcheck="false">`;
     return `<div class="dse-ed">${kind}${body}</div>`;
   }
@@ -181,7 +181,7 @@
       const cur = sw(n, own(n, P, S1), true), oth = sw(n, full(n, Po, So), false);
       return `<div class="dse-row${ed ? " ed" : ""}" id="dse-${n}" data-q="${esc(q)}">
         <div class="dse-sws">${m === "light" ? cur + oth : oth + cur}</div>
-        <div class="ds-step"><span class="t-title dse-n">${n}${ed ? `<span class="dse-dot" aria-label="Changed"></span>` : ""}</span><span class="t-meta">${esc(desc[n] || "")}</span></div>
+        <div class="ds-step"><span class="t-title dse-n">${n}${ed ? `<span class="dse-dot" aria-label="Changed"></span>` : ""}</span><span class="t-meta">${esc(desc[n] || "")}${(BASE.overrides || []).some(([ot, om, on]) => ot === t && om === m && on === n) ? " Spotlight sets this apart from Emergent's file." : ""}</span></div>
         ${editor(n, s, t, m, S1)}
         <div class="dse-end">${pair ? `<span class="dse-cr t-meta" data-fg="${n}" data-bg="${pair[0]}" data-need="${pair[1]}"></span>` : ""}${ed ? `<button class="btn sm ghost" data-act="dsReset" data-k="${n}">Reset</button>` : ""}</div>
       </div>`;
