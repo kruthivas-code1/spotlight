@@ -30,6 +30,10 @@ OVERRIDES = [
     ("blue", "light", "positive", {"mix": ["green-03", 82, "neutral-17"]}),
     ("blue", "light", "on-caution-subtle", {"mix": ["amber-02", 92, "neutral-17"]}),
     ("green", "light", "on-caution-subtle", {"mix": ["amber-05", 93, "neutral-18"]}),
+    # 17 Dec: words on Blue's brand fill (primary buttons, the launch-day chip) were neutral-03 on blue-04, 4.48:1. Pure
+    # white passes. Green's pair already passes.
+    ("blue", "light", "on-accent", {"raw": "#ffffff"}),
+    ("blue", "dark", "on-accent", {"raw": "#ffffff"}),
 ]
 for _t, _m, _n, _v in OVERRIDES:
     tk["themes"][_t]["modes"][_m]["semantics"][_n] = _v
