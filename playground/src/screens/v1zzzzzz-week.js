@@ -120,7 +120,7 @@
       return `<div class="wx-wk ${w.st} ${sameDay(m, mondayOf(TODAY)) ? "now" : ""}" style="grid-column:span 7" ${tip(`Week of ${fmtDM(m)}`, w.total ? `Up to ${plural(w.total, "message")} for one person; the limit is ${cap.all.week} a week${w.who && V1.audOf ? ` · most for ${whoWords(w.who)}` : ""}` : "No messages this week", lines)}>
         <span class="wx-wl"><b>${span}</b><span class="tnum">${w.total} of ${cap.all.week} this week</span></span></div>`;
     }).join("");
-    const head = days.map((d) => one ? `<div class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""} ${sameDay(d, launchDate(me)) ? "launch" : ""}"><span>${DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b></div>` : `<button class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""}" data-act="v1CalDay" data-day="${toISO(d)}" aria-label="Open ${fmtDay(d)}"><span>${DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b></button>`).join("");
+    const head = days.map((d) => one ? `<div class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""} ${sameDay(d, launchDate(me)) ? "launch" : ""}"><span>${DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b>${sameDay(d, launchDate(me)) ? `<em class="wt-lt">Launch day</em>` : ""}${sameDay(d, TODAY) ? `<em class="wt-td">Today</em>` : ""}</div>` : `<button class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""}" data-act="v1CalDay" data-day="${toISO(d)}" aria-label="Open ${fmtDay(d)}"><span>${DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b></button>`).join("");
     const msgs = L.days.map((x, di) => {
       const d = days[di];
       if (one ? !x.total : !x.any) return `<div class="wx-m none" aria-hidden="true"></div>`;
@@ -154,7 +154,7 @@
           // On the Overview a block is a card (9 Dec, after the reference): the launch's tile, then what goes out and when,
           // tinted by how the launch stands, so a glance at the week says where the trouble is.
           const card = !one, st = card ? ` card st-${V1.health(first.l).status}` : "";
-          return `<a class="wt-ev ${cls}${st} ${late ? "late" : ""} ${half ? "half" : ""}" style="top:${top}px;height:${ht}px" href="#/l/${first.l.id}/plan/${first.k.id}" ${tip(`${fmtDay(d)} · ${at} ${V1.tz.code()}`, [mine, why, where, plural(bs.length, "touchpoint")].filter(Boolean).join(" · "), bs.map((x) => `${x.k.name}${one && x.l.id === me.id ? `${x.k.late ? " (too late)" : ""}` : ` · ${x.l.name} · ${audWords(x.l)}`}`), first.l.icon)}>
+          return `<a class="wt-ev ${cls}${st} ${late ? "late" : ""} ${half ? "half" : ""}" style="top:${top}px;height:${ht}px" href="#/l/${first.l.id}/plan/${first.k.id}" ${tip(`${fmtDay(d)} · ${at} ${V1.tz.code()}`, one ? [plural(bs.length, "touchpoint"), where, mine].filter(Boolean).join(" · ") : [mine, why, where, plural(bs.length, "touchpoint")].filter(Boolean).join(" · "), [...bs.map((x) => `${x.k.name}${one && x.l.id === me.id ? `${x.k.late ? " (too late)" : ""}` : ` · ${x.l.name}${one ? "" : ` · ${audWords(x.l)}`}`}`), one ? `Click to open ${first.k.name}` : ""], first.l.icon)}>
           ${card ? `<span class="wt-ic">${first.l.icon}</span><span class="wt-tx"><b class="ellipsis">${esc(first.k.name)}</b><span class="ellipsis tnum">${at}${more ? ` · +${more} more` : ` · ${esc(first.l.name)}`}</span></span>` : `<b class="ellipsis">${first.l.icon} ${half ? `${at} · ` : ""}${esc(first.k.name)}${half && more ? ` +${more}` : ""}</b>${half ? "" : `<span class="ellipsis">${at}${more ? ` · +${more} more` : ""}</span>`}`}</a>`;
         };
         if (!one) return block(xs);
@@ -163,7 +163,7 @@
         return `${own.length ? block(own, "me", rest.length ? 1 : 0) : ""}${rest.length ? block(rest, `oth ${faint ? "apart" : ""}`, own.length ? 2 : 0) : ""}`;
       }).join("");
       const nowLine = sameDay(d, now.d) && nowH >= H0 && nowH < H1 ? `<i class="wt-now" style="top:${(nowH - H0) * ROW}px"></i>` : "";
-      return `<div class="wt-col ${sameDay(d, TODAY) ? "today" : ""} ${d.getDay() === 1 ? "wk0" : ""}">${blocks}${nowLine}</div>`;
+      return `<div class="wt-col ${sameDay(d, TODAY) ? "today" : ""} ${one && sameDay(d, launchDate(me)) ? "launch" : ""} ${d.getDay() === 1 ? "wk0" : ""}">${blocks}${nowLine}</div>`;
     }).join("");
     return `<div class="wt wx${one ? " wx-one" : ""}" style="--n:${n}" data-from="${toISO(from)}" data-h0="${H0}" ${one ? `data-own="${me.id}"` : ""}>
       <div class="wx-sc" data-scroll="wx:${one ? `${me.id}:` : ""}${toISO(from)}:${n}" ${one ? `tabindex="0" role="region" aria-label="${esc(me.name)} and other launches, week by week"` : ""}>
