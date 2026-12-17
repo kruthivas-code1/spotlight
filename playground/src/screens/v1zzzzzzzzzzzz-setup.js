@@ -195,7 +195,9 @@
     const todo = ks.filter((k) => !linked(l, k)).length;
     const note = out
       ? `<p class="ap-note lh2-note st-note"><span class="otl-hc none">Example numbers</span><span>Day ${nb.day} · updated 12 min ago${!ed && todo ? ` · ${todo} touchpoints not linked yet, their owners have been asked` : ""}</span></p>`
-      : `<p class="ap-note lh2-note ms-skn">${esc(short(l))} goes out ${esc(fmtDay(launchDate(l)))}; numbers start that day. Link everything before then so day one counts.</p>`;
+      : (launchDate(l) // 17 Dec: a launch with no day yet said "goes out ;"
+        ? `<p class="ap-note lh2-note ms-skn">${esc(short(l))} goes out ${esc(fmtDay(launchDate(l)))}; numbers start that day. Link everything before then so day one counts.</p>`
+        : `<p class="ap-note lh2-note ms-skn">${esc(short(l))} has no launch day yet; numbers start on it. Link everything before then so day one counts.</p>`);
     const main = `<div class="rsu-main">${note}${cards(l, nb, live, kind)}${tables(l, nb, live, kind)}<p class="ms-f">${notHere(l).length ? `Not counted here: ${notHere(l).map((k) => esc(k.name)).join(", ")}. ` : ""}Spotlight asks Redash only for the events linked here, from launch day. Example events and numbers: a mock in the playground.</p></div>`;
     return `<div class="rsu-page">${main}</div>${detail(l)}`;
   };

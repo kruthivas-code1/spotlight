@@ -83,6 +83,11 @@
         <div class="ms-foot"><button class="btn sm" data-act="closeModal">Cancel</button><button class="btn sm primary" data-act="adSave" data-id="${l.id}">Save</button></div></div></div>`;
   };
 
+  // 17 Dec: the four Results views on the tab itself, so nobody has to find them in ⌘K (the artifact's frame can keep
+  // ⌘K from reaching the page). Playground furniture: its action name starts ctl, so every role may switch.
+  const MODES = [["setup", "Set up first"], ["adopt", "With adoption"], ["steps", "Each launch picks"], ["fixed", "Fixed"]];
+  const sw = () => `<div class="ad-sw"><span>Results view · playground</span><span class="seg" role="group" aria-label="Results view">${MODES.map(([k, t]) => `<button data-act="ctlResView" data-v="${k}" aria-pressed="${(S.resSteps || "setup") === k}">${t}</button>`).join("")}</span></div>`;
+  ACT.ctlResView = (el) => { S.resSteps = el.dataset.v; store.set("resSteps", S.resSteps); };
   const prev = V1.resultsTab;
-  V1.resultsTab = (l) => (S.resSteps === "adopt" ? view(l) : prev(l));
+  V1.resultsTab = (l) => sw() + (S.resSteps === "adopt" ? view(l) : prev(l));
 })();

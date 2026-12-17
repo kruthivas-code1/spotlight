@@ -25,3 +25,7 @@
   .lh2-tp.ms-tp.ad-tp5 { grid-template-columns: minmax(0, 1fr) 80px 88px; }
   .ad-tp5 .lh2-tr > span:nth-child(2), .ad-tp5 .lh2-tr > span:nth-child(4) { display: none; }
 }
+/* The Results view switch on the tab (playground furniture). */
+.ad-sw { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.ad-sw > span:first-child { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+@media (max-width: 767px) { .ad-sw { justify-content: flex-start; flex-wrap: wrap; } .ad-sw .seg { max-width: 100%; overflow-x: auto; } }
