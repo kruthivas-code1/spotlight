@@ -59,8 +59,8 @@ for (const who of ["owner", "editor", "viewer"]) {
         }
       }
       await p.setViewportSize({ width: 1440, height: 900 }); await p.evaluate(() => (location.hash = "#/l/alpha-10/plan")); await p.waitForTimeout(300);
-      // The Plan bar has two groups since 16 Dec: the view (List, Calendar) and which touchpoints show (Both, External, Internal, with counts).
-      const tabs = await p.$$eval(".lp-bar .seg", (x) => x.map((s) => [...s.querySelectorAll("button")].map((e) => e.textContent).join())); ok(`${who}: Plan is List and Calendar, and shows Both, External or Internal`, tabs[0] === "List,Calendar" && /^Both,External\d*,Internal\d*$/.test(tabs[1] || ""), tabs);
+      // The Plan bar since 17 Dec: the view (List, Calendar), then which touchpoints show as one dropdown (Both, External, Internal, with counts).
+      const tabs = await p.evaluate(() => ({ seg: [...document.querySelectorAll(".lp-bar .seg button")].map((e) => e.textContent).join(), trk: document.querySelector(".lp-bar .lp-trk summary")?.textContent.trim(), opts: [...document.querySelectorAll(".lp-bar .lp-trko")].map((e) => e.dataset.v).join() })); ok(`${who}: Plan is List and Calendar, and shows Both, External or Internal`, tabs.seg === "List,Calendar" && /^Both\s*\d+/.test(tabs.trk || "") && tabs.opts === "both,ext,int", tabs);
       await p.locator(".lp-bar .seg button", { hasText: "Calendar" }).click(); await p.waitForTimeout(400); ok(`${who}: Calendar says IST and converts 8 pm PT`, await p.evaluate(() => document.querySelector(".wx-one .wt-tz")?.textContent === "IST" && /8 pm PT \(9:30 am IST/.test(document.querySelector(".lc-when").textContent)), await p.evaluate(() => document.querySelector(".lc-when")?.textContent));
       ok(`${who}: the held previews are not here`, await p.evaluate(() => !window.EmergentKit && !V1.kitOn)); ok(`${who}: no errors`, !p.errs.length, p.errs.slice(0, 3));
   ok(`${who}: looked at ${views} page views, all drawn`, views >= 75); ok(`${who}: looking around wrote nothing`, !writes.length, writes); await p.done();

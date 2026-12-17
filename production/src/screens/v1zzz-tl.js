@@ -36,11 +36,23 @@
     near.forEach((g) => { const t = launchDate(g), k = toISO(t); if (!groups.has(k)) groups.set(k, { date: t, rows: [], ghosts: [] }); groups.get(k).ghosts.push(g); });
     const ordered = [...groups.values()].sort((a, b) => (a.date && b.date ? a.date - b.date : 0));
     if (d && !ordered.some((g) => g.date && sameDay(g.date, d))) { ordered.push({ date: d, rows: [], ghosts: [], launchOnly: true }); ordered.sort((a, b) => (a.date && b.date ? a.date - b.date : 0)); }
-    const row = (x) => `<div class="tv-r ${x.on === false ? "off" : ""} ${x.late ? "late" : ""} ${x.sel ? "sel" : ""}" ${x.go ? `data-go="${x.go}"` : ""}>
-        <span class="tv-dot" aria-hidden="true"></span>${x.thumb ? `<span class="tv-th" aria-hidden="true"><span class="tv-thi ke-frame">${x.thumb}</span></span>` : ""}
-        <span class="tv-n"><b>${esc(x.name)}</b><span>${x.meta}${x.late && x.lateNote !== false ? ` · <em>${x.lateNote || "Too late for this day"}</em>` : ""}${x.ask && V1.isMember && V1.isMember() ? ` · <em>Ask ${esc(x.ask)}</em>` : ""}</span></span>
+    /* 17 Dec: a row reads in two parts. Left, what it is: the name, with a Late tag beside it when it's behind (so
+       an Off track launch shows which items made it so), and one quiet line, where and when. Right, in columns
+       that line up row to row like the playbook's table: External or Internal, who has it, the status. Only the
+       days carry a dot on the line; the rows don't. */
+    const row = (x) => {
+      let meta = x.meta || "", trk = "", own = "";
+      meta = meta.replace(/<span class="pc-tag [^"]*">[\s\S]*?<\/span>/, (m) => { trk = m; return ""; });
+      meta = meta.replace(/<span class="tv-own[\s\S]*$/, (m) => { own = m; return ""; });
+      const lateWord = x.late && !/>Late</.test(x.side || "") ? (x.lateNote === false ? "Late" : "Too late") : "";
+      const lateTip = x.late && x.lateNote !== false ? x.lateNote || "Too late for this day" : "Its ready day has passed";
+      return `<div class="tv-r ${x.on === false ? "off" : ""} ${x.late ? "late" : ""} ${x.sel ? "sel" : ""}" ${x.go ? `data-go="${x.go}"` : ""}>
+        ${x.thumb ? `<span class="tv-th" aria-hidden="true"><span class="tv-thi ke-frame">${x.thumb}</span></span>` : ""}
+        <span class="tv-n"><b><span class="tv-nm">${esc(x.name)}</span>${lateWord ? `<span class="tv-late" title="${esc(lateTip)}">${lateWord}</span>` : ""}</b><span>${meta}${x.ask && V1.isMember && V1.isMember() ? ` · <em>Ask ${esc(x.ask)}</em>` : ""}</span></span>
+        ${trk || own ? `<span class="tv-cols">${trk ? `<span class="tv-trk">${trk}</span>` : ""}${own}</span>` : ""}
         ${x.side ? `<span class="tv-side">${x.side}</span>` : ""}</div>`;
-    const ghost = (g) => `<a class="tv-r ghost" href="#/l/${g.id}"><span class="tv-dot" aria-hidden="true"></span><span class="tv-n"><b><span class="tv-emo">${g.icon}</span>${esc(g.name)} launches</b><span>Another launch on this day · ${esc(V1.prioOf ? V1.prioOf(g) : "")}</span></span></a>`;
+    };
+    const ghost = (g) => `<a class="tv-r ghost" href="#/l/${g.id}"><span class="tv-n"><b><span class="tv-emo">${g.icon}</span>${esc(g.name)} launches</b><span>Another launch on this day · ${esc(V1.prioOf ? V1.prioOf(g) : "")}</span></span></a>`;
     return `<div class="tv">${ordered.map((g) => {
       const launch = d && g.date && sameDay(g.date, d), today = g.date && sameDay(g.date, TODAY);
       const when = g.date ? `${DOW[g.date.getDay()]} ${g.date.getDate()} ${MON[g.date.getMonth()]}` : g.rel;
@@ -48,7 +60,7 @@
       const n = g.rows.filter((x) => x.on !== false).length;
       return `<section class="tv-day ${launch ? "launch" : ""}">
         <div class="tv-h"><span class="tv-hd" aria-hidden="true"></span><b class="tnum">${esc(when)}</b>${rel ? `<span>${launch ? `Launch day${time ? ` · ${esc(time)}` : ""}` : rel}</span>` : ""}${today ? `<span class="tv-today">Today</span>` : ""}<span class="grow"></span>${g.rows.length ? `<span class="tv-c tnum">${n}</span>` : ""}</div>
-        ${g.rows.map(row).join("")}${g.ghosts.map(ghost).join("")}${g.launchOnly ? `<div class="tv-r quiet"><span class="tv-dot" aria-hidden="true"></span><span class="tv-n"><span>Nothing else goes out on launch day</span></span></div>` : ""}
+        ${g.rows.map(row).join("")}${g.ghosts.map(ghost).join("")}${g.launchOnly ? `<div class="tv-r quiet"><span class="tv-n"><span>Nothing else goes out on launch day</span></span></div>` : ""}
       </section>`;
     }).join("")}</div>`;
   }

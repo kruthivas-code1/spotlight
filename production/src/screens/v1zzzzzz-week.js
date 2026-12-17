@@ -138,11 +138,22 @@
         const others = one ? (l.id === me.id ? ls.filter((o) => o !== l) : [me]).map((o) => `With ${o.name}: ${l.id === me.id ? overlapWhy(me, o) : overlapWhy(me, l)}`) : ls.filter((o) => o !== l).map((o) => `With ${o.name}: ${overlapWhy(l, o)}`);
         const out = kitFor(l).filter((k) => { const od = V1.outDate(l, k); return od && sameDay(od, d) && !V1.cat(k).team; }).length;
         const when = V1.tz.launchWords(l);
+        if (one && l.id === me.id) return `<a class="otl-tc launch wt-ld" href="#/l/${l.id}" draggable="false" aria-label="${esc(l.name)}, launch day" ${tip(l.name, `Launch day${when ? `, ${when}` : ""} · ${audWords(l)}`, [out ? `${plural(out, "touchpoint")} go out that day` : "", ...others])}><span class="otl-ic">${l.icon}</span><span class="otl-tx"><b>Launch day</b><span class="tnum">${when ? esc(when) : esc(l.name)}${sameDay(d, TODAY) ? " · Today" : ""}</span></span></a>`;
         return `<a class="mg-chip l${V1.inClash && V1.inClash(l, ls) ? " clashes" : ""}${one ? (l.id === me.id ? " me" : apart(l) ? " apart" : "") : ""}" href="#/l/${l.id}" ${one ? `draggable="false"` : `draggable="true" data-drag="${l.id}"`} aria-label="${esc(l.name)}" ${tip(l.name, `Launch day${when ? `, ${when}` : ""} · ${audWords(l)}`, [out ? `${plural(out, "touchpoint")} go out that day` : "", ...others, !one && V1.canPlan && V1.canPlan() ? "Drag to another day to move it" : ""])}><span class="mg-ic">${l.icon}</span><span class="mg-t">${esc(l.name)}</span></a>`;
       }).join("")}${fs.map((f) => V1.datedChip(f)).join("")}${teamChip}</div>`;
     }).join("");
-    const lines = [...Array(H1 - H0)].map((_, i) => `<div class="wt-h" style="top:${i * ROW}px"></div>`).join("");
-    const labels = [...Array(H1 - H0)].map((_, i) => (i ? `<span style="top:${i * ROW - 8}px">${hourLabel(H0 + i)}</span>` : "")).join("");
+    /* 17 Dec: a launch's calendar draws the timeline's way. Every touchpoint is its own block (name, then time), this
+       launch's in ink and the other launches' greyed out; three to an hour, then "+N more", which opens the rest right
+       there. An hour is as tall as its fullest day, so nothing hides behind a count. */
+    const CELL = 44, CAP = 3, opened = (S.lc && S.lc.more) || {};
+    const at = (di, h) => { const xs = (sends[di][h] || []).slice().sort((a, b) => (b.l.id === me.id) - (a.l.id === me.id) || apart(a.l) - apart(b.l) || a.at.min - b.at.min);
+      const key = `${toISO(days[di])}:${h}`, open = !!opened[key], vis = open || xs.length <= CAP ? xs : xs.slice(0, CAP - 1);
+      return { xs, vis, key, open, tog: xs.length > CAP }; };
+    const hs = [...Array(H1 - H0)].map((_, i) => H0 + i);
+    const rowH = hs.map((h) => !one ? ROW : Math.max(ROW, ...days.map((_, di) => { const c = at(di, h); return 4 + c.vis.length * CELL + (c.tog ? 24 : 0); })));
+    const tops = rowH.reduce((a, x, i) => (a.push(i ? a[i - 1] + rowH[i - 1] : 0), a), []), bodyH = tops.length ? tops[tops.length - 1] + rowH[rowH.length - 1] : 0;
+    const lines = hs.map((_, i) => `<div class="wt-h" style="top:${tops[i]}px"></div>`).join("");
+    const labels = hs.map((h, i) => (i ? `<span style="top:${tops[i] - 8}px">${hourLabel(h)}</span>` : "")).join("");
     const cols = days.map((d, di) => {
       const blocks = Object.entries(sends[di]).map(([h, xs]) => {
         const block = (bs, cls = "", half = 0) => {
@@ -154,16 +165,20 @@
           // On the Overview a block is a card (9 Dec, after the reference): the launch's tile, then what goes out and when,
           // tinted by how the launch stands, so a glance at the week says where the trouble is.
           const card = !one, st = card ? ` card st-${V1.health(first.l).status}` : "";
-          return `<a class="wt-ev ${cls}${st} ${late ? "late" : ""} ${half ? "half" : ""}" style="top:${top}px;height:${ht}px" href="#/l/${first.l.id}/plan/${first.k.id}" ${tip(`${fmtDay(d)} · ${at} ${V1.tz.code()}`, [mine, why, where, plural(bs.length, "touchpoint")].filter(Boolean).join(" · "), bs.map((x) => `${x.k.name}${one && x.l.id === me.id ? `${x.k.late ? " (too late)" : ""}` : ` · ${x.l.name} · ${audWords(x.l)}`}`), first.l.icon)}>
+          return `<a class="wt-ev ${cls}${st} ${late ? "late" : ""} ${half ? "half" : ""}" style="top:${top}px;height:${ht}px" href="#/l/${first.l.id}/plan/${first.k.id}" ${tip(`${fmtDay(d)} · ${at} ${V1.tz.code()}`, one ? [plural(bs.length, "touchpoint"), where, mine].filter(Boolean).join(" · ") : [mine, why, where, plural(bs.length, "touchpoint")].filter(Boolean).join(" · "), [...bs.map((x) => `${x.k.name}${one && x.l.id === me.id ? `${x.k.late ? " (too late)" : ""}` : ` · ${x.l.name}${one ? "" : ` · ${audWords(x.l)}`}`}`), one ? `Click to open ${first.k.name}` : ""], first.l.icon)}>
           ${card ? `<span class="wt-ic">${first.l.icon}</span><span class="wt-tx"><b class="ellipsis">${esc(first.k.name)}</b><span class="ellipsis tnum">${at}${more ? ` · +${more} more` : ` · ${esc(first.l.name)}`}</span></span>` : `<b class="ellipsis">${first.l.icon} ${half ? `${at} · ` : ""}${esc(first.k.name)}${half && more ? ` +${more}` : ""}</b>${half ? "" : `<span class="ellipsis">${at}${more ? ` · +${more} more` : ""}</span>`}`}</a>`;
         };
         if (!one) return block(xs);
+        const hi = Number(h) - H0, c = at(di, Number(h));
+        return c.vis.map((x, i) => { const own = x.l.id === me.id, late = own && x.k.late, t = V1.tz.clock(x.at.min);
+          return `<a class="otl-tc wt-it ${own ? "me" : `oth${apart(x.l) ? " apart" : ""}`}${late ? " late" : ""}" style="top:${tops[hi] + 2 + i * CELL}px" href="#/l/${x.l.id}/plan/${x.k.id}" ${tip(x.k.name, `${fmtDay(d)} · ${t} ${V1.tz.code()} · ${WHERE[x.where] || "Out"}`, [own ? (late ? "Too late: it's ready after it goes out" : "") : `${x.l.name} · ${audWords(x.l)}`, `Click to open ${x.k.name}`], x.l.icon)}><b class="ellipsis">${own ? "" : `${x.l.icon} `}${esc(x.k.name)}</b><span class="ellipsis tnum">${t}${late ? " · late" : own ? "" : ` · ${esc(x.l.name)}`}</span></a>`; }).join("")
+          + (c.tog ? `<button class="otl-tc more wt-more" style="top:${tops[hi] + 2 + c.vis.length * CELL}px" data-act="lcMore" data-k="${c.key}" aria-expanded="${c.open}">${c.open ? "Show less" : `+${c.xs.length - c.vis.length} more`}</button>` : "");
         // This launch on top, the others under it; a launch that shares none of its people is fainter still.
         const own = xs.filter((x) => x.l.id === me.id), rest = xs.filter((x) => x.l.id !== me.id).sort((a, b) => apart(a.l) - apart(b.l)), faint = rest.length && rest.every((x) => apart(x.l));
         return `${own.length ? block(own, "me", rest.length ? 1 : 0) : ""}${rest.length ? block(rest, `oth ${faint ? "apart" : ""}`, own.length ? 2 : 0) : ""}`;
       }).join("");
-      const nowLine = sameDay(d, now.d) && nowH >= H0 && nowH < H1 ? `<i class="wt-now" style="top:${(nowH - H0) * ROW}px"></i>` : "";
-      return `<div class="wt-col ${sameDay(d, TODAY) ? "today" : ""} ${d.getDay() === 1 ? "wk0" : ""}">${blocks}${nowLine}</div>`;
+      const nowLine = sameDay(d, now.d) && nowH >= H0 && nowH < H1 ? `<i class="wt-now" style="top:${tops[Math.floor(nowH) - H0] + (nowH % 1) * rowH[Math.floor(nowH) - H0]}px"></i>` : "";
+      return `<div class="wt-col ${sameDay(d, TODAY) ? "today" : ""} ${one && sameDay(d, launchDate(me)) ? "launch" : ""} ${d.getDay() === 1 ? "wk0" : ""}">${blocks}${nowLine}</div>`;
     }).join("");
     return `<div class="wt wx${one ? " wx-one" : ""}" style="--n:${n}" data-from="${toISO(from)}" data-h0="${H0}" ${one ? `data-own="${me.id}"` : ""}>
       <div class="wx-sc" data-scroll="wx:${one ? `${me.id}:` : ""}${toISO(from)}:${n}" ${one ? `tabindex="0" role="region" aria-label="${esc(me.name)} and other launches, week by week"` : ""}>
@@ -173,10 +188,12 @@
           <div class="wx-row wx-mr"><div class="wt-g wx-gl" title="What the most-messaged person gets that day">${icon("inbox", 14)}<span>Messages</span></div>${msgs}</div>
           <div class="wx-row wt-adrow"><div class="wt-g wt-adl">all-day</div>${allDay}</div>
         </div>
-        <div class="wx-row wt-body" style="height:${(H1 - H0) * ROW}px">${lines}<div class="wt-g wx-gut">${labels}</div>${cols}</div>
+        <div class="wx-row wt-body" style="height:${bodyH}px">${lines}<div class="wt-g wx-gut">${labels}</div>${cols}</div>
       </div>
     </div>`;
   };
+
+  ACT.lcMore = (el) => { S.lc.more ||= {}; S.lc.more[el.dataset.k] = !S.lc.more[el.dataset.k]; }; // S.lc.open is the day it opens on
 
   /* ── Moving through it ── */
   const colW = (sc) => { const c = sc.querySelector(".wt-col"); return c ? c.getBoundingClientRect().width : 1; };

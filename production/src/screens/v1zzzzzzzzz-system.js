@@ -44,7 +44,7 @@
     const tag = /two launches/.test(all) ? ["clash", "Two launches"] : /\blate\b|too late|off track|over the limit/.test(all) ? ["late", /off track/.test(all) ? "Off track" : /over the limit/.test(all) ? "Over the limit" : "Late"] : /at risk|at the limit/.test(all) ? ["risk", /at risk/.test(all) ? "At risk" : "At the limit"] : /^launch day/i.test(ds.ts || "") ? ["launch", "Launch day"] : null;
     const sub = tag && tag[0] === "launch" ? (ds.ts || "").replace(/^launch day\s*·\s*/i, "") : ds.ts; // the tag already says it
     const quiet = (t) => (tag && tag[0] === "late" ? t.replace(/(^|\s·\s)late$/i, "").trim() : t); // so does Late
-    const row = (x) => { x = quiet(x); if (!x) return ""; const i = x.indexOf(" · "); const c = x.indexOf(": "); if (/^due /i.test(x)) return `<li class="tc-due">${icon("clock", 12)}<span>${esc(x)}</span></li>`; if (c > 0 && c < 24 && (i < 0 || c < i)) return `<li><span class="tc-a">${esc(x.slice(0, c))}</span><span class="tc-b">${esc(x.slice(c + 2))}</span></li>`; return i > 0 ? `<li><span class="tc-a">${esc(x.slice(0, i))}</span><span class="tc-b">${esc(x.slice(i + 3))}</span></li>` : `<li><span class="tc-a">${esc(x)}</span></li>`; };
+    const row = (x) => { x = quiet(x); if (!x) return ""; const lt = / \(too late\)$/.exec(x); if (lt) return `<li><span class="tc-a">${esc(x.slice(0, lt.index))}</span><em class="tc-lt">Late</em></li>`; /* 17 Dec: a tag, not words cut off */ const i = x.indexOf(" · "); const c = x.indexOf(": "); if (/^due /i.test(x)) return `<li class="tc-due">${icon("clock", 12)}<span>${esc(x)}</span></li>`; if (c > 0 && c < 24 && (i < 0 || c < i)) return `<li><span class="tc-a">${esc(x.slice(0, c))}</span><span class="tc-b">${esc(x.slice(c + 2))}</span></li>`; return i > 0 ? `<li><span class="tc-a">${esc(x.slice(0, i))}</span><span class="tc-b">${esc(x.slice(i + 3))}</span></li>` : `<li><span class="tc-a">${esc(x)}</span></li>`; };
     return `<div class="tc-h">${ds.ti ? `<span class="tc-ic">${esc(ds.ti)}</span>` : ""}<div class="tc-t"><b>${esc(ds.th)}</b>${sub ? `<span class="tc-s">${esc(sub)}</span>` : ""}</div>${tag ? `<em class="tc-tag ${tag[0]}">${tag[1]}</em>` : ""}</div>`
       + (body.length ? `<ul class="tc-l">${body.slice(0, 6).map(row).join("")}${body.length > 6 ? `<li class="tc-more">and ${body.length - 6} more</li>` : ""}</ul>` : "")
       + (hint.length ? `<div class="tc-f">${esc(hint.join(" · "))}</div>` : "");
@@ -840,7 +840,7 @@
     const body = page.querySelector(".lc-body");
     // In the calendar, its month and week arrows join the List / Calendar bar, so the hours get that row too.
     const head = page.querySelector(".lc-head"), bar = page.querySelector(":scope > .lp-bar");
-    if (head && bar && !bar.querySelector(".lp-calh")) { const g = document.createElement("span"); g.className = "lp-calh"; while (head.firstChild) g.appendChild(head.firstChild); g.querySelectorAll(":scope > .grow").forEach((x) => x.remove()); bar.querySelector(".seg")?.after(g); head.remove(); }
+    if (head && bar && !bar.querySelector(".lp-calh")) { const g = document.createElement("span"); g.className = "lp-calh"; while (head.firstChild) g.appendChild(head.firstChild); g.querySelectorAll(":scope > .grow").forEach((x) => x.remove()); (bar.querySelector(".lp-trk") || bar.querySelector(".seg"))?.after(g); const nav = g.querySelector(".vc-nav"); if (nav) { nav.classList.add("lp-caln"); bar.appendChild(nav); } head.remove(); } // 17 Dec: the month after the track picker, the week arrows last on the right
     if (body) {
       body.style.height = "";
       const pad = parseFloat(getComputedStyle(page).paddingBottom) || 0, lc = body.closest(".lc"), below = lc ? lc.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom : 0;
@@ -850,6 +850,14 @@
   };
   AFTER.push(fit);
   addEventListener("resize", () => requestAnimationFrame(fit));
+  /* 17 Dec: fit again whenever what's above the calendar changes height after the first fit (the web font arriving
+     unwraps the toolbar, a chip appears), or the window's room changes; on the Emergent host the calendar stayed at
+     its first, shorter height. Fitting twice to the same height changes nothing, so this can't loop. */
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+    AFTER.push(() => { ro.disconnect(); const m = document.querySelector(".main"), pg = m && m.querySelector(".page:has(.vh.lh2)"); if (!pg || !pg.querySelector(".lc-body")) return; ro.observe(m); [pg.querySelector(":scope > nav.vt"), pg.querySelector(":scope > .lp-bar"), pg.querySelector(".vh.lh2"), pg.querySelector(".wt-top")].forEach((x) => x && ro.observe(x)); });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(fit));
   if (V1.menu) {
     const menu0 = V1.menu;
     V1.menu = (id, items, label) => { const out = menu0(id, id === "launch" && Array.isArray(items) ? items.filter((x) => !(x && /^Move to P\d/.test(x.label || ""))) : items, label); return id === "launch" && typeof out === "string" ? out.replace(/<button[^>]*data-act="v1SaveTpl"[^>]*>[\s\S]*?<\/button>/g, "") : out; };
@@ -1002,7 +1010,7 @@
   const realTeam = () => { const p = (V1.people ? V1.people() : []).find((x) => (x.n || x[0]) === me()); const t = (p && (p.t || p[2])) || (S.role && S.role !== "All teams" ? S.role : ""); return t && t !== "No team yet" ? t : ""; };
   const who = (l, k) => { try { const L = V1.tpLinear(l, k); return L.assigned !== false ? L.who : ""; } catch (e) { return ""; } };
   const MT_ST = ["To do", "In progress", "In review"];
-  const mtF = () => { const f = store.get("mtF") || {}; return { st: Array.isArray(f.st) && f.st.length ? f.st : [...MT_ST], when: f.when || "any", who: f.who || "any", sort: f.sort || "due", dir: f.dir === -1 ? -1 : 1 }; };
+  const mtF = () => { const f = store.get("mtF") || {}; return { st: Array.isArray(f.st) && f.st.length ? f.st : [...MT_ST], when: f.when || "any", who: f.who || "any", sort: f.sort || "due", dir: f.dir === -1 ? -1 : 1, l: f.l || "any" }; };
   const prev = SCREENS.mine;
   SCREENS.mine = (r) => {
     if (S.mtLook !== "new" || (typeof isV1 === "function" && !isV1())) return prev(r);
@@ -1026,14 +1034,15 @@
     const whenOf = (k) => (k.status === "approved" ? "done" : k.late ? "late" : !k.due ? "none" : k.due <= soon ? "week" : "later");
     const outOf = (k) => (V1.outDate ? V1.outDate(k.l, k) : null);
     const whoOk = (k) => F.who === "any" || (F.who === "you" ? k.as === me() : F.who === "none" ? !k.as : k.as === F.who);
-    const list = items.filter((k) => F.st.includes(stOf(k)) && (F.when === "any" || whenOf(k) === F.when) && whoOk(k));
+    const lOk = (k) => F.l === "any" || k.l.id === F.l; // 17 Dec: one launch at a time, from the Touchpoint heading
+    const list = items.filter((k) => F.st.includes(stOf(k)) && (F.when === "any" || whenOf(k) === F.when) && whoOk(k) && lOk(k));
     const key = { due: (k) => (k.due ? +k.due : 9e15), out: (k) => { const o = outOf(k); return o ? +o : 9e15; }, name: (k) => k.name.toLowerCase() }[F.sort] || ((k) => +k.due || 9e15);
     list.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * F.dir || ((+a.due || 9e15) - (+b.due || 9e15)); });
     const groups = list.length || items.length ? [1] : [];
     const scope = (v, label, n) => `<button data-act="mtScope" data-v="${v}" aria-pressed="${scopeNow === v}">${label}<span class="mt-n tnum">${n}</span></button>`;
     const teams = (V1.ROLES || []).filter((x) => x !== "All teams");
     const sum = [["late", "Late", open.filter((k) => k.late).length, "bad", F.when === "late"], ["week", "This week", open.filter((k) => !k.late && k.due && k.due <= soon).length, "", F.when === "week"], ["done", "Done", items.length - open.length, "", F.st.includes("Done")]];
-    const dirty = F.when !== "any" || F.who !== "any" || F.st.join() !== MT_ST.join() || F.sort !== "due" || F.dir !== 1 || (scopeNow === "all" && tf !== "all");
+    const dirty = F.when !== "any" || F.l !== "any" || F.who !== "any" || F.st.join() !== MT_ST.join() || F.sort !== "due" || F.dir !== 1 || (scopeNow === "all" && tf !== "all");
     const row = (k) => { const out = V1.outDate ? V1.outDate(k.l, k) : null;
       return `<div class="lx-r mt-r" role="row" data-go="#/l/${k.l.id}/plan/${k.id}">
       <div role="cell" class="lx-c lx-name"><a href="#/l/${k.l.id}/plan/${k.id}"><span class="tile">${k.l.icon}</span><span class="lx-tx"><b class="ellipsis">${esc(k.name)}</b><span class="ellipsis">${esc(k.l.name)}${k.track === "int" ? " · Internal" : ""}</span></span></a></div>
@@ -1048,6 +1057,10 @@
     const hpop = (id, label, on, n, opts) => `<span class="mn mt-hf"><button class="mt-hb ${on ? "on" : ""}" data-act="v1Menu" data-m="mth:${id}" aria-expanded="${S.menu === `mth:${id}`}" aria-haspopup="menu">${label}${n ? `<span class="mt-hn tnum">${n}</span>` : ""}${icon("chevD", 12)}</button>${S.menu === `mth:${id}` ? `<div class="mn-pop mt-hpop" role="menu">${opts.map((o) => o.sep ? `<div class="mt-hsep t-caption">${o.sep}</div>` : `<button role="menuitemcheckbox" aria-checked="${!!o.on}" data-act="mtF" data-k="${o.k}" data-v="${esc(o.v)}"><span class="mt-hk">${o.on ? icon("check", 14) : ""}</span>${esc(o.label)}${o.n != null ? `<span class="mt-hc tnum">${o.n}</span>` : ""}</button>`).join("")}</div>` : ""}</span>`;
     const sortB = (id, label) => `<button class="mt-hb ${F.sort === id ? "on" : ""}" data-act="mtSort" data-v="${id}" aria-label="Sort by ${label}">${label}${F.sort === id ? icon(F.dir === 1 ? "arrowUp" : "arrowDown", 12) : `<span class="mt-hs">${icon("sortV", 12)}</span>`}</button>`;
     const cnt = (f) => items.filter(f).length;
+    // The Touchpoint heading sorts by name and narrows the table to one launch; its label names the launch picked.
+    const lsIn = LAUNCHES.filter((l) => items.some((k) => k.l.id === l.id)), lPick = lsIn.find((l) => l.id === F.l);
+    const tpH = hpop("l", lPick ? `<span class="mt-hl1">${lPick.icon} ${esc(lPick.name)}</span>` : "Touchpoint", !!lPick || F.sort === "name", 0, [{ sep: "Sort" }, { k: "sort", v: "name:1", label: "A to Z", on: F.sort === "name" && F.dir === 1 }, { k: "sort", v: "name:-1", label: "Z to A", on: F.sort === "name" && F.dir === -1 }, { sep: "Launch" },
+      { k: "l", v: "any", label: "All launches", on: !lPick }, ...lsIn.map((l) => ({ k: "l", v: l.id, label: `${l.icon} ${l.name}`, on: F.l === l.id, n: cnt((k) => k.l.id === l.id && k.status !== "approved") || null }))]); // no count once a launch is all done
     const stH = hpop("st", "Status", F.st.join() !== MT_ST.join(), F.st.join() !== MT_ST.join() ? F.st.length : 0, WS.map((w) => ({ k: "st", v: w, label: w, on: F.st.includes(w), n: cnt((k) => stOf(k) === w) })));
     const dueH = hpop("due", "Ready by", F.sort === "due" && F.dir === -1 || F.when !== "any", 0, [{ sep: "Sort" }, { k: "sort", v: "due:1", label: "Soonest first", on: F.sort === "due" && F.dir === 1 }, { k: "sort", v: "due:-1", label: "Latest first", on: F.sort === "due" && F.dir === -1 }, { sep: "Show" },
       ...[["any", "Any time"], ["late", "Late"], ["week", "This week"], ["later", "Later"], ["none", "No date yet"]].map(([v, label]) => ({ k: "when", v, label, on: F.when === v, n: v === "any" ? null : cnt((k) => whenOf(k) === v) }))]);
@@ -1069,7 +1082,7 @@
         <div class="mt-bar"><div class="seg" role="group" aria-label="Whose">${onAny ? scope("mine", "My tasks", pick.mine.filter((k) => k.status !== "approved").length) : ""}${scope("team", "My team's tasks", pick.team.filter((k) => k.status !== "approved").length)}${runs ? scope("review", "To review", pick.review.length) : ""}${scope("all", "All tasks", pick.all.filter((k) => k.status !== "approved").length)}</div>${dirty ? `<button class="btn sm ghost" data-act="mtClear">${icon("x", 14)}Clear filters</button>` : ""}
         <span class="grow"></span><span class="mt-sum">${sum.map(([v, t, n, c, on]) => `<button class="mt-q ${c && n ? "late-ink" : ""}" data-act="mtQuick" data-v="${v}" aria-pressed="${on}">${t} <b class="tnum">${n}</b></button>`).join("")}</span></div></div>
       <section class="card lx-card">${groups.length ? `<div class="lx-sc hscroll"><div class="lx mt ${scopeNow === "review" ? "rv" : ""}" role="table" aria-label="Touchpoints">
-        <div class="lx-r lx-h" role="row"><div role="columnheader" class="lx-name">${sortB("name", "Touchpoint")}</div><div role="columnheader">${stH}</div><div role="columnheader">${dueH}</div><div role="columnheader">${sortB("out", "Goes out")}</div><div role="columnheader">${teamH}</div><div role="columnheader">${whoH}</div><div role="columnheader" class="mt-go" aria-label="Open"></div></div>
+        <div class="lx-r lx-h" role="row"><div role="columnheader" class="lx-name">${tpH}</div><div role="columnheader">${stH}</div><div role="columnheader">${dueH}</div><div role="columnheader">${sortB("out", "Goes out")}</div><div role="columnheader">${teamH}</div><div role="columnheader">${whoH}</div><div role="columnheader" class="mt-go" aria-label="Open"></div></div>
         <div role="rowgroup">${body}</div></div></div>` : empty}</section>
     </div>`;
   };
