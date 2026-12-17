@@ -36,3 +36,28 @@ html[data-version="v1"] .tv { container-type: inline-size; }
   html[data-version="v1"] .tv .tv-cols .tv-own { width: auto; min-width: 0; }
   html[data-version="v1"] .tv .tv-r .tv-side { min-width: 0; }
 }
+
+/* ── A launch's Tasks toolbar (17 Dec): List/Calendar, then what to show as one dropdown, then the month; on the
+   right the decisions, Add touchpoint and, last, the week arrows. ── */
+html[data-version="v1"] .lp-trk .lp-askb { gap: 8px; }
+html[data-version="v1"] .lp-trk .lp-askb .pc-n { color: var(--content-tertiary); }
+html[data-version="v1"] .lp-trkp { left: 0; right: auto; min-width: 280px; gap: 0; padding: 4px; }
+html[data-version="v1"] .lp-trko { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--content-primary); }
+html[data-version="v1"] .lp-trko:hover, html[data-version="v1"] .lp-trko:focus-visible { background: var(--surface-highlight); }
+html[data-version="v1"] .lp-trko .grow { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 16px; font-weight: 500; }
+html[data-version="v1"] .lp-trko em { font-style: normal; font-size: 12px; line-height: 16px; font-weight: 450; color: var(--content-tertiary); }
+html[data-version="v1"] .lp-trko .pc-n { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+html[data-version="v1"] .lp-trko svg { color: var(--content-primary); }
+html[data-version="v1"] .pc-dot.both { background: none; box-shadow: inset 0 0 0 1.5px var(--content-tertiary); }
+html[data-version="v1"] .lp-bar .lp-caln { margin-left: auto; } /* on the right, even when it wraps */
+@media (max-width: 767px) { html[data-version="v1"] .lp-trkp { left: 16px; right: 16px; min-width: 0; } }
+
+/* ── The launch's calendar: today reads first (brand circle, a tint down its column, the now line in brand); launch
+   day is a ring, so it no longer looks louder than today. ── */
+html[data-version="v1"] .wx-one .wt-dh.today { background: var(--surface-highlight); color: var(--content-accent); font-weight: 600; }
+html[data-version="v1"] .wx-one .wt-dh.today b { background: var(--accent); color: var(--on-accent); }
+html[data-version="v1"] .wx-one .wt-dh.today::after { content: "Today"; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--content-accent); }
+html[data-version="v1"] .wx-one .wt-col.today { background: var(--surface-highlight); }
+html[data-version="v1"] .wx-one .wt-dh.launch:not(.today) b { background: none; color: var(--content-primary); box-shadow: inset 0 0 0 1.5px var(--content-primary); }
+html[data-version="v1"] .wx-one .wt-now, html[data-version="v1"] .wx-one .wt-now::before { background: var(--accent); }
+@media (max-width: 767px) { html[data-version="v1"] .wx-one .wt-dh.today::after { display: none; } }

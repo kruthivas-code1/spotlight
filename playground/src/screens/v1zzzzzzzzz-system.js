@@ -835,7 +835,7 @@
     const body = page.querySelector(".lc-body");
     // In the calendar, its month and week arrows join the List / Calendar bar, so the hours get that row too.
     const head = page.querySelector(".lc-head"), bar = page.querySelector(":scope > .lp-bar");
-    if (head && bar && !bar.querySelector(".lp-calh")) { const g = document.createElement("span"); g.className = "lp-calh"; while (head.firstChild) g.appendChild(head.firstChild); g.querySelectorAll(":scope > .grow").forEach((x) => x.remove()); bar.querySelector(".seg")?.after(g); head.remove(); }
+    if (head && bar && !bar.querySelector(".lp-calh")) { const g = document.createElement("span"); g.className = "lp-calh"; while (head.firstChild) g.appendChild(head.firstChild); g.querySelectorAll(":scope > .grow").forEach((x) => x.remove()); (bar.querySelector(".lp-trk") || bar.querySelector(".seg"))?.after(g); const nav = g.querySelector(".vc-nav"); if (nav) { nav.classList.add("lp-caln"); bar.appendChild(nav); } head.remove(); } // 17 Dec: the month after the track picker, the week arrows last on the right
     if (body) {
       body.style.height = "";
       const pad = parseFloat(getComputedStyle(page).paddingBottom) || 0, lc = body.closest(".lc"), below = lc ? lc.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom : 0;
@@ -845,6 +845,14 @@
   };
   AFTER.push(fit);
   addEventListener("resize", () => requestAnimationFrame(fit));
+  /* 17 Dec: fit again whenever what's above the calendar changes height after the first fit (the web font arriving
+     unwraps the toolbar, a chip appears), or the window's room changes; on the Emergent host the calendar stayed at
+     its first, shorter height. Fitting twice to the same height changes nothing, so this can't loop. */
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+    AFTER.push(() => { ro.disconnect(); const m = document.querySelector(".main"), pg = m && m.querySelector(".page:has(.vh.lh2)"); if (!pg || !pg.querySelector(".lc-body")) return; ro.observe(m); [pg.querySelector(":scope > nav.vt"), pg.querySelector(":scope > .lp-bar"), pg.querySelector(".vh.lh2"), pg.querySelector(".wt-top")].forEach((x) => x && ro.observe(x)); });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(fit));
   if (V1.menu) {
     const menu0 = V1.menu;
     V1.menu = (id, items, label) => { const out = menu0(id, id === "launch" && Array.isArray(items) ? items.filter((x) => !(x && /^Move to P\d/.test(x.label || ""))) : items, label); return id === "launch" && typeof out === "string" ? out.replace(/<button[^>]*data-act="v1SaveTpl"[^>]*>[\s\S]*?<\/button>/g, "") : out; };
