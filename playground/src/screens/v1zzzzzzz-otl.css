@@ -470,3 +470,8 @@ button.otl-fc:hover > svg, button.otl-fc:focus-visible > svg { opacity: 1; }
 .fe { flex: none; font-size: 12px; line-height: 1; } /* tokens: literal — an emoji, set as a picture, not text */
 .otl-mk .fe { font-size: 14px; }
 .otl-dn .fe, .mg-chip .fe { margin-right: 2px; }
+
+/* 17 Dec: an opened day scrolls inside its row, so the launch's card keeps its height; Show less stays in view */
+.otl-cell.open { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.otl-cell.open::-webkit-scrollbar { display: none; }
+.otl-cell.open .otl-tc.more { position: sticky; bottom: -8px; z-index: 1; flex: none; padding: 4px 8px 8px; background: var(--otl-bg); }

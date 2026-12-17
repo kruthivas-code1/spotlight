@@ -290,7 +290,7 @@
   ACT.otlGoDay = (el) => { const k = inPlace(el); if (k) return k === "stay" ? false : undefined; S.ovView = "cal"; store.set("ovView", "cal"); Object.assign(S.vcal, { mode: "day", day: el.dataset.day, week: toISO(mondayOf(parseISO(el.dataset.day))) }); };
   ACT.otlGoWeek = (el) => { const k = inPlace(el); if (k) return k === "stay" ? false : undefined; S.ovView = "cal"; store.set("ovView", "cal"); Object.assign(S.vcal, { mode: "week", week: el.dataset.day, wxGo: el.dataset.day }); };
   addEventListener("resize", () => { const s = sc(); if (s && S.otl.at) goTo(s, S.otl.at, false); });
-  ACT.otlMore = (el) => { const c = el.closest(".otl-cell"), open = !c.classList.contains("open"); c.classList.toggle("open", open); el.setAttribute("aria-expanded", open); el.textContent = open ? "Show less" : `+${el.dataset.n} more`; return false; };
+  ACT.otlMore = (el) => { const c = el.closest(".otl-cell"), open = !c.classList.contains("open"); /* 17 Dec: the row keeps its height; the day's list scrolls in it */ if (open) { const r = c.closest(".otl-r"); c.style.maxHeight = `${(r || c).offsetHeight}px`; } else { c.style.maxHeight = ""; c.scrollTop = 0; } c.classList.toggle("open", open); el.setAttribute("aria-expanded", open); el.textContent = open ? "Show less" : `+${el.dataset.n} more`; return false; };
 
   /* The zone the times are in: the IST cell opens a list of zones (the calendar's and the timeline's alike). The list is
      drawn on the page, not in the scroller, so scrolling never clips it; it closes on a pick, a click away, Esc or scroll. */
