@@ -503,7 +503,10 @@
   V1.mineLaunch = (l) => isOwner(l); // 11 Dec: no collaborators; the owner runs the launch, each touchpoint's team does it
 
   // Looking, never changing: moving around, opening, filtering, switching views, copying, signing in or out.
-  const READ = /^(lvPick|v1LaunchLink|ppF|ppTeamF|ppClear|v1ApLink|msRefresh|v1OpenLinear|resF|resFaq|resSize|closeModal|ctl\w*|go|view|week|today|shift|nav|lpSort|mbWeek|ovView|tlMode|pvTimes|lh4Open|n3Rail|n3RGo|n3Go|n3Back|n3RBack|n3PvTab|n3SzOpen|n3QzOpen|n3QzBack|n3DesOpen|n3More|nlFaq|otl\w*|v1Acct|v1ApCopy|v1ApOpen|v1ApSyncOpen|v1Ask\w*|v1Cal\w*|v1Cmd\w*|v1Cohort|v1GoWeek|v1Hf|v1KitOpen|v1LinOpen|v1LinBack|v1LpView2|v1Menu|v1Mb2\w*|v1Mb3Wk|v1OpenLinear|v1PbView|v1PbPv|v1PkPv|v1PkPvM|v1PbLevel|v1PhCal|v1RepCopy|v1RepDl|v1RepSum|v1RolePick|v1Sb|v1SbMini|v1SignIn|v1SignOut|v1Theme|v1TlScroll|v1UsedIn|v1Cpv|v1CpvStep|v1EvOpen|v1Onb\w*|v1NlCancel|v1NlKeep|v1NlDiscard|tfFold|tfMoveCancel|lhInfo|mtScope|mtDone|mtTeam|pplOpen|rb\w*|v1EmoJump)$/;
+  // 17 Dec: filters, sorts and views that only change what you see (the Plan's Both/External/Internal, Tasks' quick
+  // filters and sort, the playbook's chapters and launch size, its rules panel), your theme, and the design system page
+  // (it changes only your browser) are looking too.
+  const READ = /^(lpTrack|mtQuick|mtSort|paGo|v1Pb5Lv|v1PbPop|setTheme|ds[A-Z]\w*|lvPick|v1LaunchLink|ppF|ppTeamF|ppClear|v1ApLink|msRefresh|v1OpenLinear|resF|resFaq|resSize|closeModal|ctl\w*|go|view|week|today|shift|nav|lpSort|mbWeek|ovView|tlMode|pvTimes|lh4Open|n3Rail|n3RGo|n3Go|n3Back|n3RBack|n3PvTab|n3SzOpen|n3QzOpen|n3QzBack|n3DesOpen|n3More|nlFaq|otl\w*|v1Acct|v1ApCopy|v1ApOpen|v1ApSyncOpen|v1Ask\w*|v1Cal\w*|v1Cmd\w*|v1Cohort|v1GoWeek|v1Hf|v1KitOpen|v1LinOpen|v1LinBack|v1LpView2|v1Menu|v1Mb2\w*|v1Mb3Wk|v1OpenLinear|v1PbView|v1PbPv|v1PkPv|v1PkPvM|v1PbLevel|v1PhCal|v1RepCopy|v1RepDl|v1RepSum|v1RolePick|v1Sb|v1SbMini|v1SignIn|v1SignOut|v1Theme|v1TlScroll|v1UsedIn|v1Cpv|v1CpvStep|v1EvOpen|v1Onb\w*|v1NlCancel|v1NlKeep|v1NlDiscard|tfFold|tfMoveCancel|lhInfo|mtScope|mtDone|mtTeam|pplOpen|rb\w*|v1EmoJump)$/;
   // Your own things: profile, preferences, notifications.
   const OWN = /^(v1ApName|v1Team|v1ApNotif|v1OnbDoes|v1PrefTz)$/;
   const SEARCH = /(Q|Search|Pq|Find|Filter)$/;
