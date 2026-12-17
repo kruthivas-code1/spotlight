@@ -5,8 +5,8 @@
   --content-secondary: #5c6166;
   --content-tertiary: color-mix(in srgb, #737980 78%, #2e3033);
   --content-quaternary: #939393;
-  --content-disable: var(--content-quaternary);
-  --content-placeholder: var(--content-quaternary);
+  --content-disable: color-mix(in srgb, #939393 47%, #2e3033);
+  --content-placeholder: color-mix(in srgb, #939393 56%, #2e3033);
   --content-inverse: var(--action-brand-fg);
   --content-accent: #0051cc;
   --content-on-media: #ffffff;
@@ -115,8 +115,8 @@
   --content-secondary: #3b3b3b;
   --content-tertiary: color-mix(in srgb, #6f7173 84%, #3b3b3b);
   --content-quaternary: #939393;
-  --content-disable: var(--content-quaternary);
-  --content-placeholder: var(--content-quaternary);
+  --content-disable: color-mix(in srgb, #939393 53%, #212121);
+  --content-placeholder: color-mix(in srgb, #939393 61%, #212121);
   --content-inverse: var(--action-brand-fg);
   --content-accent: #446600;
   --content-on-media: #ffffff;
@@ -225,8 +225,8 @@
     --content-secondary: #f4f2f9;
     --content-tertiary: #a0a3a6;
     --content-quaternary: #595959;
-    --content-disable: var(--content-quaternary);
-    --content-placeholder: var(--content-quaternary);
+    --content-disable: color-mix(in srgb, #595959 55%, #f4f2f9);
+    --content-placeholder: color-mix(in srgb, #595959 70%, #f4f2f9);
     --content-inverse: var(--action-brand-fg);
     --content-accent: #2d8afc;
     --content-on-media: #ffffff;
@@ -335,8 +335,8 @@
     --content-secondary: #e2e4d9;
     --content-tertiary: #a8ab9d;
     --content-quaternary: #6f7266;
-    --content-disable: var(--content-quaternary);
-    --content-placeholder: var(--content-quaternary);
+    --content-disable: color-mix(in srgb, #6f7266 64%, #f2f3ec);
+    --content-placeholder: color-mix(in srgb, #6f7266 82%, #f2f3ec);
     --content-inverse: var(--action-brand-fg);
     --content-accent: #a4c639;
     --content-on-media: #ffffff;
@@ -445,8 +445,8 @@
   --content-secondary: #f4f2f9;
   --content-tertiary: #a0a3a6;
   --content-quaternary: #595959;
-  --content-disable: var(--content-quaternary);
-  --content-placeholder: var(--content-quaternary);
+  --content-disable: color-mix(in srgb, #595959 55%, #f4f2f9);
+  --content-placeholder: color-mix(in srgb, #595959 70%, #f4f2f9);
   --content-inverse: var(--action-brand-fg);
   --content-accent: #2d8afc;
   --content-on-media: #ffffff;
@@ -555,8 +555,8 @@
   --content-secondary: #e2e4d9;
   --content-tertiary: #a8ab9d;
   --content-quaternary: #6f7266;
-  --content-disable: var(--content-quaternary);
-  --content-placeholder: var(--content-quaternary);
+  --content-disable: color-mix(in srgb, #6f7266 64%, #f2f3ec);
+  --content-placeholder: color-mix(in srgb, #6f7266 82%, #f2f3ec);
   --content-inverse: var(--action-brand-fg);
   --content-accent: #a4c639;
   --content-on-media: #ffffff;

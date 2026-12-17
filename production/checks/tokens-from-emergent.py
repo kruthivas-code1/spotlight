@@ -12,6 +12,18 @@ OVERRIDES = [
     # Dark passes as it is (6.6:1 and up).
     ("blue", "light", "content-tertiary", {"mix": ["neutral-13", 78, "neutral-17"]}),
     ("green", "light", "content-tertiary", {"mix": ["neutral-14", 84, "neutral-16"]}),
+    # 17 Dec: placeholder and disabled text were content-quaternary: 3.0:1 in light, 2.4:1 in dark. Each is now the
+    # lightest mix of quaternary toward the main text that passes 4.5:1 on every surface. In light that lands next to
+    # quiet text (it can't be lighter and pass on the nav); in dark it stays a step quieter than quiet text. Disabled
+    # sits on a disabled button's own tint (surface-disabled) too, so it must pass there as well: a step firmer.
+    ("blue", "light", "content-placeholder", {"mix": ["neutral-12", 56, "neutral-17"]}),
+    ("blue", "light", "content-disable", {"mix": ["neutral-12", 47, "neutral-17"]}),
+    ("blue", "dark", "content-placeholder", {"mix": ["neutral-15", 70, "neutral-04"]}),
+    ("blue", "dark", "content-disable", {"mix": ["neutral-15", 55, "neutral-04"]}),
+    ("green", "light", "content-placeholder", {"mix": ["neutral-13", 61, "neutral-18"]}),
+    ("green", "light", "content-disable", {"mix": ["neutral-13", 53, "neutral-18"]}),
+    ("green", "dark", "content-placeholder", {"mix": ["neutral-15", 82, "neutral-03"]}),
+    ("green", "dark", "content-disable", {"mix": ["neutral-15", 64, "neutral-03"]}),
 ]
 for _t, _m, _n, _v in OVERRIDES:
     tk["themes"][_t]["modes"][_m]["semantics"][_n] = _v

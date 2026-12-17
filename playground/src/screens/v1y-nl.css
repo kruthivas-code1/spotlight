@@ -56,7 +56,7 @@
 .nl-emo { width: 36px; height: 36px; border: 0; border-radius: 8px; background: var(--surface-fill-subtle); font-size: 18px; cursor: pointer; position: relative; }
 .nl-emo:hover { background: var(--surface-hover); }
 .nl-namei { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--content-primary); }
-.nl-namei::placeholder { color: var(--content-quaternary); }
+.nl-namei::placeholder { color: var(--content-placeholder); }
 .nl-namei:focus-visible { outline: none; }
 .nl-count { font-size: 12px; line-height: 20px; color: var(--content-quaternary); }
 .nl-help { margin: 0; font-size: 12px; line-height: 20px; color: var(--content-tertiary); }
@@ -610,7 +610,7 @@
 .n3-ps.on .n3-pl { font-weight: 600; }
 .n3-ps button:not(:disabled):hover .n3-pc { background: var(--surface-fill-subtle); }
 .n3-ps.done button:not(:disabled):hover .n3-pc { background: var(--positive); box-shadow: 0 0 0 4px var(--positive-subtle); }
-.n3-ps button:disabled .n3-pl { color: var(--content-quaternary); }
+.n3-ps button:disabled .n3-pl { color: var(--content-disable); }
 @media (max-width: 767px) {
   .n3-prog { padding: 12px 4px 8px; }
   .n3-ps + .n3-ps::before { top: 13px; left: calc(-50% + 20px); right: calc(50% + 20px); }
