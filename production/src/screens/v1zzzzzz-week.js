@@ -101,6 +101,9 @@
     const { ROW, hourLabel, onDay, festOn } = V1.calParts, me = one && one.l;
     const { from, n } = one || range(mon), days = [...Array(n)].map((_, i) => addDays(from, i));
     const L = V1.msgLoad(from, n, me), cap = L.cap;
+    // 17 Dec: a launch's calendar is as plain as the timeline: no Messages row and no "N of M this week" unless the
+    // message budget marks are switched on (the same control the timeline follows).
+    const mb = !one || S.ovMsgs === "shown";
     const apart = (g) => !!me && g.id !== me.id && !!V1.audOverlap && V1.audOverlap(me, g).kind === "none";
     const sends = days.map(() => ({}));
     LAUNCHES.filter((l) => !l.example && launchDate(l)).forEach((l) => kitFor(l).forEach((k) => {
@@ -118,7 +121,7 @@
       const span = `${m.getDate()}${m.getMonth() !== e.getMonth() ? ` ${MON[m.getMonth()]}` : ""} – ${e.getDate()} ${MON[e.getMonth()]}`;
       const lines = w.got.length ? w.got.map((u) => `${DOW[u.d.getDay()]} ${u.d.getDate()} · ${unitWords(u)}`) : ["Nothing goes out to anyone this week"];
       return `<div class="wx-wk ${w.st} ${sameDay(m, mondayOf(TODAY)) ? "now" : ""}" style="grid-column:span 7" ${tip(`Week of ${fmtDM(m)}`, w.total ? `Up to ${plural(w.total, "message")} for one person; the limit is ${cap.all.week} a week${w.who && V1.audOf ? ` · most for ${whoWords(w.who)}` : ""}` : "No messages this week", lines)}>
-        <span class="wx-wl"><b>${span}</b><span class="tnum">${w.total} of ${cap.all.week} this week</span></span></div>`;
+        <span class="wx-wl"><b>${span}</b>${mb ? `<span class="tnum">${w.total} of ${cap.all.week} this week</span>` : ""}</span></div>`;
     }).join("");
     const head = days.map((d) => one ? `<div class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""} ${sameDay(d, launchDate(me)) ? "launch" : ""}"><span>${DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b></div>` : `<button class="wt-dh ${sameDay(d, TODAY) ? "today" : ""} ${daysFrom(d, TODAY) > 0 ? "past" : ""}" data-act="v1CalDay" data-day="${toISO(d)}" aria-label="Open ${fmtDay(d)}"><span>${DOW[d.getDay()]}</span><b class="tnum">${d.getDate()}</b></button>`).join("");
     const msgs = L.days.map((x, di) => {
@@ -183,9 +186,9 @@
     return `<div class="wt wx${one ? " wx-one" : ""}" style="--n:${n}" data-from="${toISO(from)}" data-h0="${H0}" ${one ? `data-own="${me.id}"` : ""}>
       <div class="wx-sc" data-scroll="wx:${one ? `${me.id}:` : ""}${toISO(from)}:${n}" ${one ? `tabindex="0" role="region" aria-label="${esc(me.name)} and other launches, week by week"` : ""}>
         <div class="wx-hd">
-          <div class="wx-row wx-wkr"><div class="wt-g wx-gl"></div>${wkRow}</div>
+          <div class="wx-row wx-wkr"><div class="wt-g wx-gl"></div>${mb ? wkRow : wkRow.replace(/ data-t(lo|h|s|l|i)="[^"]*"/g, "")}</div>
           <div class="wx-row wt-top">${V1.tzCell(toISO(one ? launchDate(me) : TODAY))}${head}</div>
-          <div class="wx-row wx-mr"><div class="wt-g wx-gl" title="What the most-messaged person gets that day">${icon("inbox", 14)}<span>Messages</span></div>${msgs}</div>
+          ${mb ? `<div class="wx-row wx-mr"><div class="wt-g wx-gl" title="What the most-messaged person gets that day">${icon("inbox", 14)}<span>Messages</span></div>${msgs}</div>` : ""}
           <div class="wx-row wt-adrow"><div class="wt-g wt-adl">all-day</div>${allDay}</div>
         </div>
         <div class="wx-row wt-body" style="height:${bodyH}px">${lines}<div class="wt-g wx-gut">${labels}</div>${cols}</div>

@@ -1530,5 +1530,15 @@
   };
   ACT.pbSetOn = () => { if (!adm()) return false; S.pbSet = true; store.set("pbSet", true); S.pbMode = "edit"; store.set("pbMode", "edit"); };
   ACT.pbSetDone = () => { S.pbSet = false; store.set("pbSet", false); S.pbMode = "view"; store.set("pbMode", "view"); toast("Rules saved. New plans follow them"); };
+  /* 17 Dec: opening an item (from the calendar, a link or the panel's arrows) brings its row into view in the list
+     beside the panel, once per item, so the list never sits at the top while the panel shows something far down. */
+  let seenSel = "";
+  AFTER.push(() => {
+    const row = document.querySelector(".main .tv-r.sel[data-go], .main [data-go].sel, .main [data-go][aria-current=\"true\"]");
+    const key = row ? row.dataset.go : "";
+    if (key === seenSel) return; seenSel = key; if (!row) return;
+    const sc = row.closest(".main"), r = row.getBoundingClientRect(), v = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+    if (r.top < v.top + 8 || r.bottom > v.bottom - 8) row.scrollIntoView({ block: "center", behavior: "smooth" });
+  });
 })();
 
