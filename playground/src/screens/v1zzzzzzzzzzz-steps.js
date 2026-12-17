@@ -9,7 +9,7 @@
    default (A launch › Results measures in ⌘K). */
 (() => {
   if (typeof isV1 !== "function") return;
-  S.resSteps = ["fixed", "steps"].includes(store.get("resSteps")) ? store.get("resSteps") : "setup"; // 16 Dec: Set up first is the default, the one that ships
+  S.resSteps = ["fixed", "steps", "adopt"].includes(store.get("resSteps")) ? store.get("resSteps") : "setup"; // 16 Dec: Set up first is the default, the one that ships
   S.stm = store.get("stm") || {};
   S.stUi = {};
   const keep = () => store.set("stm", S.stm);
