@@ -98,7 +98,7 @@ button.rsu-cd:hover { background: var(--surface-fill-subtle); }
 .rsu-fc:hover { background: var(--surface-fill-subtle); }
 .rsu-fc.on { background: var(--ink); border-color: var(--ink); color: var(--panel); }
 .rsu-fc.on i { color: inherit; opacity: 0.7; }
-.drawer.pp.rsu-pp { width: min(640px, 100vw); }
+.drawer.pp.rsu-pp { width: min(760px, 100vw); }
 .rsu-ph { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .rsu-ph b { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink); }
 .rsu-pb { display: flex; flex-direction: column; gap: 24px; }
@@ -152,11 +152,24 @@ button.rsu-cd:hover { background: var(--surface-fill-subtle); }
 .rsu-kt .vt-n { color: var(--muted); }
 .rsu-bhr { display: flex; align-items: center; gap: 16px; white-space: nowrap; }
 .rsu-bhr .linkish { font-size: 12px; line-height: 16px; }
-.rsu-off > * { background: var(--surface-fill-subtle); }
-.rsu-off .lh2-tn b { color: var(--muted); }
+.rsu-nl { color: var(--content-tertiary); }
 .rsu-ul { display: flex !important; align-items: center; justify-content: flex-end; gap: 12px; padding-right: 20px; }
 @media (max-width: 767px) {
   .rsu-kt .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .ms-tp .rsu-ul { grid-column: 2 / -1 !important; padding-right: 16px; }
   .ms-tp .rsu-ul .t-meta { display: none; }
 }
+
+/* 17 Dec: the detail panel in the playbook panel's look: a fact strip, then each part in a bordered card */
+.rsu-pp .tp-card { padding: 0 16px; }
+.rsu-pp .rsu-fn { display: flex; flex-direction: column; }
+.rsu-pp .rsu-fs { padding: 12px 0; }
+.rsu-pp .rsu-fs + .rsu-fs { border-top: 1px solid var(--border-subtle); }
+.rsu-pp .rsu-dt > * { border-top-color: var(--border-subtle); padding: 12px 0; }
+.rsu-pp .rsu-dt > .h { padding: 12px 0 8px; }
+.rsu-pp .rsu-tc { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.rsu-pp .lo-c b code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: 500; }
+.rsu-pp .tp-cells .lo-c b { font-size: 16px; line-height: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rsu-pp .rsu-dt { column-gap: 0; }
+.rsu-pp .rsu-dt > .r, .rsu-pp .rsu-dt > .rsu-da, .rsu-pp .rsu-dt > .h:not(:first-child) { padding-left: 12px; }
+.rsu-page { margin-top: 8px; }

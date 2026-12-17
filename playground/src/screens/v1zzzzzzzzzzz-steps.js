@@ -213,5 +213,6 @@
   ACT.stMode = (el) => { S.resSteps = el.dataset.v; store.set("resSteps", S.resSteps); };
   const prev = V1.resultsTab;
   V1.stKit = { catalogue, suggest, rnd, slug, short };
-  V1.resultsTab = (l) => sw() + (S.resSteps === "steps" ? layout(l) + setupCard(l) : S.resSteps === "setup" && V1.suTab ? V1.suTab(l) : prev(l));
+  V1.resultsTab = (l) => ( // 17 Dec: the switch lives in ⌘K only (Results measures)
+    S.resSteps === "steps" ? layout(l) + setupCard(l) : S.resSteps === "setup" && V1.suTab ? V1.suTab(l) : prev(l));
 })();
