@@ -450,13 +450,17 @@
        3 Launch day             day · time                             → the day check, and the dates by stage
        4 Plan and create        the touchpoints, by stage, as chips    → each touchpoint as people will see it
      The rules (what's ready, what's late, what Create does) are the other layouts'. ── */
-  const RAIL_STEPS = [["what", "What you're launching"], ["who", "Who sees it"], ["day", "When and where"], ["plan", "Plan and create"]];
-  const RAIL_ASKS = ["Name, description, size and goal", "Rollout, plans and who's left out", "Day, where it shows, how often", "Touchpoints and how it's measured"];
+  const RAIL_STEPS = [["what", "The launch"], ["who", "Who"], ["day", "When"], ["plan", "Channels"]];
+  const RAIL_ASKS = ["Name, size and the goal", "Rollout, plans, platforms, regions", "Internal day, everyone's day, the flag", "Where people hear about it, then create"];
   /* 18 Dec: the decisions every in-app launch made (Video Agent intro, the Connectors slide, the Wingman intro): what
      people should do, who sees it and how far the flag goes, where in the app it shows and how often, and how it's
      measured. Kept on the launch as r.spec. The playground's examples are made up. */
   const GOALS = ["Use it for the first time", "Create one", "Connect an account", "Upgrade or buy"];
-  const SURF = [["popup", "Pop-up"], ["updates", "Updates panel"], ["home", "Home card"], ["slide", "Carousel slide"], ["chat", "Chat card"], ["coach", "Coachmark"]];
+  const INT_DAYS = [[0, "Same day"], [3, "3 days before"], [7, "7 days before"], [14, "14 days before"]];
+  // The channels, in the order people meet them. Internal is the team's work, wherever it happens.
+  const CHANNELS = [["int", "Internal", "users"], ["home", "In the product", "home"], ["inbox", "Email", "inbox"], ["phone", "Push and SMS", "phone"], ["web", "Web page", "web"], ["social", "Social", "globe"]];
+  const chOf = (k) => (V1.isInt(k) ? "int" : V1.cat(k).where === "support" ? "int" : V1.cat(k).where);
+  const intDay = (r) => (r.picked && !r.nodate ? addDays(parseISO(r.date), -specOf(r).intDays) : null);
   const OFTEN = [["once", "Once"], ["three", "Up to 3 times"], ["act", "Until they act"]];
   const TESTS = [["none", "No test"], ["hold", "Hold back 10%"], ["half", "50/50"]];
   const OUT = [["staff", "Emergent people"], ["users", "People already using it"]];
@@ -464,8 +468,8 @@
   const lbl = (list, k) => (list.find((x) => x[0] === k) || [, ""])[1];
   const specOf = (r) => {
     const sp = (r.spec ||= {}), sz = chosenSize(r);
-    // Where it shows follows the size until someone picks it.
-    if (!sp.where || sp.whereAuto !== false) sp.where = sz === "big" ? ["popup", "updates"] : sz === "improvement" ? ["updates"] : ["updates", "home"];
+    // The internal day follows the size until someone picks it: a big launch gives the team a week, a feature three days.
+    if (sp.intDays == null || sp.intAuto !== false) sp.intDays = sz === "big" ? 7 : sz === "improvement" ? 0 : 3;
     sp.often ||= "once"; sp.test ||= "none"; sp.win ||= "24h"; sp.out ||= ["staff", "users"]; sp.goal ??= ""; sp.flag ??= "";
     return sp;
   };
@@ -473,21 +477,21 @@
   const sChip = (on, kind, k, v, label) => `<button class="n3-chip ${on ? "on" : ""}" role="${kind === "radio" ? "radio" : "checkbox"}" aria-checked="${on}" data-act="n3Spec" data-k="${k}" data-v="${esc(v)}" ${kind === "box" ? 'data-multi="1"' : ""}>${kind === "radio" ? radio(on) : box(on)}<span>${esc(label)}</span></button>`;
   ACT.n3Spec = (el) => {
     const sp = specOf(S.req), k = el.dataset.k, v = el.dataset.v;
-    if (k === "where") sp.whereAuto = false;
+    if (k === "intDays") { sp.intAuto = false; sp.intDays = Number(v); return; }
     if (el.dataset.multi) { const a = new Set(sp[k] || []); a.has(v) ? a.delete(v) : a.add(v); sp[k] = [...a]; }
     else sp[k] = v;
   };
   IN.n3SpecIn = (el) => { specOf(S.req)[el.dataset.k] = el.value; return true; };
   const RAIL_INTRO = {
     what: ["What are you launching?", ""],
-    who: ["Who sees it?", ""],
-    day: ["When and where does it show?", ""],
-    plan: ["Check the plan", "Switch off what this launch doesn't need."],
+    who: ["Who gets it?", ""],
+    day: ["When does it launch?", "The team gets it first, then everyone."],
+    plan: ["Where do people hear about it?", "Each channel's touchpoints come from the playbook for this size. Switch off what this launch doesn't need."],
   };
   const lineOf = () => ((S.copy.__req || {}).line || "").trim();
   const wordsN = () => { const c = S.copy.__req || {}; return WORDS.filter(([k]) => (c[k] || "").trim()).length + ((S.pics.__req || {}).wide ? 1 : 0); };
-  const railReady = (r, i) => (i === 0 ? !!r.name.trim() && !!lineOf() && !!chosenSize(r) && !!specOf(r).goal.trim() : i === 1 ? whoDone(r) : i === 2 ? !!(r.nodate || r.picked) && specOf(r).where.length > 0 : true);
-  const railMissing = (r, i) => (i === 0 ? [!r.name.trim() && "a name", !lineOf() && "a description", !chosenSize(r) && "a size", !specOf(r).goal.trim() && "a goal"].filter(Boolean) : i === 1 ? whoMissing(r) : i === 2 ? [!(r.nodate || r.picked) && "a day", !specOf(r).where.length && "where it shows"].filter(Boolean) : []);
+  const railReady = (r, i) => (i === 0 ? !!r.name.trim() && !!lineOf() && !!chosenSize(r) && !!specOf(r).goal.trim() : i === 1 ? whoDone(r) : i === 2 ? !!(r.nodate || r.picked) : true);
+  const railMissing = (r, i) => (i === 0 ? [!r.name.trim() && "a name", !lineOf() && "a description", !chosenSize(r) && "a size", !specOf(r).goal.trim() && "a goal"].filter(Boolean) : i === 1 ? whoMissing(r) : i === 2 && !(r.nodate || r.picked) ? ["a day"] : []);
   const railGo = (s) => { const r = S.req; if (r.sumOpen) delete r.sumOpen[s]; r.rs = s; r.rsMax = Math.max(r.rsMax || 0, s); if (s > 0) r.whoSeen = true; r.f = [0, 0, 1, 3][s]; r.f3max = Math.max(r.f3max || 0, r.f); document.querySelector(".main")?.scrollTo(0, 0); };
   ACT.n3RNext = () => {
     const r = S.req, i = r.rs || 0;
@@ -504,15 +508,15 @@
     return [
       [["n3a-name", "Name", !!r.name.trim()], ["n3a-line", "Description", !!lineOf()], ["n3a-size", "Size", !!chosenSize(r)], ["n3a-goal", "Goal", !!specOf(r).goal.trim()]],
       [["n3a-aud", "Audience", !!a.aud], ["n3a-plans", "Plans", !!a.plans], ["n3a-plat", "Platforms", !!a.plat], ["n3a-region", "Regions", !!a.region]],
-      [["n3a-day", "Day", !!(r.nodate || r.picked)], ["n3a-time", "Time", !!(r.picked && !r.nodate)], ["n3a-where", "Where it shows", !!specOf(r).where.length], ["n3a-often", "How often", true, true]],
-      [["n3a-plan", "Touchpoints", false]],
+      [["n3a-day", "Day", !!(r.nodate || r.picked)], ["n3a-time", "Time", !!(r.picked && !r.nodate)], ["n3a-int", "Internal day", true, true], ["n3a-flag", "Flag", !!specOf(r).flag.trim(), true]],
+      [["n3a-plan", "Channels", false]],
     ];
   }
   function railChose(r, i) {
     const sz = chosenSize(r);
     if (i === 0) return [r.name.trim(), sz && SIZE[sz] ? SIZE[sz].name : ""].filter(Boolean).join(" · ");
     if (i === 1) return whoDone(r) ? whoLine(r.t) : "";
-    if (i === 2) return r.nodate ? "No date yet" : r.picked ? [`${fmtDay(parseISO(r.date))}, ${V1.launchTime(r)}`, ...specOf(r).where.map((w) => lbl(SURF, w))].join(" · ") : "";
+    if (i === 2) return r.nodate ? "No date yet" : r.picked ? `Internal ${fmtDM(intDay(r))} · Everyone ${fmtDM(parseISO(r.date))}` : "";
     return "";
   }
   function railNav(r) {
@@ -550,7 +554,8 @@
     const sp = specOf(r);
     const inp = `<span class="nl-namef ev-in"><input class="nl-namei" data-in="n3SpecIn" data-k="goal" maxlength="60" value="${esc(sp.goal)}" placeholder="e.g. Start a video job" aria-label="Goal"></span>`;
     const sug = `<div class="n3-chips n3g-sug">${GOALS.map((g) => `<button class="n3-chip ${sp.goal === g ? "on" : ""}" data-act="n3Spec" data-k="goal" data-v="${esc(g)}"><span>${esc(g)}</span></button>`).join("")}</div>`;
-    return q("n3a-goal", "Goal", "The one thing people should do. Results counts it as the launch working.", inp + sug);
+    const win = `<div class="n3g-win"><span class="n3ms-k">Counted within</span><div class="n3-chips" role="group" aria-label="Counted within">${WIN.map(([v, n]) => sChip(sp.win === v, "radio", "win", v, n)).join("")}</div></div>`;
+    return q("n3a-goal", "Goal", "The one thing people should do. Results counts it as the launch working.", inp + sug + win + `<p class="n3ms-n">Tracked as <code>${slugOf(r)}_shown</code>, <code>_clicked</code> and <code>_closed</code>.</p>`);
   }
   ICONS.file ||= '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/>';
   /* Design: the words and pictures every touchpoint starts from. Its own card, apart from the questions, and
@@ -574,9 +579,7 @@
     const everywhere = a.region && t.regions.includes("Global");
     const chips = (label, html) => `<div class="n3-chips" role="group" aria-label="${label}">${html}</div>`;
     const sp = specOf(r);
-    const more = q("n3a-flag", "Flag", "The feature flag that turns it on, if there is one", `<span class="nl-namef ev-in"><input class="nl-namei n3-mono" data-in="n3SpecIn" data-k="flag" maxlength="48" value="${esc(sp.flag)}" placeholder="e.g. workspaces_launch" aria-label="Flag"></span>`, { opt: true, row: true })
-      + q("n3a-test", "Test", "", chips("Test", TESTS.map(([v, n]) => sChip(sp.test === v, "radio", "test", v, n)).join("")), { row: true })
-      + q("n3a-out", "Leave out", "", chips("Leave out", OUT.map(([v, n]) => sChip(sp.out.includes(v), "box", "out", v, n)).join("")), { row: true });
+    const more = q("n3a-out", "Leave out", "", chips("Leave out", OUT.map(([v, n]) => sChip(sp.out.includes(v), "box", "out", v, n)).join("")), { row: true });
     return sheet(q("n3a-aud", "Rollout", "", chips("Audience", [["all", "Everyone"], ...V1.ROLLOUTS.map((x) => [x, `${ROLLS[x]}%`])].map(([v, n]) => chip(audOn(v), "radio", "n3Aud", "aud", v, n)).join("")), { row: true })
       + q("n3a-plans", "Plans", "", chips("Plans", Object.entries(V1.PLANS).map(([p, n]) => chip(a.plans && t.plans.includes(p), "box", "n3Pick", "plans", p, n)).join("")), { row: true })
       + q("n3a-plat", "Platforms", "", chips("Platforms", chip(a.plat && t.plat.includes("web"), "box", "n3Pick", "plat", "web", "Web") + chip(a.plat && t.plat.includes("mobile"), "box", "n3Pick", "plat", "mobile", "Mobile app")), { row: true })
@@ -586,12 +589,13 @@
     const dayKnown = r.picked && !r.nodate;
     return sheet(q("n3a-day", "Day", "", day(r, l))
       + q("n3a-time", "Time", "", dayKnown ? V1.timeRow(r) : `<p class="n3q-wait">${r.nodate ? "Set with the day, once you pick one." : "Pick a day first."}</p>`, { row: true })
-      + railWhere(r));
+      + railWhen(r));
   }
-  function railWhere(r) {
-    const sp = specOf(r), chips = (label, html) => `<div class="n3-chips" role="group" aria-label="${label}">${html}</div>`;
-    return q("n3a-where", "Where it shows", "In the app. A pop-up gets more clicks than a slide, and more people closing it.", chips("Where it shows", SURF.map(([v, n]) => sChip(sp.where.includes(v), "box", "where", v, n)).join("")))
-      + q("n3a-often", "How often", "", chips("How often", OFTEN.map(([v, n]) => sChip(sp.often === v, "radio", "often", v, n)).join("")), { row: true });
+  function railWhen(r) {
+    const sp = specOf(r), chips = (label, html) => `<div class="n3-chips" role="group" aria-label="${label}">${html}</div>`, d = r.picked && !r.nodate ? parseISO(r.date) : null;
+    return q("n3a-int", "The team gets it", "Internal touchpoints are due by this day; everything people see counts from launch day.", chips("The team gets it", INT_DAYS.map(([v, n]) => sChip(sp.intDays === v, "radio", "intDays", v, d ? `${n} · ${fmtDM(addDays(d, -v))}` : n)).join("")))
+      + q("n3a-flag", "Flag", "Turned on for the team first, then for everyone", `<span class="nl-namef ev-in"><input class="nl-namei n3-mono" data-in="n3SpecIn" data-k="flag" maxlength="48" value="${esc(sp.flag)}" placeholder="e.g. workspaces_launch" aria-label="Flag"></span>`, { opt: true, row: true })
+      + q("n3a-test", "Test", "", chips("Test", TESTS.map(([v, n]) => sChip(sp.test === v, "radio", "test", v, n)).join("")), { row: true });
   }
   // Step 4: every touchpoint as a chip, by stage. The box keeps it or leaves it out; the name shows it on the right.
   const PV_SKIP = ["support-brief", "translations", "rollout-note", "pricing"]; const noPv = (k) => PV_SKIP.includes(k.id) || V1.isInt(k);
@@ -614,12 +618,7 @@
       return { id: k.id, name: k.name, out: cc.out, date: d ? V1.outDate(l, k) : null, rel: V1.outLabel(l, k), on, late: on && d && !V1.feasible(k),
         meta: `<span class="tvm">${V1.trackTag(V1.trackOf(k))}<span>${V1.isInt(k) ? "" : `${esc(w.name)} · `}${esc(k.owner)}${k.optional ? " · Optional" : ""}</span></span>`,
         side: `${noPv(k) ? "" : `<button class="btn sm ghost" data-act="v1PkPv" data-i="${k.id}">Preview</button>`}<label class="sw n3-sw"><input type="checkbox" role="switch" data-in="v1Pick" data-i="${k.id}" ${on ? "checked" : ""} aria-label="Keep ${esc(k.name)}"><i></i></label>` }; });
-    const sp = specOf(r), sl = slugOf(r);
-    const measure = `<div class="n3ms">${q("n3a-measure", "How it's measured", "", `<div class="n3ms-g"><span class="n3ms-k">Success</span><span class="n3ms-v">${sp.goal.trim() ? esc(sp.goal) : `<button class="n3-link" data-act="n3RGo" data-s="0">Add a goal</button>`}</span></div>
-        <div class="n3ms-g"><span class="n3ms-k">Within</span><div class="n3-chips" role="group" aria-label="Within">${WIN.map(([v, n]) => sChip(sp.win === v, "radio", "win", v, n)).join("")}</div></div>
-        <div class="n3ms-g"><span class="n3ms-k">Events</span><span class="n3ms-ev">${["shown", "clicked", "closed"].map((e) => `<code>${sl}_${e}</code>`).join("")}</span></div>
-        <p class="n3ms-n">Results follows these from launch day: who saw it, who clicked, and who did the goal.</p>`)}</div>`;
-    return `<section class="nl-card n3q-sheet">${measure}<div class="n3k-top"><span class="grow"><b class="tnum">${picked.length}</b> of ${all.length} touchpoints · ${plural(teams, "team")} · first due ${d ? fmtDay(addDays(d, -z.first)) : `${z.first} days before`}</span>${all.some((k) => k.optional && picks.has(k.id)) ? `<button class="btn sm ghost" data-act="n3OptOff">Untick optional</button>` : ""}<button class="btn sm ghost" data-act="v1PickReset">Reset</button></div></section>
+    return `<section class="nl-card n3q-sheet"><div class="n3k-top"><span class="grow"><b class="tnum">${picked.length}</b> of ${all.length} touchpoints · ${plural(teams, "team")} · first due ${d ? fmtDay(addDays(d, -z.first)) : `${z.first} days before`}</span>${all.some((k) => k.optional && picks.has(k.id)) ? `<button class="btn sm ghost" data-act="n3OptOff">Untick optional</button>` : ""}<button class="btn sm ghost" data-act="v1PickReset">Reset</button></div></section>
       <div class="n3r-tl" id="n3a-plan">${V1.tlView({ key: "n3r", l, d, time: d ? V1.launchTime(r) : "", rows, mode: "list" })}</div>`;
   }
 
@@ -762,39 +761,6 @@
       return `<button class="n3t-b ${i === at ? "on" : done ? "done" : ""}" data-act="n3RGo" data-s="${i}" ${off ? "disabled" : ""} aria-current="${i === at ? "step" : "false"}"><span class="n3t-c" aria-hidden="true">${done ? icon("check", 12) : `<span class="tnum">${i + 1}</span>`}</span>${esc(name)}</button>`;
     }).join("")}</nav>`;
   }
-  /* 18 Dec, Two boxes: the right box is the launch, then one section a step. A section's head says the step and what
-     was chosen in a line; open, it lists each answer and, for the open step, its check (where people see it, the
-     reach, the day check, the plan). The open step's section is open; any other opens and closes on a click, and
-     Edit goes back to that step. Nothing to close: it is the page, not a pop-up. */
-  function railSum(key, r, l, foot) {
-    const at = r.rs || 0, max = r.rsMax || 0, a = ans(r), t = r.t || {}, sz = chosenSize(r), line = lineOf(), dayKnown = r.picked && !r.nodate, sp = specOf(r);
-    const card = railCard(key, r, l, null);
-    const extra = (() => { const i = card.indexOf('<div class="n3c-b">'); return i < 0 ? "" : card.slice(i, card.lastIndexOf("</section>")); })();
-    const tiles = (/<div class="n3c-t">([\s\S]*?)<\/div><div class="n3c-b">/.exec(card) || [, ""])[1];
-    const val = (k, v, none) => `<div class="n3m-r"><span class="n3m-k">${k}</span>${v ? `<span class="n3m-v">${v}</span>` : `<span class="n3m-v none">${none || "Not yet"}</span>`}</div>`;
-    const rows = [
-      val("Name", r.name.trim() ? esc(r.name) : "") + val("Description", line ? esc(line) : "") + val("Size", sz && SIZE[sz] ? SIZE[sz].name : "", "Not picked yet") + val("Goal", sp.goal.trim() ? esc(sp.goal) : ""),
-      val("Rollout", a.aud ? (t.aud === "rollout" ? `${ROLLS[t.rollout]}% of people first` : "Everyone") : "") + val("Plans", a.plans ? (t.plans || []).map((x) => V1.PLANS[x]).join(", ") : "")
-        + val("Platforms", a.plat ? (t.plat || []).map((x) => (x === "mobile" ? "Mobile app" : "Web")).join(", ") : "") + val("Regions", a.region ? ((t.regions || []).includes("Global") ? "Everywhere" : (t.regions || []).join(", ")) : "")
-        + val("Flag", sp.flag.trim() ? `<code>${esc(sp.flag)}</code>` : "", "None") + val("Test", lbl(TESTS, sp.test)) + val("Left out", sp.out.map((o) => lbl(OUT, o)).join(", "), "Nobody"),
-      val("Day", dayKnown ? fmtDay(parseISO(r.date)) : r.nodate ? "No date yet" : "", "Not picked yet") + val("Time", dayKnown ? esc(V1.launchTime(r)) : "")
-        + val("Shows in", sp.where.map((w) => lbl(SURF, w)).join(", "), "Not picked yet") + val("How often", lbl(OFTEN, sp.often)),
-      val("Success", sp.goal.trim() ? `${esc(sp.goal)}, within ${lbl(WIN, sp.win)}` : "", "Add a goal") + val("Events", `${slugOf(r)}_shown, _clicked, _closed`),
-    ];
-    const opened = r.sumOpen || {}, isOpen = (i) => (i in opened ? opened[i] : i === at);
-    const sec = (i) => {
-      const [, name] = RAIL_STEPS[i], st = i === at ? "on" : i < at || (i <= max && railReady(r, i)) ? "done" : "todo", open = isOpen(i);
-      const chose = st === "done" ? railChose(r, i) : "", say = chose || (i === at ? "Answering now" : RAIL_ASKS[i]);
-      const body = (rows[i] ? `<div class="n3m-rs">${rows[i]}</div>` : "") + (i === at ? extra : "") + (i === 3 && i !== at && sz ? `<div class="n3c-t">${tiles}</div>` : "");
-      const canGo = i !== at && (i <= max || (i === at + 1 && railReady(r, at)));
-      return `<section class="n3m-s ${st} ${open ? "open" : ""}">
-        <div class="n3m-h"><button class="n3m-t" data-act="n3SumT" data-s="${i}" aria-expanded="${open}"><span class="n3m-c" aria-hidden="true">${st === "done" ? icon("check", 12) : `<span class="tnum">${i + 1}</span>`}</span><span class="grow"><b>${esc(name)}</b><span class="n3m-say ellipsis">${esc(say)}</span></span>${icon("chevD", 16)}</button>${canGo ? `<button class="btn sm ghost n3m-go" data-act="n3RGo" data-s="${i}">${st === "done" ? "Edit" : "Go"}</button>` : ""}</div>
-        ${open ? `<div class="n3m-b">${body || `<p class="n3c-empty">${esc(RAIL_ASKS[i])}</p>`}</div>` : ""}
-      </section>`;
-    };
-    const head = `<header class="n3m-top"><span class="n3c-ic">${esc(r.icon)}</span><span class="grow"><span class="n3c-nm"><b class="${r.name.trim() ? "" : "none"}">${r.name.trim() ? esc(r.name) : "Untitled launch"}</b>${sz && SIZE[sz] ? `<span class="n3c-sz">${SIZE[sz].name}</span>` : ""}</span><span class="n3m-line ${line ? "" : "none"}">${line ? esc(line) : "Description"}</span></span></header>`;
-    return `<section class="nl-card n3m" aria-label="Your launch"><div class="n3m-in">${head}${sz ? `<div class="n3c-t n3m-tiles">${tiles}</div>` : ""}${RAIL_STEPS.map((_, i) => sec(i)).join("")}</div>${foot ? `<footer class="n3m-foot">${foot}</footer>` : ""}</section>`;
-  }
   ACT.n3SumT = (el) => { const r = S.req, i = Number(el.dataset.s), at = r.rs || 0; r.sumOpen ||= {}; const was = i in r.sumOpen ? r.sumOpen[i] : i === at; r.sumOpen[i] = !was; };
   function railPage(r, l) {
     r.rs = r.rs || 0; r.rsMax = Math.max(r.rsMax || 0, r.rs);
@@ -802,12 +768,12 @@
     const dir = S.n3RLast == null || S.n3RLast === r.rs ? "" : r.rs > S.n3RLast ? "fwd" : "back";
     S.n3RLast = r.rs;
     const pv = key === "plan" ? previewPage(r, l) : null;
-    const body = key === "what" ? railWhat(r) : key === "who" ? railWho(r) : key === "day" ? railDay(r, l) : railPick(r, l);
+    const body = key === "what" ? railWhat(r) : key === "who" ? railWho(r) : key === "day" ? railDay(r, l) : SPLIT() ? railChannels(r, l) : railPick(r, l);
     const [ttl, line] = RAIL_INTRO[key];
     const last = r.rs === 3, ok = railReady(r, r.rs);
     // The foot says what's still to choose, or where Continue goes; on the last step, what Create does.
     let short = ok ? `Next: ${RAIL_STEPS[r.rs + 1] ? RAIL_STEPS[r.rs + 1][1] : ""}` : `Still to choose: ${railMissing(r, r.rs).join(", ")}`;
-    if (last) { const ks = kitFor(l), tm = new Set(ks.map((k) => k.owner)).size; short = `Create puts it on the calendar${r.picked && !r.nodate ? ` for <b>${fmtDay(parseISO(r.date))}</b>` : ""} and <b>${plural(ks.length, "touchpoint")}</b> in My items for ${plural(tm, "team")}.`; }
+    if (last) { const pk = picksOf(r, l), ks = V1.allItems(l).filter((k) => pk.has(k.id)), tm = new Set(ks.map((k) => k.owner)).size; short = `Create puts it on the calendar${r.picked && !r.nodate ? ` for <b>${fmtDay(parseISO(r.date))}</b>` : ""} and <b>${plural(ks.length, "touchpoint")}</b> in My items for ${plural(tm, "team")}.`; }
     // Two boxes: the same words and buttons sit at the foot of the launch box (the page foot shows only where that box drops under the questions).
     const foot = `<span class="nl-fs n3-fs">${short}</span><span class="n3m-btns">${r.rs ? `<button class="btn" data-act="n3RBack">Back</button>` : ""}<button class="btn primary ${ok ? "" : "n3-wait"}" data-act="${last ? "v1ReqCreate" : "n3RNext"}" ${ok ? "" : 'aria-disabled="true"'}>${last ? "Create launch" : "Continue"}</button></span>`;
     return `<div class="page v1p rqp nlp n3p rail ${SPLIT() ? "split" : ""} n3r-at-${key}">
@@ -820,7 +786,7 @@
             ${body.replace('<section class="nl-card n3q-sheet">', `<section class="nl-card n3q-sheet n3s2"><header class="n3s2-h"><h1>${esc(ttl)}</h1>${line ? `<p>${esc(line)}</p>` : ""}</header>`)}
           </div>
         </div>
-        <aside class="n3r-side" aria-label="Your launch">${SPLIT() ? railSum(key, r, l, foot) : railCard(key, r, l, pv)}</aside>
+        <aside class="n3r-side" aria-label="Your launch">${SPLIT() ? railCarry(key, r, l, foot) : railCard(key, r, l, pv)}</aside>
       </div>
       ${"" /* The foot belongs to the page, not the questions' column: it sits at the window's foot on every step and
         width, lined up under the questions, whether the launch card is beside them or below. */}
@@ -829,6 +795,57 @@
         <button class="btn primary ${ok ? "" : "n3-wait"}" data-act="${last ? "v1ReqCreate" : "n3RNext"}" ${ok ? "" : 'aria-disabled="true"'}>${last ? "Create launch" : "Continue"}</button></div></div>
     </div>`;
   }
+  /* 18 Dec: Channels. One row a channel, in the order people meet them: a switch for the whole channel, how many of
+     its touchpoints are on, and when they go out. A row opens to its touchpoints. How often sits with In the product. */
+  function railChannels(r, l) {
+    if (!r.picks) r.picks = [...V1.reqParts.defaultPicks(l)];
+    const all = V1.allItems(l), picks = picksOf(r, l), d = r.picked && !r.nodate ? parseISO(r.date) : null, sp = specOf(r), open = (r.chOpen ||= {});
+    const span = (ks) => { const ds = ks.map((k) => V1.outDate(l, k)).filter(Boolean).sort((x, y) => x - y); return !ds.length ? (d ? "" : "Dated when you pick a day") : sameDay(ds[0], ds[ds.length - 1]) ? fmtDay(ds[0]) : `${fmtDay(ds[0])} – ${fmtDay(ds[ds.length - 1])}`; };
+    const rows = CHANNELS.map(([c, name, ic]) => {
+      const ks = all.filter((k) => chOf(k) === c); if (!ks.length) return "";
+      const on = ks.filter((k) => picks.has(k.id)), isOpen = !!open[c], late = d ? on.filter((k) => !V1.feasible(k)).length : 0;
+      const list = isOpen ? `<ul class="n3ch-ks">${ks.map((k) => { const kOn = picks.has(k.id), kl = kOn && d && !V1.feasible(k);
+        return `<li class="${kOn ? "" : "off"}"><label class="n3ch-k"><input type="checkbox" data-in="v1Pick" data-i="${k.id}" ${kOn ? "checked" : ""}>${box(kOn)}<span class="grow"><b>${esc(k.name)}</b><span>${esc(V1.cat(k).what || "")}</span></span><span class="n3ch-d tnum">${kl ? "Too late" : esc(V1.outLabel(l, k))}</span></label>${noPv(k) ? "" : `<button class="btn sm ghost" data-act="v1PkPv" data-i="${k.id}">Preview</button>`}</li>`; }).join("")}</ul>` : "";
+      const often = c === "home" && on.length ? `<div class="n3ch-often"><span class="n3ms-k">How often</span><div class="n3-chips" role="group" aria-label="How often">${OFTEN.map(([v, n]) => sChip(sp.often === v, "radio", "often", v, n)).join("")}</div></div>` : "";
+      return `<section class="n3ch ${on.length ? "" : "off"} ${isOpen ? "open" : ""}">
+        <div class="n3ch-h"><button class="n3ch-t" data-act="n3ChOpen" data-c="${c}" aria-expanded="${isOpen}"><span class="n3ch-ic">${icon(ic, 16)}</span><span class="grow"><b>${esc(name)}</b><span>${on.length} of ${ks.length} · ${esc(c === "int" && d ? `due by ${fmtDay(intDay(r))}` : span(on.length ? on : ks))}${late ? ` · ${late} too late` : ""}</span></span>${icon("chevD", 16)}</button>
+          <label class="sw n3-sw"><input type="checkbox" role="switch" data-in="n3ChAll" data-c="${c}" ${on.length ? "checked" : ""} aria-label="${esc(name)}"><i></i></label></div>
+        ${often}${list}</section>`;
+    }).join("");
+    return `<section class="nl-card n3q-sheet n3chs" id="n3a-plan">${rows}</section>`;
+  }
+  ACT.n3ChOpen = (el) => { const o = (S.req.chOpen ||= {}); o[el.dataset.c] = !o[el.dataset.c]; };
+  IN.n3ChAll = (el) => { const r = S.req, l = draft(), set = picksOf(r, l), c = el.dataset.c;
+    V1.allItems(l).filter((k) => chOf(k) === c).forEach((k) => { if (el.checked) { if (!r.chOff || !r.chOff[k.id]) set.add(k.id); } else set.delete(k.id); });
+    if (el.checked && ![...set].some((id) => chOf(V1.allItems(l).find((k) => k.id === id) || {}) === c)) V1.allItems(l).filter((k) => chOf(k) === c && !k.optional).forEach((k) => set.add(k.id));
+    r.picks = [...set]; return true; };
+
+  /* 18 Dec: the right box carries forward only what a choice changes for the steps after it, never what was just
+     typed. Each line names the step it came from (a click goes back to it); the day check shows only with a problem. */
+  function railCarry(key, r, l, foot) {
+    const at = r.rs || 0, sz = chosenSize(r), sp = specOf(r), a = ans(r), t = r.t || {}, d = r.picked && !r.nodate ? parseISO(r.date) : null;
+    const sh = railShape(r, l), picked = sh.picked, teams = new Set(picked.map((k) => k.owner)).size, z = V1.reqSize ? V1.reqSize(r) : { first: 0 };
+    const line = (i, label, value, sub, tone) => `<div class="n3f ${tone || ""}"><div class="n3f-h"><span class="n3f-k">${label}</span><button class="n3f-from" data-act="n3RGo" data-s="${i}">${esc(RAIL_STEPS[i][1])}</button></div><div class="n3f-v">${value}</div>${sub ? `<div class="n3f-s">${sub}</div>` : ""}</div>`;
+    const out = [];
+    if (sz) out.push(line(0, "The plan", `${plural(picked.length, "touchpoint")} from ${plural(teams, "team")}`, d ? `Work starts ${fmtDay(addDays(d, -z.first))}` : `Work starts ${z.first} days before launch day`));
+    if (sp.goal.trim()) out.push(line(0, "Success", `${esc(sp.goal)}, within ${lbl(WIN, sp.win)}`));
+    if (a.aud) { const pc = t.aud === "rollout" ? ROLLS[t.rollout] : 100, added = picked.filter((k) => k.why);
+      out.push(line(1, "Reach", pc === 100 ? "Everyone on launch day" : `${pc}% first, then everyone`, added.length ? added.map((k) => `${esc(k.name)} ${esc(WHY_SHORT[k.why] || "added")}`).join(" · ") : "")); }
+    if (d) out.push(line(2, "Dates", `Team ${fmtDM(intDay(r))} <span class="n3f-ar">→</span> Everyone ${fmtDM(d)}`, `${esc(V1.launchTime(r))}${sp.flag.trim() ? ` · <code>${esc(sp.flag)}</code>` : ""}${sp.test !== "none" ? ` · ${lbl(TESTS, sp.test)}` : ""}`));
+    else if (r.nodate) out.push(line(2, "Dates", "No date yet", "The plan gets its dates when you pick one"));
+    if (d && at >= 2) { const card = railCard("day", r, l, null), m = /<div class="n3c-dv (warn|bad)">[\s\S]*?<\/span><\/span><\/div>(?:<div class="dv-opts[\s\S]*?<\/div>|<button class="n3c-try"[\s\S]*?<\/button>)?/.exec(card); if (m) out.push(`<div class="n3f-dv">${m[0]}</div>`); }
+    if (at >= 3 || r.rsMax >= 3) { const by = CHANNELS.map(([c, name]) => [name, picked.filter((k) => chOf(k) === c).length]).filter(([, n]) => n);
+      out.push(line(3, "Channels", `<span class="n3f-chs">${by.map(([n, c]) => `<span>${esc(n)} <b class="tnum">${c}</b></span>`).join("")}</span>`)); }
+    const head = `<header class="n3f-top"><span class="n3c-ic">${esc(r.icon)}</span><b class="ellipsis ${r.name.trim() ? "" : "none"}">${r.name.trim() ? esc(r.name) : "New launch"}</b>${sz && SIZE[sz] ? `<span class="n3c-sz">${SIZE[sz].name}</span>` : ""}</header>`;
+    return `<section class="nl-card n3m n3fw" aria-label="What carries forward">${head}<div class="n3m-in">${out.length ? out.join("") : `<p class="n3f-empty">What your choices mean for the plan shows here: touchpoints, reach, dates and channels.</p>`}</div>${foot ? `<footer class="n3m-foot">${foot}</footer>` : ""}</section>`;
+  }
+
+  // A finished launch keeps its decisions, and its internal day.
+  const createS = ACT.v1ReqCreate;
+  ACT.v1ReqCreate = (el, e) => { const sp = S.req.spec ? JSON.parse(JSON.stringify(S.req.spec)) : null, n = LAUNCHES.length, out = createS(el, e); if (sp && LAUNCHES.length > n) { const l = LAUNCHES[LAUNCHES.length - 1]; l.spec = sp; l.intDays = sp.intDays; } return out; };
+  // Internal touchpoints are due by the team's day: one that would land later moves up to it.
+  const outD = V1.outDate;
+  V1.outDate = (l, k) => { const o = outD(l, k); if (!o || !l || !V1.isInt(k)) return o; const n = l.id === "__req" ? (S.req.spec ? S.req.spec.intDays : null) : l.intDays; if (n == null) return o; const cap = addDays(launchDate(l), -n); return o > cap ? cap : o; };
   // A finished launch starts the next one from the top; leaving forgets the slide direction.
   AFTER.push((route) => { if (route && route.name !== "new") S.n3Last = null; if (S.req && S.req.step === 0 && !S.req.name && S.req.f == null) S.req.f = 0; });
 })();

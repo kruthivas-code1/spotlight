@@ -100,3 +100,57 @@ html[data-version="v1"] .n3ms-ev { display: flex; flex-wrap: wrap; gap: 8px; }
 html[data-version="v1"] .n3ms-ev code { font-size: 12px; line-height: 16px; padding: 4px 8px; border-radius: 6px; background: var(--surface-fill-subtle); color: var(--content-secondary); }
 html[data-version="v1"] .n3ms-n { margin: 0; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
 @media (max-width: 767px) { html[data-version="v1"] .n3ms-g { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+
+/* 18 Dec, round 4: the goal carries its window; When asks two days; Channels is one row a channel; the right box
+   carries forward only what a choice changes, a line each, with the step it came from. */
+html[data-version="v1"] .n3g-win { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+html[data-version="v1"] .n3a-goal .n3ms-n, html[data-version="v1"] #n3a-goal .n3ms-n { margin-top: 12px; }
+html[data-version="v1"] .n3ms-n code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+
+html[data-version="v1"] .n3chs { padding: 0; overflow: hidden; }
+html[data-version="v1"] .n3ch + .n3ch { border-top: 1px solid var(--border-subtle); }
+html[data-version="v1"] .n3ch-h { display: flex; align-items: center; gap: 12px; padding-right: 24px; transition: background-color .15s ease; }
+html[data-version="v1"] .n3ch-h:hover { background: var(--surface-fill-subtle); }
+html[data-version="v1"] .n3ch-t { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 16px 0 16px 24px; border: 0; background: none; font: inherit; text-align: left; color: var(--content-primary); cursor: pointer; }
+html[data-version="v1"] .n3ch-t .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+html[data-version="v1"] .n3ch-t b { font-size: 14px; line-height: 16px; font-weight: 600; }
+html[data-version="v1"] .n3ch-t .grow > span { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+html[data-version="v1"] .n3ch-t > svg { flex: none; color: var(--content-tertiary); transition: transform .2s ease; }
+html[data-version="v1"] .n3ch.open .n3ch-t > svg { transform: rotate(180deg); }
+html[data-version="v1"] .n3ch-ic { width: 32px; height: 32px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--surface-fill-subtle); color: var(--content-secondary); }
+html[data-version="v1"] .n3ch.off .n3ch-t b, html[data-version="v1"] .n3ch.off .n3ch-ic { color: var(--content-tertiary); }
+html[data-version="v1"] .n3ch-often { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 0 24px 16px 68px; }
+html[data-version="v1"] .n3ch-ks { list-style: none; margin: 0; padding: 0 24px 12px 68px; display: flex; flex-direction: column; }
+html[data-version="v1"] .n3ch-ks li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border-subtle); }
+html[data-version="v1"] .n3ch-ks li.off .n3ch-k b { color: var(--content-tertiary); }
+html[data-version="v1"] .n3ch-k { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+html[data-version="v1"] .n3ch-k input { position: absolute; opacity: 0; pointer-events: none; }
+html[data-version="v1"] .n3ch-k .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+html[data-version="v1"] .n3ch-k b { font-size: 14px; line-height: 16px; font-weight: 450; color: var(--content-primary); }
+html[data-version="v1"] .n3ch-k .grow > span { font-size: 12px; line-height: 16px; color: var(--content-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-version="v1"] .n3ch-d { flex: none; font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+
+html[data-version="v1"] .n3f-top { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); }
+html[data-version="v1"] .n3f-top .n3c-ic { width: 32px; height: 32px; font-size: 16px; border-radius: 8px; }
+html[data-version="v1"] .n3f-top b { font-size: 14px; line-height: 16px; font-weight: 600; min-width: 0; }
+html[data-version="v1"] .n3f-top b.none { color: var(--content-tertiary); }
+html[data-version="v1"] .n3fw .n3m-in { padding: 4px 0; }
+html[data-version="v1"] .n3f { padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; animation: n3f-in .24s ease; }
+html[data-version="v1"] .n3f + .n3f, html[data-version="v1"] .n3f + .n3f-dv, html[data-version="v1"] .n3f-dv + .n3f { border-top: 1px solid var(--border-subtle); }
+html[data-version="v1"] .n3f-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+html[data-version="v1"] .n3f-k { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+html[data-version="v1"] .n3f-from { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; line-height: 16px; color: var(--content-tertiary); cursor: pointer; opacity: 0; transition: opacity .15s ease, color .15s ease; }
+html[data-version="v1"] .n3f:hover .n3f-from, html[data-version="v1"] .n3f-from:focus-visible { opacity: 1; }
+html[data-version="v1"] .n3f-from:hover { color: var(--content-primary); }
+html[data-version="v1"] .n3f-v { font-size: 14px; line-height: 24px; font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n3f-ar { color: var(--content-tertiary); font-weight: 450; }
+html[data-version="v1"] .n3f-s { font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+html[data-version="v1"] .n3f-s code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+html[data-version="v1"] .n3f-chs { display: flex; flex-wrap: wrap; gap: 8px; font-weight: 450; }
+html[data-version="v1"] .n3f-chs span { font-size: 12px; line-height: 16px; padding: 4px 8px; border-radius: 6px; background: var(--surface-fill-subtle); color: var(--content-secondary); }
+html[data-version="v1"] .n3f-chs b { color: var(--content-primary); font-weight: 600; }
+html[data-version="v1"] .n3f-dv { padding: 12px 20px 16px; display: flex; flex-direction: column; gap: 8px; }
+html[data-version="v1"] .n3f-empty { margin: 0; padding: 16px 20px; font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
+@keyframes n3f-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { html[data-version="v1"] .n3f { animation: none; } }
+@media (max-width: 767px) { html[data-version="v1"] .n3ch-often, html[data-version="v1"] .n3ch-ks { padding-left: 24px; } html[data-version="v1"] .n3f-from { opacity: 1; } }
