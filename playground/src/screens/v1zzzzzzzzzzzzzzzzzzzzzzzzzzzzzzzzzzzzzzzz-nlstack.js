@@ -163,21 +163,65 @@
     return `<div class="n6-blk"><h2>Needs attention</h2><ul class="n6-at">${out.map(([tone, t, s, x]) => `<li class="${tone}"><span class="n6-ai">${icon(tone === "info" ? "clock" : "alert", 16)}</span><span class="grow"><b>${esc(t)}</b><span>${esc(s)}</span>${x || ""}</span></li>`).join("")}</ul>${foot ? `<p class="n6-note">${foot}</p>` : ""}</div>`;
   }
 
+  /* 19 Dec, the right side as a quiet panel on the page (the default): how close it is to ready, the plan in a few
+     numbers with its tasks one click away, and what needs attention. ⌘K › New launch › Right side brings the card back. */
+  function panel(r, l) {
+    const dn = doneOf(r), n = dn.filter(Boolean).length, sz = chosenSize(r);
+    const ready = `<div class="n6-blk"><div class="n6-ph"><h2>Ready to create</h2><span class="tnum">${n} of 3</span></div>
+      <div class="n6-bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${n}"><i style="width:${(n / 3) * 100}%"></i></div>
+      <ul class="n6-rd">${SECS.map(([, t], i) => { const miss = missingOf(r, i), tot = need(r)[i].length;
+        return `<li class="${dn[i] ? "ok" : ""}"><button data-act="n6Open" data-s="${i}"><span class="n6-rc" aria-hidden="true">${dn[i] ? icon("check", 12) : ""}</span><span class="grow">${t}</span><span class="n6-rs">${dn[i] ? "Done" : miss.length === tot ? "To do" : `${miss.length} left`}</span></button></li>`; }).join("")}</ul></div>`;
+    if (!sz) return ready + `<div class="n6-blk"><h2>The plan</h2><p class="n6-note">Pick a launch size and the playbook's plan shows here.</p></div>`;
+    const all = V1.allItems(l), picks = picksOf(r, l), on = all.filter((k) => picks.has(k.id)), teams = [...new Set(on.map((k) => k.owner))];
+    const d = dOf(r), z = V1.req.sizeOf(sz), sp = specOf(r), rough = r.n6when === "approx" && r.rough ? parseISO(r.rough) : null;
+    const dates = d ? [["Work starts", fmtDay(addDays(d, -z.first))], ...(r.int6 ? [["Team gets it", r.int6 === "out" ? "Already has it" : r.int6Set ? fmtDay(addDays(d, -sp.intDays)) : "Not set"]] : []), ["Launch", `${fmtDay(d)}${r.time6 ? `, ${V1.clock(r.time)}` : ""}`]]
+      : rough ? [["Work starts", `Around ${fmtDM(addDays(rough, -z.first))}`], ["Launch", `${MON_LONG[rough.getMonth()]}, estimated`]] : [];
+    const counts = CHANNELS.map(([c, name, ic]) => [name, ic, on.filter((k) => chOf(k) === c).length]).filter(([, , x]) => x);
+    const added = on.filter((k) => k.why);
+    const planB = `<div class="n6-blk"><div class="n6-ph"><h2>The plan</h2><span>${esc(SIZE[sz].name)} playbook</span></div>
+      <p class="n6-big"><b class="tnum">${on.length}</b> tasks for <b class="tnum">${teams.length}</b> teams</p>
+      ${dates.length ? `<dl class="n6-dl">${dates.map(([k, v]) => `<div><dt>${k}</dt><dd class="tnum">${esc(v)}</dd></div>`).join("")}</dl>` : `<p class="n6-note">${r.n6when === "later" ? "Tasks get their dates when you set the launch day." : `Work starts ${z.first} days before launch day.`}</p>`}
+      <ul class="n6-cc">${counts.map(([nm, ic, x]) => `<li>${icon(ic, 14)}<span class="grow">${esc(nm)}</span><b class="tnum">${x}</b></li>`).join("")}</ul>
+      ${added.length ? `<p class="n6-note">Added for who it's for: ${esc(added.map((k) => k.name).join(", "))}</p>` : ""}
+      <button class="n6-rev" data-act="n6Rev" aria-expanded="${!!r.n6rev}">${r.n6rev ? "Hide the tasks" : "Review the tasks"}${icon("chevD", 14)}</button>
+      ${r.n6rev ? `<ul class="n6-chs">${chRows(r, l)}</ul>` : ""}</div>`;
+    return ready + planB + attention(r, l);
+  }
+  function chRows(r, l) {
+    const all = V1.allItems(l), picks = picksOf(r, l), d = dOf(r), openC = r.n6ch;
+    return CHANNELS.map(([c, name, ic]) => {
+      const ks = all.filter((k) => chOf(k) === c); if (!ks.length) return "";
+      const kOn = ks.filter((k) => picks.has(k.id)), isOpen = openC === c;
+      const list = isOpen ? `<ul class="n6-ks">${ks.map((k) => { const y = picks.has(k.id), late = y && d && !V1.feasible(k);
+        return `<li class="${y ? "" : "off"}"><label><input type="checkbox" data-in="n6Pick" data-i="${k.id}" ${y ? "checked" : ""}>${box(y)}<span class="grow"><b>${esc(k.name)}</b><span>${esc(k.owner)}${k.optional ? " · Optional" : ""}</span></span>${d ? `<i class="tnum ${late ? "late" : ""}">${late ? "Overdue at start" : `Due ${fmtDM(k.due)}`}</i>` : ""}</label></li>`; }).join("")}</ul>` : "";
+      return `<li class="n6-ch ${isOpen ? "open" : ""} ${kOn.length ? "" : "off"}"><button class="n6-cht" data-act="n6Ch" data-c="${c}" aria-expanded="${isOpen}"><span class="n6-chi">${icon(ic, 14)}</span><span class="grow">${esc(name)}</span><span class="tnum">${kOn.length} of ${ks.length}</span>${icon("chevD", 14)}</button>${list}</li>`;
+    }).join("");
+  }
+  ACT.n6Rev = () => { S.req.n6rev = !S.req.n6rev; };
+  S.n6Side = store.get("n6Side") === "card" ? "card" : "panel";
+
   function page(r, l) {
     const dn = doneOf(r), all3 = dn.every(Boolean), picks = picksOf(r, l), on = V1.allItems(l).filter((k) => picks.has(k.id));
     const fs = all3 ? `Creates ${plural(on.length, "task")} for ${plural(new Set(on.map((k) => k.owner)).size, "team")}` : "Complete all sections to create a launch";
     return `<div class="page v1p rqp nlp n6p">
       <div class="nl-top n6-top"><div class="nl-tt"><span class="nl-ic">${icon("plus", 16)}</span><span class="grow"><b class="ellipsis">New launch</b></span><button class="btn sm ghost" data-act="v1NlCancel">Cancel</button></div></div>
-      <div class="n6-wrap"><div class="n6-main">${[0, 1, 2].map((i) => section(i, r, l)).join("")}</div>
-        <aside class="n6-side" aria-label="Launch readiness"><div class="n6-card">${readiness(r)}${plan(r, l)}${attention(r, l)}</div></aside></div>
+      <div class="n6-wrap ${S.n6Side === "card" ? "" : "flow"}"><div class="n6-main">${S.n6draft ? `<div class="n6-dr">${icon("file", 16)}<span class="grow">You have a draft from earlier: <b>${esc(S.n6draft.req.name.trim() || "Untitled launch")}</b></span><button class="btn sm ghost" data-act="n6Toss">Discard</button><button class="btn sm" data-act="n6Resume">Continue it</button></div>` : ""}${[0, 1, 2].map((i) => section(i, r, l)).join("")}</div>
+        ${S.n6Side === "card" ? `<aside class="n6-side" aria-label="Launch readiness"><div class="n6-card">${readiness(r)}${plan(r, l)}${attention(r, l)}</div></aside>` : `<aside class="n6-side pan" aria-label="Launch readiness">${panel(r, l)}</aside>`}</div>
       <div class="n6-foot"><span class="n6-fs">${fs}</span><span class="grow"></span><button class="btn" data-act="n6Draft">Save draft</button><button class="btn primary" data-act="v1ReqCreate" ${all3 ? "" : 'disabled aria-disabled="true"'}>Create launch</button></div>
     </div>`;
   }
 
+  const started = (r) => !!(r && ((r.name && r.name.trim()) || r.manual || r.owner || r.n6when || Object.values(r.ans || {}).some(Boolean)));
+  AFTER.push((route) => { if (!route || route.name !== "new") S.n6in = false; });
+  ACT.n6Resume = () => { const d = S.n6draft; if (!d) return; S.req = d.req; if (d.copy) S.copy.__req = d.copy; S.n6draft = null; };
+  ACT.n6Toss = () => { const n = S.n6draft && S.n6draft.req.name.trim(); S.n6draft = null; store.set("nlDraft", null); toast(`${n || "The draft"} discarded`); };
   const prev = SCREENS.new;
   SCREENS.new = (route) => {
     if (!isV1() || !STACK()) return prev(route);
     if (V1.prefill) { const p = V1.prefill; Object.assign(S.req, p, { picked: !!p.date, month: p.date ? p.date.slice(0, 8) + "01" : S.req.month }); if (p.date) { S.req.n6when = "exact"; S.req.nodate = false; } V1.prefill = null; }
+    // New launch opens empty, every time. Anything from before (a draft kept on this device, or one left open) waits
+    // in one line at the top, to continue or discard: nothing is filled in unless you ask for it.
+    if (!S.n6in) { S.n6in = true; if (started(S.req)) { S.n6draft = { req: S.req, copy: S.copy.__req }; S.req = V1.reqFresh(); delete S.copy.__req; delete S.pick.__req; } }
     const r = S.req; if (r.n6at == null) r.n6at = -1;
     if (r.picks) S.pick.__req = new Set(r.picks); else delete S.pick.__req;
     return page(r, draft());

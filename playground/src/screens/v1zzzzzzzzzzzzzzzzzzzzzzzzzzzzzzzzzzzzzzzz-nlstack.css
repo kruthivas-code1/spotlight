@@ -159,3 +159,58 @@ html[data-version="v1"] .n6-foot .btn.primary:disabled { opacity: .4; cursor: no
   html[data-version="v1"] .n6-foot { padding: 12px 16px; flex-wrap: wrap; }
   html[data-version="v1"] .n6-fs { flex-basis: 100%; font-size: 12px; line-height: 16px; }
 }
+
+/* 19 Dec: the questions flow on the page, no card, and take the room; the right side is a quiet panel beside them. */
+html[data-version="v1"] .n6-wrap { max-width: 1320px; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; padding: 8px 40px 120px; }
+html[data-version="v1"] .n6-main { background: none; border: 0; border-radius: 0; overflow: visible; }
+html[data-version="v1"] .n6-sh { padding: 32px 0 16px; }
+html[data-version="v1"] button.n6-sh { padding: 24px 0; margin: 0; border-radius: 0; }
+html[data-version="v1"] button.n6-sh:hover { background: none; }
+html[data-version="v1"] button.n6-sh:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border-strong); }
+html[data-version="v1"] .n6-s:not(.shut)::before { left: 11px; top: 68px; bottom: 32px; }
+html[data-version="v1"] .n6-sb2 { padding: 0 0 32px 40px; }
+html[data-version="v1"] .n6-sh b { font-size: 18px; line-height: 28px; }
+html[data-version="v1"] .n6-dr { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: var(--surface-fill-subtle); font-size: 14px; line-height: 16px; color: var(--content-secondary); }
+html[data-version="v1"] .n6-dr > svg { flex: none; color: var(--content-tertiary); }
+html[data-version="v1"] .n6-dr b { font-weight: 600; color: var(--content-primary); }
+
+/* The panel: no box, hairlines between its parts */
+html[data-version="v1"] .n6-side.pan { top: 0; padding-top: 16px; max-height: calc(100vh - 140px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+html[data-version="v1"] .n6-side.pan .n6-blk { padding: 20px 0; gap: 12px; }
+html[data-version="v1"] .n6-side.pan .n6-blk h2 { font-size: 14px; line-height: 16px; }
+html[data-version="v1"] .n6-ph { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+html[data-version="v1"] .n6-ph > span { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+html[data-version="v1"] .n6-side.pan .n6-bar { height: 4px; border-radius: 6px; }
+html[data-version="v1"] .n6-side.pan .n6-bar i { border-radius: 6px; }
+html[data-version="v1"] .n6-big { margin: 0; font-size: 14px; line-height: 24px; color: var(--content-secondary); }
+html[data-version="v1"] .n6-big b { font-size: 24px; line-height: 32px; font-weight: 600; color: var(--content-primary); } /* tokens: literal — reason: the plan's one number, display size */
+html[data-version="v1"] .n6-dl { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+html[data-version="v1"] .n6-dl > div { display: flex; justify-content: space-between; gap: 12px; }
+html[data-version="v1"] .n6-dl dt { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+html[data-version="v1"] .n6-dl dd { margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n6-cc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+html[data-version="v1"] .n6-cc li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+html[data-version="v1"] .n6-cc li > svg { flex: none; color: var(--content-tertiary); }
+html[data-version="v1"] .n6-cc li .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-version="v1"] .n6-cc b { font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n6-rev { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--content-primary); cursor: pointer; }
+html[data-version="v1"] .n6-rev > svg { color: var(--content-tertiary); transition: transform .2s ease; }
+html[data-version="v1"] .n6-rev[aria-expanded="true"] > svg { transform: rotate(180deg); }
+html[data-version="v1"] .n6-rev:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Dark: the done marks go monochrome; the green reads loud on a dark page. */
+html[data-version="v1"][data-theme="dark"] .n6-n.ok, html[data-version="v1"][data-theme="dark"] .n6-rd li.ok .n6-rc { background: var(--content-primary); border-color: var(--content-primary); color: var(--surface-raised); }
+html[data-version="v1"][data-theme="dark"] .n6-bar i { background: var(--content-primary); }
+@media (prefers-color-scheme: dark) {
+  html[data-version="v1"]:not([data-theme="light"]) .n6-n.ok, html[data-version="v1"]:not([data-theme="light"]) .n6-rd li.ok .n6-rc { background: var(--content-primary); border-color: var(--content-primary); color: var(--surface-raised); }
+  html[data-version="v1"]:not([data-theme="light"]) .n6-bar i { background: var(--content-primary); }
+}
+
+@media (max-width: 1100px) { html[data-version="v1"] .n6-wrap { grid-template-columns: minmax(0, 1fr) 280px; gap: 40px; padding: 8px 24px 120px; } }
+@media (max-width: 900px) { html[data-version="v1"] .n6-wrap { grid-template-columns: minmax(0, 1fr); gap: 0; } html[data-version="v1"] .n6-side.pan { max-height: none; overflow: visible; border-top: 1px solid var(--border-subtle); } }
+@media (max-width: 767px) {
+  html[data-version="v1"] .n6-wrap { padding: 0 16px 140px; }
+  html[data-version="v1"] .n6-sh, html[data-version="v1"] button.n6-sh { padding: 24px 0 16px; }
+  html[data-version="v1"] .n6-sb2 { padding: 0 0 24px; }
+  html[data-version="v1"] .n6-dr { flex-wrap: wrap; }
+}
