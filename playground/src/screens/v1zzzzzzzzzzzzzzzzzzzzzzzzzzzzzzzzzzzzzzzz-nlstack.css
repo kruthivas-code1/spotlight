@@ -222,3 +222,10 @@ html[data-version="v1"] .n6-wrap { grid-template-columns: minmax(0, 1fr) 340px; 
 @media (max-width: 900px) { html[data-version="v1"] .n6-wrap { grid-template-columns: minmax(0, 1fr); } html[data-version="v1"] .n6-side.pan { border-top: 1px solid var(--border-subtle); max-height: none; } }
 html[data-version="v1"] .n6-side.pan { top: 80px; max-height: calc(100vh - 196px); }
 @media (max-width: 900px) { html[data-version="v1"] .n6-side.pan { top: auto; max-height: none; } }
+
+/* 19 Dec: the page's own side padding is the only margin (the columns line up with New launch and Cancel), and the
+   foot bar runs edge to edge across the page, past that padding. */
+html[data-version="v1"] .n6-wrap, html[data-version="v1"] .n6-wrap.flow { max-width: none; margin: 0; padding: 8px 0 120px; }
+html[data-version="v1"] .n6-foot { margin: 0 -32px; padding: 12px 32px; }
+@media (max-width: 1100px) { html[data-version="v1"] .n6-wrap, html[data-version="v1"] .n6-wrap.flow { padding: 8px 0 120px; } }
+@media (max-width: 767px) { html[data-version="v1"] .n6-wrap, html[data-version="v1"] .n6-wrap.flow { padding: 0 0 140px; } html[data-version="v1"] .n6-foot { margin: 0 -16px; padding: 12px 16px; } }
