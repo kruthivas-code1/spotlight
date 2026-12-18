@@ -59,10 +59,10 @@
     const late = k.late && k.status !== "approved";
     const cell = (label, val, sub, cls = "") => `<div class="lo-c"><span class="lo-cl">${label}</span><b class="${cls}">${val}</b>${sub ? `<span class="lo-cs ${cls}">${sub}</span>` : ""}</div>`;
     const facts = `<div class="lo-cells tp-cells">
-      ${cell("Ready by", k.due ? fmtDay(k.due) : V1.dueWords(k), k.status === "approved" ? "Approved" : late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : k.due ? `Due ${ago(k.due)}` : "", late ? "late-ink" : "")}
+      ${cell("Due date", k.due ? fmtDay(k.due) : V1.dueWords(k), k.status === "approved" ? "Approved" : late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : k.due ? `Due ${ago(k.due)}` : "", late ? "late-ink" : "")}
       ${cell("Reaches users", out ? fmtDay(out) : esc(V1.outLabel(l, k)), missed ? `Missed · ${ago(out)}` : out ? (daysFrom(TODAY, out) < 0 ? `Went out ${ago(out)}` : ago(out).replace(/^in/, "In").replace(/^today/, "Today").replace(/^tomorrow/, "Tomorrow")) : "", missed ? "late-ink" : "")}
       ${cell("Shows up", esc(w.name), "")}
-      ${cell("Made by", esc(k.owner), "")}</div>`;
+      ${cell("Team", esc(k.owner), "")}</div>`;
     const places = V1.placesInline && V1.momentsOf && V1.momentsOf(k).length > 1 ? `<div class="tp-places"><span>Where people meet it</span>${V1.placesInline(l, k)}</div>` : "";
 
     /* The work */

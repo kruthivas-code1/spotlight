@@ -44,7 +44,7 @@
       let meta = x.meta || "", trk = "", own = "";
       meta = meta.replace(/<span class="pc-tag [^"]*">[\s\S]*?<\/span>/, (m) => { trk = m; return ""; });
       meta = meta.replace(/<span class="tv-own[\s\S]*$/, (m) => { own = m; return ""; });
-      const lateWord = x.late && !/>Late</.test(x.side || "") ? (x.lateNote === false ? "Late" : "Too late") : "";
+      const lateWord = x.late && !/>Late</.test(x.side || "") ? (x.lateNote === false ? "Overdue" : "Too late") : "";
       const lateTip = x.late && x.lateNote !== false ? x.lateNote || "Too late for this day" : "Its ready day has passed";
       return `<div class="tv-r ${x.on === false ? "off" : ""} ${x.late ? "late" : ""} ${x.sel ? "sel" : ""}" ${x.go ? `data-go="${x.go}"` : ""}>
         ${x.thumb ? `<span class="tv-th" aria-hidden="true"><span class="tv-thi ke-frame">${x.thumb}</span></span>` : ""}

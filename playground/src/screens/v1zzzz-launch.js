@@ -174,7 +174,7 @@
             meta: (() => { // 10 Dec: where it shows and when it's due on the sub line; who has it as an avatar with their team, beside the status
               const team = S.tpLook === "linear" && V1.teamOf ? V1.teamOf(k) : k.owner;
               let who = ""; try { const L = V1.tpStep && V1.tpStep(k) ? V1.tpLinear(l, k) : null; who = L && L.assigned !== false ? L.who : ""; } catch (e) {}
-              const due = k.due ? `Ready ${fmtDay(k.due)}` : V1.dueWords(k);
+              const due = k.due ? `Due ${fmtDay(k.due)}` : V1.dueWords(k);
               return `<span class="tvm">${two ? V1.trackTag(V1.trackOf(k)) : ""}${cc.where === "team" ? "" : `<span class="tvm-w">${icon(w.icon || "home", 12)}${esc(w.name)}</span>`}${two && V1.isInt(k) && !k.late ? "" : `<span class="tvm-d ${k.late ? "late-ink" : ""}">${icon("clock", 12)}${due}</span>`}</span><span class="tv-own ${who ? "" : "none"}" title=""><span class="tv-av" aria-hidden="true">${who ? esc(who.trim()[0].toUpperCase()) : ""}</span><span class="tv-ot"><b>${who ? esc(who) : "Not assigned"}</b><i>${esc(team)}</i></span></span>`;
             })(),
             side: `${V1.itemSt(k)}${k.late && canEdit && (!EMPTY || k.real) ? `<button class="btn sm" data-act="v1Nudge" data-team="${esc(k.owner)}">Nudge</button>` : ""}` }; });

@@ -1,0 +1,35 @@
+/* Tasks, 18 Dec: Task · Launch · Team · Assignee · Due date · Go-live date · Status, with search, filters and grouping. */
+html[data-version="v1"] .lx.mt .lx-r { grid-template-columns: minmax(220px, 2.2fr) minmax(140px, 1.3fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.8fr) minmax(132px, 1fr) 40px; }
+html[data-version="v1"] .lx.mt.rv .lx-r { grid-template-columns: minmax(220px, 2.2fr) minmax(140px, 1.3fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.8fr) minmax(132px, 1fr) 104px; }
+html[data-version="v1"] .lx.mt .lx-r.mt-gh { display: block; grid-template-columns: none; background: var(--surface-fill-subtle); cursor: default; }
+html[data-version="v1"] .mt-ghc { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 12px; line-height: 16px; color: var(--muted); }
+html[data-version="v1"] .mt-ghc b { font-weight: 600; color: var(--ink); }
+html[data-version="v1"] .mt-lc { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); }
+html[data-version="v1"] .mt-le { flex: none; font-size: 14px; line-height: 16px; }
+html[data-version="v1"] .mt-q0 { color: var(--muted); }
+html[data-version="v1"] .mt-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+html[data-version="v1"] .mt-search { position: relative; display: flex; align-items: center; width: 280px; max-width: 100%; color: var(--muted); }
+html[data-version="v1"] .mt-search svg { position: absolute; left: 12px; pointer-events: none; }
+html[data-version="v1"] .mt-search .input { height: 32px; padding-left: 36px; width: 100%; font-size: 13px; line-height: 18px; }
+html[data-version="v1"] .mt-tb .mt-hb { height: 32px; padding: 0 12px; gap: 8px; border-radius: 8px; border: 1px solid var(--border-subtle); background: none; font-size: 13px; line-height: 18px; color: var(--ink); }
+html[data-version="v1"] .mt-tb .mt-hb:hover { background: var(--z-item); }
+html[data-version="v1"] .mt-tb .mt-hb.on { background: var(--z-on); border-color: transparent; }
+html[data-version="v1"] .mt-shown { font-size: 12px; line-height: 16px; color: var(--muted); }
+/* The counts are filters: they look pressable, and pressed when on. */
+html[data-version="v1"] .mt-sum .mt-q { height: 32px; padding: 0 12px; margin: 0; border: 1px solid var(--border-subtle); }
+html[data-version="v1"] .mt-sum .mt-q[aria-pressed="true"] { border-color: var(--ink); background: var(--z-on); }
+@media (max-width: 767px) {
+  html[data-version="v1"] .lx.mt .lx-r { grid-template-columns: 220px 160px 112px 128px 120px 104px 140px 40px; }
+  html[data-version="v1"] .lx.mt.rv .lx-r { grid-template-columns: 220px 160px 112px 128px 120px 104px 140px 104px; }
+  html[data-version="v1"] .mt-search { width: 100%; }
+  html[data-version="v1"] .mt-shown { display: none; }
+  html[data-version="v1"] .mt-sum { overflow-x: auto; flex-wrap: nowrap; }
+  html[data-version="v1"] .mt-sum .mt-q { flex: none; }
+}
+html[data-version="v1"] .lx.mt .lx-r.mt-gh { min-height: 0; height: auto; padding: 0; }
+html[data-version="v1"] .mt-hpop button { display: flex; align-items: center; width: 100%; min-height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; line-height: 18px; color: var(--ink); text-align: left; cursor: pointer; }
+html[data-version="v1"] .mt-hpop button:hover { background: var(--z-item); }
+html[data-version="v1"] .mt-hpop .mt-hsep { padding: 8px 8px 4px; }
+/* Launches: the owner filter sits beside the health switch. */
+html[data-version="v1"] .lp-bar { gap: 12px; flex-wrap: wrap; }
+html[data-version="v1"] .lp-bar .hf { flex: none; }

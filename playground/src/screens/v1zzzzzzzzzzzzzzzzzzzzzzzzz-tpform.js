@@ -78,9 +78,9 @@
         ${row("Track", `<span class="seg"><button data-act="v1TfTrack" data-v="ext" aria-pressed="${!team}">External</button><button data-act="v1TfTrack" data-v="int" aria-pressed="${team}">Internal</button></span><span class="tf2-cap">${team ? "A step the teams do, like a kickoff or a sign-off" : "Something people see, like an email or a card"}</span>`)}
         ${row("What it is", txt("what", team ? "One line: what the team does" : "One line, e.g. An invite to a live walkthrough", "What it is"))}
         ${team ? row("Who's in it", txt("people", "e.g. Product, Design, Engineering", "Who's in it")) + row("Done when", txt("done", "e.g. The PRD is shared", "Done when")) + row("In Slack", `<textarea class="input tf2-ta" rows="2" data-in="v1TfTxt" data-k="slack" placeholder="What to post, in a line or two" aria-label="In Slack">${esc(d.slack || "")}</textarea>`)
-          : row("Where", sel("v1TfWhereSel", "Where", WHX, d.where, "Pick where people see it")) + row("Goes out", `<span class="tf2-n">${outSign === "on" ? "" : `<input class="input re-n" type="number" min="1" max="60" value="${Math.abs(d.out)}" data-in="v1TfOut" aria-label="Days"><span class="faint">days</span>`}${sel("v1TfOutSel", "Before, on or after launch", [["before", "before launch"], ["on", "on launch day"], ["after", "after launch"]], outSign)}</span>${stage ? `<span class="tf2-cap">In ${esc(stage)}</span>` : ""}`)}
-        ${row(team ? "Happens" : "Ready by", sizes)}
-        ${row(team ? "Led by" : "Made by", sel("v1TfOwner", "Team", TEAMS.map((t) => [t, t]), d.owner))}
+          : row("Where", sel("v1TfWhereSel", "Where", WHX, d.where, "Pick where people see it")) + row("Go-live date", `<span class="tf2-n">${outSign === "on" ? "" : `<input class="input re-n" type="number" min="1" max="60" value="${Math.abs(d.out)}" data-in="v1TfOut" aria-label="Days"><span class="faint">days</span>`}${sel("v1TfOutSel", "Before, on or after launch", [["before", "before launch"], ["on", "on launch day"], ["after", "after launch"]], outSign)}</span>${stage ? `<span class="tf2-cap">In ${esc(stage)}</span>` : ""}`)}
+        ${row("Due date", sizes)}
+        ${row("Team", sel("v1TfOwner", "Team", TEAMS.map((t) => [t, t]), d.owner))}
         ${row("In new plans", `<span class="seg"><button data-act="v1TfOpt" data-v="0" aria-pressed="${!d.optional}">Suggested</button><button data-act="v1TfOpt" data-v="1" aria-pressed="${!!d.optional}">Optional</button></span>`)}
         ${pv}
       </div>

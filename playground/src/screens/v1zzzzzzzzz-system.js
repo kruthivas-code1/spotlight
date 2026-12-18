@@ -358,7 +358,7 @@
 
     /* The facts */
     const cell = (label, val, sub = "", cls = "") => `<div class="lo-c"><span class="lo-cl">${label}</span><b class="${cls}">${val}</b>${sub ? `<span class="lo-cs ${cls}">${sub}</span>` : ""}</div>`;
-    const facts = `<div class="lo-cells tp-cells">${(() => { const sb = !late && !si && k.status !== "approved" && V1.startBy ? V1.startBy(k) : null, behind = sb && daysFrom(sb, TODAY) > 0; return cell("Ready by", due, k.status === "approved" ? "Approved" : late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : behind ? `Should have started ${fmtDay(sb)}` : sb ? `Start by ${fmtDay(sb)}` : "", late || behind ? "late-ink" : ""); })()}${cell("Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)), esc(w.name), missed ? "late-ink" : "")}${cell("Team", esc(L.team))}${cell("Assignee", si && L.assigned !== false ? esc(L.who) : si ? "Not assigned" : "Not yet", si ? "" : `${esc(L.team)} assigns it`)}</div>`;
+    const facts = `<div class="lo-cells tp-cells">${(() => { const sb = !late && !si && k.status !== "approved" && V1.startBy ? V1.startBy(k) : null, behind = sb && daysFrom(sb, TODAY) > 0; return cell("Due date", due, k.status === "approved" ? "Approved" : late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : behind ? `Should have started ${fmtDay(sb)}` : sb ? `Start by ${fmtDay(sb)}` : "", late || behind ? "late-ink" : ""); })()}${cell("Go-live date", out ? fmtDay(out) : esc(V1.outLabel(l, k)), esc(w.name), missed ? "late-ink" : "")}${cell("Team", esc(L.team))}${cell("Assignee", si && L.assigned !== false ? esc(L.who) : si ? "Not assigned" : "Not yet", si ? "" : `${esc(L.team)} assigns it`)}</div>`;
 
     /* The work: whatever is attached to the Linear issue */
     const thumb = (a) => (a.kind === "figma" && !cat.team ? `<span class="lh4-th">${KIT.preview(l, k).replace(/ek-fit contain" data-w="(\d+)" data-fit="contain"/, 'ek-fit width" data-w="$1" data-fit="width"')}</span>` : "");
@@ -509,7 +509,7 @@
   // 17 Dec: filters, sorts and views that only change what you see (the Plan's Both/External/Internal, Tasks' quick
   // filters and sort, the playbook's chapters and launch size, its rules panel), your theme, and the design system page
   // (it changes only your browser) are looking too.
-  const READ = /^(lpTrack|mtQuick|mtSort|paGo|v1Pb5Lv|v1PbPop|setTheme|ds[A-Z]\w*|lvPick|v1LaunchLink|ppF|ppTeamF|ppClear|v1ApLink|msRefresh|v1OpenLinear|resF|resFaq|resSize|closeModal|ctl\w*|go|view|week|today|shift|nav|lpSort|mbWeek|ovView|tlMode|pvTimes|lh4Open|n3Rail|n3RGo|n3Go|n3Back|n3RBack|n3PvTab|n3SzOpen|n3QzOpen|n3QzBack|n3DesOpen|n3More|nlFaq|otl\w*|v1Acct|v1ApCopy|v1ApOpen|v1ApSyncOpen|v1Ask\w*|v1Cal\w*|v1Cmd\w*|v1Cohort|v1GoWeek|v1Hf|v1KitOpen|v1LinOpen|v1LinBack|v1LpView2|v1Menu|v1Mb2\w*|v1Mb3Wk|v1OpenLinear|v1PbView|v1PbPv|v1PkPv|v1PkPvM|v1PbLevel|v1PhCal|v1RepCopy|v1RepDl|v1RepSum|v1RolePick|v1Sb|v1SbMini|v1SignIn|v1SignOut|v1Theme|v1TlScroll|v1UsedIn|v1Cpv|v1CpvStep|v1EvOpen|v1Onb\w*|v1NlCancel|v1NlKeep|v1NlDiscard|tfFold|tfMoveCancel|lhInfo|mtScope|mtDone|mtTeam|pplOpen|rb\w*|v1EmoJump)$/;
+  const READ = /^(lpTrack|mtQuick|mtSort|paGo|v1Pb5Lv|v1PbPop|setTheme|ds[A-Z]\w*|lvPick|v1LaunchLink|ppF|ppTeamF|ppClear|v1ApLink|msRefresh|v1OpenLinear|resF|resFaq|resSize|closeModal|ctl\w*|go|view|week|today|shift|nav|lpSort|mbWeek|ovView|tlMode|pvTimes|lh4Open|n3Rail|n3RGo|n3Go|n3Back|n3RBack|n3PvTab|n3SzOpen|n3QzOpen|n3QzBack|n3DesOpen|n3More|nlFaq|otl\w*|v1Acct|v1ApCopy|v1ApOpen|v1ApSyncOpen|v1Ask\w*|v1Cal\w*|v1Cmd\w*|v1Cohort|v1GoWeek|v1Hf|v1KitOpen|v1LinOpen|v1LinBack|v1LpView2|v1Menu|v1Mb2\w*|v1Mb3Wk|v1OpenLinear|v1PbView|v1PbPv|v1PkPv|v1PkPvM|v1PbLevel|v1PhCal|v1RepCopy|v1RepDl|v1RepSum|v1RolePick|v1Sb|v1SbMini|v1SignIn|v1SignOut|v1Theme|v1TlScroll|v1UsedIn|v1Cpv|v1CpvStep|v1EvOpen|v1Onb\w*|v1NlCancel|v1NlKeep|v1NlDiscard|tfFold|tfMoveCancel|lhInfo|mtScope|mtDone|mtTeam|mtF|mtClear|lpOwn|lpAll|pplOpen|rb\w*|v1EmoJump)$/;
   // Your own things: profile, preferences, notifications.
   const OWN = /^(v1ApName|v1Team|v1ApNotif|v1OnbDoes|v1PrefTz)$/;
   const SEARCH = /(Q|Search|Pq|Find|Filter)$/;
@@ -920,8 +920,8 @@
     const sb = !late && !si && k.status !== "approved" && V1.startBy ? V1.startBy(k) : null, behind = sb && daysFrom(sb, TODAY) > 0;
     const fact = (label, val, note = "", cls = "") => `<div class="tf-fact${label === "Linear" ? " wide" : ""}"><dt>${label}</dt><dd class="${cls}">${val}${note ? `<span class="tf-note">${note}</span>` : ""}</dd></div>`;
     const facts = `<dl class="tf-facts">
-      ${fact("Ready by", due, late ? `${plural(lateBy, "day")} late` : behind ? `start was ${fmtDay(sb)}` : sb ? `start by ${fmtDay(sb)}` : "", late || behind ? "late-ink" : "")}
-      ${fact("Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)), esc(w.name), missed ? "late-ink" : "")}
+      ${fact("Due date", due, late ? `${plural(lateBy, "day")} late` : behind ? `start was ${fmtDay(sb)}` : sb ? `start by ${fmtDay(sb)}` : "", late || behind ? "late-ink" : "")}
+      ${fact("Go-live date", out ? fmtDay(out) : esc(V1.outLabel(l, k)), esc(w.name), missed ? "late-ink" : "")}
       ${fact("Team", esc(L.team))}
       ${fact("Assignee", si && L.assigned !== false ? `<span class="ap-av xs">${ini(L.who)}</span>${esc(L.who)}` : `<span class="faint">Not yet</span>`)}
       ${fact("Linear", `<button class="tf-link" data-act="v1OpenLinear" data-id="${esc(k.linear)}" data-url="${esc(k.linUrl || "")}">${esc(k.linear)}${icon("arrowR", 12)}</button>`, `updated ${L.updated}${k.real ? "" : " · example"}`)}
@@ -962,6 +962,8 @@
    info button beside Open in Linear, so the title row is the only header and the plan gets the height. The card
    keeps the same controls (Owner opens Who's running), and the roles layer still disables what you can't change. */
 (() => {
+  if (typeof ICONS !== "undefined" && !ICONS.filter) ICONS.filter = '<path d="M4 6.5h16M7 12h10M10 17.5h4"/>';
+  if (typeof ICONS !== "undefined" && !ICONS.rows) ICONS.rows = '<rect x="4" y="4.5" width="16" height="6" rx="1.5"/><rect x="4" y="13.5" width="16" height="6" rx="1.5"/>';
   if (typeof ICONS !== "undefined" && !ICONS.info) ICONS.info = '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01" stroke-width="2.4"/>';
   S.lhInfo = false;
   let lastRoute = "";
@@ -1013,7 +1015,8 @@
   const realTeam = () => { const p = (V1.people ? V1.people() : []).find((x) => (x.n || x[0]) === me()); const t = (p && (p.t || p[2])) || (S.role && S.role !== "All teams" ? S.role : ""); return t && t !== "No team yet" ? t : ""; };
   const who = (l, k) => { try { const L = V1.tpLinear(l, k); return L.assigned !== false ? L.who : ""; } catch (e) { return ""; } };
   const MT_ST = ["To do", "In progress", "In review"];
-  const mtF = () => { const f = store.get("mtF") || {}; return { st: Array.isArray(f.st) && f.st.length ? f.st : [...MT_ST], when: f.when || "any", who: f.who || "any", sort: f.sort || "due", dir: f.dir === -1 ? -1 : 1, l: f.l || "any" }; };
+  const mtF = () => { const f = store.get("mtF") || {}; return { st: Array.isArray(f.st) && f.st.length ? f.st : [...MT_ST], when: f.when || "any", who: f.who || "any", sort: f.sort || "due", dir: f.dir === -1 ? -1 : 1, l: f.l || "any", tm: f.tm || "any", g: f.g || "none" }; };
+  S.mtQ ??= "";
   const prev = SCREENS.mine;
   SCREENS.mine = (r) => {
     if (S.mtLook !== "new" || (typeof isV1 === "function" && !isV1())) return prev(r);
@@ -1021,71 +1024,96 @@
     // 14 Dec: three plain tabs. My tasks is only what you're put on, and shows once you're on something. My team's tasks is your
     // whole team's. All tasks is every team's, always: it used to open on your own team, so a team with nothing in the
     // plan saw an empty page while other teams' work was late. Its Team heading still narrows it to one team.
-    const mt = realTeam(), f0 = store.get("mtTeam"), tf = f0 && f0 !== "All teams" && (V1.ROLES || []).includes(f0) ? f0 : "all";
+    const mt = realTeam(), tf = "all";
     const team = tf === "all" ? "" : tf;
     // To review: work sent on launches you run (11 Dec).
     const runs = LAUNCHES.some((l) => !l.example && V1.mineLaunch && V1.mineLaunch(l));
     const pick = { mine: all.filter((k) => k.as === me()), team: mt ? all.filter((k) => k.owner === mt) : [], review: all.filter((k) => V1.mineLaunch && V1.mineLaunch(k.l) && V1.tpStep(k) === 2), all: team ? all.filter((k) => k.owner === team) : all };
     const has = (v) => pick[v].some((k) => k.status !== "approved");
-    const want = ["mine", "team", "review", "all"].includes(r && r.sub) ? r.sub : S.mtScope, onAny = pick.mine.length > 0;
+    const want = ["mine", "team", "review", "all"].includes(r && r.sub) ? r.sub : S.mtScope, onAny = true; // 18 Dec: My tasks is always a tab, empty or not
     const scopeNow = (want === "mine" && onAny) || want === "team" || want === "all" || (want === "review" && runs) ? want : has("mine") ? "mine" : has("team") ? "team" : runs && has("review") ? "review" : "all";
     const items = pick[scopeNow], soon = addDays(TODAY, 7), open = items.filter((k) => k.status !== "approved");
     // 12 Dec: no group rows. Each heading sorts or filters its own column (Status, Ready by, Team, On it), and the
     // counts at the right are quick filters for Late, This week and Done. Done is hidden until you ask for it.
     const F = mtF(), WS = ["To do", "In progress", "In review", "Done"];
     const stOf = (k) => { const w = V1.taskState ? V1.taskState(k.l, k) : k.status === "approved" ? "Done" : "To do"; return w === "Changes asked" ? "In progress" : WS.includes(w) ? w : "To do"; };
+    // The kind of touchpoint, under its name: where it goes out, or Internal.
+    const typeOf = (k) => (V1.trackOf ? V1.trackOf(k) : k.track) === "int" ? "Internal" : ((V1.WHERE[V1.cat(k).where] || {}).name || "Touchpoint");
     const whenOf = (k) => (k.status === "approved" ? "done" : k.late ? "late" : !k.due ? "none" : k.due <= soon ? "week" : "later");
     const outOf = (k) => (V1.outDate ? V1.outDate(k.l, k) : null);
     const whoOk = (k) => F.who === "any" || (F.who === "you" ? k.as === me() : F.who === "none" ? !k.as : k.as === F.who);
     const lOk = (k) => F.l === "any" || k.l.id === F.l; // 17 Dec: one launch at a time, from the Touchpoint heading
-    const list = items.filter((k) => F.st.includes(stOf(k)) && (F.when === "any" || whenOf(k) === F.when) && whoOk(k) && lOk(k));
+    const q = S.mtQ.trim().toLowerCase(), qOk = (k) => !q || [k.name, k.l.name, k.owner, k.as || "", typeOf(k)].some((x) => x.toLowerCase().includes(q));
+    const tmOk = (k) => F.tm === "any" || k.owner === F.tm;
+    const list = items.filter((k) => F.st.includes(stOf(k)) && (F.when === "any" || whenOf(k) === F.when) && whoOk(k) && lOk(k) && tmOk(k) && qOk(k));
     const key = { due: (k) => (k.due ? +k.due : 9e15), out: (k) => { const o = outOf(k); return o ? +o : 9e15; }, name: (k) => k.name.toLowerCase() }[F.sort] || ((k) => +k.due || 9e15);
     list.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * F.dir || ((+a.due || 9e15) - (+b.due || 9e15)); });
     const groups = list.length || items.length ? [1] : [];
     const scope = (v, label, n) => `<button data-act="mtScope" data-v="${v}" aria-pressed="${scopeNow === v}">${label}<span class="mt-n tnum">${n}</span></button>`;
     const teams = (V1.ROLES || []).filter((x) => x !== "All teams");
-    const sum = [["late", "Late", open.filter((k) => k.late).length, "bad", F.when === "late"], ["week", "This week", open.filter((k) => !k.late && k.due && k.due <= soon).length, "", F.when === "week"], ["done", "Done", items.length - open.length, "", F.st.includes("Done")]];
-    const dirty = F.when !== "any" || F.l !== "any" || F.who !== "any" || F.st.join() !== MT_ST.join() || F.sort !== "due" || F.dir !== 1 || (scopeNow === "all" && tf !== "all");
-    const row = (k) => { const out = V1.outDate ? V1.outDate(k.l, k) : null;
+    const sum = [["late", "Overdue", open.filter((k) => k.late).length, "bad", F.when === "late"], ["week", "Due this week", open.filter((k) => !k.late && k.due && k.due <= soon).length, "", F.when === "week"], ["done", "Completed", items.length - open.length, "", F.st.includes("Done")]];
+    const dirty = F.when !== "any" || F.l !== "any" || F.who !== "any" || F.tm !== "any" || !!q || F.st.join() !== MT_ST.join() || F.sort !== "due" || F.dir !== 1 || (scopeNow === "all" && tf !== "all");
+    const row = (k) => { const out = V1.outDate ? V1.outDate(k.l, k) : null, dd = k.due ? daysFrom(TODAY, k.due) : null;
       return `<div class="lx-r mt-r" role="row" data-go="#/l/${k.l.id}/plan/${k.id}">
-      <div role="cell" class="lx-c lx-name"><a href="#/l/${k.l.id}/plan/${k.id}">${V1.tpTile(k)}<span class="lx-tx"><b class="ellipsis">${esc(k.name)}</b><span class="ellipsis">${esc(k.l.name)}${k.track === "int" ? " · Internal" : ""}</span></span></a></div>
-      <div role="cell" class="lx-c">${V1.itemSt(k)}</div>
-      <div role="cell" class="lx-c"><span class="lx-tx"><b class="tnum ${k.late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : "No date"}</b><span>${k.late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : k.due ? (daysFrom(TODAY, k.due) === 0 ? "Today" : daysFrom(TODAY, k.due) > 0 ? `in ${plural(daysFrom(TODAY, k.due), "day")}` : "") : V1.dueWords(k)}</span></span></div>
-      <div role="cell" class="lx-c"><span class="tnum">${out && k.track !== "int" ? fmtDay(out) : "—"}</span></div>
+      <div role="cell" class="lx-c lx-name"><a href="#/l/${k.l.id}/plan/${k.id}">${V1.tpTile(k)}<span class="lx-tx"><b class="ellipsis">${esc(k.name)}</b><span class="ellipsis">${esc(typeOf(k))}</span></span></a></div>
+      <div role="cell" class="lx-c mt-lc"><span class="mt-le" aria-hidden="true">${k.l.icon}</span><span class="ellipsis">${esc(k.l.name)}</span></div>
       <div role="cell" class="lx-c"><span class="ellipsis">${esc(k.owner)}</span></div>
-      <div role="cell" class="lx-c"><span class="ellipsis ${k.as === me() ? "mt-you" : ""}">${k.as ? (k.as === me() ? "You" : esc(k.as)) : "No one yet"}</span></div>
+      <div role="cell" class="lx-c"><span class="ellipsis ${k.as === me() ? "mt-you" : k.as ? "" : "mt-q0"}">${k.as ? (k.as === me() ? "You" : esc(k.as)) : "Unassigned"}</span></div>
+      <div role="cell" class="lx-c"><span class="lx-tx"><b class="tnum ${k.late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : "No date"}</b><span>${k.status === "approved" ? "Completed" : k.late ? `${plural(daysFrom(k.due, TODAY), "day")} overdue` : k.due ? (dd === 0 ? "Today" : dd > 0 ? `in ${plural(dd, "day")}` : "") : V1.dueWords(k)}</span></span></div>
+      <div role="cell" class="lx-c"><span class="tnum">${out && k.track !== "int" ? fmtDay(out) : `<span class="mt-q0">—</span>`}</span></div>
+      <div role="cell" class="lx-c">${V1.itemSt(k)}</div>
       <div role="cell" class="lx-c mt-go">${scopeNow === "review" ? `<a class="btn sm" href="#/l/${k.l.id}/plan/${k.id}">Review</a>` : icon("chevR", 16)}</div></div>`; };
-    const body = list.length ? list.map(row).join("") : `<div class="mt-none" role="row"><span>Nothing matches these filters.</span><button class="btn sm ghost" data-act="mtClear">Clear filters</button></div>`;
+    // Grouped: a quiet row names each group and how many are in it, in the order the table is sorted.
+    const GBY = { launch: (k) => `${k.l.icon} ${k.l.name}`, team: (k) => k.owner, who: (k) => (k.as ? (k.as === me() ? "You" : k.as) : "Unassigned"), status: (k) => stOf(k) };
+    const grouped = () => { const gs = new Map(); list.forEach((k) => { const g = GBY[F.g](k); if (!gs.has(g)) gs.set(g, []); gs.get(g).push(k); });
+      const order = F.g === "status" ? [...gs.keys()].sort((a, b) => WS.indexOf(a) - WS.indexOf(b)) : [...gs.keys()];
+      return order.map((g) => `<div class="lx-r mt-gh" role="row"><div role="cell" class="mt-ghc"><b>${esc(g)}</b><span class="tnum">${gs.get(g).length}</span></div></div>${gs.get(g).map(row).join("")}`).join(""); };
+    const body = list.length ? (GBY[F.g] ? grouped() : list.map(row).join("")) : `<div class="mt-none" role="row"><span>Nothing matches these filters.</span><button class="btn sm ghost" data-act="mtClear">Clear filters</button></div>`;
     // A heading's menu: a list of choices with a tick on the chosen ones.
     const hpop = (id, label, on, n, opts) => `<span class="mn mt-hf"><button class="mt-hb ${on ? "on" : ""}" data-act="v1Menu" data-m="mth:${id}" aria-expanded="${S.menu === `mth:${id}`}" aria-haspopup="menu">${label}${n ? `<span class="mt-hn tnum">${n}</span>` : ""}${icon("chevD", 12)}</button>${S.menu === `mth:${id}` ? `<div class="mn-pop mt-hpop" role="menu">${opts.map((o) => o.sep ? `<div class="mt-hsep t-caption">${o.sep}</div>` : `<button role="menuitemcheckbox" aria-checked="${!!o.on}" data-act="mtF" data-k="${o.k}" data-v="${esc(o.v)}"><span class="mt-hk">${o.on ? icon("check", 14) : ""}</span>${esc(o.label)}${o.n != null ? `<span class="mt-hc tnum">${o.n}</span>` : ""}</button>`).join("")}</div>` : ""}</span>`;
     const sortB = (id, label) => `<button class="mt-hb ${F.sort === id ? "on" : ""}" data-act="mtSort" data-v="${id}" aria-label="Sort by ${label}">${label}${F.sort === id ? icon(F.dir === 1 ? "arrowUp" : "arrowDown", 12) : `<span class="mt-hs">${icon("sortV", 12)}</span>`}</button>`;
     const cnt = (f) => items.filter(f).length;
     // The Touchpoint heading sorts by name and narrows the table to one launch; its label names the launch picked.
     const lsIn = LAUNCHES.filter((l) => items.some((k) => k.l.id === l.id)), lPick = lsIn.find((l) => l.id === F.l);
-    const tpH = hpop("l", lPick ? `<span class="mt-hl1">${lPick.icon} ${esc(lPick.name)}</span>` : "Touchpoint", !!lPick || F.sort === "name", 0, [{ sep: "Sort" }, { k: "sort", v: "name:1", label: "A to Z", on: F.sort === "name" && F.dir === 1 }, { k: "sort", v: "name:-1", label: "Z to A", on: F.sort === "name" && F.dir === -1 }, { sep: "Launch" },
+    const tpH = hpop("l", lPick ? `<span class="mt-hl1">${lPick.icon} ${esc(lPick.name)}</span>` : "Launch", !!lPick, 0, [
       { k: "l", v: "any", label: "All launches", on: !lPick }, ...lsIn.map((l) => ({ k: "l", v: l.id, label: `${l.icon} ${l.name}`, on: F.l === l.id, n: cnt((k) => k.l.id === l.id && k.status !== "approved") || null }))]); // no count once a launch is all done
     const stH = hpop("st", "Status", F.st.join() !== MT_ST.join(), F.st.join() !== MT_ST.join() ? F.st.length : 0, WS.map((w) => ({ k: "st", v: w, label: w, on: F.st.includes(w), n: cnt((k) => stOf(k) === w) })));
-    const dueH = hpop("due", "Ready by", F.sort === "due" && F.dir === -1 || F.when !== "any", 0, [{ sep: "Sort" }, { k: "sort", v: "due:1", label: "Soonest first", on: F.sort === "due" && F.dir === 1 }, { k: "sort", v: "due:-1", label: "Latest first", on: F.sort === "due" && F.dir === -1 }, { sep: "Show" },
-      ...[["any", "Any time"], ["late", "Late"], ["week", "This week"], ["later", "Later"], ["none", "No date yet"]].map(([v, label]) => ({ k: "when", v, label, on: F.when === v, n: v === "any" ? null : cnt((k) => whenOf(k) === v) }))]);
-    const teamH = scopeNow === "all" ? hpop("team", "Team", tf !== "all", 0, [{ k: "team", v: "all", label: "All teams", on: tf === "all" }, ...teams.map((t) => ({ k: "team", v: t, label: t, on: tf === t, n: all.filter((k) => k.owner === t && k.status !== "approved").length }))]) : `<span class="mt-hl">Team</span>`;
+    const tkH = hpop("tk", "Task", F.sort === "name", 0, [{ sep: "Sort" }, { k: "sort", v: "name:1", label: "A to Z", on: F.sort === "name" && F.dir === 1 }, { k: "sort", v: "name:-1", label: "Z to A", on: F.sort === "name" && F.dir === -1 }]);
+    const dueH = hpop("due", "Due date", F.sort === "due" && F.dir === -1 || F.when !== "any", 0, [{ sep: "Sort" }, { k: "sort", v: "due:1", label: "Soonest first", on: F.sort === "due" && F.dir === 1 }, { k: "sort", v: "due:-1", label: "Latest first", on: F.sort === "due" && F.dir === -1 }, { sep: "Show" },
+      ...[["any", "Any time"], ["late", "Overdue"], ["week", "Due this week"], ["later", "Later"], ["none", "No date yet"]].map(([v, label]) => ({ k: "when", v, label, on: F.when === v, n: v === "any" ? null : cnt((k) => whenOf(k) === v) }))]);
+    const tmIn = teams.filter((t) => items.some((k) => k.owner === t));
+    const teamO = [{ k: "tm", v: "any", label: "All teams", on: F.tm === "any" }, ...tmIn.map((t) => ({ k: "tm", v: t, label: t, on: F.tm === t, n: cnt((k) => k.owner === t && k.status !== "approved") || null }))];
+    const teamH = hpop("team", "Team", F.tm !== "any", 0, teamO);
     const names = [...new Set(items.map((k) => k.as).filter((n) => n && n !== me()))].sort();
-    const whoH = hpop("who", "On it", F.who !== "any", 0, [{ k: "who", v: "any", label: "Anyone", on: F.who === "any" }, { k: "who", v: "you", label: "You", on: F.who === "you", n: cnt((k) => k.as === me()) }, { k: "who", v: "none", label: "No one yet", on: F.who === "none", n: cnt((k) => !k.as) }, ...(names.length ? [{ sep: "People" }] : []), ...names.map((n) => ({ k: "who", v: n, label: n, on: F.who === n, n: cnt((k) => k.as === n) }))]);
-    const empty = scopeNow === "review"
+    const whoO = [{ k: "who", v: "any", label: "Anyone", on: F.who === "any" }, { k: "who", v: "you", label: "You", on: F.who === "you", n: cnt((k) => k.as === me()) }, { k: "who", v: "none", label: "Unassigned", on: F.who === "none", n: cnt((k) => !k.as) }, ...(names.length ? [{ sep: "People" }] : []), ...names.map((n) => ({ k: "who", v: n, label: n, on: F.who === n, n: cnt((k) => k.as === n) }))];
+    const whoH = hpop("who", "Assignee", F.who !== "any", 0, whoO);
+    // Search, then one Filter menu (launch, team, assignee, status) and Group by. The column heads filter too.
+    const nF = (F.l !== "any") + (F.tm !== "any") + (F.who !== "any") + (F.st.join() !== MT_ST.join());
+    const lO = [{ k: "l", v: "any", label: "All launches", on: !lPick }, ...lsIn.map((l) => ({ k: "l", v: l.id, label: `${l.icon} ${l.name}`, on: F.l === l.id }))];
+    const stO = WS.map((w) => ({ k: "st", v: w, label: w, on: F.st.includes(w), n: cnt((k) => stOf(k) === w) }));
+    const toolbar = () => `<label class="mt-search">${icon("search", 16)}<input class="input" data-in="mtQ" value="${esc(S.mtQ)}" placeholder="Search tasks, launches, people" aria-label="Search tasks"></label>
+      ${hpop("flt", `${icon("filter", 14)}Filter`, nF > 0, nF, [{ sep: "Launch" }, ...lO, { sep: "Team" }, ...teamO, { sep: "Assignee" }, ...whoO, { sep: "Status" }, ...stO]).replace("mt-hf", "mt-hf mt-tb")}
+      ${hpop("grp", `${icon("rows", 14)}${F.g === "none" ? "Group" : `Group: ${({ launch: "Launch", team: "Team", who: "Assignee", status: "Status" })[F.g]}`}`, F.g !== "none", 0, [["none", "No grouping"], ["launch", "Launch"], ["team", "Team"], ["who", "Assignee"], ["status", "Status"]].map(([v, label]) => ({ k: "g", v, label, on: F.g === v }))).replace("mt-hf", "mt-hf mt-tb")}
+      <span class="grow"></span><span class="mt-shown tnum">${list.length === items.length ? plural(items.length, "task") : `${list.length} of ${items.length}`}</span>`;
+    const empty = scopeNow === "mine"
+      ? V1.blank({ ic: "check", title: "Nothing assigned to you", text: "When you're assigned a task on a launch, it shows here.", action: `<button class="btn" data-act="mtScope" data-v="all">See all tasks</button>` })
+      : scopeNow === "review"
       ? V1.blank({ ic: "check", title: "Nothing to review", text: "When someone sends work on a launch you run, it shows here." })
       : scopeNow === "team" && !mt
       ? `<div class="mt-ask"><span class="t-title">Which team are you on?</span><span class="t-body-sm">My team's tasks shows everything your team makes, across launches.</span><div class="mt-ask-o">${teams.map((t) => `<button class="btn sm" data-act="v1RolePick" data-role="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`
       : scopeNow === "team"
-      ? V1.blank({ ic: "check", title: `No tasks for ${mt} yet`, text: `No launch has a touchpoint that ${mt} makes. Tasks you're put on show in My tasks.`, action: all.length ? `<button class="btn" data-act="mtTeamAll">See all tasks</button>` : "" })
+      ? V1.blank({ ic: "check", title: `No tasks for ${mt} yet`, text: `No launch has a task for ${mt}. Tasks assigned to you show in My tasks.`, action: all.length ? `<button class="btn" data-act="mtTeamAll">See all tasks</button>` : "" })
       : scopeNow === "all" && team && all.length
       ? V1.blank({ ic: "check", title: `No tasks for ${team} yet`, text: "Every other team's tasks are one click away.", action: `<button class="btn" data-act="mtTeamAll">See all teams</button>` })
       : V1.blank({ ic: "inbox", title: "Nothing here", text: "When a launch is planned, each team's touchpoints land here." });
-    const meta = (scopeNow === "review" ? "Work sent for review on the launches you run" : scopeNow === "mine" ? "The touchpoints you're on" : scopeNow === "team" ? (mt ? `Everything ${esc(mt)} makes, across launches` : "Your team's touchpoints, once you say which team you're on") : team ? `${esc(team)}'s touchpoints across launches` : "Every team's touchpoints across launches");
+    const meta = (scopeNow === "review" ? "Work sent for review on the launches you run" : scopeNow === "mine" ? "Tasks assigned to you" : scopeNow === "team" ? (mt ? `Every ${esc(mt)} task, across launches` : "Your team's tasks, once you say which team you're on") : "Every team's tasks, across launches");
     return `<div class="page v1p lp-page mt-page">
       <div class="lx-top mt-top">${V1.head({ title: "Tasks", meta })}
-        <div class="mt-bar"><div class="seg" role="group" aria-label="Whose">${onAny ? scope("mine", "My tasks", pick.mine.filter((k) => k.status !== "approved").length) : ""}${scope("team", "My team's tasks", pick.team.filter((k) => k.status !== "approved").length)}${runs ? scope("review", "To review", pick.review.length) : ""}${scope("all", "All tasks", pick.all.filter((k) => k.status !== "approved").length)}</div>${dirty ? `<button class="btn sm ghost" data-act="mtClear">${icon("x", 14)}Clear filters</button>` : ""}
-        <span class="grow"></span><span class="mt-sum">${sum.map(([v, t, n, c, on]) => `<button class="mt-q ${c && n ? "late-ink" : ""}" data-act="mtQuick" data-v="${v}" aria-pressed="${on}">${t} <b class="tnum">${n}</b></button>`).join("")}</span></div></div>
-      <section class="card lx-card">${groups.length ? `<div class="lx-sc hscroll"><div class="lx mt ${scopeNow === "review" ? "rv" : ""}" role="table" aria-label="Touchpoints">
-        <div class="lx-r lx-h" role="row"><div role="columnheader" class="lx-name">${tpH}</div><div role="columnheader">${stH}</div><div role="columnheader">${dueH}</div><div role="columnheader">${sortB("out", "Goes out")}</div><div role="columnheader">${teamH}</div><div role="columnheader">${whoH}</div><div role="columnheader" class="mt-go" aria-label="Open"></div></div>
+        <div class="mt-bar"><div class="seg" role="group" aria-label="Whose">${onAny ? scope("mine", "My tasks", pick.mine.filter((k) => k.status !== "approved").length) : ""}${scope("team", "My team", pick.team.filter((k) => k.status !== "approved").length)}${runs ? scope("review", "To review", pick.review.length) : ""}${scope("all", "All tasks", pick.all.filter((k) => k.status !== "approved").length)}</div>${dirty ? `<button class="btn sm ghost" data-act="mtClear">${icon("x", 14)}Clear filters</button>` : ""}
+        <span class="grow"></span><span class="mt-sum" role="group" aria-label="Quick filters">${sum.map(([v, t, n, c, on]) => `<button class="mt-q ${c && n ? "late-ink" : ""}" data-act="mtQuick" data-v="${v}" aria-pressed="${on}" title="${on ? "Show all" : `Show only ${t.toLowerCase()}`}">${t} <b class="tnum">${n}</b></button>`).join("")}</span></div>
+        <div class="mt-tools">${toolbar()}</div></div>
+      <section class="card lx-card">${groups.length ? `<div class="lx-sc hscroll"><div class="lx mt ${scopeNow === "review" ? "rv" : ""}" role="table" aria-label="Tasks">
+        <div class="lx-r lx-h" role="row"><div role="columnheader" class="lx-name">${tkH}</div><div role="columnheader">${tpH}</div><div role="columnheader">${teamH}</div><div role="columnheader">${whoH}</div><div role="columnheader">${dueH}</div><div role="columnheader">${sortB("out", "Go-live date")}</div><div role="columnheader">${stH}</div><div role="columnheader" class="mt-go" aria-label="Open"></div></div>
         <div role="rowgroup">${body}</div></div></div>` : empty}</section>
     </div>`;
   };
@@ -1105,7 +1133,11 @@
   ACT.mtQuick = (el) => { const F = mtF(), v = el.dataset.v;
     if (v === "done") F.st = F.st.includes("Done") ? F.st.filter((x) => x !== "Done") : [...F.st, "Done"]; else F.when = F.when === v ? "any" : v;
     store.set("mtF", F); };
-  ACT.mtClear = () => { store.set("mtF", null); store.set("mtTeam", "all"); };
+  ACT.mtClear = () => { store.set("mtF", null); store.set("mtTeam", "all"); S.mtQ = ""; };
+  IN.mtQ = (el) => { S.mtQ = el.value; return true; };
+  AFTER.push(() => { const r = parseRoute(); if (r.name !== "mine" || !S.mtQfocus) return; const i = document.querySelector("[data-in=mtQ]"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+  document.addEventListener("focusin", (e) => { if (e.target && e.target.dataset && e.target.dataset.in === "mtQ") S.mtQfocus = true; });
+  document.addEventListener("focusout", (e) => { if (e.target && e.target.dataset && e.target.dataset.in === "mtQ") setTimeout(() => { const a = document.activeElement; if (!a || a.dataset.in !== "mtQ") S.mtQfocus = false; }, 0); });
   // A heading's menu opens under its heading, above the table's scroll, so a short table never clips it.
   AFTER.push(() => { const p = document.querySelector(".mt-hpop"); if (!p) return; const b = p.previousElementSibling.getBoundingClientRect(), w = p.offsetWidth;
     p.style.left = `${Math.max(8, Math.min(b.left, innerWidth - w - 8))}px`; p.style.top = `${b.bottom + 6}px`; });
@@ -1171,7 +1203,7 @@
     /* The four facts, as before */
     const sb = !late && !si && k.status !== "approved" && V1.startBy ? V1.startBy(k) : null, behind = sb && daysFrom(sb, TODAY) > 0;
     const cell = (label, val, sub = "", cls = "") => `<div class="lo-c"><span class="lo-cl">${label}</span><b class="${cls}">${val}</b>${sub ? `<span class="lo-cs ${cls}">${sub}</span>` : ""}</div>`;
-    const facts = `<div class="lo-cells tp-cells">${cell("Ready by", due, k.status === "approved" ? "Approved" : late ? `${plural(lateBy, "day")} late` : behind ? `Start was ${fmtDay(sb)}` : sb ? `Start by ${fmtDay(sb)}` : "", late || behind ? "late-ink" : "")}${cell("Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)), esc(w.name), missed ? "late-ink" : "")}${cell("Team", esc(L.team))}${cell("On it", power() && !gone ? V1.whoPick(key, L.who, L.team) : esc(L.who))}</div>`;
+    const facts = `<div class="lo-cells tp-cells">${cell("Due date", due, k.status === "approved" ? "Approved" : late ? `${plural(lateBy, "day")} late` : behind ? `Start was ${fmtDay(sb)}` : sb ? `Start by ${fmtDay(sb)}` : "", late || behind ? "late-ink" : "")}${cell("Go-live date", out ? fmtDay(out) : esc(V1.outLabel(l, k)), esc(w.name), missed ? "late-ink" : "")}${cell("Team", esc(L.team))}${cell("Assignee", power() && !gone ? V1.whoPick(key, L.who, L.team) : esc(L.who))}</div>`;
 
     /* The work: the latest file; the rest behind a click */
     const att = (a) => `<a class="tf-att" href="#" data-act="lh4Open" data-src="${esc(a.src)}"><span class="tf-ai">${icon(a.kind === "figma" ? "image" : "link", 14)}</span><span class="grow"><b class="ellipsis">${esc(a.title)}</b><span>${esc(a.src)} · ${ago(a.d)}</span></span>${icon("arrowR", 14)}</a>`;

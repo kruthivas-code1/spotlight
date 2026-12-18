@@ -101,8 +101,8 @@
     // isn't a row any more: it's the first thing in the bar at the top, with its emoji.
     const grp = (rows) => `<div class="pk-props">${rows.join("")}</div>`;
     const props = `<section class="pk-sec pk-ps">
-        ${grp([prop("check", "Status", stEl), prop("user", "On it", whoEl), V1.whoAsk ? V1.whoAsk(key) : "", prop("users", inn ? "Led by" : "Made by", esc(k.owner))])}
-        ${grp([prop("clock", inn ? "Happens by" : "Ready by", `<span class="${late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : V1.dueWords(k)}${late ? ` · ${plural(lateBy, "day")} late` : ""}</span>`), ...(inn ? [] : [prop("calendar", "Goes out", out ? fmtDay(out) : esc(V1.outLabel(l, k)))])])}
+        ${grp([prop("check", "Status", stEl), prop("user", "Assignee", whoEl), V1.whoAsk ? V1.whoAsk(key) : "", prop("users", "Team", esc(k.owner))])}
+        ${grp([prop("clock", "Due date", `<span class="${late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : V1.dueWords(k)}${late ? ` · ${plural(lateBy, "day")} overdue` : ""}</span>`), ...(inn ? [] : [prop("calendar", "Go-live date", out ? fmtDay(out) : esc(V1.outLabel(l, k)))])])}
         ${inn && k.people ? grp([prop("eye", "Track", V1.trackTag("int")), prop("users", "Who's in it", esc(k.people)), prop("check", "Done when", esc(k.done)), prop("chat", "In Slack", esc(k.slack))]) : grp([...(k.track ? [prop("eye", "Track", V1.trackTag("ext"))] : []), prop(w.icon, "Where", esc(w.name)), prop("eye", "Who sees it", cat.team ? "The team" : esc(t.slice(0, 2).join(" · ")))])}
       </section>`;
     const what = `<section class="pk-sec"><h3 class="t-title">What it is</h3><p class="t-body">${esc(cat.what || k.name)}</p></section>`;
