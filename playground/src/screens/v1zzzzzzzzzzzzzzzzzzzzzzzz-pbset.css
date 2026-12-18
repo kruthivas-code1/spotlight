@@ -14,7 +14,9 @@ html[data-version="v1"] .rs-i { display: grid; grid-template-columns: minmax(0, 
 html[data-version="v1"] .rs-l .rs-i, html[data-version="v1"] .rs-x .rs-i + .rs-i { border-bottom: 1px solid var(--z-line); }
 html[data-version="v1"] .rs-x .rs-i + .rs-i { border-bottom: 0; border-top: 1px solid var(--z-line); }
 html[data-version="v1"] .rs-n { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 0; color: inherit; text-decoration: none; }
-html[data-version="v1"] .rs-i.ext .pc-ic { background: var(--pc-ext); color: var(--pc-ink); }
+/* 18 Dec: every touchpoint's icon is the same blue tile, internal too; the Track tag alone says external or internal
+   (a blue tile beside a white one read as two kinds of thing). */
+html[data-version="v1"] .rs-i .pc-ic { background: var(--pc-ext); color: var(--pc-ink); }
 html[data-version="v1"] .rs-n .pc-tx b { display: flex; align-items: center; gap: 8px; }
 html[data-version="v1"] .rs-n .pc-tx > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html[data-version="v1"] .rs-i .v1-role, html[data-version="v1"] .rs-i .v1-role select { width: 100%; }
