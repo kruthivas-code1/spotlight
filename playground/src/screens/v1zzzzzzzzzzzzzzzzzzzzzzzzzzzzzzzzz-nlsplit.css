@@ -56,7 +56,7 @@ html[data-version="v1"] .n3p.split .n3-main > .n3r-tl { padding: 8px 24px 16px; 
 /* 18 Dec, round 2: the steps are tabs under the title; the launch box holds the page's height, its sections scroll
    inside it, and Back and Continue sit at its foot. The page foot shows only where the box drops under the questions. */
 html[data-version="v1"] .n3p.split .n3r-top { padding-bottom: 0; }
-html[data-version="v1"] .n3t { display: flex; gap: 24px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+html[data-version="v1"] .n3t { display: flex; gap: 24px; margin-top: 12px; min-width: 0; max-width: 100%; align-self: stretch; overflow-x: auto; scrollbar-width: none; }
 html[data-version="v1"] .n3t::-webkit-scrollbar { display: none; }
 html[data-version="v1"] .n3t-b { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 0; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; font: inherit; font-size: 14px; line-height: 16px; font-weight: 450; color: var(--content-secondary); cursor: pointer; transition: color .15s ease, border-color .15s ease; }
 html[data-version="v1"] .n3t-b:hover:not(:disabled) { color: var(--content-primary); }
@@ -85,3 +85,18 @@ html[data-version="v1"] .n3m-btns .btn.primary { flex: 2; }
 html[data-version="v1"] .n3m-foot .n3-fs { max-width: none; overflow: visible; }
 /* What Create also makes sits inside the launch box, after the steps. */
 html[data-version="v1"] .n3m-in .cx-makes { margin: 0 20px 20px; }
+
+/* 18 Dec, round 3: the decisions an in-app launch needs. The goal's suggestions fill the field; the flag and the
+   events read as code; How it's measured sits above the plan's timeline. */
+html[data-version="v1"] .n3g-sug { margin-top: 8px; }
+html[data-version="v1"] .n3g-sug .n3-chip { padding-left: 12px; }
+html[data-version="v1"] .n3-mono, html[data-version="v1"] .n3m-v code, html[data-version="v1"] .n3ms-ev code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+html[data-version="v1"] .n3m-v code { font-size: 12px; line-height: 16px; padding: 0 4px; border-radius: 6px; background: var(--surface-fill-subtle); }
+html[data-version="v1"] .n3ms .n3q-c { display: flex; flex-direction: column; gap: 12px; }
+html[data-version="v1"] .n3ms-g { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; }
+html[data-version="v1"] .n3ms-k { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+html[data-version="v1"] .n3ms-v { font-size: 14px; line-height: 24px; color: var(--content-primary); }
+html[data-version="v1"] .n3ms-ev { display: flex; flex-wrap: wrap; gap: 8px; }
+html[data-version="v1"] .n3ms-ev code { font-size: 12px; line-height: 16px; padding: 4px 8px; border-radius: 6px; background: var(--surface-fill-subtle); color: var(--content-secondary); }
+html[data-version="v1"] .n3ms-n { margin: 0; font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+@media (max-width: 767px) { html[data-version="v1"] .n3ms-g { grid-template-columns: minmax(0, 1fr); gap: 8px; } }

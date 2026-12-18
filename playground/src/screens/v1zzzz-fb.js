@@ -414,7 +414,7 @@
     }
     const rail = S.n3Fit === "rail" || S.n3Fit === "split";
     const steps = rail
-      ? [["What you're launching", "Name, one line, size and words"], ["Who gets it", "Audience, plans, platforms, regions"], ["Launch day", "Pick a day; clashes are flagged"], ["Plan and create", "Check what people see, then create"]]
+      ? [["What you're launching", "Name, description, size and the goal"], ["Who sees it", "Rollout, plans, flag, who's left out"], ["When and where", "The day, where it shows, how often"], ["Plan and create", "Touchpoints and how it's measured"]]
       : [["What", "Name, size and who gets it"], ["When", "Pick a day; clashes are flagged"], ["How", "Switch off what it doesn't need"], ["Review", "Preview it all, then create"]];
     const admin = V1.canAdminPb && V1.canAdminPb();
     const checks = admin ? `<div class="fr2-chk"><span class="fr2-l">First, check what the playbook gives it</span>
