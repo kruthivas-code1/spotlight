@@ -46,6 +46,17 @@
   const field = (label, ctl, { req = true, note = "", id = "" } = {}) => `<div class="n6-f" ${id ? `id="${id}"` : ""}><div class="n6-fl"><b>${label}</b>${note ? `<span class="n6-fn">${note}</span>` : ""}</div>${ctl}</div>`;
   const chip = (on, kind, act, f, v, label) => `<button class="n3-chip ${on ? "on" : ""}" role="${kind === "radio" ? "radio" : "checkbox"}" aria-checked="${on}" data-act="${act}" data-f="${f}" data-v="${v}"><span>${esc(label)}</span>${on ? icon("check", 14) : ""}</button>`;
   const select = (inp, label, opts, val, ph) => `<span class="n6-sel ${val == null || val === "" ? "none" : ""}"><select data-in="${inp}" aria-label="${esc(label)}">${val == null || val === "" ? `<option value="" selected disabled>${esc(ph)}</option>` : ""}${opts.map(([v, n]) => `<option value="${esc(String(v))}" ${String(v) === String(val) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>${icon("chevD", 16)}</span>`;
+  /* 19 Dec: our own dropdown in place of the browser's: the owner shows a face and a team, the open list marks the
+     pick with a tick, and it looks the same in light and dark and on every browser. One open at a time (S.menu). */
+  const dd = (inp, label, opts, val, ph) => {
+    const m = `n6:${inp}`, open = S.menu === m, cur = opts.find((o) => String(o.v) === String(val));
+    const lead = (o) => (o.lead ? `<span class="n6-ddi" aria-hidden="true">${o.lead}</span>` : "");
+    const btn = `<button class="n6-ddb ${cur ? "" : "none"}" data-act="v1Menu" data-m="${m}" aria-haspopup="listbox" aria-expanded="${open}" aria-label="${esc(label)}">${cur ? `${lead(cur)}<span class="grow ellipsis">${esc(cur.n)}</span>${cur.sub ? `<span class="n6-dds">${esc(cur.sub)}</span>` : ""}` : `<span class="grow">${esc(ph)}</span>`}${icon("chevD", 16)}</button>`;
+    const list = open ? `<ul class="n6-ddl" role="listbox" aria-label="${esc(label)}">${opts.map((o) => { const on = cur === o;
+      return `<li><button role="option" aria-selected="${on}" class="${on ? "on" : ""}" data-act="n6DdPick" data-in="${inp}" data-v="${esc(String(o.v))}">${lead(o)}<span class="grow ellipsis">${esc(o.n)}</span>${o.sub ? `<span class="n6-dds">${esc(o.sub)}</span>` : ""}${on ? icon("check", 16) : ""}</button></li>`; }).join("")}</ul>` : "";
+    return `<div class="n6-dd ${open ? "open" : ""}">${btn}${list}</div>`;
+  };
+  const ini = (n) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const sizeLine = (lv) => { const z = V1.req.sizeOf(lv); return `${plural(z.n, "task")} · ${z.first} days`; };
   const whoSum = (r) => { const t = r.t; return [t.aud === "rollout" ? `${ROLLS[t.rollout]}% rollout` : "Everyone", t.plans.length === Object.keys(V1.PLANS).length ? "Every plan" : t.plans.map((p) => V1.PLANS[p]).join(", "), t.plat.map((x) => (x === "mobile" ? "Mobile app" : "Web")).join(" and "), t.regions.includes("Global") ? "Everywhere" : t.regions.join(", ")].join(" · "); };
   const whenSum = (r) => {
@@ -59,9 +70,9 @@
     const sz = chosenSize(r), c = S.copy.__req || {};
     const name = `<div class="n6-name"><div class="rq-emo"><button class="n6-emo" data-act="v1EmoOpen" aria-label="Change the icon" aria-expanded="${!!r.emo}">${esc(r.icon)}<span class="tip" role="tooltip">Change the icon</span></button>${r.emo ? V1.req.emojiPicker(r) : ""}</div>
       <span class="nl-namef n6-in"><input id="n6-name" class="nl-namei" data-in="v1ReqName" maxlength="48" value="${esc(r.name)}" placeholder="e.g. Team workspaces" aria-label="Launch name"></span></div>`;
-    const desc = `<span class="nl-namef n6-in n6-ta"><textarea class="nl-namei" rows="8" data-in="v1Copy" data-l="__req" data-k="line" maxlength="280" placeholder="What are we launching, and why?" aria-label="Description">${esc(c.line || "")}</textarea></span>`;
+    const desc = `<span class="nl-namef n6-in n6-ta"><textarea class="nl-namei" rows="5" data-in="v1Copy" data-l="__req" data-k="line" maxlength="280" placeholder="What are we launching, and why?" aria-label="Description">${esc(c.line || "")}</textarea></span>`;
     const me = V1.me ? V1.me().name : "";
-    const owner = select("n6Owner", "Owner", people().map((p) => [p.n, `${p.n}${p.n === me ? " (you)" : ""}${p.t ? ` · ${p.t}` : ""}`]), r.owner || "", "Choose who runs it");
+    const owner = dd("n6Owner", "Owner", people().map((p) => ({ v: p.n, n: `${p.n}${p.n === me ? " (you)" : ""}`, sub: p.t || "", lead: esc(ini(p.n)) })), r.owner || "", "Choose who runs it");
     const size = `<div class="n6-szs" role="radiogroup" aria-label="Launch size">${["big", "feature", "improvement"].map((k) => { const on = sz === k;
       return `<button class="n6-sz ${on ? "on" : ""}" role="radio" aria-checked="${on}" data-act="v1ReqLevel" data-lv="${k}"><span class="n6-szt"><b>${SIZE[k].name}</b>${radio(on)}</span><span class="n6-szs2">${esc(SIZE[k].line)}</span><span class="n6-szn tnum">${sizeLine(k)}</span></button>`; }).join("")}</div>`;
     return field("Launch name", name, { id: "n6-f-name" }) + field("Description", desc) + field("Owner", owner, { note: "Runs the launch and approves its work" }) + field("Launch size", size, { note: `<a href="#/playbook" target="_blank" rel="noopener">What each size gets</a>` });
@@ -85,7 +96,7 @@
       const month = parseISO(r.month), have = d ? daysFrom(TODAY, d) : null;
       body = `<div class="n6-cal"><div class="n6-calh"><b>${MON_LONG[month.getMonth()]} ${month.getFullYear()}</b><span class="grow"></span><button class="btn sm ghost icon" data-act="v1ReqMonth" data-by="-1" aria-label="Previous month">${icon("chevL", 16)}</button><button class="btn sm ghost icon" data-act="v1ReqMonth" data-by="1" aria-label="Next month">${icon("chevR", 16)}</button></div>${V1.monthGrid(month, { pick: true, selected: d ? r.date : null, exclude: "__req" })}
         <div class="n6-calf"><div><span>Selected launch date</span><b>${d ? `${icon("calendar", 16)}${fmtLong(d)}` : `<i>Pick a day above</i>`}</b></div><div><span>Available lead time</span><b class="tnum ${d && z && have < z.first ? "short" : ""}">${d ? plural(have, "day") : "–"}${z ? ` <small>recommended ${z.first}</small>` : ""}</b></div></div></div>
-        <div class="n6-two">${field("Launch time", select("n6Time", "Launch time", TIMES.map((t) => [t, V1.clock(t)]), r.time6 ? r.time : "", "Pick a time"))}${field("Timezone", select("n6Tz", "Timezone", TZ, r.tz6 ? r.tz : "", "Pick a timezone"))}</div>`;
+        <div class="n6-two">${field("Launch time", dd("n6Time", "Launch time", TIMES.map((t) => ({ v: t, n: V1.clock(t) })), r.time6 ? r.time : "", "Pick a time"))}${field("Timezone", dd("n6Tz", "Timezone", TZ.map(([v, n]) => { const [a, b] = n.split(" ("); return { v, n: a, sub: b ? b.replace(")", "") : "" }; }), r.tz6 ? r.tz : "", "Pick a timezone"))}</div>`;
     } else if (mode === "approx") {
       const months = [1, 2, 3, 4, 5, 6].map((i) => new Date(TODAY.getFullYear(), TODAY.getMonth() + i, 1));
       body = field("Which month", `<div class="n3-chips" role="radiogroup" aria-label="Month">${months.map((m) => chip(r.rough === toISO(m), "radio", "n6Rough", "rough", toISO(m), `${MON[m.getMonth()]} ${m.getFullYear()}`)).join("")}</div>`, { note: "Tasks are dated once you pick the day" });
@@ -93,7 +104,7 @@
       body = `<div class="n6-later">${icon("calendar", 24)}<b>Schedule later</b><span>Teams can start on the plan now. Task deadlines are set when you confirm a launch date.</span></div>`;
     }
     const intAsk = mode ? field("Internal release", `<div class="n3-chips" role="radiogroup" aria-label="Is it out internally?">${chip(r.int6 === "out", "radio", "n6IntOut", "int", "out", "Already out internally")}${chip(r.int6 === "before", "radio", "n6IntOut", "int", "before", "Not yet")}</div>
-        ${r.int6 === "before" ? `<div class="n6-intw">${select("n6Int", "Internal release", INT.map(([v, n]) => [v, d ? `${n} (${fmtDM(addDays(d, -v))})` : n]), r.int6Set ? sp.intDays : "", "When does the team get it?")}</div>` : ""}
+        ${r.int6 === "before" ? `<div class="n6-intw">${dd("n6Int", "Internal release", INT.map(([v, n]) => ({ v, n, sub: d ? fmtDM(addDays(d, -v)) : "" })), r.int6Set ? sp.intDays : "", "When does the team get it?")}</div>` : ""}
         ${r.int6 === "out" ? `<p class="n6-adds quiet">${INTERNAL.length} internal tasks (UAT and internal beta) are marked done.</p>` : ""}`, { note: "Does the team already have it?" }) : "";
     return `<p class="n6-ask">When do you want to launch?</p>${modes}${body}${intAsk}`;
   }
@@ -230,6 +241,10 @@
   /* ── Actions ── */
   const at = (i) => { if (STACK() && S.req) S.req.n6at = i; };
   const scrollTo = (i) => setTimeout(() => { const s = document.getElementById(`n6-s${i}`); if (s) s.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 0);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && typeof S.menu === "string" && S.menu.startsWith("n6:")) { S.menu = null; render(); } });
+  ACT.n6DdPick = (el) => { const fn = IN[el.dataset.in]; if (fn) fn({ value: el.dataset.v, dataset: el.dataset }); };
+  // The open list starts at the pick (a launch time sits mid-list)
+  AFTER.push(() => { if (typeof S.menu === "string" && S.menu.startsWith("n6:")) { const ul = document.querySelector(".n6-ddl"), on = ul && ul.querySelector(".on"); if (on) ul.scrollTop = on.offsetTop - ul.clientHeight / 2 + on.offsetHeight / 2; } });
   ACT.n6Open = (el) => { const i = Number(el.dataset.s); S.req.n6at = i; if (i >= 0) { S.req.n6shut = { ...(S.req.n6shut || {}), [i]: false }; scrollTo(i); } };
   // Any section folds from its title, done or not; open it again from the same place.
   ACT.n6Shut = (el) => { const i = Number(el.dataset.s), r = S.req; r.n6shut = { ...(r.n6shut || {}), [i]: true }; if (r.n6at === i) r.n6at = -1; };
