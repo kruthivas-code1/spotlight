@@ -490,8 +490,8 @@
   };
   const lineOf = () => ((S.copy.__req || {}).line || "").trim();
   const wordsN = () => { const c = S.copy.__req || {}; return WORDS.filter(([k]) => (c[k] || "").trim()).length + ((S.pics.__req || {}).wide ? 1 : 0); };
-  const railReady = (r, i) => (i === 0 ? !!r.name.trim() && !!lineOf() && !!chosenSize(r) && !!specOf(r).goal.trim() : i === 1 ? whoDone(r) : i === 2 ? !!(r.nodate || r.picked) : true);
-  const railMissing = (r, i) => (i === 0 ? [!r.name.trim() && "a name", !lineOf() && "a description", !chosenSize(r) && "a size", !specOf(r).goal.trim() && "a goal"].filter(Boolean) : i === 1 ? whoMissing(r) : i === 2 && !(r.nodate || r.picked) ? ["a day"] : []);
+  const railReady = (r, i) => (i === 0 ? !!r.name.trim() && !!chosenSize(r) : i === 1 ? whoDone(r) : i === 2 ? !!(r.nodate || r.picked) : true);
+  const railMissing = (r, i) => (i === 0 ? [!r.name.trim() && "a name", !chosenSize(r) && "a size"].filter(Boolean) : i === 1 ? whoMissing(r) : i === 2 && !(r.nodate || r.picked) ? ["a day"] : []);
   const railGo = (s) => { const r = S.req; if (r.sumOpen) delete r.sumOpen[s]; r.rs = s; r.rsMax = Math.max(r.rsMax || 0, s); if (s > 0) r.whoSeen = true; r.f = [0, 0, 1, 3][s]; r.f3max = Math.max(r.f3max || 0, r.f); document.querySelector(".main")?.scrollTo(0, 0); };
   ACT.n3RNext = () => {
     const r = S.req, i = r.rs || 0;
@@ -548,7 +548,7 @@
     return sheet(q("n3a-name", "Name", "", name, { row: true })
       + q("n3a-line", "Description", "", lineIn, { count: line.length ? `${line.length}/280` : "", row: true })
       + q("n3a-size", "Size", "", size)
-      + railGoal(r)) + (S.n3Design === "shown" ? V1.n3Design(c) : ""); // Design waits for later unless ⌘K shows it
+      ) + (S.n3Design === "shown" ? V1.n3Design(c) : ""); // Design waits for later unless ⌘K shows it
   }
   function railGoal(r) {
     const sp = specOf(r);
@@ -710,7 +710,7 @@
     const r = S.req, l = draft();
     if (V1.prefillDone) { r.rs = 0; V1.prefillDone = false; }
     r.f = r.f == null ? 0 : r.f;
-    if (RAIL()) { if (r.picks) S.pick.__req = new Set(r.picks); else delete S.pick.__req; return railPage(r, l); }
+    if (RAIL()) { if (r.picks) S.pick.__req = new Set(r.picks); else delete S.pick.__req; return SPLIT() ? splitPage(r, l) : railPage(r, l); }
     r.f3max = Math.max(r.f3max || 0, r.f);
     if (r.picks) S.pick.__req = new Set(r.picks); else delete S.pick.__req;
     const key = STEPS[r.f][0];
@@ -840,6 +840,137 @@
     return `<section class="nl-card n3m n3fw" aria-label="What carries forward">${head}<div class="n3m-in">${out.length ? out.join("") : `<p class="n3f-empty">What your choices mean for the plan shows here: touchpoints, reach, dates and channels.</p>`}</div>${foot ? `<footer class="n3m-foot">${foot}</footer>` : ""}</section>`;
   }
 
+
+  /* ── 18 Dec, Two boxes in three steps: What · Who and when · Plan ──
+     Creating a launch does one job: turn a few facts into a plan of touchpoints, each with a team and a due day.
+     So it asks only what shapes the plan (size, who gets it, the two days) and what says what it is (name, owner,
+     description). What a task needs (the goal, the flag, how often a pop-up shows, the copy) is asked by that task.
+     Only the name, the size and the owner are needed to create. Anything else can be "Not sure": the plan assumes the
+     safe default, and it becomes a decision for the owner, due when the first touchpoint that needs it is due.
+     Both boxes are the window's height and nothing in them scrolls. */
+  const SPLIT_STEPS = [["what", "What"], ["whowhen", "Who and when"], ["plan", "Plan"]];
+  const ssOf = (r) => (r.ss == null ? [0, 1, 1, 2][r.rs || 0] : r.ss);
+  const unsureOf = (r) => (r.unsure ||= {});
+  const WHO_DEF = { aud: ["everyone", (t) => { t.aud = "all"; }], plans: ["every plan", (t) => { t.plans = Object.keys(V1.PLANS); }], plat: ["web", (t) => { t.plat = ["web"]; }], region: ["everywhere", (t) => { t.regions = ["Global"]; }] };
+  const WHO_NAME = { aud: "the rollout", plans: "the plans", plat: "the platforms", region: "the regions" };
+  const fillWho = (r) => { const a = ans(r), u = unsureOf(r); Object.entries(WHO_DEF).forEach(([k, [, set]]) => { if (!a[k]) { set(r.t); a[k] = true; u[k] = true; } }); if (!r.picked && !r.nodate) { r.nodate = true; u.day = true; } r.picks = null; };
+  const splitGo = (s) => { const r = S.req; r.ss = s; r.ssMax = Math.max(r.ssMax || 0, s); r.rs = [0, 2, 3][s]; r.rsMax = Math.max(r.rsMax || 0, r.rs); r.f = [0, 1, 3][s]; r.f3max = Math.max(r.f3max || 0, r.f); if (s > 0) r.whoSeen = true; if (s === 2) fillWho(r); document.querySelector(".main")?.scrollTo(0, 0); };
+  ACT.n5Next = () => { const r = S.req, i = ssOf(r); if (i === 0 && !railReady(r, 0)) { toast(`Still to choose: ${railMissing(r, 0).join(", ")}`); return; } splitGo(Math.min(2, i + 1)); };
+  ACT.n5Back = () => splitGo(Math.max(0, ssOf(S.req) - 1));
+  ACT.n5Go = (el) => { const r = S.req, s = Number(el.dataset.s); if (s > 0 && !railReady(r, 0)) { toast(`Still to choose: ${railMissing(r, 0).join(", ")}`); return; } splitGo(s); };
+  // "Not sure": the safe default, marked so the plan and the decisions know it's assumed.
+  ACT.n5Unsure = (el) => { const r = S.req, f = el.dataset.f, u = unsureOf(r);
+    if (f === "day") { if (u.day) { delete u.day; r.nodate = false; } else { u.day = true; r.nodate = true; r.picked = false; } r.picks = null; return; }
+    if (u[f]) { delete u[f]; ans(r)[f] = false; } else { WHO_DEF[f][1](r.t); ans(r)[f] = true; u[f] = true; } r.picks = null; };
+  // A real answer replaces "Not sure", and starts from nothing ticked rather than from the default.
+  const aud0 = ACT.n3Aud, pick0 = ACT.n3Pick, reg0 = ACT.n3Reg, day0 = ACT.v1PickDay;
+  ACT.n3Aud = (el) => { delete unsureOf(S.req).aud; return aud0(el); };
+  ACT.n3Pick = (el) => { const r = S.req, f = el.dataset.f, key = f === "regions" ? "region" : f, u = unsureOf(r); if (u[key]) { delete u[key]; ans(r)[key] = false; } return pick0(el); };
+  ACT.n3Reg = (el) => { delete unsureOf(S.req).region; return reg0(el); };
+  ACT.v1PickDay = (el) => { const out = day0(el); if (S.req) { delete unsureOf(S.req).day; delete S.req.rough; } return out; };
+  ACT.n5Rough = (el) => { const r = S.req; r.rough = r.rough === el.dataset.v ? null : el.dataset.v; };
+
+  // When the plan can be dated: the day, or the first of a rough month (only to say when decisions are due).
+  const dayOrRough = (r) => (r.picked && !r.nodate ? parseISO(r.date) : r.rough ? parseISO(r.rough) : null);
+  // Each unknown is due when the first touchpoint that needs it is due.
+  function decisionsOf(r, l) {
+    const u = unsureOf(r), d = dayOrRough(r), picks = picksOf(r, l), picked = V1.allItems(l).filter((k) => picks.has(k.id));
+    const z = V1.reqSize ? V1.reqSize(r) : { first: 0 }, start = d ? addDays(d, -z.first) : null;
+    const ext = picked.filter((k) => !V1.isInt(k)).map((k) => (d ? addDays(d, V1.cat(k).out) : null)).filter(Boolean).sort((x, y) => x - y)[0] || null;
+    const out = [];
+    if (!lineOf()) out.push({ what: "Write the description", by: start, why: "Every team's brief starts from it" });
+    if (r.nodate || u.day) out.push({ what: "Pick the launch day", by: start, why: r.rough ? "Work is dated from it" : "Nothing can be dated until then" });
+    Object.keys(WHO_DEF).forEach((k) => { if (u[k]) out.push({ what: `Confirm ${WHO_NAME[k]}`, by: ext, why: `Planned for ${WHO_DEF[k][0]} for now` }); });
+    return out;
+  }
+  const byText = (x) => (!x ? "Before work is dated" : daysFrom(TODAY, x) <= 0 ? "Due now" : `By ${fmtDay(x)}`);
+
+  function splitTabs(r) {
+    const at = ssOf(r), max = r.ssMax || 0;
+    return `<nav class="n3t" aria-label="Steps">${SPLIT_STEPS.map(([, name], i) => {
+      const done = i !== at && i <= Math.max(max, at) && (i === 0 ? railReady(r, 0) : i < at || i <= max), off = i > 0 && !railReady(r, 0);
+      return `<button class="n3t-b ${i === at ? "on" : done ? "done" : ""}" data-act="n5Go" data-s="${i}" ${off ? "disabled" : ""} aria-current="${i === at ? "step" : "false"}"><span class="n3t-c" aria-hidden="true">${done ? icon("check", 12) : `<span class="tnum">${i + 1}</span>`}</span>${esc(name)}</button>`;
+    }).join("")}</nav>`;
+  }
+  const grp = (id, label, html, note) => `<div class="n5q" id="${id}"><div class="n5q-h"><b>${label}</b>${note ? `<span>${note}</span>` : ""}</div><div class="n3-chips">${html}</div></div>`;
+  const ch = (on, kind, act, f, v, label) => `<button class="n3-chip ${on ? "on" : ""}" role="${kind === "radio" ? "radio" : "checkbox"}" aria-checked="${on}" data-act="${act}" data-f="${f}" data-v="${v}">${kind === "radio" ? radio(on) : box(on)}<span>${esc(label)}</span></button>`;
+  const ns = (r, f) => `<button class="n3-chip n5-ns ${unsureOf(r)[f] ? "on" : ""}" aria-pressed="${!!unsureOf(r)[f]}" data-act="n5Unsure" data-f="${f}">Not sure</button>`;
+  function splitWhoWhen(r, l) {
+    const t = r.t, a = ans(r), u = unsureOf(r), real = (k) => a[k] && !u[k];
+    const audOn = (v) => real("aud") && (v === "all" ? t.aud === "all" : t.aud === "rollout" && t.rollout === v);
+    const who = grp("n3a-aud", "Rollout", [["all", "Everyone"], ...V1.ROLLOUTS.map((x) => [x, `${ROLLS[x]}%`])].map(([v, n]) => ch(audOn(v), "radio", "n3Aud", "aud", v, n)).join("") + ns(r, "aud"))
+      + grp("n3a-plans", "Plans", Object.entries(V1.PLANS).map(([p, n]) => ch(real("plans") && t.plans.includes(p), "box", "n3Pick", "plans", p, n)).join("") + ns(r, "plans"))
+      + grp("n3a-plat", "Platforms", ch(real("plat") && t.plat.includes("web"), "box", "n3Pick", "plat", "web", "Web") + ch(real("plat") && t.plat.includes("mobile"), "box", "n3Pick", "plat", "mobile", "Mobile app") + ns(r, "plat"))
+      + grp("n3a-region", "Regions", ch(real("region") && t.regions.includes("Global"), "radio", "n3Reg", "region", "all", "Everywhere") + V1.REGIONS.filter((g) => g !== "Global").map((g) => ch(real("region") && t.regions.includes(g), "box", "n3Pick", "regions", g, g)).join("") + ns(r, "region"));
+    const month = parseISO(r.month), { sel } = V1.reqParts.dayArgs(r, l), d = r.picked && !r.nodate ? parseISO(r.date) : null, sp = specOf(r);
+    const cal = `<div class="n5-cal" id="n3a-day"><div class="n5-calh"><b>${MON_LONG[month.getMonth()]} ${month.getFullYear()}</b><span class="grow"></span><button class="btn sm ghost icon" data-act="v1ReqMonth" data-by="-1" aria-label="Previous month">${icon("chevL", 16)}</button><button class="btn sm ghost icon" data-act="v1ReqMonth" data-by="1" aria-label="Next month">${icon("chevR", 16)}</button></div>${V1.monthGrid(month, { pick: true, selected: sel, exclude: "__req" })}</div>`;
+    const months = [1, 2, 3].map((i) => new Date(TODAY.getFullYear(), TODAY.getMonth() + i, 1));
+    const rough = r.nodate ? grp("n3a-rough", "Roughly when", months.map((m) => ch(r.rough === toISO(m), "radio", "n5Rough", "rough", toISO(m), MON_LONG[m.getMonth()])).join(""), "Optional") : "";
+    const when = `<div class="n5-dayh"><b>Everyone gets it</b><span>${d ? `${fmtDay(d)}` : r.nodate ? "Not sure yet" : "Pick a day"}</span><span class="grow"></span>${d ? V1.timeRow(r) : ""}${ns(r, "day")}</div>${r.nodate ? rough : cal}
+      ${grp("n3a-int", "The team gets it, before", INT_DAYS.map(([v]) => sChip(sp.intDays === v, "radio", "intDays", v, ({ 0: "Same day", 3: "3 days", 7: "1 week", 14: "2 weeks" })[v])).join(""), d ? fmtDay(intDay(r)) : "")}`;
+    return `<div class="n5-two"><div class="n5-col">${who}</div><div class="n5-col">${when}</div></div>`;
+  }
+  // Plan: one row a channel. A switch for the channel, how many are on and when they go out; one row opens at a time,
+  // to its touchpoints as chips.
+  function splitPlan(r, l) {
+    if (!r.picks) r.picks = [...V1.reqParts.defaultPicks(l)];
+    const all = V1.allItems(l), picks = picksOf(r, l), d = r.picked && !r.nodate ? parseISO(r.date) : null, openC = r.chOpen1;
+    const span = (ks) => { const ds = ks.map((k) => V1.outDate(l, k)).filter(Boolean).sort((x, y) => x - y); return !ds.length ? "" : sameDay(ds[0], ds[ds.length - 1]) ? fmtDay(ds[0]) : `${fmtDay(ds[0])} – ${fmtDay(ds[ds.length - 1])}`; };
+    const rows = CHANNELS.map(([c, name, ic]) => {
+      const ks = all.filter((k) => chOf(k) === c); if (!ks.length) return "";
+      const on = ks.filter((k) => picks.has(k.id)), isOpen = openC === c, when = c === "int" && d ? `due by ${fmtDay(intDay(r))}` : span(on.length ? on : ks);
+      const chips = isOpen ? `<div class="n5-ks">${ks.map((k) => { const kOn = picks.has(k.id), late = kOn && d && !V1.feasible(k);
+        return `<label class="n5-k ${kOn ? "on" : ""} ${late ? "late" : ""}"><input type="checkbox" data-in="v1Pick" data-i="${k.id}" ${kOn ? "checked" : ""} aria-label="Keep ${esc(k.name)}">${box(kOn)}<span>${esc(k.name)}</span>${d ? `<i class="tnum">${late ? "Too late" : fmtDM(V1.outDate(l, k))}</i>` : ""}</label>`; }).join("")}</div>` : "";
+      return `<section class="n3ch ${on.length ? "" : "off"} ${isOpen ? "open" : ""}">
+        <div class="n3ch-h"><button class="n3ch-t" data-act="n5ChOpen" data-c="${c}" aria-expanded="${isOpen}"><span class="n3ch-ic">${icon(ic, 16)}</span><span class="grow"><b>${esc(name)}</b><span>${on.length} of ${ks.length}${when ? ` · ${esc(when)}` : ""}</span></span>${icon("chevD", 16)}</button>
+          <label class="sw n3-sw"><input type="checkbox" role="switch" data-in="n3ChAll" data-c="${c}" ${on.length ? "checked" : ""} aria-label="${esc(name)}"><i></i></label></div>${chips}</section>`;
+    }).join("");
+    return `<div class="n3chs n5-chs" id="n3a-plan">${rows}</div>`;
+  }
+  ACT.n5ChOpen = (el) => { const r = S.req; r.chOpen1 = r.chOpen1 === el.dataset.c ? null : el.dataset.c; };
+
+  // The right box: what carries forward, a line each. No suggestions; one fact if work can't be ready.
+  function splitCarry(r, l, foot) {
+    const at = ssOf(r), sz = chosenSize(r), a = ans(r), t = r.t || {}, u = unsureOf(r), d = r.picked && !r.nodate ? parseISO(r.date) : null;
+    const picks = picksOf(r, l), picked = V1.allItems(l).filter((k) => picks.has(k.id)), teams = new Set(picked.map((k) => k.owner)).size, z = V1.reqSize ? V1.reqSize(r) : { first: 0 };
+    const line = (label, value, sub) => `<div class="n3f"><span class="n3f-k">${label}</span><div class="n3f-v">${value}</div>${sub ? `<div class="n3f-s">${sub}</div>` : ""}</div>`;
+    const out = [];
+    if (sz) out.push(line("The plan", `${plural(picked.length, "touchpoint")} from ${plural(teams, "team")}`, d ? `Work starts ${fmtDay(addDays(d, -z.first))}` : `Needs ${z.first} days before launch day`));
+    if (at >= 1) {
+      const part = (k, v) => (u[k] ? `<span class="n5-u" title="Not sure yet">${WHO_DEF[k][0].replace(/^./, (c) => c.toUpperCase())}?</span>` : a[k] ? esc(v) : "");
+      const w = [part("plans", (t.plans || []).length === Object.keys(V1.PLANS).length ? "Every plan" : (t.plans || []).map((x) => V1.PLANS[x]).join(", ")), part("plat", (t.plat || []).map((x) => (x === "mobile" ? "Mobile" : "Web")).join(" and ")), part("region", (t.regions || []).includes("Global") ? "Everywhere" : (t.regions || []).join(", ")), part("aud", t.aud === "rollout" ? `${ROLLS[t.rollout]}% first` : "Everyone")].filter(Boolean);
+      if (w.length) out.push(line("Who", w.join(" · ")));
+      const late = d ? picked.filter((k) => !V1.feasible(k)).length : 0;
+      out.push(line("Dates", d ? `Team ${fmtDM(intDay(r))} <span class="n3f-ar">→</span> Everyone ${fmtDM(d)}` : r.rough ? `Roughly ${MON_LONG[parseISO(r.rough).getMonth()]}` : u.day || r.nodate ? `<span class="n5-u">Not sure yet</span>` : `<span class="n5-u">Not picked</span>`, late ? `${late} can't be ready by then` : d ? esc(V1.launchTime(r)) : ""));
+    }
+    if (at >= 2) { const by = CHANNELS.map(([c, name]) => [name, picked.filter((k) => chOf(k) === c).length]).filter(([, n]) => n); out.push(line("Channels", `<span class="n3f-chs">${by.map(([n, c]) => `<span>${esc(n)} <b class="tnum">${c}</b></span>`).join("")}</span>`)); }
+    const ds = at >= 1 ? decisionsOf(r, l) : [];
+    if (ds.length) out.push(`<div class="n3f n5-dec"><span class="n3f-k">For later · ${ds.length}</span><ul>${ds.slice(0, 4).map((x) => `<li><span class="grow">${esc(x.what)}</span><i class="tnum">${esc(byText(x.by))}</i></li>`).join("")}${ds.length > 4 ? `<li class="more">and ${ds.length - 4} more</li>` : ""}</ul></div>`);
+    const head = `<header class="n3f-top"><span class="n3c-ic">${esc(r.icon)}</span><b class="ellipsis ${r.name.trim() ? "" : "none"}">${r.name.trim() ? esc(r.name) : "New launch"}</b>${sz && SIZE[sz] ? `<span class="n3c-sz">${SIZE[sz].name}</span>` : ""}</header>`;
+    return `<section class="nl-card n3m n3fw n5-card" aria-label="What carries forward">${head}<div class="n3m-in">${out.length ? out.join("") : `<p class="n3f-empty">What your choices mean for the plan shows here.</p>`}</div><footer class="n3m-foot">${foot}</footer></section>`;
+  }
+
+  function splitPage(r, l) {
+    const at = ssOf(r); r.ss = at; r.ssMax = Math.max(r.ssMax || 0, at);
+    const key = SPLIT_STEPS[at][0], ok = at > 0 || railReady(r, 0), last = at === 2;
+    const TITLE = { what: "What are you launching?", whowhen: "Who gets it, and when?", plan: "Where people hear about it" };
+    const SUB = { what: "Only the name and size are needed now.", whowhen: "Not sure? Say so: the plan assumes the safe choice, and it's yours to confirm later.", plan: "From the playbook for this size. Switch off what this launch doesn't need." };
+    const body = key === "what" ? railWhat(r) : key === "whowhen" ? splitWhoWhen(r, l) : splitPlan(r, l);
+    const ds = last ? decisionsOf(r, l) : [];
+    let short = !ok ? `Still to choose: ${railMissing(r, 0).join(", ")}` : last ? `Creates ${plural(V1.allItems(l).filter((k) => picksOf(r, l).has(k.id)).length, "touchpoint")}${ds.length ? ` and ${plural(ds.length, "decision")} for later` : ""}.` : `Next: ${SPLIT_STEPS[at + 1][1]}`;
+    const foot = `<span class="nl-fs n3-fs">${short}</span><span class="n3m-btns">${at ? `<button class="btn" data-act="n5Back">Back</button>` : ""}<button class="btn primary ${ok ? "" : "n3-wait"}" data-act="${last ? "v1ReqCreate" : "n5Next"}" ${ok ? "" : 'aria-disabled="true"'}>${last ? "Create launch" : "Continue"}</button></span>`;
+    const page = `<div class="nl-body n3-main n5-box n5-at-${key}"><header class="n5-h"><h1>${TITLE[key]}</h1><p>${SUB[key]}</p></header><div class="n5-b">${key === "what" ? body.replace('<section class="nl-card n3q-sheet">', '<section class="n3q-sheet n5-what">') : body}</div></div>`;
+    return `<div class="page v1p rqp nlp n3p rail split n5 n3r-at-${key === "whowhen" ? "day" : key}">
+      <div class="nl-top n3r-top"><div class="nl-tt"><span class="nl-ic">${icon("plus", 16)}</span><span class="grow"><b class="ellipsis">New launch</b><span>Step ${at + 1} of 3 · ${esc(SPLIT_STEPS[at][1])}</span></span><button class="btn sm ghost" data-act="v1NlCancel">Cancel</button></div>${splitTabs(r)}</div>
+      <div class="n3r"><div class="n3r-main">${page}</div><aside class="n3r-side" aria-label="What carries forward">${splitCarry(r, l, foot)}</aside></div>
+      <div class="rq-foot nl-foot n3r-foot"><div class="n3r-fin">${foot}</div></div>
+    </div>`;
+  }
+  // A created launch keeps its decisions for later, each with when it's due.
+  const createD = ACT.v1ReqCreate;
+  ACT.v1ReqCreate = (el, e) => { const r = S.req, l0 = draft(), ds = SPLIT() ? decisionsOf(r, l0).map((x) => ({ what: x.what, why: x.why, by: x.by ? toISO(x.by) : null })) : [], rough = r.rough, n = LAUNCHES.length, out = createD(el, e);
+    if (LAUNCHES.length > n) { const l = LAUNCHES[LAUNCHES.length - 1]; if (ds.length) { l.decisions = ds; V1.logOf(l).push({ ...V1.actor(), what: `Left for later: ${ds.map((x) => x.what.toLowerCase()).join(", ")}`, why: "New launch" }); } if (rough) l.rough = rough; }
+    return out; };
   // A finished launch keeps its decisions, and its internal day.
   const createS = ACT.v1ReqCreate;
   ACT.v1ReqCreate = (el, e) => { const sp = S.req.spec ? JSON.parse(JSON.stringify(S.req.spec)) : null, n = LAUNCHES.length, out = createS(el, e); if (sp && LAUNCHES.length > n) { const l = LAUNCHES[LAUNCHES.length - 1]; l.spec = sp; l.intDays = sp.intDays; } return out; };

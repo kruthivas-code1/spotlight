@@ -413,8 +413,10 @@
         <div class="fr2-chk"><span class="fr2-l">Meanwhile, see what each launch size asks of ${esc(team)}</span><div class="fr2-cs"><a class="fr2-c" href="#/playbook">${icon("grid", 14)}Launch sizes</a><a class="fr2-c" href="#/how">${icon("help", 14)}How it works</a></div></div></section>`;
     }
     const rail = S.n3Fit === "rail" || S.n3Fit === "split";
-    const steps = rail
-      ? [["The launch", "Name, size and the goal"], ["Who", "Rollout, plans, platforms, regions"], ["When", "The team's day, then everyone's"], ["Channels", "Where people hear about it, then create"]]
+    const steps = S.n3Fit === "split"
+      ? [["What", "Name, owner and size; that's all it needs"], ["Who and when", "Not sure is an answer: it's yours to confirm later"], ["Plan", "Where people hear about it, then create"]]
+      : rail
+      ? [["The launch", "Name and size"], ["Who", "Rollout, plans, platforms, regions"], ["When", "The team's day, then everyone's"], ["Channels", "Where people hear about it, then create"]]
       : [["What", "Name, size and who gets it"], ["When", "Pick a day; clashes are flagged"], ["How", "Switch off what it doesn't need"], ["Review", "Preview it all, then create"]];
     const admin = V1.canAdminPb && V1.canAdminPb();
     const checks = admin ? `<div class="fr2-chk"><span class="fr2-l">First, check what the playbook gives it</span>

@@ -154,3 +154,100 @@ html[data-version="v1"] .n3f-empty { margin: 0; padding: 16px 20px; font-size: 1
 @keyframes n3f-in { from { opacity: 0; transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { html[data-version="v1"] .n3f { animation: none; } }
 @media (max-width: 767px) { html[data-version="v1"] .n3ch-often, html[data-version="v1"] .n3ch-ks { padding-left: 24px; } html[data-version="v1"] .n3f-from { opacity: 1; } }
+
+/* 18 Dec, round 5: three steps, both boxes the window's height, nothing scrolls inside them. */
+html[data-version="v1"] .n3p.split.n5 .n3r { height: calc(100vh - 128px); min-height: 600px; grid-template-columns: minmax(0, 1fr) 360px; align-items: stretch; }
+html[data-version="v1"] .n3p.split.n5 .n3r-main { min-height: 0; display: flex; flex-direction: column; padding: 16px 0 24px; }
+html[data-version="v1"] .n3p.split.n5 .n3r-main .n5-box { margin: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; }
+html[data-version="v1"] .n3p.split.n5 .n3r-side { position: static; top: auto; max-height: none; height: 100%; padding: 16px 0 24px; }
+html[data-version="v1"] .n3p.split.n5 .n5-card { height: 100%; }
+html[data-version="v1"] .n5-h { padding: 20px 24px 16px; border-bottom: 1px solid var(--border-subtle); }
+html[data-version="v1"] .n5-h h1 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+html[data-version="v1"] .n5-h p { margin: 0; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+html[data-version="v1"] .n5-b { flex: 1; min-height: 0; overflow: hidden; }
+html[data-version="v1"] .n5-what { padding: 0 4px; }
+html[data-version="v1"] .n5-what .n3q { padding-top: 16px; padding-bottom: 16px; }
+html[data-version="v1"] .n5-what .ppl-note { display: none; }
+
+html[data-version="v1"] .n5-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: 100%; }
+html[data-version="v1"] .n5-col { padding: 16px 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+html[data-version="v1"] .n5-col + .n5-col { border-left: 1px solid var(--border-subtle); }
+html[data-version="v1"] .n5q { display: flex; flex-direction: column; gap: 8px; }
+html[data-version="v1"] .n5q-h { display: flex; align-items: baseline; gap: 8px; }
+html[data-version="v1"] .n5q-h b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n5q-h span { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+html[data-version="v1"] .n5-col .n3-chips { gap: 8px; }
+html[data-version="v1"] .n5-col .n3-chip { padding-top: 8px; padding-bottom: 8px; }
+html[data-version="v1"] .n3-chip.n5-ns { border: 1px dashed var(--border-strong); background: none; color: var(--content-secondary); }
+html[data-version="v1"] .n3-chip.n5-ns.on { border-style: solid; border-color: var(--content-primary); color: var(--content-primary); }
+html[data-version="v1"] .n5-dayh { display: flex; align-items: center; gap: 8px; }
+html[data-version="v1"] .n5-dayh b { font-size: 14px; line-height: 16px; font-weight: 600; }
+html[data-version="v1"] .n5-dayh > span:not(.grow) { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+html[data-version="v1"] .n5-cal { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 8px; }
+html[data-version="v1"] .n5-calh { display: flex; align-items: center; gap: 4px; padding: 0 4px 4px; }
+html[data-version="v1"] .n5-calh b { font-size: 14px; line-height: 16px; font-weight: 600; }
+
+html[data-version="v1"] .n5-chs .n3ch-h { padding-right: 24px; }
+html[data-version="v1"] .n5-chs .n3ch-t { padding-top: 12px; padding-bottom: 12px; }
+html[data-version="v1"] .n5-ks { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 16px 68px; }
+html[data-version="v1"] .n5-k { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 8px; border-radius: 8px; background: var(--surface-fill-subtle); font-size: 12px; line-height: 16px; color: var(--content-tertiary); cursor: pointer; transition: background-color .15s ease; }
+html[data-version="v1"] .n5-k:hover { background: var(--surface-fill-strong); }
+html[data-version="v1"] .n5-k.on { color: var(--content-primary); }
+html[data-version="v1"] .n5-k input { position: absolute; opacity: 0; pointer-events: none; }
+html[data-version="v1"] .n5-k i { font-style: normal; color: var(--content-tertiary); }
+html[data-version="v1"] .n5-k.late i { color: var(--negative); }
+
+html[data-version="v1"] .n5-card .n3m-in { overflow: hidden; }
+html[data-version="v1"] .n5-card .n3f { padding: 12px 20px; }
+html[data-version="v1"] .n5-card .n3f-v { font-size: 14px; line-height: 24px; }
+html[data-version="v1"] .n5-u { color: var(--content-tertiary); font-weight: 450; }
+html[data-version="v1"] .n5-dec ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+html[data-version="v1"] .n5-dec li { display: flex; gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-primary); }
+html[data-version="v1"] .n5-dec li i { font-style: normal; font-size: 12px; line-height: 16px; align-self: center; color: var(--content-tertiary); }
+html[data-version="v1"] .n5-dec li.more { color: var(--content-tertiary); }
+
+/* Short windows and narrow ones: the boxes go back to the page's own scroll. */
+@media (max-height: 759px) { html[data-version="v1"] .n3p.split.n5 .n3r { height: auto; } html[data-version="v1"] .n5-b, html[data-version="v1"] .n5-card .n3m-in { overflow: visible; } }
+@media (max-width: 1100px) { html[data-version="v1"] .n5-two { grid-template-columns: minmax(0, 1fr); height: auto; } html[data-version="v1"] .n5-col + .n5-col { border-left: 0; border-top: 1px solid var(--border-subtle); } html[data-version="v1"] .n3p.split.n5 .n3r { height: auto; } html[data-version="v1"] .n5-b, html[data-version="v1"] .n5-card .n3m-in { overflow: visible; } }
+@media (max-width: 900px) { html[data-version="v1"] .n3p.split.n5 .n3r { grid-template-columns: minmax(0, 1fr); } html[data-version="v1"] .n3p.split.n5 .n3r-side { padding-top: 0; } }
+@media (max-width: 767px) { html[data-version="v1"] .n5-ks { padding-left: 24px; } html[data-version="v1"] .n5-col, html[data-version="v1"] .n5-h { padding-left: 16px; padding-right: 16px; } }
+/* The small month: a number a day, and a dot where something else launches (its name is in the tooltip). */
+html[data-version="v1"] .n5-cal .mg-head span { font-size: 12px; line-height: 16px; padding: 4px 0; }
+html[data-version="v1"] .n5-cal .mg-grid > * { min-height: 0; height: 32px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+html[data-version="v1"] .n5-cal .mg-n { font-size: 13px; line-height: 18px; position: static; }
+html[data-version="v1"] .n5-cal .mg-items { display: flex; justify-content: center; gap: 2px; min-height: 4px; margin: 0; }
+html[data-version="v1"] .n5-cal .mg-chip { width: 4px; height: 4px; min-width: 0; padding: 0; border-radius: 50%; background: var(--content-tertiary); overflow: hidden; }
+html[data-version="v1"] .n5-cal .mg-chip > *, html[data-version="v1"] .n5-cal .mg-more { display: none; }
+/* What Create also makes repeats the box's own lines here. */
+html[data-version="v1"] .n5-card .cx-makes { display: none; }
+html[data-version="v1"] .n5-what { padding: 0 24px; }
+html[data-version="v1"] .n5-what .n3q.row { grid-template-columns: 120px minmax(0, 1fr); }
+html[data-version="v1"] .n5-two { min-height: 0; overflow: hidden; }
+/* The time sits beside the day; its picker opens over the calendar, not under it. */
+html[data-version="v1"] .n5-dayh { position: relative; flex-wrap: wrap; }
+html[data-version="v1"] .n5-dayh .dv-time { display: contents; }
+html[data-version="v1"] .n5-dayh .dv-tl { display: none; }
+html[data-version="v1"] .n5-dayh .dv-tp { position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; width: 320px; background: var(--surface-elevated); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; }
+html[data-version="v1"] .n3p.split.n5 .n3r { grid-template-rows: minmax(0, 1fr); }
+html[data-version="v1"] .n5-what .n3q { padding-top: 12px; padding-bottom: 12px; }
+html[data-version="v1"] .n5-what textarea { min-height: 56px; height: 56px; }
+html[data-version="v1"] .n3p.split.n5 > .n3r { flex: none; }
+@media (max-height: 759px), (max-width: 1100px) { html[data-version="v1"] .n3p.split.n5 > .n3r { flex: 1; } }
+/* Shorter windows (laptops): smaller chips and a narrower side, so every step still fits. */
+@media (max-height: 959px) {
+  html[data-version="v1"] .n5-col .n3-chip { padding-top: 4px; padding-bottom: 4px; }
+  html[data-version="v1"] .n5-col { gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+  html[data-version="v1"] .n5-h { padding-top: 16px; padding-bottom: 12px; }
+}
+@media (max-width: 1439px) { html[data-version="v1"] .n3p.split.n5 .n3r { grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; } }
+html[data-version="v1"] .n5-col .n3-chip { height: 32px; min-height: 0; padding-top: 0; padding-bottom: 0; }
+html[data-version="v1"] .n5-dayh .dv-tf { width: auto; height: 32px; padding: 0 8px; gap: 4px; font-size: 12px; line-height: 16px; }
+html[data-version="v1"] .n5-dayh .dv-tf > span { display: none; }
+html[data-version="v1"] .n5-dayh .dv-tf i { display: none; }
+html[data-version="v1"] .n5-cal .mg-items { flex-direction: row; width: auto; align-self: center; overflow: visible; }
+html[data-version="v1"] .n5-cal .mg-chip { display: block; flex: none; }
+/* Narrow: one column, the questions first, the box under them at its own height. (After the 1439 rule, which it overrides.) */
+@media (max-width: 900px) {
+  html[data-version="v1"] .n3p.split.n5 .n3r { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 0; height: auto; }
+  html[data-version="v1"] .n3p.split.n5 .n3r-side, html[data-version="v1"] .n3p.split.n5 .n5-card { height: auto; }
+}

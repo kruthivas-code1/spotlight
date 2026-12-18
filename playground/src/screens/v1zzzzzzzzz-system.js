@@ -144,6 +144,7 @@
     return `<section class="card lh2-strip">${day}${ready}${lateC}${nextC}</section>`;
   }
 
+  ACT.n5DecDone = (el) => { const l = launchById(el.dataset.id); if (!l || !l.decisions) return; l.decisions = l.decisions.filter((x) => x.what !== el.dataset.w); HOOKS.log(l.id, "lead", `Decided: ${el.dataset.w.toLowerCase()}`, ""); toast("Marked as decided"); };
   function decisions(l) {
     const out = [], d = launchDate(l), until = d ? daysFrom(TODAY, d) : null, kit = kitFor(l), c = conflictFor(l), act = !viewer();
     if (passedNoWord(l)) out.push({ t: `Did it go out on ${fmtDay(d)}?`, sub: "Results start once someone says it went out", btn: `<button class="btn sm" data-act="v1LifeOut" data-id="${l.id}">It went out</button><button class="btn sm" data-act="planEdit" data-id="${l.id}">Pick a new day</button>` });
@@ -160,6 +161,8 @@
     }
     const dayLate = !missed && d && until >= 0 && until <= 3 ? kit.filter((k) => k.late && V1.cat(k).out === 0) : [];
     if (dayLate.length) out.push({ t: `${plural(dayLate.length, "touchpoint")} won't make launch day`, sub: `${dayLate.slice(0, 2).map((k) => k.name).join(", ")}${dayLate.length > 2 ? ` and ${dayLate.length - 2} more` : ""}. Move the day, or launch without them`, btn: `<a class="btn sm" href="#/l/${l.id}/plan">Open touchpoints</a>` });
+    // What New launch left for later: each one due when the first touchpoint that needs it is due. The day has its own row above.
+    (l.decisions || []).filter((x) => x.what !== "Pick the launch day").forEach((x, i) => { const by = x.by ? parseISO(x.by) : null; out.push({ t: x.what, sub: `${x.why}. ${by ? (daysFrom(TODAY, by) <= 0 ? "Due now" : `Due ${fmtDay(by)}`) : "Due before work is dated"}`, btn: `<button class="btn sm" data-act="n5DecDone" data-id="${l.id}" data-w="${esc(x.what)}">Done</button>` }); });
     const rows = out.map((x) => `<div class="lh2-dr"><span class="grow"><b>${esc(x.t)}</b><span>${esc(x.sub)}</span></span>${act && x.btn ? `<span class="lh2-db">${x.btn}</span>` : ""}</div>`).join("");
     return `<section class="card lh2-box lh2-dec"><div class="lh2-bh"><h2>Decisions</h2>${out.length ? `<span class="lh2-n tnum">${out.length}</span>` : ""}</div>
       <div class="lh2-sb">${out.length ? rows : `<div class="lh2-es"><span class="lh2-ei">${icon("check", 20)}</span><b>Nothing to decide</b><span>Questions that need you show up here: a missed day, a clash, a rollout to widen.</span></div>`}</div></section>`;
