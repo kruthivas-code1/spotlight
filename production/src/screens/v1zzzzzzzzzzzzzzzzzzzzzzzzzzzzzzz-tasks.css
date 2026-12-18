@@ -76,3 +76,7 @@ html[data-version="v1"] .wx-one .wt-ad { gap: 4px; }
 .mt-hl1 { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html[data-version="v1"] .mt-hpop { max-height: min(420px, 60vh); overflow-y: auto; }
 @media (max-width: 767px) { html[data-version="v1"] .wx-one .wt-ld .otl-tx { display: flex; } html[data-version="v1"] .wx-one .wt-ld .otl-ic { display: none; } html[data-version="v1"] .wx-one .wt-ld { padding: 4px 8px; } }
+
+/* 18 Dec: each task's own icon, as the playbook draws it. */
+html[data-version="v1"] .mt-r .mt-ic { width: 32px; height: 32px; border-radius: 8px; }
+html[data-version="v1"] .mt-r .mt-ic { background: var(--pc-ext); color: var(--pc-ink); } /* one blue tile for every task, as the playbook (18 Dec) */
