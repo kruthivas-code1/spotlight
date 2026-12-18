@@ -1,0 +1,54 @@
+/* New launch, Two boxes (18 Dec, the default; ⌘K › New launch › Layout). Two boxes side by side: the questions on
+   the left, the launch on the right. The right box has no step column beside it: its sections are the steps, each a
+   head (the step and what was chosen) that opens to the answers; the open step's section is open. Flat: a hairline
+   between sections, a tint on hover, no shadow lift. Below 900 the launch box goes under the questions. */
+html[data-version="v1"] .n3p.split .n3r { grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; }
+html[data-version="v1"] .n3p.split .n3r-side { padding: 24px 0; }
+html[data-version="v1"] .n3p.split .nl-card { box-shadow: none; border-radius: 24px; }
+
+html[data-version="v1"] .n3m { padding: 0; overflow: hidden; }
+html[data-version="v1"] .n3m-top { display: flex; align-items: center; gap: 12px; padding: 20px; }
+html[data-version="v1"] .n3m-top .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+html[data-version="v1"] .n3m-line { font-size: 12px; line-height: 16px; color: var(--content-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html[data-version="v1"] .n3m-line.none { color: var(--content-tertiary); }
+html[data-version="v1"] .n3m-tiles { padding: 0 20px 20px; }
+html[data-version="v1"] .n3m-tiles .n3c-tiles span { background: var(--surface-fill-subtle); }
+
+html[data-version="v1"] .n3m-s { border-top: 1px solid var(--border-subtle); }
+html[data-version="v1"] .n3m-h { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 0; transition: background-color .15s ease; }
+html[data-version="v1"] .n3m-h:hover { background: var(--surface-fill-subtle); }
+html[data-version="v1"] .n3m-t { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 16px 0 16px 20px; border: 0; background: none; font: inherit; text-align: left; color: var(--content-primary); cursor: pointer; }
+html[data-version="v1"] .n3m-t .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+html[data-version="v1"] .n3m-t b { font-size: 14px; line-height: 16px; font-weight: 600; }
+html[data-version="v1"] .n3m-say { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+html[data-version="v1"] .n3m-t > svg { flex: none; color: var(--content-tertiary); transition: transform .2s ease; }
+html[data-version="v1"] .n3m-s.open .n3m-t > svg { transform: rotate(180deg); }
+html[data-version="v1"] .n3m-c { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 12px; line-height: 16px; font-weight: 600; background: var(--surface-fill-strong); color: var(--content-tertiary); }
+html[data-version="v1"] .n3m-s.on .n3m-c { background: var(--content-primary); color: var(--surface-raised); }
+html[data-version="v1"] .n3m-s.done .n3m-c { background: var(--positive); color: var(--surface-raised); }
+html[data-version="v1"] .n3m-s.todo .n3m-t b { color: var(--content-secondary); }
+html[data-version="v1"] .n3m-go { flex: none; }
+
+html[data-version="v1"] .n3m-b { padding: 0 20px 20px 56px; display: flex; flex-direction: column; gap: 16px; }
+html[data-version="v1"] .n3m-rs { display: flex; flex-direction: column; gap: 8px; }
+html[data-version="v1"] .n3m-r { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+html[data-version="v1"] .n3m-k { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+html[data-version="v1"] .n3m-v { font-size: 14px; line-height: 24px; color: var(--content-primary); overflow-wrap: anywhere; }
+html[data-version="v1"] .n3m-v.none { color: var(--content-tertiary); }
+/* The open step's check sits in the section, not in a grey foot of its own. */
+html[data-version="v1"] .n3m-b .n3c-b { padding: 0; background: none; border-top: 0; }
+html[data-version="v1"] .n3m-b .n3c-t { padding: 0; }
+
+@media (max-width: 1100px) { html[data-version="v1"] .n3p.split .n3r { grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; } }
+@media (max-width: 900px) {
+  html[data-version="v1"] .n3p.split .n3r { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  html[data-version="v1"] .n3p.split .n3r-side { grid-column: auto; position: static; max-height: none; overflow: visible; padding-top: 0; }
+}
+@media (max-width: 767px) {
+  html[data-version="v1"] .n3p.split .n3r-side { padding-bottom: 96px; }
+  html[data-version="v1"] .n3m-b { padding-left: 20px; }
+}
+/* The left box is the whole step: its questions, and on the plan step the timeline too, inside one box. */
+html[data-version="v1"] .n3p.split .n3r-main .n3-main { margin-top: 24px; padding: 0 0 8px; gap: 0; background: var(--surface-raised); border: 1px solid var(--border-subtle); border-radius: 24px; overflow: hidden; }
+html[data-version="v1"] .n3p.split .n3-main > .nl-card { border: 0; border-radius: 0; background: none; }
+html[data-version="v1"] .n3p.split .n3-main > .n3r-tl { padding: 8px 24px 16px; }

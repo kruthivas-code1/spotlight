@@ -13,9 +13,12 @@
   // checks (day verdict, too late, message budget), the running summary and the preview on the right.
   // Steps on the left is the default (24 Nov); the other two stay one switch away in ⌘K.
   S.n3Design = store.get("n3Design") === "shown" ? "shown" : "hidden"; // 9 Dec: Design is for later; ⌘K brings it back
-  S.n3Fit = ["current", "fit", "rail"].includes(store.get("n3Fit")) ? store.get("n3Fit") : "rail";
+  // "split" (Two boxes, the default since 18 Dec): the questions on the left; on the right one box, the launch and a
+  // section a step, each opening to what was chosen, the open step's open. No step column: the sections are the steps.
+  S.n3Fit = ["current", "fit", "rail", "split"].includes(store.get("n3Fit")) ? store.get("n3Fit") : "split";
   const FIT = () => S.n3Fit === "fit";
-  const RAIL = () => S.n3Fit === "rail";
+  const SPLIT = () => S.n3Fit === "split";
+  const RAIL = () => S.n3Fit === "rail" || SPLIT();
   const prevNew = SCREENS.new;
   const STEPS = [["basics", "What"], ["day", "When"], ["plan", "How"], ["preview", "Review"]]; // short on purpose: one word a step
   const SIZE = {
@@ -447,7 +450,7 @@
        4 Plan and create        the touchpoints, by stage, as chips    → each touchpoint as people will see it
      The rules (what's ready, what's late, what Create does) are the other layouts'. ── */
   const RAIL_STEPS = [["what", "What you're launching"], ["who", "Who gets it"], ["day", "Launch day"], ["plan", "Plan and create"]];
-  const RAIL_ASKS = ["Name, context and size", "Audience and reach", "Day and time", "Check, then create"];
+  const RAIL_ASKS = ["Name, description and size", "Audience and reach", "Day and time", "Check, then create"];
   const RAIL_INTRO = {
     what: ["What are you launching?", ""],
     who: ["Who gets it?", ""],
@@ -456,10 +459,9 @@
   };
   const lineOf = () => ((S.copy.__req || {}).line || "").trim();
   const wordsN = () => { const c = S.copy.__req || {}; return WORDS.filter(([k]) => (c[k] || "").trim()).length + ((S.pics.__req || {}).wide ? 1 : 0); };
-  const ctxOk = () => { const c = S.copy.__req || {}; return !!((c.link || "").trim() || c.prd); };
-  const railReady = (r, i) => (i === 0 ? !!r.name.trim() && !!lineOf() && ctxOk() && !!chosenSize(r) : i === 1 ? whoDone(r) : i === 2 ? !!(r.nodate || r.picked) : true);
-  const railMissing = (r, i) => (i === 0 ? [!r.name.trim() && "a name", !lineOf() && "a description", !ctxOk() && "a link or PRD", !chosenSize(r) && "a size"].filter(Boolean) : i === 1 ? whoMissing(r) : i === 2 && !(r.nodate || r.picked) ? ["a day"] : []);
-  const railGo = (s) => { const r = S.req; r.rs = s; r.rsMax = Math.max(r.rsMax || 0, s); if (s > 0) r.whoSeen = true; r.f = [0, 0, 1, 3][s]; r.f3max = Math.max(r.f3max || 0, r.f); document.querySelector(".main")?.scrollTo(0, 0); };
+  const railReady = (r, i) => (i === 0 ? !!r.name.trim() && !!lineOf() && !!chosenSize(r) : i === 1 ? whoDone(r) : i === 2 ? !!(r.nodate || r.picked) : true);
+  const railMissing = (r, i) => (i === 0 ? [!r.name.trim() && "a name", !lineOf() && "a description", !chosenSize(r) && "a size"].filter(Boolean) : i === 1 ? whoMissing(r) : i === 2 && !(r.nodate || r.picked) ? ["a day"] : []);
+  const railGo = (s) => { const r = S.req; if (r.sumOpen) delete r.sumOpen[s]; r.rs = s; r.rsMax = Math.max(r.rsMax || 0, s); if (s > 0) r.whoSeen = true; r.f = [0, 0, 1, 3][s]; r.f3max = Math.max(r.f3max || 0, r.f); document.querySelector(".main")?.scrollTo(0, 0); };
   ACT.n3RNext = () => {
     const r = S.req, i = r.rs || 0;
     if (!railReady(r, i)) { toast(`Still to choose: ${railMissing(r, i).join(", ")}`); return; }
@@ -473,7 +475,7 @@
   function railParts(r) {
     const a = ans(r);
     return [
-      [["n3a-name", "Name", !!r.name.trim()], ["n3a-line", "Description", !!lineOf()], ["n3a-ctx", "Link or PRD", ctxOk()], ["n3a-size", "Size", !!chosenSize(r)]],
+      [["n3a-name", "Name", !!r.name.trim()], ["n3a-line", "Description", !!lineOf()], ["n3a-size", "Size", !!chosenSize(r)]],
       [["n3a-aud", "Audience", !!a.aud], ["n3a-plans", "Plans", !!a.plans], ["n3a-plat", "Platforms", !!a.plat], ["n3a-region", "Regions", !!a.region]],
       [["n3a-day", "Day", !!(r.nodate || r.picked)], ["n3a-time", "Time", !!(r.picked && !r.nodate)]],
       [["n3a-plan", "Touchpoints", false]],
@@ -507,10 +509,6 @@
     const name = `<div class="n3-namer"><div class="nl-namef n3-namef"><input id="n3-name" class="nl-namei" data-in="v1ReqName" maxlength="48" value="${esc(r.name)}" placeholder="e.g. Team workspaces" aria-label="Launch name"></div>
       <div class="rq-emo"><button class="nl-emo n3-emo" data-act="v1EmoOpen" aria-label="Change the icon" aria-expanded="${!!r.emo}">${esc(r.icon)}<span class="n3-emo-b" aria-hidden="true">${icon("chevD", 10)}</span><span class="tip" role="tooltip">Change the icon</span></button>${r.emo ? V1.req.emojiPicker(r) : ""}</div></div>`;
     const lineIn = `<span class="nl-namef ev-in ev-ta"><textarea class="nl-namei" rows="2" data-in="v1Copy" data-l="__req" data-k="line" maxlength="280" placeholder="What it is and who it's for, so every team has the context" aria-label="Description">${esc(line)}</textarea></span>`;
-    // Context for the teams: a link (a PRD, a doc, a Figma file) or the PRD itself.
-    const link = c.link || "", prd = c.prd || "";
-    const ctx = `<div class="n3-ctx"><span class="nl-namef ev-in n3-ctxl">${icon("link", 14)}<input class="nl-namei" type="url" data-in="v1Copy" data-l="__req" data-k="link" value="${esc(link)}" placeholder="Paste a link: a PRD, a doc, a Figma file" aria-label="Link for context"></span>
-      ${prd ? `<span class="n3-prd">${icon("file", 14)}<b class="ellipsis">${esc(prd)}</b><button class="n3-prdx" data-act="n3PrdOff" aria-label="Remove ${esc(prd)}">${icon("x", 12)}</button></span>` : `<label class="btn n3-prdb">${icon("upload", 14)}<span>Add PRD</span><input type="file" accept=".pdf,.doc,.docx,.md,.txt" data-in="n3Prd" aria-label="Add a PRD"></label>`}</div>`;
     // Sizes: three side by side, each with what it gets, so they compare at a glance. When one fits is on the right.
     const opt = (k) => { const z = V1.req.sizeOf(k), on = sz === k;
       return `<button class="n3z ${on ? "on" : ""}" role="radio" aria-checked="${on}" data-act="v1ReqLevel" data-lv="${k}"><span class="n3z-t">${radio(on)}<b>${SIZE[k].name}</b></span><span class="n3z-l">${SIZE[k].line}</span></button>`; };
@@ -518,7 +516,6 @@
       <div class="n3-links"><a class="n3-link" href="#/playbook" target="_blank" rel="noopener">What each size gets, in the playbook</a></div>`;
     return sheet(q("n3a-name", "Name", "", name, { row: true })
       + q("n3a-line", "Description", "", lineIn, { count: line.length ? `${line.length}/280` : "", row: true })
-      + q("n3a-ctx", "Link or PRD", "", ctx, { row: true })
       + q("n3a-size", "Size", "", size)) + (S.n3Design === "shown" ? V1.n3Design(c) : ""); // Design waits for later unless ⌘K shows it
   }
   ICONS.file ||= '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/>';
@@ -704,6 +701,39 @@
         <button class="btn primary ${ok ? "" : "n3-wait"}" data-act="${last ? "v1ReqCreate" : "n3Next"}" ${ok ? "" : 'aria-disabled="true"'}>${last ? "Create launch" : "Continue"}</button></div>
     </div>`;
   };
+
+  /* 18 Dec, Two boxes: the right box is the launch, then one section a step. A section's head says the step and what
+     was chosen in a line; open, it lists each answer and, for the open step, its check (where people see it, the
+     reach, the day check, the plan). The open step's section is open; any other opens and closes on a click, and
+     Edit goes back to that step. Nothing to close: it is the page, not a pop-up. */
+  function railSum(key, r, l) {
+    const at = r.rs || 0, max = r.rsMax || 0, a = ans(r), t = r.t || {}, sz = chosenSize(r), line = lineOf(), dayKnown = r.picked && !r.nodate;
+    const card = railCard(key, r, l, null);
+    const extra = (() => { const i = card.indexOf('<div class="n3c-b">'); return i < 0 ? "" : card.slice(i, card.lastIndexOf("</section>")); })();
+    const tiles = (/<div class="n3c-t">([\s\S]*?)<\/div><div class="n3c-b">/.exec(card) || [, ""])[1];
+    const val = (k, v, none) => `<div class="n3m-r"><span class="n3m-k">${k}</span>${v ? `<span class="n3m-v">${v}</span>` : `<span class="n3m-v none">${none || "Not yet"}</span>`}</div>`;
+    const rows = [
+      val("Name", r.name.trim() ? esc(r.name) : "") + val("Description", line ? esc(line) : "") + val("Size", sz && SIZE[sz] ? SIZE[sz].name : "", "Not picked yet"),
+      val("Audience", a.aud ? (t.aud === "rollout" ? `${ROLLS[t.rollout]}% of people first` : "Everyone") : "") + val("Plans", a.plans ? (t.plans || []).map((x) => V1.PLANS[x]).join(", ") : "")
+        + val("Platforms", a.plat ? (t.plat || []).map((x) => (x === "mobile" ? "Mobile app" : "Web")).join(", ") : "") + val("Regions", a.region ? ((t.regions || []).includes("Global") ? "Everywhere" : (t.regions || []).join(", ")) : ""),
+      val("Day", dayKnown ? fmtDay(parseISO(r.date)) : r.nodate ? "No date yet" : "", "Not picked yet") + val("Time", dayKnown ? esc(V1.launchTime(r)) : ""),
+      "",
+    ];
+    const opened = r.sumOpen || {}, isOpen = (i) => (i in opened ? opened[i] : i === at);
+    const sec = (i) => {
+      const [, name] = RAIL_STEPS[i], st = i === at ? "on" : i < at || (i <= max && railReady(r, i)) ? "done" : "todo", open = isOpen(i);
+      const chose = st === "done" ? railChose(r, i) : "", say = chose || (i === at ? "Answering now" : RAIL_ASKS[i]);
+      const body = (rows[i] ? `<div class="n3m-rs">${rows[i]}</div>` : "") + (i === at ? extra : "") + (i === 3 && i !== at && sz ? `<div class="n3c-t">${tiles}</div>` : "");
+      const canGo = i !== at && (i <= max || (i === at + 1 && railReady(r, at)));
+      return `<section class="n3m-s ${st} ${open ? "open" : ""}">
+        <div class="n3m-h"><button class="n3m-t" data-act="n3SumT" data-s="${i}" aria-expanded="${open}"><span class="n3m-c" aria-hidden="true">${st === "done" ? icon("check", 12) : `<span class="tnum">${i + 1}</span>`}</span><span class="grow"><b>${esc(name)}</b><span class="n3m-say ellipsis">${esc(say)}</span></span>${icon("chevD", 16)}</button>${canGo ? `<button class="btn sm ghost n3m-go" data-act="n3RGo" data-s="${i}">${st === "done" ? "Edit" : "Go"}</button>` : ""}</div>
+        ${open ? `<div class="n3m-b">${body || `<p class="n3c-empty">${esc(RAIL_ASKS[i])}</p>`}</div>` : ""}
+      </section>`;
+    };
+    const head = `<header class="n3m-top"><span class="n3c-ic">${esc(r.icon)}</span><span class="grow"><span class="n3c-nm"><b class="${r.name.trim() ? "" : "none"}">${r.name.trim() ? esc(r.name) : "Untitled launch"}</b>${sz && SIZE[sz] ? `<span class="n3c-sz">${SIZE[sz].name}</span>` : ""}</span><span class="n3m-line ${line ? "" : "none"}">${line ? esc(line) : "Description"}</span></span></header>`;
+    return `<section class="nl-card n3m" aria-label="Your launch">${head}${sz ? `<div class="n3c-t n3m-tiles">${tiles}</div>` : ""}${RAIL_STEPS.map((_, i) => sec(i)).join("")}</section>`;
+  }
+  ACT.n3SumT = (el) => { const r = S.req, i = Number(el.dataset.s), at = r.rs || 0; r.sumOpen ||= {}; const was = i in r.sumOpen ? r.sumOpen[i] : i === at; r.sumOpen[i] = !was; };
   function railPage(r, l) {
     r.rs = r.rs || 0; r.rsMax = Math.max(r.rsMax || 0, r.rs);
     const key = RAIL_STEPS[r.rs][0];
@@ -716,17 +746,17 @@
     // The foot says what's still to choose, or where Continue goes; on the last step, what Create does.
     let short = ok ? `Next: ${RAIL_STEPS[r.rs + 1] ? RAIL_STEPS[r.rs + 1][1] : ""}` : `Still to choose: ${railMissing(r, r.rs).join(", ")}`;
     if (last) { const ks = kitFor(l), tm = new Set(ks.map((k) => k.owner)).size; short = `Create puts it on the calendar${r.picked && !r.nodate ? ` for <b>${fmtDay(parseISO(r.date))}</b>` : ""} and <b>${plural(ks.length, "touchpoint")}</b> in My items for ${plural(tm, "team")}.`; }
-    return `<div class="page v1p rqp nlp n3p rail n3r-at-${key}">
+    return `<div class="page v1p rqp nlp n3p rail ${SPLIT() ? "split" : ""} n3r-at-${key}">
       ${"" /* The top bar is about making a launch (which step of four); the launch's own name and icon live in the card on the right. */}
       <div class="nl-top n3r-top"><div class="nl-tt"><span class="nl-ic">${icon("plus", 16)}</span><span class="grow"><b class="ellipsis">New launch</b><span>Step ${r.rs + 1} of 4 · ${esc(RAIL_STEPS[r.rs][1])}</span></span><button class="btn sm ghost" data-act="v1NlCancel">Cancel</button></div></div>
       <div class="n3r">
-        ${railNav(r)}
+        ${SPLIT() ? "" : railNav(r)}
         <div class="n3r-main">
           <div class="nl-body n3-main ${dir ? `nl-in-${dir}` : ""}">
             ${body.replace('<section class="nl-card n3q-sheet">', `<section class="nl-card n3q-sheet n3s2"><header class="n3s2-h"><h1>${esc(ttl)}</h1>${line ? `<p>${esc(line)}</p>` : ""}</header>`)}
           </div>
         </div>
-        <aside class="n3r-side" aria-label="Your launch">${railCard(key, r, l, pv)}</aside>
+        <aside class="n3r-side" aria-label="Your launch">${SPLIT() ? railSum(key, r, l) : railCard(key, r, l, pv)}</aside>
       </div>
       ${"" /* The foot belongs to the page, not the questions' column: it sits at the window's foot on every step and
         width, lined up under the questions, whether the launch card is beside them or below. */}

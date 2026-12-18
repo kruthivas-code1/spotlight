@@ -412,7 +412,7 @@
         <ol class="fr-steps fr-4">${vs.map(([t, d], i) => `<li class="fr-step"><span class="fr-n tnum">${i + 1}</span><span class="grow"><b>${esc(t)}</b><span class="faint">${esc(d)}</span></span></li>`).join("")}</ol>
         <div class="fr2-chk"><span class="fr2-l">Meanwhile, see what each launch size asks of ${esc(team)}</span><div class="fr2-cs"><a class="fr2-c" href="#/playbook">${icon("grid", 14)}Launch sizes</a><a class="fr2-c" href="#/how">${icon("help", 14)}How it works</a></div></div></section>`;
     }
-    const rail = S.n3Fit === "rail";
+    const rail = S.n3Fit === "rail" || S.n3Fit === "split";
     const steps = rail
       ? [["What you're launching", "Name, one line, size and words"], ["Who gets it", "Audience, plans, platforms, regions"], ["Launch day", "Pick a day; clashes are flagged"], ["Plan and create", "Check what people see, then create"]]
       : [["What", "Name, size and who gets it"], ["When", "Pick a day; clashes are flagged"], ["How", "Switch off what it doesn't need"], ["Review", "Preview it all, then create"]];
