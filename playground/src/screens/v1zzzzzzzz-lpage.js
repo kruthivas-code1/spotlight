@@ -81,6 +81,15 @@
     const cur = opts.find(([v]) => v === S.lpOwn) || opts[0], open = S.menu === "lpown";
     return `<span class="mn mt-hf lp-own"><button class="mt-hb ${cur[0] !== "any" ? "on" : ""}" data-act="v1Menu" data-m="lpown" aria-expanded="${open}" aria-haspopup="menu">${cur[0] === "any" ? "Owner" : `<span class="mt-hl1">${esc(cur[1])}</span>`}${icon("chevD", 12)}</button>${open ? `<div class="mn-pop mt-hpop" role="menu">${opts.map(([v, label, c]) => `<button role="menuitemradio" aria-checked="${v === cur[0]}" data-act="lpOwn" data-v="${esc(v)}"><span class="mt-hk">${v === cur[0] ? icon("check", 14) : ""}</span>${esc(label)}${c != null ? `<span class="mt-hc tnum">${c}</span>` : ""}</button>`).join("")}</div>` : ""}</span>`;
   };
+  // 18 Dec: health and the name sort live in the Launch heading, like every filter on this table.
+  ACT.lpHf = (el) => { S.hf = el.dataset.v; S.menu = null; };
+  ACT.lpName = (el) => { S.lpSort = { k: "name", dir: Number(el.dataset.v) }; S.menu = null; };
+  const launchMenu = (list) => {
+    const H = [["all", "All"], ["off", "Off track"], ["risk", "At risk"], ["on", "On track"], ["none", "No date"]], open = S.menu === "lphf", cur = H.find(([v]) => v === S.hf) || H[0];
+    const n = (v) => list.filter((l) => V1.health(l).status === v).length, item = (act, v, label, on, c) => `<button role="menuitemradio" aria-checked="${on}" data-act="${act}" data-v="${v}"><span class="mt-hk">${on ? icon("check", 14) : ""}</span>${esc(label)}${c != null ? `<span class="mt-hc tnum">${c}</span>` : ""}</button>`;
+    const sorted = S.lpSort.k === "name";
+    return `<span class="mn mt-hf lp-own"><button class="mt-hb ${cur[0] !== "all" || sorted ? "on" : ""}" data-act="v1Menu" data-m="lphf" aria-expanded="${open}" aria-haspopup="menu">${cur[0] === "all" ? "Launch" : `<span class="mt-hl1">Launch · ${esc(cur[1])}</span>`}${sorted ? icon(S.lpSort.dir > 0 ? "arrowUp" : "arrowDown", 12) : ""}${icon("chevD", 12)}</button>${open ? `<div class="mn-pop mt-hpop" role="menu"><div class="mt-hsep t-caption">Sort</div>${item("lpName", 1, "A to Z", sorted && S.lpSort.dir > 0)}${item("lpName", -1, "Z to A", sorted && S.lpSort.dir < 0)}<div class="mt-hsep t-caption">Health</div>${H.map(([v, label]) => item("lpHf", v, label, v === cur[0], v === "all" ? null : n(v))).join("")}</div>` : ""}</span>`;
+  };
   const byOwner = (l) => S.lpOwn === "any" || (S.lpOwn === "none" ? !ownerOf(l) : ownerOf(l) === S.lpOwn);
   const page = () => {
     const list = V1.byPriority(), shown = (V1.filterLaunches ? V1.filterLaunches(list) : list).filter(byOwner);
@@ -110,10 +119,10 @@
       ? V1.blank({ ic: "flag", title: "No launches yet", text: "Each launch shows here with its day, health, how much is ready and what's next.", action: `<a class="btn primary" href="#/new">${icon("plus", 16)}New launch</a>` })
       : `<p class="empty">No launches match these filters. <button class="linkish" data-act="lpAll">Show all</button></p>`;
     return `<div class="page v1p lp-page">
-      <div class="lx-top">${V1.head({ title: "Launches", meta: V1.none() ? "No launches yet" : `${plural(list.length, "launch", "launches")} · their day, health and owner`, action: `<a class="btn primary" href="#/new">${icon("plus", 16)}<span class="lbl">New launch</span></a>` })}
-      ${V1.none() ? "" : `<div class="lx-bar lp-bar">${V1.filterBar ? V1.filterBar(shown.length, list.length) : ""}</div>`}</div>
+      <div class="lx-top">${V1.head({ title: "Launches", meta: V1.none() ? "No launches yet" : shown.length !== list.length ? `${shown.length} of ${plural(list.length, "launch", "launches")} · filtered from the headings` : `${plural(list.length, "launch", "launches")} · their day, health and owner`, action: `<a class="btn primary" href="#/new">${icon("plus", 16)}<span class="lbl">New launch</span></a>` })}
+      </div>
       <section class="card lx-card">${fs.length ? `<div class="lx-sc hscroll"><div class="lx" role="table" aria-label="Launches">
-        <div class="lx-r lx-h" role="row">${th("name", "Launch", "lx-name")}${th("day", "Launch day")}${th("prio", "Priority")}<div role="columnheader">${ownerMenu(list)}</div>${th("ready", "Ready")}</div>
+        <div class="lx-r lx-h" role="row"><div role="columnheader" class="lx-name">${launchMenu(list)}</div>${th("day", "Launch day")}${th("prio", "Priority")}<div role="columnheader">${ownerMenu(list)}</div>${th("ready", "Ready")}</div>
         <div role="rowgroup">${fs.map(row).join("")}</div></div></div>` : empty}</section>
     </div>`;
   };
