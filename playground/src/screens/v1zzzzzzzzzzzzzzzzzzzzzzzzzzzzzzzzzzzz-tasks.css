@@ -34,3 +34,30 @@ html[data-version="v1"] .mt-hpop .mt-hsep { padding: 8px 8px 4px; }
 html[data-version="v1"] .lp-bar { gap: 12px; flex-wrap: wrap; }
 html[data-version="v1"] .lp-bar .hf { flex: none; }
 html[data-version="v1"] .lx-h .lp-own .mt-hb { margin-left: -8px; } /* the label lines up with the names under it */
+/* 18 Dec, one row: Whose (tabs), then the quick filters as quiet toggles with a dot, then search at the right. */
+html[data-version="v1"] .mt-bar { flex-wrap: nowrap; gap: 16px; }
+html[data-version="v1"] .mt-bar .mt-sum { width: auto; gap: 4px; }
+html[data-version="v1"] .mt-sum .mt-q { height: 32px; padding: 0 12px; gap: 8px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 13px; line-height: 18px; }
+html[data-version="v1"] .mt-sum .mt-q::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+html[data-version="v1"] .mt-sum .mt-q.late-ink::before { background: var(--late); }
+html[data-version="v1"] .mt-sum .mt-q:hover { background: var(--z-item); color: var(--ink); }
+html[data-version="v1"] .mt-sum .mt-q[aria-pressed="true"] { background: var(--z-on); color: var(--ink); border: 0; }
+html[data-version="v1"] .mt-sum .mt-q b { margin-left: 0; }
+html[data-version="v1"] .mt-bar .mt-search { width: 240px; flex: none; }
+@media (max-width: 1180px) { html[data-version="v1"] .mt-bar { flex-wrap: wrap; } html[data-version="v1"] .mt-bar .grow { display: none; } }
+@media (max-width: 767px) { html[data-version="v1"] .mt-bar .mt-search { width: 100%; order: -1; } html[data-version="v1"] .mt-bar .mt-sum { width: 100%; overflow-x: auto; } }
+html[data-version="v1"] .mt-bar > * { flex: none; }
+html[data-version="v1"] .mt-bar > .grow { flex: 1 1 0; min-width: 0; }
+html[data-version="v1"] .mt-sum .mt-q { white-space: nowrap; }
+html[data-version="v1"] .mt-bar .mt-search { flex: 0 1 240px; min-width: 140px; width: auto; }
+html[data-version="v1"] .mt-bar .mt-clr { flex: none; }
+@media (max-width: 1180px) { html[data-version="v1"] .mt-bar { flex-wrap: nowrap; } html[data-version="v1"] .mt-bar .grow { display: block; } }
+@media (max-width: 1100px) { html[data-version="v1"] .mt-bar { flex-wrap: wrap; } html[data-version="v1"] .mt-bar .mt-search { flex: 1 1 200px; } }
+/* When the row is tight, the quick filters scroll sideways instead of pushing the page wider. */
+html[data-version="v1"] .mt-bar > .mt-sum { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+html[data-version="v1"] .mt-bar > .mt-sum::-webkit-scrollbar { display: none; }
+html[data-version="v1"] .mt-bar { min-width: 0; max-width: 100%; }
+html[data-version="v1"] .mt-sum .mt-q { padding: 0 8px; }
+html[data-version="v1"] .mt-bar { gap: 12px; }
+html[data-version="v1"] .mt-bar .mt-search { flex: 0 1 220px; min-width: 120px; }
+html[data-version="v1"] .mt-bar > .mt-sum { flex-shrink: 0.05; } /* search narrows first */

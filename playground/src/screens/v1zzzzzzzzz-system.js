@@ -1063,12 +1063,7 @@
       <div role="cell" class="lx-c"><span class="tnum">${out && k.track !== "int" ? fmtDay(out) : `<span class="mt-q0">—</span>`}</span></div>
       <div role="cell" class="lx-c">${V1.itemSt(k)}</div>
       <div role="cell" class="lx-c mt-go">${scopeNow === "review" ? `<a class="btn sm" href="#/l/${k.l.id}/plan/${k.id}">Review</a>` : icon("chevR", 16)}</div></div>`; };
-    // Grouped: a quiet row names each group and how many are in it, in the order the table is sorted.
-    const GBY = { launch: (k) => `${k.l.icon} ${k.l.name}`, team: (k) => k.owner, who: (k) => (k.as ? (k.as === me() ? "You" : k.as) : "Unassigned"), status: (k) => stOf(k) };
-    const grouped = () => { const gs = new Map(); list.forEach((k) => { const g = GBY[F.g](k); if (!gs.has(g)) gs.set(g, []); gs.get(g).push(k); });
-      const order = F.g === "status" ? [...gs.keys()].sort((a, b) => WS.indexOf(a) - WS.indexOf(b)) : [...gs.keys()];
-      return order.map((g) => `<div class="lx-r mt-gh" role="row"><div role="cell" class="mt-ghc"><b>${esc(g)}</b><span class="tnum">${gs.get(g).length}</span></div></div>${gs.get(g).map(row).join("")}`).join(""); };
-    const body = list.length ? (GBY[F.g] ? grouped() : list.map(row).join("")) : `<div class="mt-none" role="row"><span>Nothing matches these filters.</span><button class="btn sm ghost" data-act="mtClear">Clear filters</button></div>`;
+    const body = list.length ? list.map(row).join("") : `<div class="mt-none" role="row"><span>Nothing matches these filters.</span><button class="btn sm ghost" data-act="mtClear">Clear filters</button></div>`;
     // A heading's menu: a list of choices with a tick on the chosen ones.
     const hpop = (id, label, on, n, opts) => `<span class="mn mt-hf"><button class="mt-hb ${on ? "on" : ""}" data-act="v1Menu" data-m="mth:${id}" aria-expanded="${S.menu === `mth:${id}`}" aria-haspopup="menu">${label}${n ? `<span class="mt-hn tnum">${n}</span>` : ""}${icon("chevD", 12)}</button>${S.menu === `mth:${id}` ? `<div class="mn-pop mt-hpop" role="menu">${opts.map((o) => o.sep ? `<div class="mt-hsep t-caption">${o.sep}</div>` : `<button role="menuitemcheckbox" aria-checked="${!!o.on}" data-act="mtF" data-k="${o.k}" data-v="${esc(o.v)}"><span class="mt-hk">${o.on ? icon("check", 14) : ""}</span>${esc(o.label)}${o.n != null ? `<span class="mt-hc tnum">${o.n}</span>` : ""}</button>`).join("")}</div>` : ""}</span>`;
     const sortB = (id, label) => `<button class="mt-hb ${F.sort === id ? "on" : ""}" data-act="mtSort" data-v="${id}" aria-label="Sort by ${label}">${label}${F.sort === id ? icon(F.dir === 1 ? "arrowUp" : "arrowDown", 12) : `<span class="mt-hs">${icon("sortV", 12)}</span>`}</button>`;
@@ -1087,13 +1082,11 @@
     const names = [...new Set(items.map((k) => k.as).filter((n) => n && n !== me()))].sort();
     const whoO = [{ k: "who", v: "any", label: "Anyone", on: F.who === "any" }, { k: "who", v: "you", label: "You", on: F.who === "you", n: cnt((k) => k.as === me()) }, { k: "who", v: "none", label: "Unassigned", on: F.who === "none", n: cnt((k) => !k.as) }, ...(names.length ? [{ sep: "People" }] : []), ...names.map((n) => ({ k: "who", v: n, label: n, on: F.who === n, n: cnt((k) => k.as === n) }))];
     const whoH = hpop("who", "Assignee", F.who !== "any", 0, whoO);
-    // Search and Group by; the column heads do the filtering (18 Dec: a separate Filter menu only repeated them).
+    // Search only; the column heads do the filtering and sorting (18 Dec: no Filter menu, no grouping).
     const nF = (F.l !== "any") + (F.tm !== "any") + (F.who !== "any") + (F.st.join() !== MT_ST.join());
     const lO = [{ k: "l", v: "any", label: "All launches", on: !lPick }, ...lsIn.map((l) => ({ k: "l", v: l.id, label: `${l.icon} ${l.name}`, on: F.l === l.id }))];
     const stO = WS.map((w) => ({ k: "st", v: w, label: w, on: F.st.includes(w), n: cnt((k) => stOf(k) === w) }));
-    const toolbar = () => `<label class="mt-search">${icon("search", 16)}<input class="input" data-in="mtQ" value="${esc(S.mtQ)}" placeholder="Search tasks, launches, people" aria-label="Search tasks"></label>
-      ${hpop("grp", `${icon("rows", 14)}${F.g === "none" ? "Group" : `Group: ${({ launch: "Launch", team: "Team", who: "Assignee", status: "Status" })[F.g]}`}`, F.g !== "none", 0, [["none", "No grouping"], ["launch", "Launch"], ["team", "Team"], ["who", "Assignee"], ["status", "Status"]].map(([v, label]) => ({ k: "g", v, label, on: F.g === v }))).replace("mt-hf", "mt-hf mt-tb")}
-      <span class="grow"></span><span class="mt-shown tnum">${list.length === items.length ? plural(items.length, "task") : `${list.length} of ${items.length}`}</span>`;
+    const toolbar = () => `<label class="mt-search">${icon("search", 16)}<input class="input" data-in="mtQ" value="${esc(S.mtQ)}" placeholder="Search tasks" aria-label="Search tasks, launches and people"></label>`;
     const empty = scopeNow === "mine"
       ? V1.blank({ ic: "check", title: "Nothing assigned to you", text: "When you're assigned a task on a launch, it shows here.", action: `<button class="btn" data-act="mtScope" data-v="all">See all tasks</button>` })
       : scopeNow === "review"
@@ -1108,9 +1101,8 @@
     const meta = (scopeNow === "review" ? "Work sent for review on the launches you run" : scopeNow === "mine" ? "Tasks assigned to you" : scopeNow === "team" ? (mt ? `Every ${esc(mt)} task, across launches` : "Your team's tasks, once you say which team you're on") : "Every team's tasks, across launches");
     return `<div class="page v1p lp-page mt-page">
       <div class="lx-top mt-top">${V1.head({ title: "Tasks", meta })}
-        <div class="mt-bar"><div class="seg" role="group" aria-label="Whose">${onAny ? scope("mine", "My tasks", pick.mine.filter((k) => k.status !== "approved").length) : ""}${scope("team", "My team", pick.team.filter((k) => k.status !== "approved").length)}${runs ? scope("review", "To review", pick.review.length) : ""}${scope("all", "All tasks", pick.all.filter((k) => k.status !== "approved").length)}</div>${dirty ? `<button class="btn sm ghost" data-act="mtClear">${icon("x", 14)}Clear filters</button>` : ""}
-        <span class="grow"></span><span class="mt-sum" role="group" aria-label="Quick filters">${sum.map(([v, t, n, c, on]) => `<button class="mt-q ${c && n ? "late-ink" : ""}" data-act="mtQuick" data-v="${v}" aria-pressed="${on}" title="${on ? "Show all" : `Show only ${t.toLowerCase()}`}">${t} <b class="tnum">${n}</b></button>`).join("")}</span></div>
-        <div class="mt-tools">${toolbar()}</div></div>
+        <div class="mt-bar"><div class="seg" role="group" aria-label="Whose">${onAny ? scope("mine", "My tasks", pick.mine.filter((k) => k.status !== "approved").length) : ""}${scope("team", "My team", pick.team.filter((k) => k.status !== "approved").length)}${runs ? scope("review", "To review", pick.review.length) : ""}${scope("all", "All tasks", pick.all.filter((k) => k.status !== "approved").length)}</div>
+        <span class="mt-sum" role="group" aria-label="Quick filters">${sum.map(([v, t, n, c, on]) => `<button class="mt-q ${c && n ? "late-ink" : ""}" data-act="mtQuick" data-v="${v}" aria-pressed="${on}" title="${on ? "Show all" : `Show only ${t.toLowerCase()}`}">${t} <b class="tnum">${n}</b></button>`).join("")}</span><span class="grow"></span>${dirty ? `<button class="btn sm ghost mt-clr" data-act="mtClear">Clear</button>` : ""}${toolbar()}</div></div>
       <section class="card lx-card">${groups.length ? `<div class="lx-sc hscroll"><div class="lx mt ${scopeNow === "review" ? "rv" : ""}" role="table" aria-label="Tasks">
         <div class="lx-r lx-h" role="row"><div role="columnheader" class="lx-name">${tkH}</div><div role="columnheader">${tpH}</div><div role="columnheader">${teamH}</div><div role="columnheader">${whoH}</div><div role="columnheader">${dueH}</div><div role="columnheader">${sortB("out", "Go-live date")}</div><div role="columnheader">${stH}</div><div role="columnheader" class="mt-go" aria-label="Open"></div></div>
         <div role="rowgroup">${body}</div></div></div>` : empty}</section>
