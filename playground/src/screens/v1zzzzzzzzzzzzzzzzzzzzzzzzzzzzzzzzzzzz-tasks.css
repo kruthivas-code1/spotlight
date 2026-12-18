@@ -33,3 +33,4 @@ html[data-version="v1"] .mt-hpop .mt-hsep { padding: 8px 8px 4px; }
 /* Launches: the owner filter sits beside the health switch. */
 html[data-version="v1"] .lp-bar { gap: 12px; flex-wrap: wrap; }
 html[data-version="v1"] .lp-bar .hf { flex: none; }
+html[data-version="v1"] .lx-h .lp-own .mt-hb { margin-left: -8px; } /* the label lines up with the names under it */

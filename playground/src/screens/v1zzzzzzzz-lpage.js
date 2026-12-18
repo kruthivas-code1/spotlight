@@ -71,7 +71,7 @@
   };
   ACT.lpSort = (el) => { const k = el.dataset.k; S.lpSort = S.lpSort.k === k ? { k, dir: -S.lpSort.dir } : { k, dir: k === "late" ? -1 : 1 }; };
 
-  // 18 Dec: filter by owner, beside the health switch. "You" first, then everyone who runs a launch.
+  // 18 Dec: filter by owner, from the Owner heading (like Tasks' headings). "You" first, then everyone who runs a launch.
   S.lpOwn = store.get("lpOwn") || "any";
   ACT.lpOwn = (el) => { S.lpOwn = el.dataset.v; store.set("lpOwn", S.lpOwn); S.menu = null; };
   const ownerOf = (l) => (V1.leadOf ? V1.leadOf(l) : "") || "";
@@ -79,7 +79,7 @@
     const me = V1.me ? V1.me().name : "", names = [...new Set(list.map(ownerOf).filter((n) => n && n !== me))].sort(), n = (f) => list.filter(f).length;
     const opts = [["any", "Any owner", null], ...(list.some((l) => ownerOf(l) === me) ? [[me, "You", n((l) => ownerOf(l) === me)]] : []), ...names.map((x) => [x, x, n((l) => ownerOf(l) === x)]), ...(list.some((l) => !ownerOf(l)) ? [["none", "No owner", n((l) => !ownerOf(l))]] : [])];
     const cur = opts.find(([v]) => v === S.lpOwn) || opts[0], open = S.menu === "lpown";
-    return `<span class="mn mt-hf mt-tb lp-own"><button class="mt-hb ${cur[0] !== "any" ? "on" : ""}" data-act="v1Menu" data-m="lpown" aria-expanded="${open}" aria-haspopup="menu">${icon("users", 14)}${cur[0] === "any" ? "Owner" : `Owner: ${esc(cur[1])}`}${icon("chevD", 12)}</button>${open ? `<div class="mn-pop mt-hpop" role="menu">${opts.map(([v, label, c]) => `<button role="menuitemradio" aria-checked="${v === cur[0]}" data-act="lpOwn" data-v="${esc(v)}"><span class="mt-hk">${v === cur[0] ? icon("check", 14) : ""}</span>${esc(label)}${c != null ? `<span class="mt-hc tnum">${c}</span>` : ""}</button>`).join("")}</div>` : ""}</span>`;
+    return `<span class="mn mt-hf lp-own"><button class="mt-hb ${cur[0] !== "any" ? "on" : ""}" data-act="v1Menu" data-m="lpown" aria-expanded="${open}" aria-haspopup="menu">${cur[0] === "any" ? "Owner" : `<span class="mt-hl1">${esc(cur[1])}</span>`}${icon("chevD", 12)}</button>${open ? `<div class="mn-pop mt-hpop" role="menu">${opts.map(([v, label, c]) => `<button role="menuitemradio" aria-checked="${v === cur[0]}" data-act="lpOwn" data-v="${esc(v)}"><span class="mt-hk">${v === cur[0] ? icon("check", 14) : ""}</span>${esc(label)}${c != null ? `<span class="mt-hc tnum">${c}</span>` : ""}</button>`).join("")}</div>` : ""}</span>`;
   };
   const byOwner = (l) => S.lpOwn === "any" || (S.lpOwn === "none" ? !ownerOf(l) : ownerOf(l) === S.lpOwn);
   const page = () => {
@@ -111,9 +111,9 @@
       : `<p class="empty">No launches match these filters. <button class="linkish" data-act="lpAll">Show all</button></p>`;
     return `<div class="page v1p lp-page">
       <div class="lx-top">${V1.head({ title: "Launches", meta: V1.none() ? "No launches yet" : `${plural(list.length, "launch", "launches")} · their day, health and owner`, action: `<a class="btn primary" href="#/new">${icon("plus", 16)}<span class="lbl">New launch</span></a>` })}
-      ${V1.none() ? "" : `<div class="lx-bar lp-bar">${V1.filterBar ? V1.filterBar(shown.length, list.length) : ""}${ownerMenu(list)}</div>`}</div>
+      ${V1.none() ? "" : `<div class="lx-bar lp-bar">${V1.filterBar ? V1.filterBar(shown.length, list.length) : ""}</div>`}</div>
       <section class="card lx-card">${fs.length ? `<div class="lx-sc hscroll"><div class="lx" role="table" aria-label="Launches">
-        <div class="lx-r lx-h" role="row">${th("name", "Launch", "lx-name")}${th("day", "Launch day")}${th("prio", "Priority")}${th(null, "Owner")}${th("ready", "Ready")}</div>
+        <div class="lx-r lx-h" role="row">${th("name", "Launch", "lx-name")}${th("day", "Launch day")}${th("prio", "Priority")}<div role="columnheader">${ownerMenu(list)}</div>${th("ready", "Ready")}</div>
         <div role="rowgroup">${fs.map(row).join("")}</div></div></div>` : empty}</section>
     </div>`;
   };

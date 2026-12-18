@@ -1087,12 +1087,11 @@
     const names = [...new Set(items.map((k) => k.as).filter((n) => n && n !== me()))].sort();
     const whoO = [{ k: "who", v: "any", label: "Anyone", on: F.who === "any" }, { k: "who", v: "you", label: "You", on: F.who === "you", n: cnt((k) => k.as === me()) }, { k: "who", v: "none", label: "Unassigned", on: F.who === "none", n: cnt((k) => !k.as) }, ...(names.length ? [{ sep: "People" }] : []), ...names.map((n) => ({ k: "who", v: n, label: n, on: F.who === n, n: cnt((k) => k.as === n) }))];
     const whoH = hpop("who", "Assignee", F.who !== "any", 0, whoO);
-    // Search, then one Filter menu (launch, team, assignee, status) and Group by. The column heads filter too.
+    // Search and Group by; the column heads do the filtering (18 Dec: a separate Filter menu only repeated them).
     const nF = (F.l !== "any") + (F.tm !== "any") + (F.who !== "any") + (F.st.join() !== MT_ST.join());
     const lO = [{ k: "l", v: "any", label: "All launches", on: !lPick }, ...lsIn.map((l) => ({ k: "l", v: l.id, label: `${l.icon} ${l.name}`, on: F.l === l.id }))];
     const stO = WS.map((w) => ({ k: "st", v: w, label: w, on: F.st.includes(w), n: cnt((k) => stOf(k) === w) }));
     const toolbar = () => `<label class="mt-search">${icon("search", 16)}<input class="input" data-in="mtQ" value="${esc(S.mtQ)}" placeholder="Search tasks, launches, people" aria-label="Search tasks"></label>
-      ${hpop("flt", `${icon("filter", 14)}Filter`, nF > 0, nF, [{ sep: "Launch" }, ...lO, { sep: "Team" }, ...teamO, { sep: "Assignee" }, ...whoO, { sep: "Status" }, ...stO]).replace("mt-hf", "mt-hf mt-tb")}
       ${hpop("grp", `${icon("rows", 14)}${F.g === "none" ? "Group" : `Group: ${({ launch: "Launch", team: "Team", who: "Assignee", status: "Status" })[F.g]}`}`, F.g !== "none", 0, [["none", "No grouping"], ["launch", "Launch"], ["team", "Team"], ["who", "Assignee"], ["status", "Status"]].map(([v, label]) => ({ k: "g", v, label, on: F.g === v }))).replace("mt-hf", "mt-hf mt-tb")}
       <span class="grow"></span><span class="mt-shown tnum">${list.length === items.length ? plural(items.length, "task") : `${list.length} of ${items.length}`}</span>`;
     const empty = scopeNow === "mine"
