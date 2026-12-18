@@ -15,7 +15,8 @@
   S.n3Design = store.get("n3Design") === "shown" ? "shown" : "hidden"; // 9 Dec: Design is for later; ⌘K brings it back
   // "split" (Two boxes, the default since 18 Dec): the questions on the left; on the right one box, the launch and a
   // section a step, each opening to what was chosen, the open step's open. No step column: the sections are the steps.
-  S.n3Fit = ["current", "fit", "rail", "split"].includes(store.get("n3Fit")) ? store.get("n3Fit") : "split";
+  // 18 Dec: Current and One screen each are gone; a saved one of those opens Two boxes.
+  S.n3Fit = store.get("n3Fit") === "rail" ? "rail" : "split";
   const FIT = () => S.n3Fit === "fit";
   const SPLIT = () => S.n3Fit === "split";
   const RAIL = () => S.n3Fit === "rail" || SPLIT();
@@ -702,11 +703,20 @@
     </div>`;
   };
 
+  /* 18 Dec, Two boxes: the steps are tabs under the title, like a page's tabs. A tick on a step that is done; a step
+     not reached yet can't be opened until the one before it is ready. */
+  function railTabs(r) {
+    const at = r.rs || 0, max = r.rsMax || 0;
+    return `<nav class="n3t" aria-label="Steps">${RAIL_STEPS.map(([, name], i) => {
+      const done = i !== at && (i < at || (i <= max && railReady(r, i))), off = i > max && !(i === at + 1 && railReady(r, at));
+      return `<button class="n3t-b ${i === at ? "on" : done ? "done" : ""}" data-act="n3RGo" data-s="${i}" ${off ? "disabled" : ""} aria-current="${i === at ? "step" : "false"}"><span class="n3t-c" aria-hidden="true">${done ? icon("check", 12) : `<span class="tnum">${i + 1}</span>`}</span>${esc(name)}</button>`;
+    }).join("")}</nav>`;
+  }
   /* 18 Dec, Two boxes: the right box is the launch, then one section a step. A section's head says the step and what
      was chosen in a line; open, it lists each answer and, for the open step, its check (where people see it, the
      reach, the day check, the plan). The open step's section is open; any other opens and closes on a click, and
      Edit goes back to that step. Nothing to close: it is the page, not a pop-up. */
-  function railSum(key, r, l) {
+  function railSum(key, r, l, foot) {
     const at = r.rs || 0, max = r.rsMax || 0, a = ans(r), t = r.t || {}, sz = chosenSize(r), line = lineOf(), dayKnown = r.picked && !r.nodate;
     const card = railCard(key, r, l, null);
     const extra = (() => { const i = card.indexOf('<div class="n3c-b">'); return i < 0 ? "" : card.slice(i, card.lastIndexOf("</section>")); })();
@@ -731,7 +741,7 @@
       </section>`;
     };
     const head = `<header class="n3m-top"><span class="n3c-ic">${esc(r.icon)}</span><span class="grow"><span class="n3c-nm"><b class="${r.name.trim() ? "" : "none"}">${r.name.trim() ? esc(r.name) : "Untitled launch"}</b>${sz && SIZE[sz] ? `<span class="n3c-sz">${SIZE[sz].name}</span>` : ""}</span><span class="n3m-line ${line ? "" : "none"}">${line ? esc(line) : "Description"}</span></span></header>`;
-    return `<section class="nl-card n3m" aria-label="Your launch">${head}${sz ? `<div class="n3c-t n3m-tiles">${tiles}</div>` : ""}${RAIL_STEPS.map((_, i) => sec(i)).join("")}</section>`;
+    return `<section class="nl-card n3m" aria-label="Your launch"><div class="n3m-in">${head}${sz ? `<div class="n3c-t n3m-tiles">${tiles}</div>` : ""}${RAIL_STEPS.map((_, i) => sec(i)).join("")}</div>${foot ? `<footer class="n3m-foot">${foot}</footer>` : ""}</section>`;
   }
   ACT.n3SumT = (el) => { const r = S.req, i = Number(el.dataset.s), at = r.rs || 0; r.sumOpen ||= {}; const was = i in r.sumOpen ? r.sumOpen[i] : i === at; r.sumOpen[i] = !was; };
   function railPage(r, l) {
@@ -746,9 +756,11 @@
     // The foot says what's still to choose, or where Continue goes; on the last step, what Create does.
     let short = ok ? `Next: ${RAIL_STEPS[r.rs + 1] ? RAIL_STEPS[r.rs + 1][1] : ""}` : `Still to choose: ${railMissing(r, r.rs).join(", ")}`;
     if (last) { const ks = kitFor(l), tm = new Set(ks.map((k) => k.owner)).size; short = `Create puts it on the calendar${r.picked && !r.nodate ? ` for <b>${fmtDay(parseISO(r.date))}</b>` : ""} and <b>${plural(ks.length, "touchpoint")}</b> in My items for ${plural(tm, "team")}.`; }
+    // Two boxes: the same words and buttons sit at the foot of the launch box (the page foot shows only where that box drops under the questions).
+    const foot = `<span class="nl-fs n3-fs">${short}</span><span class="n3m-btns">${r.rs ? `<button class="btn" data-act="n3RBack">Back</button>` : ""}<button class="btn primary ${ok ? "" : "n3-wait"}" data-act="${last ? "v1ReqCreate" : "n3RNext"}" ${ok ? "" : 'aria-disabled="true"'}>${last ? "Create launch" : "Continue"}</button></span>`;
     return `<div class="page v1p rqp nlp n3p rail ${SPLIT() ? "split" : ""} n3r-at-${key}">
       ${"" /* The top bar is about making a launch (which step of four); the launch's own name and icon live in the card on the right. */}
-      <div class="nl-top n3r-top"><div class="nl-tt"><span class="nl-ic">${icon("plus", 16)}</span><span class="grow"><b class="ellipsis">New launch</b><span>Step ${r.rs + 1} of 4 · ${esc(RAIL_STEPS[r.rs][1])}</span></span><button class="btn sm ghost" data-act="v1NlCancel">Cancel</button></div></div>
+      <div class="nl-top n3r-top"><div class="nl-tt"><span class="nl-ic">${icon("plus", 16)}</span><span class="grow"><b class="ellipsis">New launch</b><span>Step ${r.rs + 1} of 4 · ${esc(RAIL_STEPS[r.rs][1])}</span></span><button class="btn sm ghost" data-act="v1NlCancel">Cancel</button></div>${SPLIT() ? railTabs(r) : ""}</div>
       <div class="n3r">
         ${SPLIT() ? "" : railNav(r)}
         <div class="n3r-main">
@@ -756,7 +768,7 @@
             ${body.replace('<section class="nl-card n3q-sheet">', `<section class="nl-card n3q-sheet n3s2"><header class="n3s2-h"><h1>${esc(ttl)}</h1>${line ? `<p>${esc(line)}</p>` : ""}</header>`)}
           </div>
         </div>
-        <aside class="n3r-side" aria-label="Your launch">${SPLIT() ? railSum(key, r, l) : railCard(key, r, l, pv)}</aside>
+        <aside class="n3r-side" aria-label="Your launch">${SPLIT() ? railSum(key, r, l, foot) : railCard(key, r, l, pv)}</aside>
       </div>
       ${"" /* The foot belongs to the page, not the questions' column: it sits at the window's foot on every step and
         width, lined up under the questions, whether the launch card is beside them or below. */}

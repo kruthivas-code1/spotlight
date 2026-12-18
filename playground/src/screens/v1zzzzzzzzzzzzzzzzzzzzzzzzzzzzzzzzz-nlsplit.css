@@ -52,3 +52,36 @@ html[data-version="v1"] .n3m-b .n3c-t { padding: 0; }
 html[data-version="v1"] .n3p.split .n3r-main .n3-main { margin-top: 24px; padding: 0 0 8px; gap: 0; background: var(--surface-raised); border: 1px solid var(--border-subtle); border-radius: 24px; overflow: hidden; }
 html[data-version="v1"] .n3p.split .n3-main > .nl-card { border: 0; border-radius: 0; background: none; }
 html[data-version="v1"] .n3p.split .n3-main > .n3r-tl { padding: 8px 24px 16px; }
+
+/* 18 Dec, round 2: the steps are tabs under the title; the launch box holds the page's height, its sections scroll
+   inside it, and Back and Continue sit at its foot. The page foot shows only where the box drops under the questions. */
+html[data-version="v1"] .n3p.split .n3r-top { padding-bottom: 0; }
+html[data-version="v1"] .n3t { display: flex; gap: 24px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+html[data-version="v1"] .n3t::-webkit-scrollbar { display: none; }
+html[data-version="v1"] .n3t-b { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 0; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; font: inherit; font-size: 14px; line-height: 16px; font-weight: 450; color: var(--content-secondary); cursor: pointer; transition: color .15s ease, border-color .15s ease; }
+html[data-version="v1"] .n3t-b:hover:not(:disabled) { color: var(--content-primary); }
+html[data-version="v1"] .n3t-b.on { color: var(--content-primary); font-weight: 600; border-bottom-color: var(--content-primary); }
+html[data-version="v1"] .n3t-b:disabled { color: var(--content-tertiary); cursor: default; }
+html[data-version="v1"] .n3t-c { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 12px; line-height: 16px; font-weight: 600; background: var(--surface-fill-strong); color: var(--content-tertiary); }
+html[data-version="v1"] .n3t-b.on .n3t-c { background: var(--content-primary); color: var(--surface-raised); }
+html[data-version="v1"] .n3t-b.done .n3t-c { background: var(--positive); color: var(--surface-raised); }
+
+html[data-version="v1"] .n3p.split > .n3r-foot { display: none; }
+html[data-version="v1"] .n3p.split .n3r-side { top: 120px; max-height: calc(100vh - 120px); overflow: hidden; display: flex; flex-direction: column; }
+html[data-version="v1"] .n3p.split .n3m { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+html[data-version="v1"] .n3m-in { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+html[data-version="v1"] .n3m-in:hover { scrollbar-width: thin; }
+html[data-version="v1"] .n3m-foot { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 20px; border-top: 1px solid var(--border-subtle); }
+html[data-version="v1"] .n3m-foot .n3-fs { font-size: 12px; line-height: 16px; color: var(--content-secondary); white-space: normal; }
+html[data-version="v1"] .n3m-btns { display: flex; gap: 8px; }
+html[data-version="v1"] .n3m-btns .btn { flex: 1; justify-content: center; }
+html[data-version="v1"] .n3m-btns .btn.primary { flex: 2; }
+@media (max-width: 900px) {
+  html[data-version="v1"] .n3p.split > .n3r-foot { display: block; }
+  html[data-version="v1"] .n3m-foot { display: none; }
+  html[data-version="v1"] .n3p.split .n3r-side { max-height: none; overflow: visible; }
+  html[data-version="v1"] .n3m-in { overflow: visible; }
+}
+html[data-version="v1"] .n3m-foot .n3-fs { max-width: none; overflow: visible; }
+/* What Create also makes sits inside the launch box, after the steps. */
+html[data-version="v1"] .n3m-in .cx-makes { margin: 0 20px 20px; }

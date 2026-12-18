@@ -781,7 +781,7 @@
       [onS, onS ? `A post in ${(cx.slack.cfg && cx.slack.cfg.gen) || "#launches"}` : null],
     ].filter((x) => x[1]);
     const box = `<div class="cx-makes"><b>Creating it also makes</b>${lines.map(([ok, t]) => `<span class="${ok ? "" : "off"}">${icon(ok ? "check" : "clock", 12)}${esc(t)}</span>`).join("")}</div>`;
-    const host = document.querySelector(".n3r-side") || document.querySelector(".n3c") || btn.closest("section, .nl-card"); if (host) host.insertAdjacentHTML("beforeend", box);
+    const host = document.querySelector(".n3m-in") || document.querySelector(".n3r-side") || document.querySelector(".n3c") || btn.closest("section, .nl-card"); if (host) host.insertAdjacentHTML("beforeend", box);
   });
   // 5
   const create0 = ACT.v1ReqCreate;
