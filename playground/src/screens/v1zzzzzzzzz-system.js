@@ -1000,6 +1000,11 @@
   S.mtDone = false;
   const me = () => (V1.me ? V1.me().name : "You");
   const myTeam = () => { const p = (V1.people ? V1.people() : []).find((x) => (x.n || x[0]) === me()); return (p && (p.t || p[2])) || (S.role && S.role !== "All teams" ? S.role : V1.ROLES ? V1.ROLES[1] : "Marketing"); };
+  /* 18 Dec: a task shows its own icon, the one the playbook gives it (where it goes out, or its team's), tinted for
+     what users see and in ink for what the teams do; the launch is named under it. A row of one launch's tasks no
+     longer reads as the same picture over and over. */
+  V1.tpTile = (k) => { const it = (V1.pbItem && V1.pbItem(k.id)) || k, c = V1.cat(k), t = V1.trackOf ? V1.trackOf(k) : k.track;
+    return `<span class="pc-ic mt-ic ${t === "int" ? "int" : "ext"}" aria-hidden="true">${icon(it.ic || (V1.WHERE[c.where] || V1.WHERE.home).icon, 16)}</span>`; };
   V1.myTeam = myTeam;
   // The team you said you're on, or nothing (12 Dec): My tasks asks, rather than guessing a team for you.
   const realTeam = () => { const p = (V1.people ? V1.people() : []).find((x) => (x.n || x[0]) === me()); const t = (p && (p.t || p[2])) || (S.role && S.role !== "All teams" ? S.role : ""); return t && t !== "No team yet" ? t : ""; };
@@ -1040,7 +1045,7 @@
     const dirty = F.when !== "any" || F.l !== "any" || F.who !== "any" || F.st.join() !== MT_ST.join() || F.sort !== "due" || F.dir !== 1 || (scopeNow === "all" && tf !== "all");
     const row = (k) => { const out = V1.outDate ? V1.outDate(k.l, k) : null;
       return `<div class="lx-r mt-r" role="row" data-go="#/l/${k.l.id}/plan/${k.id}">
-      <div role="cell" class="lx-c lx-name"><a href="#/l/${k.l.id}/plan/${k.id}"><span class="tile">${k.l.icon}</span><span class="lx-tx"><b class="ellipsis">${esc(k.name)}</b><span class="ellipsis">${esc(k.l.name)}${k.track === "int" ? " · Internal" : ""}</span></span></a></div>
+      <div role="cell" class="lx-c lx-name"><a href="#/l/${k.l.id}/plan/${k.id}">${V1.tpTile(k)}<span class="lx-tx"><b class="ellipsis">${esc(k.name)}</b><span class="ellipsis">${esc(k.l.name)}${k.track === "int" ? " · Internal" : ""}</span></span></a></div>
       <div role="cell" class="lx-c">${V1.itemSt(k)}</div>
       <div role="cell" class="lx-c"><span class="lx-tx"><b class="tnum ${k.late ? "late-ink" : ""}">${k.due ? fmtDay(k.due) : "No date"}</b><span>${k.late ? `${plural(daysFrom(k.due, TODAY), "day")} late` : k.due ? (daysFrom(TODAY, k.due) === 0 ? "Today" : daysFrom(TODAY, k.due) > 0 ? `in ${plural(daysFrom(TODAY, k.due), "day")}` : "") : V1.dueWords(k)}</span></span></div>
       <div role="cell" class="lx-c"><span class="tnum">${out && k.track !== "int" ? fmtDay(out) : "—"}</span></div>
