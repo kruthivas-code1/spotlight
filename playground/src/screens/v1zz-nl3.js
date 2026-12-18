@@ -16,7 +16,9 @@
   // "split" (Two boxes, the default since 18 Dec): the questions on the left; on the right one box, the launch and a
   // section a step, each opening to what was chosen, the open step's open. No step column: the sections are the steps.
   // 18 Dec: Current and One screen each are gone; a saved one of those opens Two boxes.
-  S.n3Fit = store.get("n3Fit") === "rail" ? "rail" : "split";
+  // 19 Dec: Sections (stack) is the default: three sections on the left, readiness, the plan and what needs attention on
+  // the right (v1zzz…-nlstack.js). Two boxes and Steps on the left stay one switch away in ⌘K.
+  S.n3Fit = (() => { const v = store.get("n3Fit2"); return v === "rail" || v === "split" ? v : "stack"; })();
   const FIT = () => S.n3Fit === "fit";
   const SPLIT = () => S.n3Fit === "split";
   const RAIL = () => S.n3Fit === "rail" || SPLIT();
@@ -816,7 +818,7 @@
   }
   ACT.n3ChOpen = (el) => { const o = (S.req.chOpen ||= {}); o[el.dataset.c] = !o[el.dataset.c]; };
   IN.n3ChAll = (el) => { const r = S.req, l = draft(), set = picksOf(r, l), c = el.dataset.c;
-    V1.allItems(l).filter((k) => chOf(k) === c).forEach((k) => { if (el.checked) { if (!r.chOff || !r.chOff[k.id]) set.add(k.id); } else set.delete(k.id); });
+    V1.allItems(l).filter((k) => chOf(k) === c).forEach((k) => { if (el.checked) { if (!k.optional && (!r.chOff || !r.chOff[k.id])) set.add(k.id); } else set.delete(k.id); });
     if (el.checked && ![...set].some((id) => chOf(V1.allItems(l).find((k) => k.id === id) || {}) === c)) V1.allItems(l).filter((k) => chOf(k) === c && !k.optional).forEach((k) => set.add(k.id));
     r.picks = [...set]; return true; };
 
@@ -974,9 +976,11 @@
   // A finished launch keeps its decisions, and its internal day.
   const createS = ACT.v1ReqCreate;
   ACT.v1ReqCreate = (el, e) => { const sp = S.req.spec ? JSON.parse(JSON.stringify(S.req.spec)) : null, n = LAUNCHES.length, out = createS(el, e); if (sp && LAUNCHES.length > n) { const l = LAUNCHES[LAUNCHES.length - 1]; l.spec = sp; l.intDays = sp.intDays; } return out; };
-  // Internal touchpoints are due by the team's day: one that would land later moves up to it.
+  // Internal touchpoints are due by the team's day: one that would land later moves up to it. Launch-day and
+  // after-launch work (the launch post, learnings) stays where it is.
   const outD = V1.outDate;
-  V1.outDate = (l, k) => { const o = outD(l, k); if (!o || !l || !V1.isInt(k)) return o; const n = l.id === "__req" ? (S.req.spec ? S.req.spec.intDays : null) : l.intDays; if (n == null) return o; const cap = addDays(launchDate(l), -n); return o > cap ? cap : o; };
+  V1.outDate = (l, k) => { const o = outD(l, k); if (!o || !l || !V1.isInt(k) || o >= launchDate(l)) return o; const n = l.id === "__req" ? (S.req.spec ? S.req.spec.intDays : null) : l.intDays; if (n == null) return o; const cap = addDays(launchDate(l), -n); return o > cap ? cap : o; };
   // A finished launch starts the next one from the top; leaving forgets the slide direction.
+  V1.nl3 = { chosenSize, ans, specOf, SIZE, ROLLS, CHANNELS, chOf, lineOf, whoLine, box, radio, draft };
   AFTER.push((route) => { if (route && route.name !== "new") S.n3Last = null; if (S.req && S.req.step === 0 && !S.req.name && S.req.f == null) S.req.f = 0; });
 })();

@@ -413,7 +413,9 @@
         <div class="fr2-chk"><span class="fr2-l">Meanwhile, see what each launch size asks of ${esc(team)}</span><div class="fr2-cs"><a class="fr2-c" href="#/playbook">${icon("grid", 14)}Launch sizes</a><a class="fr2-c" href="#/how">${icon("help", 14)}How it works</a></div></div></section>`;
     }
     const rail = S.n3Fit === "rail" || S.n3Fit === "split";
-    const steps = S.n3Fit === "split"
+    const steps = S.n3Fit === "stack"
+      ? [["Launch details", "Name, owner and size"], ["Audience & rollout", "Rollout, plans, platforms, regions"], ["Launch schedule", "The day, or decide later, and the internal release"]]
+      : S.n3Fit === "split"
       ? [["What", "Name, owner and size; that's all it needs"], ["Who and when", "Not sure is an answer: it's yours to confirm later"], ["Plan", "Where people hear about it, then create"]]
       : rail
       ? [["The launch", "Name and size"], ["Who", "Rollout, plans, platforms, regions"], ["When", "The team's day, then everyone's"], ["Channels", "Where people hear about it, then create"]]

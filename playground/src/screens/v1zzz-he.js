@@ -2,14 +2,14 @@
    Each block names the finding it closes. Loaded after the screens it touches. */
 (() => {
   /* 2 · New launch keeps a draft as you go; Cancel asks; Create clears it. Only plain fields are kept. */
-  const KEEP = ["name", "icon", "kind", "level", "manual", "prio", "t", "ans", "date", "month", "picked", "nodate", "time", "tz", "picks", "f", "f3max", "sameDay", "wordsOpen"];
+  const KEEP = ["name", "icon", "kind", "level", "manual", "prio", "t", "ans", "date", "month", "picked", "nodate", "time", "tz", "picks", "f", "f3max", "sameDay", "wordsOpen", "owner", "n6when", "rough", "spec", "int6", "int6Set", "time6", "tz6", "n6at", "lateOff", "unsure", "ss"];
   const saved = store.get("nlDraft"); if (saved && saved.pb !== 2) delete saved.picks; // picked from the list before 14 Dec
-  if (saved && saved.name) Object.assign(S.req, saved);
+  if (saved && saved.name) { const { copy, ...rest } = saved; Object.assign(S.req, rest); if (copy) S.copy.__req = copy; } // the description comes back too
   V1.draft = () => { const d = store.get("nlDraft"); return d && d.name ? d : null; };
   AFTER.push((route) => {
     if (!route || route.name !== "new" || !isV1()) return;
     const r = S.req; if (!r.name || !r.name.trim()) return;
-    const d = {}; KEEP.forEach((k) => { if (r[k] !== undefined) d[k] = r[k]; }); d.pb = 2; store.set("nlDraft", d);
+    const d = {}; KEEP.forEach((k) => { if (r[k] !== undefined) d[k] = r[k]; }); d.pb = 2; if (S.copy.__req) d.copy = S.copy.__req; store.set("nlDraft", d);
   });
   const clearDraft = () => store.set("nlDraft", null);
   ACT.v1NlCancel = () => { if (!S.req.name || !S.req.name.trim()) { go("#/launches"); return false; } S.modal = { kind: "v1NlCancel" }; };
@@ -48,7 +48,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.shiftKey || e.metaKey || e.ctrlKey || S.modal || S.ctl || !isV1() || !/^#\/new/.test(location.hash)) return;
     const t = e.target; if (t && (t.tagName === "TEXTAREA" || t.closest("button, a, select, [data-act]"))) return;
-    if (S.nlFlow === "previous" || !ACT.n3Next) return;
+    if (S.nlFlow === "previous" || !ACT.n3Next || S.n3Fit === "stack" || S.n3Fit === "split") return; // the sections have no "next"; Enter only submits a field
     e.preventDefault(); (S.req.f === 3 ? ACT.v1ReqCreate : ACT.n3Next)(); render();
   });
 
