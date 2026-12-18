@@ -229,3 +229,25 @@ html[data-version="v1"] .n6-wrap, html[data-version="v1"] .n6-wrap.flow { max-wi
 html[data-version="v1"] .n6-foot { margin: 0 -32px; padding: 12px 32px; }
 @media (max-width: 1100px) { html[data-version="v1"] .n6-wrap, html[data-version="v1"] .n6-wrap.flow { padding: 8px 0 120px; } }
 @media (max-width: 767px) { html[data-version="v1"] .n6-wrap, html[data-version="v1"] .n6-wrap.flow { padding: 0 0 140px; } html[data-version="v1"] .n6-foot { margin: 0 -16px; padding: 12px 16px; } }
+
+/* 19 Dec: every field is asked for, so no stars. Fields share one type size: what you type and the placeholder are 14,
+   the same as the owner picker. */
+html[data-version="v1"] .n6-in .nl-namei { font-size: 14px; line-height: 24px; }
+html[data-version="v1"] .n6-in .nl-namei::placeholder { font-size: 14px; }
+html[data-version="v1"] .n6-ta textarea.nl-namei { min-height: 200px; resize: vertical; }
+
+/* Launch size: the first real choice, given room */
+html[data-version="v1"] .n6-sz { min-height: 136px; padding: 16px; gap: 8px; }
+html[data-version="v1"] .n6-sz .n6-szn { margin-top: auto; }
+
+/* One way to show a choice everywhere: no radio or checkbox marks, a picked choice gets a dark edge and a tick. */
+html[data-version="v1"] .n6p .n3-chip { gap: 8px; }
+html[data-version="v1"] .n6p .n3-chip > svg, html[data-version="v1"] .n6-sb > svg { flex: none; color: var(--content-primary); }
+html[data-version="v1"] .n6-sb { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+html[data-version="v1"] .n6-sb.on { font-weight: 450; }
+
+/* Section titles fold their section */
+html[data-version="v1"] .n6-s:not(.shut) > button.n6-sh { padding: 32px 0 16px; cursor: pointer; }
+html[data-version="v1"] .n6-s:not(.shut) > button.n6-sh > svg { transform: rotate(180deg); }
+html[data-version="v1"] .n6-s:not(.shut) > button.n6-sh .n6-st { font-size: 12px; line-height: 16px; color: var(--content-tertiary); }
+@media (max-width: 767px) { html[data-version="v1"] .n6-sz { min-height: 136px; } html[data-version="v1"] .n6-s:not(.shut) > button.n6-sh { padding: 24px 0 16px; } }

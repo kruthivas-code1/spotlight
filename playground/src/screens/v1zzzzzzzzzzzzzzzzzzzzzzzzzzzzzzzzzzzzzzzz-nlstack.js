@@ -33,7 +33,7 @@
   /* What each section needs, and whether it has it */
   const intDone = (r) => r.int6 === "out" || (r.int6 === "before" && !!r.int6Set);
   const need = (r) => [
-    [[!!r.name.trim(), "launch name"], [!!r.owner, "owner"], [!!chosenSize(r), "launch size"]],
+    [[!!r.name.trim(), "launch name"], [!!((S.copy.__req || {}).line || "").trim(), "description"], [!!r.owner, "owner"], [!!chosenSize(r), "launch size"]],
     [[!!ans(r).aud, "rollout"], [!!ans(r).plans, "plans"], [!!ans(r).plat, "platforms"], [!!ans(r).region, "regions"]],
     [[!!r.n6when, "when to launch"],
       ...(r.n6when === "exact" ? [[!!dOf(r), "launch date"], [!!r.time6, "launch time"], [!!r.tz6, "timezone"]] : r.n6when === "approx" ? [[!!r.rough, "month"]] : []),
@@ -43,8 +43,8 @@
   const missingOf = (r, i) => need(r)[i].filter(([ok]) => !ok).map(([, n]) => n);
 
   /* Small parts */
-  const field = (label, ctl, { req = true, note = "", id = "" } = {}) => `<div class="n6-f" ${id ? `id="${id}"` : ""}><div class="n6-fl"><b>${label}${req ? `<i aria-hidden="true">*</i>` : ""}</b>${!req ? `<span>Optional</span>` : ""}${note ? `<span class="n6-fn">${note}</span>` : ""}</div>${ctl}</div>`;
-  const chip = (on, kind, act, f, v, label) => `<button class="n3-chip ${on ? "on" : ""}" role="${kind === "radio" ? "radio" : "checkbox"}" aria-checked="${on}" data-act="${act}" data-f="${f}" data-v="${v}">${kind === "radio" ? radio(on) : box(on)}<span>${esc(label)}</span></button>`;
+  const field = (label, ctl, { req = true, note = "", id = "" } = {}) => `<div class="n6-f" ${id ? `id="${id}"` : ""}><div class="n6-fl"><b>${label}</b>${note ? `<span class="n6-fn">${note}</span>` : ""}</div>${ctl}</div>`;
+  const chip = (on, kind, act, f, v, label) => `<button class="n3-chip ${on ? "on" : ""}" role="${kind === "radio" ? "radio" : "checkbox"}" aria-checked="${on}" data-act="${act}" data-f="${f}" data-v="${v}"><span>${esc(label)}</span>${on ? icon("check", 14) : ""}</button>`;
   const select = (inp, label, opts, val, ph) => `<span class="n6-sel ${val == null || val === "" ? "none" : ""}"><select data-in="${inp}" aria-label="${esc(label)}">${val == null || val === "" ? `<option value="" selected disabled>${esc(ph)}</option>` : ""}${opts.map(([v, n]) => `<option value="${esc(String(v))}" ${String(v) === String(val) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>${icon("chevD", 16)}</span>`;
   const sizeLine = (lv) => { const z = V1.req.sizeOf(lv); return `${plural(z.n, "task")} · ${z.first} days`; };
   const whoSum = (r) => { const t = r.t; return [t.aud === "rollout" ? `${ROLLS[t.rollout]}% rollout` : "Everyone", t.plans.length === Object.keys(V1.PLANS).length ? "Every plan" : t.plans.map((p) => V1.PLANS[p]).join(", "), t.plat.map((x) => (x === "mobile" ? "Mobile app" : "Web")).join(" and "), t.regions.includes("Global") ? "Everywhere" : t.regions.join(", ")].join(" · "); };
@@ -59,23 +59,23 @@
     const sz = chosenSize(r), c = S.copy.__req || {};
     const name = `<div class="n6-name"><div class="rq-emo"><button class="n6-emo" data-act="v1EmoOpen" aria-label="Change the icon" aria-expanded="${!!r.emo}">${esc(r.icon)}<span class="tip" role="tooltip">Change the icon</span></button>${r.emo ? V1.req.emojiPicker(r) : ""}</div>
       <span class="nl-namef n6-in"><input id="n6-name" class="nl-namei" data-in="v1ReqName" maxlength="48" value="${esc(r.name)}" placeholder="e.g. Team workspaces" aria-label="Launch name"></span></div>`;
-    const desc = `<span class="nl-namef n6-in n6-ta"><textarea class="nl-namei" rows="2" data-in="v1Copy" data-l="__req" data-k="line" maxlength="280" placeholder="What are we launching, and why?" aria-label="Description">${esc(c.line || "")}</textarea></span>`;
+    const desc = `<span class="nl-namef n6-in n6-ta"><textarea class="nl-namei" rows="8" data-in="v1Copy" data-l="__req" data-k="line" maxlength="280" placeholder="What are we launching, and why?" aria-label="Description">${esc(c.line || "")}</textarea></span>`;
     const me = V1.me ? V1.me().name : "";
     const owner = select("n6Owner", "Owner", people().map((p) => [p.n, `${p.n}${p.n === me ? " (you)" : ""}${p.t ? ` · ${p.t}` : ""}`]), r.owner || "", "Choose who runs it");
     const size = `<div class="n6-szs" role="radiogroup" aria-label="Launch size">${["big", "feature", "improvement"].map((k) => { const on = sz === k;
       return `<button class="n6-sz ${on ? "on" : ""}" role="radio" aria-checked="${on}" data-act="v1ReqLevel" data-lv="${k}"><span class="n6-szt"><b>${SIZE[k].name}</b>${radio(on)}</span><span class="n6-szs2">${esc(SIZE[k].line)}</span><span class="n6-szn tnum">${sizeLine(k)}</span></button>`; }).join("")}</div>`;
-    return field("Launch name", name, { id: "n6-f-name" }) + field("Description", desc, { req: false }) + field("Owner", owner, { note: "Runs the launch and approves its work" }) + field("Launch size", size, { note: `<a href="#/playbook" target="_blank" rel="noopener">What each size gets</a>` });
+    return field("Launch name", name, { id: "n6-f-name" }) + field("Description", desc) + field("Owner", owner, { note: "Runs the launch and approves its work" }) + field("Launch size", size, { note: `<a href="#/playbook" target="_blank" rel="noopener">What each size gets</a>` });
   }
   function audience(r) {
     const t = r.t, a = ans(r), group = (label, html) => `<div class="n3-chips" role="group" aria-label="${label}">${html}</div>`;
     const audOn = (v) => a.aud && (v === "all" ? t.aud === "all" : t.aud === "rollout" && t.rollout === v);
-    const roll = `<div class="n6-seg" role="radiogroup" aria-label="Rollout">${[["all", "Everyone"], ...V1.ROLLOUTS.map((x) => [x, `${ROLLS[x]}%`])].map(([v, n]) => `<button class="n6-sb ${audOn(v) ? "on" : ""}" role="radio" aria-checked="${audOn(v)}" data-act="n3Aud" data-v="${v}">${esc(n)}</button>`).join("")}</div>`;
+    const roll = `<div class="n6-seg" role="radiogroup" aria-label="Rollout">${[["all", "Everyone"], ...V1.ROLLOUTS.map((x) => [x, `${ROLLS[x]}%`])].map(([v, n]) => `<button class="n6-sb ${audOn(v) ? "on" : ""}" role="radio" aria-checked="${audOn(v)}" data-act="n3Aud" data-v="${v}">${esc(n)}${audOn(v) ? icon("check", 14) : ""}</button>`).join("")}</div>`;
     const adds = (why) => { const es = V1.EXTRA.filter((e) => e.why === why && e.when(t)); return es.length ? `<p class="n6-adds">${icon("plus", 12)}Adds ${esc(es.map((e) => e.name).join(" and "))} to the plan</p>` : ""; };
     return `<p class="n6-ask">Who is this launch for?</p>`
       + field("Rollout", roll + (a.aud && t.aud === "rollout" ? `<p class="n6-adds quiet">The rest get it later; the plan stays the same.</p>` : ""))
       + field("Plans", group("Plans", Object.entries(V1.PLANS).map(([p, n]) => chip(a.plans && t.plans.includes(p), "box", "n3Pick", "plans", p, n)).join("")) + (a.plans ? adds("Paid plans only") : ""))
       + field("Platforms", group("Platforms", chip(a.plat && t.plat.includes("web"), "box", "n3Pick", "plat", "web", "Web") + chip(a.plat && t.plat.includes("mobile"), "box", "n3Pick", "plat", "mobile", "Mobile app")) + (a.plat ? adds("Mobile") : ""))
-      + field("Regions", group("Regions", chip(a.region && t.regions.includes("Global"), "radio", "n3Reg", "region", "all", "Everywhere") + V1.REGIONS.filter((g) => g !== "Global").map((g) => chip(a.region && t.regions.includes(g), "box", "n3Pick", "regions", g, g)).join("")) + (a.region ? adds("Regional") : ""));
+      + field("Regions", group("Regions", chip(a.region && t.regions.includes("Global"), "box", "n3Reg", "region", "all", "Everywhere") + V1.REGIONS.filter((g) => g !== "Global").map((g) => chip(a.region && t.regions.includes(g), "box", "n3Pick", "regions", g, g)).join("")) + (a.region ? adds("Regional") : ""));
   }
   function schedule(r, l) {
     const mode = r.n6when, d = dOf(r), sz = chosenSize(r), z = sz ? V1.req.sizeOf(sz) : null, sp = specOf(r);
@@ -98,14 +98,14 @@
     return `<p class="n6-ask">When do you want to launch?</p>${modes}${body}${intAsk}`;
   }
   function section(i, r, l) {
-    const [key, title] = SECS[i], ok = doneOf(r)[i], open = !ok || r.n6at === i;
-    const sum = !ok ? "" : i === 0 ? `${esc(r.name.trim())} · ${SIZE[chosenSize(r)].name} (${plural(V1.req.sizeOf(chosenSize(r)).n, "task")}) · ${esc(r.owner)}` : i === 1 ? esc(whoSum(r)) : esc(whenSum(r));
+    const [key, title] = SECS[i], ok = doneOf(r)[i], open = !(r.n6shut || {})[i] && (!ok || r.n6at === i);
+    const miss = missingOf(r, i), sum = !ok ? (miss.length === need(r)[i].length ? "Not started" : `Still needed: ${miss.join(", ")}`) : i === 0 ? `${esc(r.name.trim())} · ${SIZE[chosenSize(r)].name} (${plural(V1.req.sizeOf(chosenSize(r)).n, "task")}) · ${esc(r.owner)}` : i === 1 ? esc(whoSum(r)) : esc(whenSum(r));
     const n = `<span class="n6-n ${ok ? "ok" : ""}" aria-hidden="true">${ok ? icon("check", 12) : `<span class="tnum">${i + 1}</span>`}</span>`;
     if (!open) return `<section class="n6-s shut" id="n6-s${i}"><button class="n6-sh" data-act="n6Open" data-s="${i}" aria-expanded="false">${n}<span class="grow"><b>${title}</b><span class="n6-sum ellipsis">${sum}</span></span>${icon("chevD", 16)}</button></section>`;
     const body = key === "details" ? details(r) : key === "aud" ? audience(r) : schedule(r, l);
     const nextI = doneOf(r).findIndex((x, j) => !x && j !== i);
     const foot = ok ? `<div class="n6-sf"><button class="btn sm" data-act="n6Open" data-s="${nextI >= 0 ? nextI : -1}">${nextI >= 0 ? `Next: ${SECS[nextI][1]}` : "Done"}</button></div>` : "";
-    return `<section class="n6-s ${ok ? "ok" : ""}" id="n6-s${i}"><div class="n6-sh">${n}<span class="grow"><b>${title}</b></span>${ok ? `<span class="n6-st">Completed</span>` : ""}</div><div class="n6-sb2">${body}${foot}</div></section>`;
+    return `<section class="n6-s ${ok ? "ok" : ""}" id="n6-s${i}"><button class="n6-sh" data-act="n6Shut" data-s="${i}" aria-expanded="true">${n}<span class="grow"><b>${title}</b></span>${ok ? `<span class="n6-st">Completed</span>` : ""}${icon("chevD", 16)}</button><div class="n6-sb2">${body}${foot}</div></section>`;
   }
 
   /* ── The right: readiness, the recommended plan, what needs attention ── */
@@ -230,7 +230,9 @@
   /* ── Actions ── */
   const at = (i) => { if (STACK() && S.req) S.req.n6at = i; };
   const scrollTo = (i) => setTimeout(() => { const s = document.getElementById(`n6-s${i}`); if (s) s.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 0);
-  ACT.n6Open = (el) => { const i = Number(el.dataset.s); S.req.n6at = i; if (i >= 0) scrollTo(i); };
+  ACT.n6Open = (el) => { const i = Number(el.dataset.s); S.req.n6at = i; if (i >= 0) { S.req.n6shut = { ...(S.req.n6shut || {}), [i]: false }; scrollTo(i); } };
+  // Any section folds from its title, done or not; open it again from the same place.
+  ACT.n6Shut = (el) => { const i = Number(el.dataset.s), r = S.req; r.n6shut = { ...(r.n6shut || {}), [i]: true }; if (r.n6at === i) r.n6at = -1; };
   ACT.n6When = (el) => { const r = S.req, v = el.dataset.v; r.n6when = v; r.n6at = 2; r.picks = null;
     if (v === "exact") { r.nodate = false; r.rough = null; } else { r.nodate = true; r.picked = false; if (v === "later") r.rough = null; } };
   ACT.n6Rough = (el) => { S.req.rough = el.dataset.v; at(2); };
