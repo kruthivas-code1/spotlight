@@ -84,9 +84,9 @@
     const adds = (why) => { const es = V1.EXTRA.filter((e) => e.why === why && e.when(t)); return es.length ? `<p class="n6-adds">${icon("plus", 12)}Adds ${esc(es.map((e) => e.name).join(" and "))} to the plan</p>` : ""; };
     return `<p class="n6-ask">Who is this launch for?</p>`
       + field("Rollout", roll + (a.aud && t.aud === "rollout" ? `<p class="n6-adds quiet">The rest get it later; the plan stays the same.</p>` : ""))
-      + field("Plans", group("Plans", Object.entries(V1.PLANS).map(([p, n]) => chip(a.plans && t.plans.includes(p), "box", "n3Pick", "plans", p, n)).join("")) + (a.plans ? adds("Paid plans only") : ""))
-      + field("Platforms", group("Platforms", chip(a.plat && t.plat.includes("web"), "box", "n3Pick", "plat", "web", "Web") + chip(a.plat && t.plat.includes("mobile"), "box", "n3Pick", "plat", "mobile", "Mobile app")) + (a.plat ? adds("Mobile") : ""))
-      + field("Regions", group("Regions", chip(a.region && t.regions.includes("Global"), "box", "n3Reg", "region", "all", "Everywhere") + V1.REGIONS.filter((g) => g !== "Global").map((g) => chip(a.region && t.regions.includes(g), "box", "n3Pick", "regions", g, g)).join("")) + (a.region ? adds("Regional") : ""));
+      + field("Plans", group("Plans", Object.entries(V1.PLANS).map(([p, n]) => chip(a.plans && t.plans.includes(p), "box", "n3Pick", "plans", p, n)).join("")))
+      + field("Platforms", group("Platforms", chip(a.plat && t.plat.includes("web"), "box", "n3Pick", "plat", "web", "Web") + chip(a.plat && t.plat.includes("mobile"), "box", "n3Pick", "plat", "mobile", "Mobile app")))
+      + field("Regions", group("Regions", chip(a.region && t.regions.includes("Global"), "box", "n3Reg", "region", "all", "Everywhere") + V1.REGIONS.filter((g) => g !== "Global").map((g) => chip(a.region && t.regions.includes(g), "box", "n3Pick", "regions", g, g)).join("")));
   }
   function schedule(r, l) {
     const mode = r.n6when, d = dOf(r), sz = chosenSize(r), z = sz ? V1.req.sizeOf(sz) : null, sp = specOf(r);
@@ -94,7 +94,7 @@
     let body = "";
     if (mode === "exact") {
       const month = parseISO(r.month), have = d ? daysFrom(TODAY, d) : null;
-      body = `<div class="n6-cal"><div class="n6-calh"><b>${MON_LONG[month.getMonth()]} ${month.getFullYear()}</b><span class="grow"></span><button class="btn sm ghost icon" data-act="v1ReqMonth" data-by="-1" aria-label="Previous month">${icon("chevL", 16)}</button><button class="btn sm ghost icon" data-act="v1ReqMonth" data-by="1" aria-label="Next month">${icon("chevR", 16)}</button></div>${V1.monthGrid(month, { pick: true, selected: d ? r.date : null, exclude: "__req" })}
+      body = `<div class="n6-cal"><div class="n6-calh"><b>${MON_LONG[month.getMonth()]} ${month.getFullYear()}</b><span class="grow"></span><button class="btn sm ghost icon" data-act="v1ReqMonth" data-by="-1" aria-label="Previous month">${icon("chevL", 16)}</button><button class="btn sm ghost icon" data-act="v1ReqMonth" data-by="1" aria-label="Next month">${icon("chevR", 16)}</button></div>${markRecs(V1.monthGrid(month, { pick: true, selected: d ? r.date : null, exclude: "__req" }), r, l)}
         <div class="n6-calf"><div><span>Selected launch date</span><b>${d ? `${icon("calendar", 16)}${fmtLong(d)}` : `<i>Pick a day above</i>`}</b></div><div><span>Available lead time</span><b class="tnum ${d && z && have < z.first ? "short" : ""}">${d ? plural(have, "day") : "–"}${z ? ` <small>recommended ${z.first}</small>` : ""}</b></div></div></div>
         <div class="n6-two">${field("Launch time", dd("n6Time", "Launch time", TIMES.map((t) => ({ v: t, n: V1.clock(t) })), r.time6 ? r.time : "", "Pick a time"))}${field("Timezone", dd("n6Tz", "Timezone", TZ.map(([v, n]) => { const [a, b] = n.split(" ("); return { v, n: a, sub: b ? b.replace(")", "") : "" }; }), r.tz6 ? r.tz : "", "Pick a timezone"))}</div>`;
     } else if (mode === "approx") {
@@ -119,105 +119,208 @@
     return `<section class="n6-s ${ok ? "ok" : ""}" id="n6-s${i}"><button class="n6-sh" data-act="n6Shut" data-s="${i}" aria-expanded="true">${n}<span class="grow"><b>${title}</b></span>${ok ? `<span class="n6-st">Completed</span>` : ""}${icon("chevD", 16)}</button><div class="n6-sb2">${body}${foot}</div></section>`;
   }
 
-  /* ── The right: readiness, the recommended plan, what needs attention ── */
-  function readiness(r) {
-    const dn = doneOf(r), n = dn.filter(Boolean).length;
-    return `<div class="n6-blk"><h2>Launch readiness</h2><p class="n6-sub">${n} of 3 sections completed</p>
-      <div class="n6-bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${n}"><i style="width:${(n / 3) * 100}%"></i></div>
-      <ul class="n6-rd">${SECS.map(([, t], i) => { const miss = missingOf(r, i), tot = need(r)[i].length, part = !dn[i] && miss.length < tot;
-        return `<li class="${dn[i] ? "ok" : ""}"><button data-act="n6Open" data-s="${i}"><span class="n6-rc" aria-hidden="true">${dn[i] ? icon("check", 12) : ""}</span><span class="grow">${t}</span><span class="n6-rs">${dn[i] ? "Completed" : part ? `${miss.length} left` : "Pending"}</span></button>${!dn[i] && part ? `<span class="n6-rm">Still needed: ${esc(miss.join(", "))}</span>` : ""}</li>`; }).join("")}</ul></div>`;
+  /* ── The right: a planning companion (19 Dec) ──
+     Three layers, steadiest first. The plan: what you are signing up for, always on top. Now: what Spotlight sees for
+     the section you are working in, so it helps with the decision in front of you. Still open: risks from another
+     section, so nothing unresolved goes out of sight. Fixes move the date; tasks are never dropped for you. */
+  const WHY = { "Staged rollout": "A rollout below 100%", Mobile: "Mobile app", "Paid plans only": "Paid plans only (no Free)", Regional: "Chosen regions, not Everywhere" };
+  const DOW_L = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const R = (k) => (V1.dayRule ? V1.dayRule(k) : { on: true, days: 3 });
+  const regionHit = (t, f) => t.regions.includes("Global") || !f.where || f.where === "Everywhere" || t.regions.some((g) => String(f.where).includes(g));
+  const sameAud = (l) => (x) => (V1.audClash ? V1.audClash(x, l) : true);
+  const planOn = (r, l) => { const picks = picksOf(r, l); return V1.allItems(l).filter((k) => picks.has(k.id)); };
+  const teamsOf = (r, l) => memo(`n6t:${GEN}`, () => [...new Set(planOn(r, l).map((k) => k.owner))]);
+
+  // What other launches already have due, by week and team. Commitments, not capacity: a count of their tasks.
+  const commits = () => memo(`n6c:${GEN}`, () => {
+    const by = {};
+    LAUNCHES.filter((x) => !x.example && launchDate(x)).forEach((x) => {
+      const set = S.pick[x.id];
+      kitFor(x).forEach((k) => {
+        if (!k.due || (set && !set.has(k.id)) || (!set && k.optional) || k.status === "approved" || S.linear[`${x.id}:${k.id}`] === "Done") return;
+        const w = toISO(mondayOf(k.due)), t = ((by[w] ||= {})[k.owner] ||= { n: 0, ls: new Set() });
+        t.n++; t.ls.add(x.name);
+      });
+    });
+    return by;
+  });
+  const weekLoad = (d, teams) => { const w = commits()[toISO(mondayOf(d))] || {}; return teams.map((t) => [t, w[t]]).filter(([, v]) => v && v.n).sort((a, b) => b[1].n - a[1].n); };
+
+  // Is this a good launch day for this plan? Full prep, an allowed weekday, no festival or holiday, nobody else
+  // reaching the same people that day. The reasons are the ones shown to the PM.
+  function judge(day, r, l, sz) {
+    const z = V1.req.sizeOf(sz), dow = day.getDay(), miss = [], load = weekLoad(day, teamsOf(r, l)).reduce((s, [, v]) => s + v.n, 0);
+    const prep = daysFrom(TODAY, day) >= z.first;
+    if (!prep && R("leadTime").on) miss.push(`${daysFrom(TODAY, day)} of ${z.first} days prep`);
+    const wd = R("weekdays").on ? R("weekdays").days : [1, 2, 3, 4, 5], weekend = dow % 6 === 0;
+    if (weekend && R("weekend").on) miss.push("a weekend");
+    else if (!wd.includes(dow)) miss.push(`a ${DOW_L[dow]}`);
+    const fw = R("festival").on ? Math.min(R("festival").days, 3) : -1;
+    const fest = [...(fw >= 0 ? FESTIVALS.filter((f) => Math.abs(daysFrom(day, parseISO(f.date))) <= fw) : []), ...(V1.eventsNear ? V1.eventsNear(day, R("events").on ? Math.min(R("events").days, 3) : 0) : [])].filter((f) => regionHit(r.t, f));
+    const quiet = fest.find((f) => f.type === "quiet");
+    if (quiet) miss.push(`${quiet.name}, a quiet day`); else if (fest.length) miss.push(`${fest[0].name} nearby`);
+    const same = V1.onDay(day, "__req").filter(sameAud(l));
+    if (same.length && R("oneADay").on) miss.push(`${same[0].name} reaches the same people`);
+    else { const wk = LAUNCHES.filter((x) => !x.example && launchDate(x) && !sameDay(launchDate(x), day) && toISO(mondayOf(launchDate(x))) === toISO(mondayOf(day))).filter(sameAud(l)); if (wk.length) miss.push(`${wk[0].name} the same week`); }
+    // The reasons lead with what tells days apart (the weekday, how busy your teams are), then what they share.
+    const why = [wd.includes(dow) ? `A ${DOW_L[dow]}` : "", load ? `${plural(load, "other task")} due for your teams that week` : "A clear week for your teams", `Full ${z.first} days to prepare`, "No launch for the same people that week", fest.length ? "" : "No holiday nearby"].filter(Boolean);
+    return { iso: toISO(day), d: day, ok: !miss.length && !quiet, miss, why, load, quiet: !!quiet, fest, same };
   }
-  function plan(r, l) {
-    const sz = chosenSize(r);
-    if (!sz) return `<div class="n6-blk n6-empty">${icon("layers", 24)}<span>Add a launch size to generate the plan.</span></div>`;
-    const all = V1.allItems(l), picks = picksOf(r, l), on = all.filter((k) => picks.has(k.id)), teams = [...new Set(on.map((k) => k.owner))];
-    const d = dOf(r), z = V1.req.sizeOf(sz), sp = specOf(r), openC = r.n6ch, rough = r.n6when === "approx" && r.rough ? parseISO(r.rough) : null;
-    const added = on.filter((k) => k.why);
-    const dates = d ? [["Work starts", fmtDay(addDays(d, -z.first))], ["Internal release", r.int6 === "out" ? "Already out" : r.int6Set ? fmtDay(addDays(d, -sp.intDays)) : "Not set"], ["Launch", `${fmtDay(d)}${r.time6 ? `, ${V1.clock(r.time)}` : ""}`]]
-      : rough ? [["Work starts", `Around ${fmtDM(addDays(rough, -z.first))}`], ["Launch", `${MON_LONG[rough.getMonth()]}, estimated`]] : [];
-    const rows = CHANNELS.map(([c, name, ic]) => {
-      const ks = all.filter((k) => chOf(k) === c); if (!ks.length) return "";
-      const kOn = ks.filter((k) => picks.has(k.id)), isOpen = openC === c;
-      const list = isOpen ? `<ul class="n6-ks">${ks.map((k) => { const y = picks.has(k.id), late = y && d && !V1.feasible(k);
-        return `<li class="${y ? "" : "off"}"><label><input type="checkbox" data-in="n6Pick" data-i="${k.id}" ${y ? "checked" : ""}>${box(y)}<span class="grow"><b>${esc(k.name)}</b><span>${esc(k.owner)}${k.optional ? " · Optional" : ""}</span></span>${d ? `<i class="tnum ${late ? "late" : ""}">${late ? "Overdue at start" : `Due ${fmtDM(k.due)}`}</i>` : ""}</label></li>`; }).join("")}</ul>` : "";
-      return `<li class="n6-ch ${isOpen ? "open" : ""} ${kOn.length ? "" : "off"}"><button class="n6-cht" data-act="n6Ch" data-c="${c}" aria-expanded="${isOpen}"><span class="n6-chi">${icon(ic, 14)}</span><span class="grow">${esc(name)}</span><span class="tnum">${kOn.length} of ${ks.length}</span>${icon("chevD", 14)}</button>${list}</li>`;
-    }).join("");
-    return `<div class="n6-blk"><h2>Recommended plan</h2><p class="n6-sub">${plural(on.length, "task")} for ${plural(teams.length, "team")}, from the ${esc(SIZE[sz].name)} playbook</p>
-      ${dates.length ? `<dl class="n6-dates">${dates.map(([k, v]) => `<div><dt>${k}</dt><dd class="tnum">${esc(v)}</dd></div>`).join("")}</dl>` : `<p class="n6-note">${r.n6when === "later" ? "Tasks get their dates when you set the launch day." : `Work starts ${z.first} days before launch day.`}</p>`}
-      <ul class="n6-chs">${rows}</ul>
-      ${added.length ? `<p class="n6-note">Added for this audience: ${esc(added.map((k) => k.name).join(", "))}</p>` : ""}
-      <p class="n6-note">Teams: ${esc(teams.join(", "))}</p></div>`;
-  }
-  function attention(r, l) {
-    const out = [], d = dOf(r), sz = chosenSize(r), R = (k) => (V1.dayRule ? V1.dayRule(k) : { on: true, days: 3 });
-    let foot = "";
-    if (d && sz) {
-      const z = V1.req.sizeOf(sz), have = daysFrom(TODAY, d), late = lateOf(r, l);
-      if (have < z.first && R("leadTime").on) {
-        out.push(["warn", "Not enough time to prepare", `${SIZE[sz].name} recommends ${z.first} days. You have ${have}.${late.length ? ` ${plural(late.length, "task")} would start overdue.` : ""}`,
-          late.length ? `<div class="n3-chips" role="radiogroup" aria-label="Late tasks">${chip(!r.lateOff, "radio", "n6Late", "late", "keep", "Keep them")}${chip(!!r.lateOff, "radio", "n6Late", "late", "off", "Leave them out")}</div>` : ""]);
-        if (late.length) foot = r.lateOff ? `${plural(late.length, "late task")} ${late.length === 1 ? "is" : "are"} left out of the plan.` : "All recommended tasks will be kept.";
-      }
-    }
-    if (d) {
-      // Any launch that day is worth knowing; one that reaches the same people is a clash (one goes first).
-      const { near } = V1.reqParts.dayArgs(r, l), others = V1.onDay(d, "__req"), clash = V1.audClash ? others.filter((x) => V1.audClash(x, l)) : others;
-      if (others.length && R("oneADay").on) out.push([clash.length ? "bad" : "warn", "Overlapping launch", `${others.map((x) => x.name).join(" and ")} ${others.length > 1 ? "are" : "is"} also on ${fmtDM(d)}. ${clash.length ? "Same people, so one goes first." : "Different people, so both can go."}`]);
-      const f0 = near[0], fDays = f0 ? daysFrom(d, parseISO(f0.date)) : 0;
-      if (f0 && f0.type === "quiet" && fDays === 0 && R("quiet").on) out.push(["bad", "Quiet days", `${f0.name}: nothing launches on these days.`]);
-      else if (f0 && Math.abs(fDays) <= (f0.custom ? R("events").days : R("festival").days) && (f0.custom ? R("events").on : R("festival").on)) out.push(["warn", `Close to ${f0.name}`, `${fmtDay(parseISO(f0.date))}${fDays ? `, ${Math.abs(fDays)} day${Math.abs(fDays) > 1 ? "s" : ""} ${fDays > 0 ? "after" : "before"}` : ", the same day"}. Busy for messages; fewer people may notice.`]);
-      if (d.getDay() % 6 === 0 && R("weekend").on) out.push(["warn", "Weekend launch", "Fewer people are around to notice it."]);
-    }
-    if (r.n6when === "later") out.push(["info", "No launch date yet", "Tasks have no deadlines until you set the day."]);
-    if (r.n6when === "approx" && r.rough) out.push(["info", "Estimated dates", "Deadlines are set when you pick the exact day."]);
-    if (!out.length) return "";
-    return `<div class="n6-blk"><h2>Needs attention</h2><ul class="n6-at">${out.map(([tone, t, s, x]) => `<li class="${tone}"><span class="n6-ai">${icon(tone === "info" ? "clock" : "alert", 16)}</span><span class="grow"><b>${esc(t)}</b><span>${esc(s)}</span>${x || ""}</span></li>`).join("")}</ul>${foot ? `<p class="n6-note">${foot}</p>` : ""}</div>`;
+  // The best days: good ones, the lightest week for your teams first, then the earliest. None in eight weeks: the
+  // closest calls, each saying what it misses.
+  const recsOf = (r, l) => memo(`n6r:${GEN}`, () => {
+    const sz = chosenSize(r); if (!sz) return [];
+    const z = V1.req.sizeOf(sz), start = Math.max(3, z.first), out = [];
+    for (let i = start; i <= start + 56; i++) out.push(judge(addDays(TODAY, i), r, l, sz));
+    const ok = out.filter((x) => x.ok).sort((a, b) => a.load - b.load || a.d - b.d);
+    return ok.length ? ok.slice(0, 3) : out.filter((x) => !x.quiet).sort((a, b) => a.miss.length - b.miss.length || a.d - b.d).slice(0, 3);
+  });
+  // The fix for a risky day: the nearest good day after it (or before, if that is closer and still has full prep).
+  function nearestGood(d, r, l) {
+    const sz = chosenSize(r); if (!sz) return null;
+    for (let i = 1; i <= 60; i++) for (const s of [1, -1]) { const day = addDays(d, s * i); if (daysFrom(TODAY, day) < 3) continue; const j = judge(day, r, l, sz); if (j.ok) return j; }
+    return null;
   }
 
-  /* 19 Dec, the right side as a quiet panel on the page (the default): how close it is to ready, the plan in a few
-     numbers with its tasks one click away, and what needs attention. ⌘K › New launch › Right side brings the card back. */
-  function panel(r, l) {
-    const dn = doneOf(r), n = dn.filter(Boolean).length, sz = chosenSize(r);
-    const ready = `<div class="n6-blk"><div class="n6-ph"><h2>Ready to create</h2><span class="tnum">${n} of 3</span></div>
-      <div class="n6-bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${n}"><i style="width:${(n / 3) * 100}%"></i></div>
-      <ul class="n6-rd">${SECS.map(([, t], i) => { const miss = missingOf(r, i), tot = need(r)[i].length;
-        return `<li class="${dn[i] ? "ok" : ""}"><button data-act="n6Open" data-s="${i}"><span class="n6-rc" aria-hidden="true">${dn[i] ? icon("check", 12) : ""}</span><span class="grow">${t}</span><span class="n6-rs">${dn[i] ? "Done" : miss.length === tot ? "To do" : `${miss.length} left`}</span></button></li>`; }).join("")}</ul></div>`;
-    if (!sz) return ready + `<div class="n6-blk"><h2>The plan</h2><p class="n6-note">Pick a launch size and the playbook's plan shows here.</p></div>`;
-    const all = V1.allItems(l), picks = picksOf(r, l), on = all.filter((k) => picks.has(k.id)), teams = [...new Set(on.map((k) => k.owner))];
-    const d = dOf(r), z = V1.req.sizeOf(sz), sp = specOf(r), rough = r.n6when === "approx" && r.rough ? parseISO(r.rough) : null;
-    const dates = d ? [["Work starts", fmtDay(addDays(d, -z.first))], ...(r.int6 ? [["Team gets it", r.int6 === "out" ? "Already has it" : r.int6Set ? fmtDay(addDays(d, -sp.intDays)) : "Not set"]] : []), ["Launch", `${fmtDay(d)}${r.time6 ? `, ${V1.clock(r.time)}` : ""}`]]
-      : rough ? [["Work starts", `Around ${fmtDM(addDays(rough, -z.first))}`], ["Launch", `${MON_LONG[rough.getMonth()]}, estimated`]] : [];
-    const counts = CHANNELS.map(([c, name, ic]) => [name, ic, on.filter((k) => chOf(k) === c).length]).filter(([, , x]) => x);
-    const added = on.filter((k) => k.why);
-    const planB = `<div class="n6-blk"><div class="n6-ph"><h2>The plan</h2><span>${esc(SIZE[sz].name)} playbook</span></div>
-      <p class="n6-big"><b class="tnum">${on.length}</b> tasks for <b class="tnum">${teams.length}</b> teams</p>
-      ${dates.length ? `<dl class="n6-dl">${dates.map(([k, v]) => `<div><dt>${k}</dt><dd class="tnum">${esc(v)}</dd></div>`).join("")}</dl>` : `<p class="n6-note">${r.n6when === "later" ? "Tasks get their dates when you set the launch day." : `Work starts ${z.first} days before launch day.`}</p>`}
-      <ul class="n6-cc">${counts.map(([nm, ic, x]) => `<li>${icon(ic, 14)}<span class="grow">${esc(nm)}</span><b class="tnum">${x}</b></li>`).join("")}</ul>
-      ${added.length ? `<p class="n6-note">Added for who it's for: ${esc(added.map((k) => k.name).join(", "))}</p>` : ""}
-      <button class="n6-rev" data-act="n6Rev" aria-expanded="${!!r.n6rev}">${r.n6rev ? "Hide the tasks" : "Review the tasks"}${icon("chevD", 14)}</button>
-      ${r.n6rev ? `<ul class="n6-chs">${chRows(r, l)}</ul>` : ""}</div>`;
-    return ready + planB + attention(r, l);
+  // Every unresolved risk, worst first. Each knows its section, so it shows under Now there and under Still open
+  // elsewhere.
+  function risks(r, l) {
+    const out = [], sz = chosenSize(r), d = dOf(r);
+    if (d && sz) {
+      const z = V1.req.sizeOf(sz), have = daysFrom(TODAY, d), late = lateOf(r, l).filter((k) => picksOf(r, l).has(k.id));
+      const fix = () => { const rec = recsOf(r, l).filter((x) => x.ok); return rec.length ? rec.slice().sort((a, b) => a.d - b.d)[0] : null; };
+      if (late.length && R("leadTime").on) { const g = fix(); out.push({ s: 2, rank: 1, tone: "bad", t: `${plural(late.length, "task")} would start overdue`, b: `${SIZE[sz].name} recommends ${z.first} days to prepare; ${fmtDM(d)} leaves ${have}. They stay in the plan.`, list: late, fix: g }); }
+      const j = judge(d, r, l, sz);
+      if (j.same.length && R("oneADay").on) out.push({ s: 2, rank: 2, tone: "bad", t: `${j.same[0].name} reaches the same people that day`, b: "One of them should go first.", fix: nearestGood(d, r, l) });
+      if (j.quiet) out.push({ s: 2, rank: 2, tone: "bad", t: "A quiet day", b: `${j.fest.find((f) => f.type === "quiet").name}: nothing launches on these days.`, fix: nearestGood(d, r, l) });
+      else if (j.fest.length) { const f = j.fest[0], fd = daysFrom(d, parseISO(f.date)); out.push({ s: 2, rank: 3, tone: "warn", t: `${fd ? "Close to" : "On"} ${f.name}`, b: `${fmtDay(parseISO(f.date))}. Festival weeks are busy for messages.`, fix: nearestGood(d, r, l) }); }
+      if (d.getDay() % 6 === 0 && R("weekend").on) out.push({ s: 2, rank: 3, tone: "warn", t: "A weekend launch", b: "Fewer people are around to notice it.", fix: nearestGood(d, r, l) });
+      const wk = LAUNCHES.filter((x) => !x.example && launchDate(x) && x.id !== "__req" && !sameDay(launchDate(x), d) && toISO(mondayOf(launchDate(x))) === toISO(mondayOf(d))).filter(sameAud(l));
+      if (wk.length) out.push({ s: 2, rank: 4, tone: "warn", t: `${wk[0].name} reaches the same people that week`, b: `${fmtDay(launchDate(wk[0]))}. Two announcements to one audience in a week.` });
+    }
+    if (r.n6when === "approx" && r.rough && sz) {
+      const m = parseISO(r.rough), z = V1.req.sizeOf(sz), by = addDays(m, -z.first);
+      if (daysFrom(TODAY, by) < 0) { const first = addDays(TODAY, z.first); out.push({ s: 2, rank: 1, tone: "bad", t: `Early ${MON_LONG[m.getMonth()]} no longer has full prep`, b: `The first day with ${z.first} days to prepare is ${fmtDay(first)}.` }); }
+    }
+    // One fix per day: when two risks point at the same better day, only the first carries the button.
+    const seen = new Set(); return out.sort((a, b) => a.rank - b.rank).map((x) => { if (x.fix && seen.has(x.fix.iso)) return { ...x, fix: null }; if (x.fix) seen.add(x.fix.iso); return x; });
   }
-  function chRows(r, l) {
-    const all = V1.allItems(l), picks = picksOf(r, l), d = dOf(r), openC = r.n6ch;
-    return CHANNELS.map(([c, name, ic]) => {
-      const ks = all.filter((k) => chOf(k) === c); if (!ks.length) return "";
-      const kOn = ks.filter((k) => picks.has(k.id)), isOpen = openC === c;
-      const list = isOpen ? `<ul class="n6-ks">${ks.map((k) => { const y = picks.has(k.id), late = y && d && !V1.feasible(k);
-        return `<li class="${y ? "" : "off"}"><label><input type="checkbox" data-in="n6Pick" data-i="${k.id}" ${y ? "checked" : ""}>${box(y)}<span class="grow"><b>${esc(k.name)}</b><span>${esc(k.owner)}${k.optional ? " · Optional" : ""}</span></span>${d ? `<i class="tnum ${late ? "late" : ""}">${late ? "Overdue at start" : `Due ${fmtDM(k.due)}`}</i>` : ""}</label></li>`; }).join("")}</ul>` : "";
-      return `<li class="n6-ch ${isOpen ? "open" : ""} ${kOn.length ? "" : "off"}"><button class="n6-cht" data-act="n6Ch" data-c="${c}" aria-expanded="${isOpen}"><span class="n6-chi">${icon(ic, 14)}</span><span class="grow">${esc(name)}</span><span class="tnum">${kOn.length} of ${ks.length}</span>${icon("chevD", 14)}</button>${list}</li>`;
+  const fixBtn = (g) => (g ? `<button class="n6-fx" data-act="n6UseDay" data-iso="${g.iso}">Move to ${fmtDay(g.d)}</button>` : "");
+  const riskRow = (x, full) => `<li class="n6-r ${x.tone}"><span class="n6-rk" aria-hidden="true">${icon("alert", 14)}</span><span class="grow"><b>${esc(x.t)}</b>${full ? `<span>${esc(x.b)}</span>` : ""}
+      ${full && x.list ? `<span class="n6-rl">${esc(x.list.slice(0, 3).map((k) => `${k.name} (${k.owner})`).join(", "))}${x.list.length > 3 ? ` and ${x.list.length - 3} more` : ""}</span>` : ""}
+      ${full ? fixBtn(x.fix) : ""}</span>${full ? "" : `<button class="n6-go" data-act="n6Open" data-s="${x.s}" aria-label="Go to ${SECS[x.s][1]}">${icon("chevR", 14)}</button>`}</li>`;
+
+  /* The plan: what you are signing up for */
+  function head(r, l) {
+    const sz = chosenSize(r);
+    if (!sz) return `<div class="n6-hd"><p class="n6-hk">The plan</p><p class="n6-hn quiet">Pick a launch size to see the plan.</p></div>`;
+    const on = planOn(r, l), teams = new Set(on.map((k) => k.owner)).size, z = V1.req.sizeOf(sz), d = dOf(r), sp = specOf(r);
+    let line = `Work starts ${z.first} days before launch`;
+    if (d) line = `Starts ${fmtDM(addDays(d, -z.first))}${r.int6 === "before" && r.int6Set ? ` · Team gets it ${fmtDM(addDays(d, -sp.intDays))}` : ""} · Launch ${fmtDM(d)}`;
+    else if (r.n6when === "approx" && r.rough) line = `Around ${MON_LONG[parseISO(r.rough).getMonth()]} · work starts about ${fmtDM(addDays(parseISO(r.rough), -z.first))}`;
+    else if (r.n6when === "later") line = "No date yet · tasks get dates when you pick one";
+    return `<div class="n6-hd"><p class="n6-hk">The plan · ${esc(SIZE[sz].name)}</p><p class="n6-hn"><b class="tnum">${on.length}</b> tasks · <b class="tnum">${teams}</b> teams</p><p class="n6-hl tnum">${esc(line)}</p></div>`;
+  }
+
+  /* Now: Launch details */
+  const SZS = ["big", "feature", "improvement"];
+  const itemsAt = (l, lv) => V1.allItems({ ...l, level: lv, date: null });
+  function nowDetails(r, l) {
+    const sz = chosenSize(r);
+    if (!sz) {
+      const big = itemsAt(l, "big"), feat = new Set(itemsAt(l, "feature").map((k) => k.id)), only = big.filter((k) => !feat.has(k.id) && !k.optional);
+      return `<p class="n6-q">What each size commits the team to</p>
+        <table class="n6-cmp"><thead><tr><th>Size</th><th>Tasks</th><th>Teams</th><th>Prep</th></tr></thead><tbody>${SZS.map((k) => { const z = V1.req.sizeOf(k); return `<tr><td>${SIZE[k].name}</td><td class="tnum">${z.n}</td><td class="tnum">${z.teams}</td><td class="tnum">${z.first}d</td></tr>`; }).join("")}</tbody></table>
+        ${only.length ? `<p class="n6-p">Only a Big launch adds ${esc(only.slice(0, 3).map((k) => k.name).join(", "))}${only.length > 3 ? ` and ${only.length - 3} more` : ""}.</p>` : ""}`;
+    }
+    const mine = itemsAt(l, sz).filter((k) => !k.optional), ids = new Set(mine.map((k) => k.id)), zs = V1.req.sizeOf(sz);
+    const vs = SZS.filter((k) => k !== sz && Math.abs(SZS.indexOf(k) - SZS.indexOf(sz)) === 1).map((k) => {
+      const th = itemsAt(l, k).filter((x) => !x.optional), tids = new Set(th.map((x) => x.id)), z = V1.req.sizeOf(k);
+      const add = th.filter((x) => !ids.has(x.id)), drop = mine.filter((x) => !tids.has(x.id)), dn = th.length - mine.length, dd = z.first - zs.first;
+      const names = (xs) => esc(xs.slice(0, 2).map((x) => x.name).join(", ")) + (xs.length > 2 ? ` +${xs.length - 2}` : "");
+      return `<li><b>${SIZE[k].name}</b><span class="tnum">${dn > 0 ? "+" : "−"}${Math.abs(dn)} tasks · ${dd > 0 ? "+" : "−"}${Math.abs(dd)} days${add.length ? ` · adds ${names(add)}` : ""}${drop.length ? ` · drops ${names(drop)}` : ""}</span></li>`;
     }).join("");
+    return `<p class="n6-q">Against the size next to it</p><ul class="n6-vs">${vs}</ul>${teamsBlock(r, l)}`;
   }
-  ACT.n6Rev = () => { S.req.n6rev = !S.req.n6rev; };
-  S.n6Side = store.get("n6Side") === "card" ? "card" : "panel";
+  function teamsBlock(r, l) {
+    const all = V1.allItems(l), picks = picksOf(r, l), d = dOf(r), teams = [...new Set(all.filter((k) => !k.optional || picks.has(k.id)).map((k) => k.owner))];
+    const rows = teams.map((t) => ({ t, ks: all.filter((k) => k.owner === t), on: all.filter((k) => k.owner === t && picks.has(k.id)).length })).sort((a, b) => b.on - a.on);
+    return `<p class="n6-q">Teams involved</p><ul class="n6-tm">${rows.map(({ t, ks, on }) => { const open = r.n6tm === t;
+      return `<li class="${open ? "open" : ""}"><button class="n6-tmt" data-act="n6Team" data-t="${esc(t)}" aria-expanded="${open}"><span class="grow ellipsis">${esc(t)}</span><span class="tnum">${on} ${on === 1 ? "task" : "tasks"}</span>${icon("chevD", 14)}</button>
+        ${open ? `<ul class="n6-ks">${ks.map((k) => { const y = picks.has(k.id), late = y && d && !V1.feasible(k);
+          return `<li class="${y ? "" : "off"}"><label><input type="checkbox" data-in="n6Pick" data-i="${k.id}" ${y ? "checked" : ""}>${box(y)}<span class="grow"><b>${esc(k.name)}</b>${k.optional ? "<span>Optional</span>" : k.why ? `<span>For ${esc(WHY[k.why] || k.why)}</span>` : ""}</span>${d ? `<i class="tnum ${late ? "late" : ""}">${late ? "Overdue at start" : fmtDM(k.due)}</i>` : ""}</label></li>`; }).join("")}</ul>` : ""}</li>`; }).join("")}</ul>`;
+  }
+
+  /* Now: Audience & rollout */
+  function nowAudience(r, l) {
+    const t = r.t, a = ans(r), groups = {};
+    V1.EXTRA.forEach((e) => (groups[e.why] ||= []).push(e));
+    const rows = Object.entries(groups).map(([why, es]) => { const on = a.aud || a.plans || a.plat || a.region ? es[0].when(t) : false;
+      return `<li class="${on ? "on" : ""}"><span class="n6-xk">${on ? icon("check", 14) : icon("plus", 14)}</span><span class="grow"><b>${esc(WHY[why] || why)}</b><span>${on ? "Adds" : "Would add"} ${esc(es.map((e) => `${e.name} (${e.owner})`).join(", "))}</span></span></li>`; }).join("");
+    let ov = "";
+    if (a.aud && a.plans) {
+      const d = dOf(r), from = d ? addDays(d, -14) : TODAY, to = d ? addDays(d, 14) : addDays(TODAY, 56);
+      const near = LAUNCHES.filter((x) => !x.example && launchDate(x) && launchDate(x) >= from && launchDate(x) <= to).filter(sameAud(l)).sort((x, y) => launchDate(x) - launchDate(y));
+      ov = `<p class="n6-q">Same people, nearby</p>${near.length ? `<ul class="n6-ov">${near.slice(0, 3).map((x) => `<li><span class="grow ellipsis">${x.icon} ${esc(x.name)}</span><span class="tnum">${fmtDM(launchDate(x))}</span></li>`).join("")}</ul><p class="n6-p">${d ? "Within two weeks of your day." : "In the next eight weeks. Keep a few days between announcements to one audience."}</p>` : `<p class="n6-p">No other launch reaches these people ${d ? "within two weeks of your day" : "in the next eight weeks"}.</p>`}`;
+    }
+    return `<p class="n6-q">Tasks your audience adds</p><ul class="n6-xs">${rows}</ul>${a.aud && t.aud === "rollout" ? `<p class="n6-p">A ${ROLLS[t.rollout]}% rollout keeps the same plan; the rest get it later.</p>` : ""}${ov}`;
+  }
+
+  /* Now: Launch schedule */
+  function nowSchedule(r, l, rs) {
+    const sz = chosenSize(r), mode = r.n6when, d = dOf(r);
+    if (!sz) return `<p class="n6-p">Pick a launch size first: it decides how much time the teams need, and so which days work.</p>`;
+    const z = V1.req.sizeOf(sz);
+    const recBlock = (title) => { const rec = recsOf(r, l); if (!rec.length) return "";
+      return `<p class="n6-q">${title}</p><ul class="n6-rec">${rec.map((x) => `<li class="${d && x.iso === r.date ? "on" : ""}"><span class="grow"><b class="tnum">${fmtDay(x.d)}</b><span>${esc(x.ok ? x.why.slice(0, 3).join(" · ") : `Misses: ${x.miss.join(", ")}`)}</span></span>${d && x.iso === r.date ? `<span class="n6-cur">${icon("check", 14)}Chosen</span>` : `<button class="n6-fx" data-act="n6UseDay" data-iso="${x.iso}">Use this date</button>`}</li>`).join("")}</ul>`; };
+    if (!mode) return `<p class="n6-p">The earliest day with the full ${z.first} days to prepare is <b>${fmtDay(addDays(TODAY, z.first))}</b>. Pick Exact date to see the best days and why.</p>`;
+    if (mode === "later") return `<p class="n6-p">Teams can start on the plan now. Tasks get their deadlines when you pick the day.</p>`;
+    if (mode === "approx") {
+      if (!r.rough) return `<p class="n6-p">Pick a month. The earliest with full prep starts ${fmtDay(addDays(TODAY, z.first))}.</p>`;
+      const m = parseISO(r.rough), by = addDays(m, -z.first), left = daysFrom(TODAY, by);
+      if (left < 0) return `<ul class="n6-rs">${rs.map((x) => riskRow(x, true)).join("")}</ul>`;
+      return left <= 42 ? `<p class="n6-q">Decide by</p><p class="n6-p"><b>${fmtDay(by)}</b>, in ${plural(left, "day")}: pick the day by then to launch any time in ${MON_LONG[m.getMonth()]} with the full ${z.first} days to prepare.</p>` : `<p class="n6-p">Plenty of time: work for ${MON_LONG[m.getMonth()]} starts around ${fmtDM(by)}.</p>`;
+    }
+    if (!d) return recBlock("Recommended dates") + `<p class="n6-p">Marked on the calendar with a dot. Point at one to see why.</p>`;
+    const j = judge(d, r, l, sz), have = daysFrom(TODAY, d), teams = [...new Set(planOn(r, l).map((k) => k.owner))], load = weekLoad(d, teams);
+    const verdict = j.ok ? `<p class="n6-ok">${icon("check", 14)}<span><b>A good day.</b> ${esc(j.why.slice(0, 3).join(" · "))}</span></p>` : "";
+    const prep = `<div class="n6-prep"><span>Time to prepare</span><b class="tnum ${have < z.first ? "short" : ""}">${have} days <span>· ${z.first} recommended</span></b></div><div class="n6-pb" aria-hidden="true"><i style="width:${Math.min(100, (have / z.first) * 100)}%"></i></div>`;
+    const lw = load.length ? `<p class="n6-q">Your teams that week</p><ul class="n6-ld">${load.slice(0, 4).map(([t, v]) => `<li><b>${esc(t)}</b><span>${plural(v.n, "task")} due for ${esc([...v.ls].join(", "))}</span></li>`).join("")}</ul>` : `<p class="n6-q">Your teams that week</p><p class="n6-p">No other launch has work due for these teams that week.</p>`;
+    return verdict + prep + (rs.length ? `<ul class="n6-rs">${rs.map((x) => riskRow(x, true)).join("")}</ul>` : "") + lw + (j.ok ? "" : recBlock("Better days nearby"));
+  }
+
+  function intel(r, l) {
+    const dn = doneOf(r), now = r.n6now != null && r.n6now >= 0 ? r.n6now : Math.max(0, dn.findIndex((x) => !x)), rs = risks(r, l);
+    const mineR = rs.filter((x) => x.s === now), other = rs.filter((x) => x.s !== now).slice(0, 3);
+    const body = now === 0 ? nowDetails(r, l) : now === 1 ? nowAudience(r, l) : nowSchedule(r, l, mineR);
+    return `${head(r, l)}<div class="n6-now"><p class="n6-nk">Now · ${SECS[now][1]}</p>${body}</div>${other.length ? `<div class="n6-open"><p class="n6-nk">Still open</p><ul class="n6-rs">${other.map((x) => riskRow(x, false)).join("")}</ul></div>` : ""}`;
+  }
+  // The calendar marks the recommended days: a dot under the date, and why when you point at it.
+  function markRecs(html, r, l) {
+    recsOf(r, l).filter((x) => x.ok).forEach((x) => { html = html.replace(new RegExp(`(<button class="mg-day[^"]*") (data-act="v1PickDay" data-iso="${x.iso}"[^>]*>)`), `$1 data-rec="1" $2<span class="n6-rtip" role="tooltip"><b>Recommended</b>${esc(x.why.slice(0, 3).join(" · "))}</span>`); });
+    return html;
+  }
+  ACT.n6UseDay = (el) => { const r = S.req, iso = el.dataset.iso; r.month = iso.slice(0, 8) + "01"; r.n6when = "exact"; r.nodate = false; r.rough = null; r.picks = null; r.n6now = 2; r.n6at = 2; return ACT.v1PickDay(el); };
+  ACT.n6Team = (el) => { S.req.n6tm = S.req.n6tm === el.dataset.t ? null : el.dataset.t; };
+
+  /* Setup progress lives at the foot of the sidebar while New launch is open (a slim bar above the actions on a phone). */
+  const progress = (r, cls) => { const dn = doneOf(r), n = dn.filter(Boolean).length;
+    return `<div class="${cls}" aria-label="Launch setup"><div class="n6-sbh"><b>Launch setup</b><span class="tnum">${n} of 3</span></div><div class="n6-sbb" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${n}"><i style="width:${(n / 3) * 100}%"></i></div>
+      <ul>${SECS.map(([, t], i) => `<li class="${dn[i] ? "ok" : ""}"><button data-act="n6Open" data-s="${i}"><span class="n6-sbk" aria-hidden="true">${dn[i] ? icon("check", 10) : ""}</span><span class="grow">${t}</span></button></li>`).join("")}</ul></div>`; };
+  AFTER.push((route) => {
+    document.querySelectorAll(".n6-sbc").forEach((e) => e.remove());
+    if (!route || route.name !== "new" || !isV1() || !STACK()) return;
+    const foot = document.querySelector(".sb3-foot, .sb-foot"); if (foot) foot.insertAdjacentHTML("afterbegin", progress(S.req, "n6-sbc"));
+  });
 
   function page(r, l) {
     const dn = doneOf(r), all3 = dn.every(Boolean), picks = picksOf(r, l), on = V1.allItems(l).filter((k) => picks.has(k.id));
     const fs = all3 ? `Creates ${plural(on.length, "task")} for ${plural(new Set(on.map((k) => k.owner)).size, "team")}` : "Complete all sections to create a launch";
     return `<div class="page v1p rqp nlp n6p">
       <div class="nl-top n6-top"><div class="nl-tt"><span class="nl-ic">${icon("plus", 16)}</span><span class="grow"><b class="ellipsis">New launch</b></span><button class="btn sm ghost" data-act="v1NlCancel">Cancel</button></div></div>
-      <div class="n6-wrap ${S.n6Side === "card" ? "" : "flow"}"><div class="n6-main">${S.n6draft ? `<div class="n6-dr">${icon("file", 16)}<span class="grow">You have a draft from earlier: <b>${esc(S.n6draft.req.name.trim() || "Untitled launch")}</b></span><button class="btn sm ghost" data-act="n6Toss">Discard</button><button class="btn sm" data-act="n6Resume">Continue it</button></div>` : ""}${[0, 1, 2].map((i) => section(i, r, l)).join("")}</div>
-        ${S.n6Side === "card" ? `<aside class="n6-side" aria-label="Launch readiness"><div class="n6-card">${readiness(r)}${plan(r, l)}${attention(r, l)}</div></aside>` : `<aside class="n6-side pan" aria-label="Launch readiness">${panel(r, l)}</aside>`}</div>
+      <div class="n6-wrap flow"><div class="n6-main">${S.n6draft ? `<div class="n6-dr">${icon("file", 16)}<span class="grow">You have a draft from earlier: <b>${esc(S.n6draft.req.name.trim() || "Untitled launch")}</b></span><button class="btn sm ghost" data-act="n6Toss">Discard</button><button class="btn sm" data-act="n6Resume">Continue it</button></div>` : ""}${[0, 1, 2].map((i) => section(i, r, l)).join("")}</div>
+        <aside class="n6-side pan n6-ai2" aria-label="Planning">${intel(r, l)}</aside></div>
+      ${progress(r, "n6-mbar")}
       <div class="n6-foot"><span class="n6-fs">${fs}</span><span class="grow"></span><button class="btn" data-act="n6Draft">Save draft</button><button class="btn primary" data-act="v1ReqCreate" ${all3 ? "" : 'disabled aria-disabled="true"'}>Create launch</button></div>
     </div>`;
   }
@@ -239,25 +342,24 @@
   };
 
   /* ── Actions ── */
-  const at = (i) => { if (STACK() && S.req) S.req.n6at = i; };
+  const at = (i) => { if (STACK() && S.req) { S.req.n6at = i; S.req.n6now = i; } };
   const scrollTo = (i) => setTimeout(() => { const s = document.getElementById(`n6-s${i}`); if (s) s.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 0);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && typeof S.menu === "string" && S.menu.startsWith("n6:")) { S.menu = null; render(); } });
   ACT.n6DdPick = (el) => { const fn = IN[el.dataset.in]; if (fn) fn({ value: el.dataset.v, dataset: el.dataset }); };
   // The open list starts at the pick (a launch time sits mid-list)
   AFTER.push(() => { if (typeof S.menu === "string" && S.menu.startsWith("n6:")) { const ul = document.querySelector(".n6-ddl"), on = ul && ul.querySelector(".on"); if (on) ul.scrollTop = on.offsetTop - ul.clientHeight / 2 + on.offsetHeight / 2; } });
-  ACT.n6Open = (el) => { const i = Number(el.dataset.s); S.req.n6at = i; if (i >= 0) { S.req.n6shut = { ...(S.req.n6shut || {}), [i]: false }; scrollTo(i); } };
+  ACT.n6Open = (el) => { const i = Number(el.dataset.s); S.req.n6at = i; if (i >= 0) S.req.n6now = i; if (i >= 0) { S.req.n6shut = { ...(S.req.n6shut || {}), [i]: false }; scrollTo(i); } };
   // Any section folds from its title, done or not; open it again from the same place.
   ACT.n6Shut = (el) => { const i = Number(el.dataset.s), r = S.req; r.n6shut = { ...(r.n6shut || {}), [i]: true }; if (r.n6at === i) r.n6at = -1; };
-  ACT.n6When = (el) => { const r = S.req, v = el.dataset.v; r.n6when = v; r.n6at = 2; r.picks = null;
-    if (v === "exact") { r.nodate = false; r.rough = null; } else { r.nodate = true; r.picked = false; if (v === "later") r.rough = null; } };
+  ACT.n6When = (el) => { const r = S.req, v = el.dataset.v; r.n6when = v; r.n6at = 2; r.n6now = 2; r.picks = null;
+    // Exact date opens the calendar on the month of the first recommended day, so its dots are in view.
+    if (v === "exact") { r.nodate = false; r.rough = null; if (!r.picked) { const rec = recsOf(r, draft()); if (rec[0]) r.month = rec.slice().sort((a, b) => a.d - b.d)[0].iso.slice(0, 8) + "01"; } } else { r.nodate = true; r.picked = false; if (v === "later") r.rough = null; } };
   ACT.n6Rough = (el) => { S.req.rough = el.dataset.v; at(2); };
   ACT.n6IntOut = (el) => { S.req.int6 = el.dataset.v; at(2); };
   IN.n6Int = (el) => { const sp = specOf(S.req); sp.intAuto = false; sp.intDays = Number(el.value); S.req.int6Set = true; at(2); return true; };
   IN.n6Time = (el) => { S.req.time = el.value; S.req.time6 = true; at(2); return true; };
   IN.n6Tz = (el) => { S.req.tz = el.value; S.req.tz6 = true; at(2); return true; };
   IN.n6Owner = (el) => { S.req.owner = el.value; at(0); return true; };
-  ACT.n6Late = (el) => { S.req.lateOff = el.dataset.v === "off"; S.req.picks = null; };
-  ACT.n6Ch = (el) => { S.req.n6ch = S.req.n6ch === el.dataset.c ? null : el.dataset.c; };
   IN.n6Pick = (el) => { const r = S.req, set = picksOf(r, draft()); el.checked ? set.add(el.dataset.i) : set.delete(el.dataset.i); r.picks = [...set]; return true; };
   ACT.n6Draft = () => { if (!S.req.name.trim()) { toast("Give it a name to keep it as a draft"); return false; } toast(`${S.req.name.trim()} is kept as a draft on this device`); go("#/launches"); return false; };
   // Working in a section keeps it open; finishing one doesn't fold it under your cursor.

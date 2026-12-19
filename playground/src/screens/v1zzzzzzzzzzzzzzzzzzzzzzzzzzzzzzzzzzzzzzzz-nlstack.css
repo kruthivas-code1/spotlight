@@ -301,3 +301,118 @@ html[data-version="v1"] .n6-intw { max-width: 360px; }
 html[data-version="v1"] .n6p .n3-chips[aria-label="Month"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 html[data-version="v1"] .n6p .n3-chips[aria-label="Is it out internally?"] { grid-template-columns: repeat(2, minmax(0, 200px)); }
 @media (max-width: 767px) { html[data-version="v1"] .n6p .n3-chips[aria-label="Month"], html[data-version="v1"] .n6p .n3-chips[aria-label="Is it out internally?"] { display: flex; } }
+
+/* ── 19 Dec: the right side as a planning companion ──
+   One box, three layers split by hairlines, no boxes inside it. Rows are a mark, a sentence and at most one action. */
+html[data-version="v1"] .n6-ai2 { padding: 0 24px; }
+html[data-version="v1"] .n6-ai2 > div { padding: 20px 0; }
+html[data-version="v1"] .n6-ai2 > div + div { border-top: 1px solid var(--border-subtle); }
+html[data-version="v1"] .n6-hd { position: sticky; top: 0; z-index: 1; background: var(--surface-raised); }
+html[data-version="v1"] .n6-hk, html[data-version="v1"] .n6-nk { margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--content-tertiary); }
+html[data-version="v1"] .n6-hn { margin: 8px 0 0; font-size: 14px; line-height: 24px; color: var(--content-secondary); }
+html[data-version="v1"] .n6-hn b { font-size: 24px; line-height: 32px; font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n6-hn.quiet { font-size: 14px; line-height: 24px; color: var(--content-secondary); }
+html[data-version="v1"] .n6-hl { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+html[data-version="v1"] .n6-now, html[data-version="v1"] .n6-open { display: flex; flex-direction: column; gap: 12px; }
+html[data-version="v1"] .n6-q { margin: 8px 0 0; font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n6-p { margin: 0; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+html[data-version="v1"] .n6-p b { font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n6-ai2 ul { list-style: none; margin: 0; padding: 0; }
+
+/* Size comparison */
+html[data-version="v1"] .n6-cmp { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; }
+html[data-version="v1"] .n6-cmp th { padding: 0 0 8px; text-align: right; font-size: 12px; line-height: 16px; font-weight: 450; color: var(--content-tertiary); }
+html[data-version="v1"] .n6-cmp th:first-child, html[data-version="v1"] .n6-cmp td:first-child { text-align: left; }
+html[data-version="v1"] .n6-cmp td { padding: 8px 0; text-align: right; border-top: 1px solid var(--border-subtle); color: var(--content-primary); }
+html[data-version="v1"] .n6-vs { display: flex; flex-direction: column; gap: 8px; }
+html[data-version="v1"] .n6-vs li { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 18px; }
+html[data-version="v1"] .n6-vs b { font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n6-vs span { color: var(--content-secondary); }
+
+/* Teams, and their tasks */
+html[data-version="v1"] .n6-tm > li + li { border-top: 1px solid var(--border-subtle); }
+html[data-version="v1"] .n6-tmt { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 18px; color: var(--content-primary); cursor: pointer; text-align: left; }
+html[data-version="v1"] .n6-tmt .tnum { color: var(--content-secondary); }
+html[data-version="v1"] .n6-tmt > svg { flex: none; color: var(--content-tertiary); transition: transform .2s ease; }
+html[data-version="v1"] .n6-tm li.open .n6-tmt > svg { transform: rotate(180deg); }
+html[data-version="v1"] .n6-tmt:hover .grow { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border-strong); }
+
+/* Audience extras and overlaps */
+html[data-version="v1"] .n6-xs { display: flex; flex-direction: column; gap: 12px; }
+html[data-version="v1"] .n6-xs li { display: flex; gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-tertiary); }
+html[data-version="v1"] .n6-xs li .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+html[data-version="v1"] .n6-xs li b { font-weight: 600; color: var(--content-secondary); }
+html[data-version="v1"] .n6-xs li.on b { color: var(--content-primary); }
+html[data-version="v1"] .n6-xs li.on { color: var(--content-secondary); }
+html[data-version="v1"] .n6-xk { flex: none; width: 16px; padding-top: 2px; color: var(--content-tertiary); }
+html[data-version="v1"] .n6-xs li.on .n6-xk { color: var(--content-primary); }
+html[data-version="v1"] .n6-ov li, html[data-version="v1"] .n6-ld li { display: flex; gap: 8px; padding: 8px 0; font-size: 13px; line-height: 18px; color: var(--content-primary); }
+html[data-version="v1"] .n6-ov li + li, html[data-version="v1"] .n6-ld li + li { border-top: 1px solid var(--border-subtle); }
+html[data-version="v1"] .n6-ov li .tnum { color: var(--content-secondary); }
+html[data-version="v1"] .n6-ld li { flex-direction: column; gap: 4px; }
+html[data-version="v1"] .n6-ld b { font-weight: 600; }
+html[data-version="v1"] .n6-ld span { color: var(--content-secondary); }
+
+/* Schedule: verdict, prep, risks, recommended dates */
+html[data-version="v1"] .n6-ok { margin: 0; display: flex; gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+html[data-version="v1"] .n6-ok > svg { flex: none; margin-top: 2px; color: var(--content-primary); }
+html[data-version="v1"] .n6-ok b { font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n6-prep { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-secondary); }
+html[data-version="v1"] .n6-prep b { font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n6-prep b.short { color: var(--caution); }
+html[data-version="v1"] .n6-pb { height: 4px; border-radius: 6px; background: var(--surface-fill-strong); overflow: hidden; }
+html[data-version="v1"] .n6-pb i { display: block; height: 100%; border-radius: 6px; background: var(--content-primary); }
+html[data-version="v1"] .n6-rs { display: flex; flex-direction: column; gap: 12px; }
+html[data-version="v1"] .n6-r { display: flex; gap: 8px; font-size: 13px; line-height: 18px; }
+html[data-version="v1"] .n6-r .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; align-items: flex-start; }
+html[data-version="v1"] .n6-r b { font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n6-r span:not(.n6-rk) { color: var(--content-secondary); }
+html[data-version="v1"] .n6-r .n6-rl { color: var(--content-tertiary); }
+html[data-version="v1"] .n6-rk { flex: none; padding-top: 2px; color: var(--caution); }
+html[data-version="v1"] .n6-r.bad .n6-rk { color: var(--negative); }
+html[data-version="v1"] .n6-go { flex: none; align-self: center; width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--content-tertiary); cursor: pointer; }
+html[data-version="v1"] .n6-go:hover { background: var(--surface-fill-subtle); color: var(--content-primary); }
+html[data-version="v1"] .n6-open .n6-r { cursor: default; }
+html[data-version="v1"] .n6-fx { flex: none; margin-top: 4px; padding: 0 12px; height: 32px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--surface-raised); font: inherit; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--content-primary); cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+html[data-version="v1"] .n6-fx:hover { background: var(--surface-fill-subtle); border-color: var(--border-strong); }
+html[data-version="v1"] .n6-rec li { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+html[data-version="v1"] .n6-rec li + li { border-top: 1px solid var(--border-subtle); }
+html[data-version="v1"] .n6-rec li .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+html[data-version="v1"] .n6-rec b { font-size: 14px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n6-rec li .grow span { font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+html[data-version="v1"] .n6-rec .n6-fx { margin-top: 0; }
+html[data-version="v1"] .n6-cur { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--content-primary); }
+
+/* Recommended days on the calendar: a dot under the number; why, on pointing */
+html[data-version="v1"] .n6-cal .mg-day[data-rec] { position: relative; }
+html[data-version="v1"] .n6-cal .mg-day[data-rec] .mg-n::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 6px; background: var(--content-primary); }
+html[data-version="v1"] .n6-cal .mg-day[data-rec] .mg-n { position: relative; }
+html[data-version="v1"] .n6-rtip { position: absolute; z-index: 5; left: 50%; bottom: calc(100% + 4px); width: 200px; margin-left: -100px; padding: 8px 12px; border-radius: 8px; background: var(--content-primary); color: var(--content-inverse); font-size: 12px; line-height: 16px; text-align: left; display: flex; flex-direction: column; gap: 4px; opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity .15s ease, transform .15s ease; }
+html[data-version="v1"] .n6-rtip b { font-weight: 600; }
+html[data-version="v1"] .mg-day[data-rec]:hover .n6-rtip, html[data-version="v1"] .mg-day[data-rec]:focus-visible .n6-rtip { opacity: 1; transform: none; }
+
+/* Setup progress at the foot of the sidebar (and a slim bar on a phone) */
+html[data-version="v1"] .n6-sbc { margin: 0 0 12px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface-raised); display: flex; flex-direction: column; gap: 8px; }
+html[data-version="v1"] .n6-sbh { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+html[data-version="v1"] .n6-sbh b { font-weight: 600; color: var(--content-primary); }
+html[data-version="v1"] .n6-sbb { height: 4px; border-radius: 6px; background: var(--surface-fill-strong); overflow: hidden; }
+html[data-version="v1"] .n6-sbb i { display: block; height: 100%; border-radius: 6px; background: var(--content-primary); transition: width .3s ease; }
+html[data-version="v1"] .n6-sbc ul { list-style: none; margin: 0; padding: 0; }
+html[data-version="v1"] .n6-sbc button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 4px; margin: 0 -4px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 12px; line-height: 16px; color: var(--content-secondary); cursor: pointer; text-align: left; }
+html[data-version="v1"] .n6-sbc button:hover { background: var(--surface-fill-subtle); color: var(--content-primary); }
+html[data-version="v1"] .n6-sbc li.ok button { color: var(--content-primary); }
+html[data-version="v1"] .n6-sbk { flex: none; width: 14px; height: 14px; border-radius: 12px; border: 1px solid var(--border-strong); display: grid; place-items: center; }
+html[data-version="v1"] .n6-sbc li.ok .n6-sbk { background: var(--content-primary); border-color: var(--content-primary); color: var(--surface-raised); }
+html[data-version="v1"] .n6-mbar { display: none; }
+@media (max-width: 767px) {
+  html[data-version="v1"] .n6-mbar { display: flex; position: sticky; bottom: 76px; z-index: 4; margin: 0 -16px; padding: 8px 16px; flex-direction: row; align-items: center; gap: 12px; background: var(--surface-raised); border-top: 1px solid var(--border-subtle); }
+  html[data-version="v1"] .n6-mbar .n6-sbh { flex: none; gap: 8px; }
+  html[data-version="v1"] .n6-mbar .n6-sbb { flex: 1; }
+  html[data-version="v1"] .n6-mbar ul { display: none; }
+  html[data-version="v1"] .n6-ai2 { padding: 0 16px; }
+}
+html[data-version="v1"] .n6-prep b span { font-weight: 450; color: var(--content-tertiary); }
+/* The calendar lets a recommended day's note out over its neighbours; nothing else in it paints past its corners. */
+html[data-version="v1"] .n6-cal { overflow: visible; }
+html[data-version="v1"] .n6-cal .mg-day[data-rec] { overflow: visible; }
+html[data-version="v1"] .n6-cal .mg-day[data-rec]:hover { z-index: 6; }
